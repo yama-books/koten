@@ -474,6 +474,8 @@ async function gradeQuiz(){
   const answerType=quizState.example.partOfSpeech==='助動詞'?quizEngine.auxTypeFamily(quizState.example.conjugationType):quizState.example.conjugationType;
   const detail=isLemma?'正答：'+lemmaHeadingText(current):quizState.quizMode==='type'?'正答：'+answerType:'正答：'+quizState.example.form;
   document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail;
+  // 採点で無効になった入力欄や消えたボタンにフォーカスが残ると、Enter が届かない。外してから次へ移す。
+  document.activeElement?.blur?.();
   document.getElementById('next').focus({preventScroll:true});
   revealQuizActions();
 }

@@ -5495,7 +5495,16 @@ async function grade(revealOnly=false){
     const i=Number(td.dataset.i);
     const target=targetFor(row,i);
     const entered=answers[key(row,i)]||"";
-    const ok=!revealOnly && cellCorrect(entered,target||[]);
+    let ok=!revealOnly && cellCorrect(entered,target||[]);
+    // 形容動詞の連用形だけは、二つの形（に／なり、と／たり）をどちらの枠に入れてもマルにする。
+    // 入れ替えが成り立つのは、もう一方の枠に自分の正答が入っているとき。
+    if(!ok && !revealOnly && current.adjv && i===1 && (row==="main"||row==="sub")){
+      const other=row==="main"?"sub":"main";
+      const otherEditable=!!document.querySelector(`.katsuyo .editable-answer[data-row="${other}"][data-i="1"]`);
+      if(otherEditable){
+        ok=cellCorrect(entered,targetFor(other,1)||[]) && cellCorrect(answers[key(other,1)]||"",target||[]);
+      }
+    }
 
     gradedCount++;
     if(ok) correctCount++;
@@ -6616,6 +6625,14 @@ document.addEventListener("keydown",e=>{
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
   if(document.getElementById("quizStageDialog").open) return;
+  // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
+  // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
+  if(e.key==="Enter" && answered){
+    if(e.isComposing || e.keyCode===229) return;
+    const t=e.target;
+    if(t && t.id!=="next" && t.closest && t.closest('button,select,a,textarea,input:not(:disabled),.toolbar')) return;
+    e.preventDefault();nextQuestion();return;
+  }
   // Native select/button activation must not also grade or draw a new quiz.
   if(isIdentificationMode() && e.key==="Enter"){
     if(e.target.closest('.toolbar,.quiz-controls') || e.target.tagName==='BUTTON') return;
