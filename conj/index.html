@@ -5495,7 +5495,16 @@ async function grade(revealOnly=false){
     const i=Number(td.dataset.i);
     const target=targetFor(row,i);
     const entered=answers[key(row,i)]||"";
-    const ok=!revealOnly && cellCorrect(entered,target||[]);
+    let ok=!revealOnly && cellCorrect(entered,target||[]);
+    // 形容動詞の連用形だけは、二つの形（に／なり、と／たり）をどちらの枠に入れてもマルにする。
+    // 入れ替えが成り立つのは、もう一方の枠に自分の正答が入っているとき。
+    if(!ok && !revealOnly && current.adjv && i===1 && (row==="main"||row==="sub")){
+      const other=row==="main"?"sub":"main";
+      const otherEditable=!!document.querySelector(`.katsuyo .editable-answer[data-row="${other}"][data-i="1"]`);
+      if(otherEditable){
+        ok=cellCorrect(entered,targetFor(other,1)||[]) && cellCorrect(answers[key(other,1)]||"",target||[]);
+      }
+    }
 
     gradedCount++;
     if(ok) correctCount++;
