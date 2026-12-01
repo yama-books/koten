@@ -6616,6 +6616,14 @@ document.addEventListener("keydown",e=>{
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
   if(document.getElementById("quizStageDialog").open) return;
+  // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
+  // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
+  if(e.key==="Enter" && answered){
+    if(e.isComposing || e.keyCode===229) return;
+    const t=e.target;
+    if(t && t.id!=="next" && t.closest && t.closest('button,select,a,textarea,input:not(:disabled),.toolbar')) return;
+    e.preventDefault();nextQuestion();return;
+  }
   // Native select/button activation must not also grade or draw a new quiz.
   if(isIdentificationMode() && e.key==="Enter"){
     if(e.target.closest('.toolbar,.quiz-controls') || e.target.tagName==='BUTTON') return;
