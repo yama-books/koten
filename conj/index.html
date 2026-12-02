@@ -3144,6 +3144,7 @@ body.review-modal-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
+<link rel="stylesheet" href="./kotodama-reward-ui.css">
 </head>
 <body>
 <div class="wrap">
@@ -3558,8 +3559,10 @@ body.review-modal-open{overflow:hidden}
 
 <script src="./adjv-runtime-adapter.js?v=20261212-word-examples"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
-<script src="./record-transfer.js?v=app007-1"></script>
-<script src="./conj-quiz-ui.js?v=20261015-example-bubble-01"></script>
+<script src="./record-transfer.js?v=kotodama-trial-01"></script>
+<script src="./kotodama-reward-core.js"></script>
+<script src="./kotodama-reward-ui.js"></script>
+<script src="./conj-quiz-ui.js?v=kotodama-trial-01"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;
@@ -4237,7 +4240,10 @@ const key=(row,i)=>`${row}:${i}`;
 function norm(s){return (s||"").trim().replace(/[・／/、,\s]+/g,"|").replace(/[()（）]/g,"")}
 function parts(s){return norm(s).split("|").filter(Boolean).sort()}
 function cellCorrect(v,accepted){
-  if(!accepted||accepted.length===0) return ["","〇","○","-"].includes((v||"").trim());
+  if(!accepted||accepted.length===0){
+    const entered=(v||"").trim().replace(/[\uFE0E\uFE0F]$/u,"");
+    return ["","〇","○","◯","⚪","⭕","まる","マル","丸","-"].includes(entered);
+  }
   const a=parts(v), b=[...accepted].sort();
   return a.length===b.length && a.every((x,i)=>x===b[i]);
 }
@@ -4416,18 +4422,29 @@ function drawEditable(td,row,i){
   wrap.appendChild(makeBlankFrame(answers[key(row,i)]||""));
   td.appendChild(wrap);
 }
+function isImeKey(event){
+  return event.isComposing || event.keyCode===229 || selected?.composing;
+}
 function openEditor(td,row,i){
-  if(answered)return;
-  if(selected && selected.td!==td)commitEditor(false);
-  selected={td,row,i};
+  if(answered || selected?.td===td)return;
+  if(selected)commitEditor(false);
+  const editor={td,row,i,composing:false};
+  selected=editor;
   td.classList.add("selected");
   td.innerHTML="";
   const box=document.createElement("div"); box.className="editor";
   const inp=document.createElement("input");
   inp.type="text"; inp.value=answers[key(row,i)]||""; inp.autocomplete="off";
   inp.setAttribute("aria-label",names[i]+(row==="sub"?" 補助活用":row==="combo"?" 二形":" 本活用"));
+  inp.addEventListener("compositionstart",()=>{editor.composing=true});
+  inp.addEventListener("compositionend",()=>{editor.composing=false});
   inp.addEventListener("keydown",e=>{
-    if(e.key==="Enter"){e.preventDefault();commitEditor(true)}
+    if(isImeKey(e))return;
+    if(e.key==="Enter"){
+      e.preventDefault();
+      e.stopPropagation();
+      commitEditor(true);
+    }
     if(e.key==="Escape"){e.preventDefault();closeEditor(false)}
   });
   inp.addEventListener("blur",()=>{ if(selected && selected.td===td)commitEditor(false); });
@@ -4440,21 +4457,21 @@ function openEditor(td,row,i){
 function commitEditor(moveNext){
   if(!selected)return;
   const {td,row,i}=selected;
+  selected=null;
   const inp=td.querySelector("input");
   answers[key(row,i)]=inp?inp.value.trim():(answers[key(row,i)]||"");
   td.classList.remove("selected");
   drawEditable(td,row,i);
-  const old=td; selected=null;
-  if(moveNext)focusNext(old);
+  if(moveNext)focusNext(td);
 }
 function closeEditor(commit=true){
   if(!selected)return;
   if(commit)commitEditor(false);
   else{
     const {td,row,i}=selected;
+    selected=null;
     td.classList.remove("selected");
     drawEditable(td,row,i);
-    selected=null;
   }
 }
 // Enter で進む順番：基本形の列（main）を上から下へ、次に第二形の列（sub）を上から下へ、
@@ -4479,7 +4496,7 @@ function focusNext(afterTd){
   const order=editableOrder();
   const next=order[order.indexOf(afterTd)+1];
   if(next) openEditor(next, next.dataset.row, Number(next.dataset.i));
-  // 最後のマスでは編集を閉じる。確定の Enter はそのまま document の「Enter で採点」に届き、採点される。
+  // 最後のマスでは編集を閉じる。次の Enter または採点ボタンで採点する。
 }
 function editableCell(row,i, klass=""){
   const td=document.createElement("td");
@@ -5551,7 +5568,8 @@ async function grade(revealOnly=false){
     td.appendChild(wrap);
 
     const sk=`${current.id}:${row}:${i}`;
-    const slotBefore=stats.slots[sk]||{c:0,w:0};
+    const savedSlot=stats.slots[sk];
+    const slotBefore={c:savedSlot?.c??0,w:savedSlot?.w??0};
     stats.slots[sk]=slotBefore;
     if(!revealOnly){
       stats.points+=pointsForCell(ok,levelForPos(current.pos),slotBefore);
@@ -5580,7 +5598,7 @@ async function grade(revealOnly=false){
     stats.total++;
     stats.byPos[current.pos]=(stats.byPos[current.pos]||0)+1;
     if(perfectAll) stats.correct++;
-    try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats));}
+    try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats,window.Kotodama?.candidate(current,correctCount>0)));}
     catch{stats=recordBefore;setSettingsRecordStatus("記録を保存できませんでした。既存記録は保持しています。","danger");}
   }
 
@@ -6084,12 +6102,16 @@ function reviewAdjvComboCell(item,index){
   return td;
 }
 function renderReviewTable(item){
-  const panel=document.getElementById("reviewTablePanel");
-  const table=document.getElementById("reviewKatsuyo");
-  const body=document.getElementById("reviewFormBody");
-  const left=document.getElementById("reviewTrackLeft");
-  const right=document.getElementById("reviewTrackRight");
-  const note=document.getElementById("reviewRowNote");
+  renderReviewTableInto(item);
+}
+
+function renderReviewTableInto(item,target=null){
+  const panel=target?.panel??document.getElementById("reviewTablePanel");
+  const table=target?.table??document.getElementById("reviewKatsuyo");
+  const body=target?.body??document.getElementById("reviewFormBody");
+  const left=target?.left??document.getElementById("reviewTrackLeft");
+  const right=target?.right??document.getElementById("reviewTrackRight");
+  const note=target?.note??document.getElementById("reviewRowNote");
   panel.classList.remove("adjv-mode","aux-two-track","adjective-mode","paired-mode");
   table.className="katsuyo";
   body.innerHTML="";
@@ -6640,6 +6662,8 @@ updateLevelUI();
 window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
 
 document.addEventListener("keydown",e=>{
+  if(isImeKey(e))return;
+  if(window.Kotodama?.isOpen())return;
   if(e.key==="Escape" && !document.getElementById("reviewModal").hidden){
     closeReviewModal();
     return;
@@ -6651,7 +6675,6 @@ document.addEventListener("keydown",e=>{
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
   // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
   if(e.key==="Enter" && answered){
-    if(e.isComposing || e.keyCode===229) return;
     const t=e.target;
     if(t && t.id!=="next" && t.closest && t.closest('button,select,a,textarea,input:not(:disabled),.toolbar')) return;
     e.preventDefault();nextQuestion();return;
@@ -6660,7 +6683,7 @@ document.addEventListener("keydown",e=>{
   if(isIdentificationMode() && e.key==="Enter"){
     if(e.target.closest('.toolbar,.quiz-controls') || e.target.tagName==='BUTTON') return;
     // The text field handles its own Enter. Never grade while IME is converting.
-    if(e.isComposing || e.keyCode===229 || e.target.id==='quizLemmaInput') return;
+    if(e.target.id==='quizLemmaInput') return;
     e.preventDefault();answered?nextQuestion():gradeQuiz();return;
   }
   if(e.key==="Enter" && !document.querySelector(".editor input")){
@@ -7009,6 +7032,7 @@ async function bootConj(){
     stats=normalizeStats(ConjRecordTransfer.initialize(localStorage,stats));
     window.ConjRecordReady=true;
     window.dispatchEvent(new Event('koten:conj-ready'));
+    try{window.Kotodama?.mount({items,allowed:()=>items.filter(x=>x.pos==='aux'&&rangeAllowsItem(x)).map(x=>x.id),renderTable:renderReviewTableInto,syncTable:syncPairedTrackHeads});}catch(error){console.warn('Kotodama trial initialization failed',error);}
   }catch{setSettingsRecordStatus('記録を読み込めません。既存データを保全して停止しています。','danger');}
   if(current && rotatesExamples(current) && !answered && !isIdentificationMode()){
     assignAuxExample(current);

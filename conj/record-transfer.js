@@ -99,7 +99,7 @@
   }
   function initialize(storage,normalized){const ledger=read(storage,normalized);return write(storage,ledger);}
   function locked(fn){return root.navigator?.locks?root.navigator.locks.request('koten:conj-record',fn):Promise.resolve().then(fn);}
-  async function recordAnswer(storage,before,after){
+  async function recordAnswer(storage,before,after,rewardCandidate=null){
     const delta=difference(counters(before),counters(after));numericTree(delta);
     const count=(after.gradedCells||0)-(before.gradedCells||0)+(after.quiz?.totals?.total||0)-(before.quiz?.totals?.total||0);
     if(count<=0)throw Error('解答件数がありません。');
@@ -107,8 +107,21 @@
     if(!((after.quiz?.totals?.total||0)>(before.quiz?.totals?.total||0)))event.quizEvents=[];
     root.ConjRecordSaving=true;
     try{
-      const result=await locked(()=>{const ledger=read(storage,before);ledger.events.push(event);return write(storage,ledger);});
-      root.dispatchEvent?.(new Event('koten:record-saved'));return result;
+      const reward=rewardCandidate ? root.Kotodama : null;
+      const result=await locked(()=>{
+        const ledger=read(storage,before);
+        ledger.events.push(event);
+        // Keep the pending reward paired with the same durable answer ID.
+        try{reward?.prepare(event,rewardCandidate)}catch{}
+        try{return write(storage,ledger)}
+        catch(error){
+          try{reward?.cancel(event)}catch{}
+          throw error;
+        }
+      });
+      root.dispatchEvent?.(new Event('koten:record-saved'));
+      try{reward?.complete()}catch{}
+      return result;
     }finally{root.ConjRecordSaving=false;}
   }
   function union(local,incoming){

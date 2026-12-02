@@ -464,7 +464,7 @@ async function gradeQuiz(){
   stats.points+=pointsForCell(evaluation.correct,3,{c:before.c,w:before.n-before.c});
   stats.recent=(stats.recent+(evaluation.correct?'1':'0')).slice(-RECENT_WINDOW);
   stats.quiz=quizAdapter.recordLearningEvent(stats.quiz,{...event,itemId},{resolveItemId:quizResolveItemId});
-  try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats));}catch(_error){stats=recordBefore;setSettingsRecordStatus('記録を保存できませんでした。既存記録は保持しています。');}
+  try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats,window.Kotodama?.candidate(items.find(x=>x.id===itemId),evaluation.correct)));}catch(_error){stats=recordBefore;setSettingsRecordStatus('記録を保存できませんでした。既存記録は保持しています。');}
   updateScore();
   document.querySelector('main.card').classList.add('is-answered');
   renderKindText(document.getElementById('kind'),current);
