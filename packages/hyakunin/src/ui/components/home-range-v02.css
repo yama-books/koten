@@ -1,0 +1,93 @@
+.hy-range-v02 { position: relative; display: grid; gap: var(--space-xs); min-inline-size: 0; }
+.hy-range-v02-heading { position: relative; display: flex; align-items: center; gap: var(--space-2xs); }
+.hy-range-v02-heading h2 { margin: 0; }
+.hy-range-v02-help { position: static; }
+.hy-range-v02-help summary { display: grid; place-items: center; inline-size: 44px; min-block-size: 44px; cursor: pointer; list-style: none; color: var(--color-focus); }
+.hy-range-v02-help summary::-webkit-details-marker { display: none; }
+.hy-range-v02-help summary svg, .hy-range-v02-reset svg { inline-size: 1.15em; flex: none; }
+.hy-range-v02-help-body { position: absolute; z-index: 5; inset-block-end: calc(100% - 5px); inset-inline-start: 0; inline-size: min(100%, 20rem); box-sizing: border-box; padding: var(--space-sm); background: #fff; border: 1px solid var(--color-focus); border-radius: var(--radius-md); font-size: var(--text-sm); box-shadow: 0 2px 8px #0001; }
+/* 説明は？の上に出す。吹き出し口（60度）は？から出ているように summary に付ける。枠の色の三角に白い三角を2px上げて重ね、1px の縁にする。 */
+.hy-range-v02-help summary { position: relative; }
+.hy-range-v02-help[open] summary::before, .hy-range-v02-help[open] summary::after { content: ''; position: absolute; z-index: 6; inset-block-start: 4px; inset-inline-start: 50%; translate: -50% 0; inline-size: .8rem; block-size: .69rem; background: var(--color-rule); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
+.hy-range-v02-help[open] summary::after { inset-block-start: 2px; background: #fff; }
+.hy-range-v02-help-body p { margin: 0; }
+.hy-range-v02-help-body p + p { margin-block-start: var(--space-xs); }
+.hy-range-v02-fields { display: flex; justify-content: center; align-items: center; gap: clamp(.2rem, 2vw, .75rem); }
+.hy-range-v02-fields input { box-sizing: border-box; min-inline-size: 0; inline-size: min(5.5rem, 39%); min-block-size: 44px; padding: .15em .1em; border: 0; border-block-end: 1px solid var(--color-focus); border-radius: 0; background: transparent; color: var(--color-ink); font: 600 clamp(1.25rem, 6vw, 1.8rem)/1.3 var(--font-ui); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; }
+.hy-range-v02-fields input::-webkit-inner-spin-button, .hy-range-v02-fields input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.hy-range-v02-fields input:focus-visible, .hy-range-v02-help summary:focus-visible, .hy-range-v02-reset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.hy-range-v02-fields > span { color: var(--color-ink-muted); }
+.hy-range-v02-start { display: grid; gap: var(--space-2xs); min-inline-size: 0; }
+.hy-range-v02 button.hy-range-v02-reset { display: inline-flex; align-items: center; gap: .3em; min-block-size: 44px; margin-inline-start: auto; padding: .15em .4em; border: 0; background: transparent; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.hy-range-v02 button.hy-range-v02-reset svg { inline-size: 1.25em; block-size: 1.25em; color: var(--color-ink-muted); }
+.hy-range-v02 button.hy-range-v02-reset svg[data-spin] { animation: hy-range-spin .6s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes hy-range-spin { from { rotate: 0deg; } to { rotate: -360deg; } }
+/* 選んだ首数：「〜」の上に浮かぶ白い吹き出し。押すと跳ねる・震える・くるりと回るを順に。 */
+.hy-range-v02-fields { position: relative; margin-block-start: .9rem; }
+.hy-range-v02-count { position: absolute; inset-block-end: calc(100% + .25rem); inset-inline-start: 50%; translate: -50% 0; z-index: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; animation: hy-range-float 2.6s ease-in-out infinite alternate; }
+.hy-range-v02-count > span { position: relative; display: inline-flex; align-items: baseline; gap: .1em; padding: .2em .85em .25em; border-radius: 999px; background: #fff; color: var(--color-ink); font: 700 var(--text-md)/1.25 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: inset 0 -3px 0 #0000000a, inset 0 2px 0 #fff; filter: drop-shadow(0 1px 1px #0000001f) drop-shadow(0 4px 6px #00000014); }
+.hy-range-v02-count strong { font-size: 1.15em; }
+.hy-range-v02-count small { font-size: .7em; color: var(--color-ink-muted); }
+.hy-range-v02-count > span::after { content: ''; position: absolute; inset-block-start: calc(100% - 1px); inset-inline-start: 50%; translate: -50% 0; inline-size: .8rem; block-size: .69rem; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@keyframes hy-range-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes hy-range-hop { 0% { transform: none; } 25% { transform: translateY(1px) scale(1.08, .9); } 55% { transform: translateY(-10px) scale(.96, 1.05); } 80% { transform: translateY(0) scale(1.04, .96); } 100% { transform: none; } }
+.hy-range-v02-count > span[data-hop] { animation: .6s ease-in-out; }
+.hy-range-v02-count > span[data-hop="hop"] { animation-name: hy-range-hop; }
+.hy-range-v02-count > span[data-hop="shake"] { animation-name: hy-range-shake; }
+.hy-range-v02-count > span[data-hop="roll"] { animation-name: hy-range-roll; }
+.hy-range-v02-count > span[data-hop="jelly"] { animation-name: hy-range-jelly; animation-duration: .8s; }
+.hy-range-v02-count > span[data-hop="flip"] { animation-name: hy-range-flip; animation-duration: .7s; }
+.hy-range-v02-count > span[data-hop="swing"] { animation-name: hy-range-swing; animation-duration: .9s; transform-origin: 50% -.6rem; }
+.hy-range-v02-count > span[data-hop="beat"] { animation-name: hy-range-beat; animation-duration: .8s; }
+.hy-range-v02-count > span[data-hop="rise"] { animation-name: hy-range-rise; animation-duration: .9s; }
+.hy-range-v02-count > span[data-hop="tada"] { animation-name: hy-range-tada; animation-duration: .8s; }
+.hy-range-v02-count > span[data-hop="pop"] { animation-name: hy-range-pop; animation-duration: .5s; }
+.hy-range-v02-count > span[data-hop="dance"] { animation-name: hy-range-dance; animation-duration: .9s; }
+.hy-range-v02-count > span[data-hop="boing"] { animation-name: hy-range-boing; animation-duration: .9s; }
+.hy-range-v02-count > span[data-hop="spiral"] { animation-name: hy-range-spiral; animation-duration: .8s; }
+.hy-range-v02-count > span[data-hop="tumble"] { animation-name: hy-range-tumble; animation-duration: .7s; transform-origin: 50% 100%; }
+@keyframes hy-range-shake { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+@keyframes hy-range-roll { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes hy-range-jelly { 0%, 100% { transform: none; } 25% { transform: scale(1.18, .82); } 45% { transform: scale(.88, 1.12); } 65% { transform: scale(1.06, .95); } 85% { transform: scale(.98, 1.02); } }
+@keyframes hy-range-flip { from { transform: perspective(20rem) rotateY(0); } to { transform: perspective(20rem) rotateY(360deg); } }
+@keyframes hy-range-swing { 0%, 100% { transform: none; } 20% { transform: rotate(14deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
+@keyframes hy-range-beat { 0%, 40%, 100% { transform: none; } 15% { transform: scale(1.15); } 30% { transform: scale(.97); } 55% { transform: scale(1.1); } }
+@keyframes hy-range-rise { 0%, 100% { transform: none; opacity: 1; } 45% { transform: translateY(-1.6rem) scale(.9); opacity: 0; } 55% { transform: translateY(.8rem) scale(.9); opacity: 0; } }
+@keyframes hy-range-tada { 0%, 100% { transform: none; } 10%, 20% { transform: scale(.92) rotate(-3deg); } 30%, 50%, 70% { transform: scale(1.1) rotate(3deg); } 40%, 60% { transform: scale(1.1) rotate(-3deg); } 80% { transform: scale(1.04); } }
+@keyframes hy-range-pop { 0%, 100% { transform: none; } 30% { transform: scale(.7); } 65% { transform: scale(1.2); } }
+@keyframes hy-range-dance { 0%, 100% { transform: none; } 20% { transform: translateX(-6px) rotate(-8deg); } 40% { transform: translateX(6px) rotate(8deg); } 60% { transform: translateX(-4px) rotate(-5deg); } 80% { transform: translateX(3px) rotate(3deg); } }
+@keyframes hy-range-boing { 0%, 100% { transform: none; } 20% { transform: translateY(-12px); } 35% { transform: translateY(0) scale(1.1, .9); } 50% { transform: translateY(-7px); } 65% { transform: translateY(0) scale(1.05, .95); } 80% { transform: translateY(-3px); } }
+@keyframes hy-range-spiral { 0% { transform: none; } 50% { transform: rotate(360deg) scale(.4); } 100% { transform: rotate(720deg) scale(1); } }
+@keyframes hy-range-tumble { 0%, 100% { transform: none; } 30% { transform: rotate(-25deg); } 55% { transform: rotate(12deg); } 75% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .hy-range-v02-count, .hy-range-v02-count > span, .hy-range-v02 button.hy-range-v02-reset svg[data-spin] { animation: none !important; } }
+.hy-range-v02-start > .primary { inline-size: 100%; min-inline-size: 0; }
+
+/* Keep the count aligned with the primary action, even on wide screens. */
+.home .hy-range-v02-start > .primary { inline-size: 100%; min-inline-size: 0; justify-self: stretch; min-block-size: 64px; font-size: var(--text-lg); }
+.home .range-panel { gap: var(--space-sm); padding-block: var(--space-md); }
+.home .entry-secondary.menu-grid { padding-block-start: var(--space-sm); gap: var(--space-xs); }
+.home .menu-grid button.menu-icon-button { align-content: center; padding-block: var(--space-xs); }
+.home .menu-grid .menu-icon { inline-size: clamp(2rem, 8vw, 2.65rem); block-size: clamp(2rem, 8vw, 2.65rem); }
+.hy-range-v02 button.hy-range-v02-reset:is(:hover, :active, :focus) { background: transparent; box-shadow: none; transform: none; }
+/* 「全範囲」で戻すとき、つまみが端に着くころにバーがビヨーンと伸び縮みする。 */
+.hy-range-v02-slider[data-boing] .poem-range-control { animation: hy-range-stretch .8s .3s ease-out; }
+@keyframes hy-range-stretch { 0%, 100% { transform: none; } 25% { transform: scaleX(1.06) scaleY(.85); } 45% { transform: scaleX(.97) scaleY(1.1); } 65% { transform: scaleX(1.02) scaleY(.96); } 85% { transform: scaleX(.995); } }
+@media (prefers-reduced-motion: reduce) { .hy-range-v02-slider[data-boing] .poem-range-control { animation: none; } }
+/* 押せる範囲は吹き出しより広く、特に下（「〜」の側）へ広げる。 */
+.hy-range-v02-count::before { content: ''; position: absolute; inset: -.6rem -1rem -.3rem; }
+/* 下は入力欄に重ならないよう、「〜」の上の幅だけ広げる。 */
+.hy-range-v02-count::after { content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; translate: -50% 0; inline-size: 2.2rem; block-size: 1.3rem; }
+/* 首数の吹き出しは、触れた瞬間に跳ねる（クリックの確定を待たない）。押せる範囲も吹き出しの外側へ広げる（2026-12-03 利用者指示）。 */
+.hy-range-v02-count { touch-action: manipulation; }
+.hy-range-v02-count::before { content: "" ; position: absolute; inset: -12px -18px -2px; }
+.hy-range-v02 .hy-range-v02-reset__mark { display: inline-block; font-size: 1.25em; line-height: 1; color: var(--color-ink-muted); }
+.hy-range-v02 .hy-range-v02-reset__mark[data-spin] { animation: hy-range-spin .6s cubic-bezier(.3, 1.3, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .hy-range-v02 .hy-range-v02-reset__mark[data-spin] { animation: none; } }
+/* 「全範囲」の矢印：少し大きく、90度左に回し、文字と高さの中心をそろえる（2026-12-04 利用者指示） */
+.hy-range-v02 .hy-range-v02-reset__mark { display: inline-grid; place-items: center; inline-size: 1em; block-size: 1em; font-size: 1.45em; line-height: 1; transform: rotate(-90deg); }
+.hy-range-v02 button.hy-range-v02-reset { align-items: center; line-height: 1; }
+/* ふきだしの上下のふわふわを少し速く（2026-12-04 利用者指示） */
+.hy-range-v02-count { animation-duration: 1.8s; }
+
+/* ↺ は SVG。円の中心＝画像の中心で回る（2026-12-04 利用者指示）。 */
+.hy-range-v02 svg.hy-range-v02-reset__mark { display: block; inline-size: 1.3em; block-size: 1.3em; font-size: 1em; transform: none; transform-origin: 50% 50%; transform-box: view-box; }

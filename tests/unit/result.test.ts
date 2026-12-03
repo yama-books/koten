@@ -201,3 +201,10 @@ test('補足: この回に解いていない歌には付けない', () => {
   const result = summarizeSession(input({ allEvents: textRun('earlier', '2026-09-02', 10) }));
   assert.deepEqual(result.changes, []);
 });
+
+test('作者の当日上限も独立して案内する', () => {
+  const author = textRun('session-a','2026-09-02',10).map(row => ({ ...row, itemKey: 'p010:author' }));
+  const change = summarizeSession(input({ allEvents: author })).changes.find(item => item.poemId === 'p010');
+  assert.equal(change?.nextStep?.heading, '作者の当日上限達成');
+  assert.match(change?.nextStep?.action ?? '', /歌本文/);
+});

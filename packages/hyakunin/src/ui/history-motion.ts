@@ -18,6 +18,8 @@ import { springGrow } from './list-motion.ts';
  * 呼ぶのは画面を出した時の 1 回だけにする。戻り値で後片付けする。
  */
 export function playHistoryMotion(root: HTMLElement): () => void {
+  // The v0.3 route container is the only page entrance owner.
+  if (root.closest('[data-hy-route-owner]')) return () => {};
   if (typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const frames: number[] = [];
   const observers: IntersectionObserver[] = [];

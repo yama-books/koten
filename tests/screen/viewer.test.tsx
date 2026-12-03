@@ -14,7 +14,7 @@ const poems = [poem(10), poem(11), poem(12)] as never[];
 const port = () => ({ ...createMemoryPort(), saveLocalReport: async () => true });
 async function mount() { root = document.createElement('div'); document.body.append(root); await act(() => { render(<Home port={port()} poems={poems} questions={[]} onPickEntry={() => {}} />, root!); }); return root; }
 async function enterViewer(view: HTMLDivElement) {
-  await act(async () => { Array.from(view.querySelectorAll('button')).find((item) => item.textContent === '歌を確認する')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+  await act(async () => { Array.from(view.querySelectorAll('button')).find((item) => item.textContent === '歌を確認')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
 }
 afterEach(() => { if (root) { render(null, root); root.remove(); root = undefined; } });
 
@@ -28,7 +28,7 @@ test('viewer: author recall hides the name until revealed and hides it again for
   const view = await mount();
   const click = async (label: string) => act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === label)!.click(); await Promise.resolve(); });
   await click('学習方法を選ぶ');
-  await click('作者名を確認する');
+  await click('作者を確認');
   expect(view.textContent).toContain('k10-1');
   expect(view.textContent).not.toContain('作者10');
   await click('作者名を見る');
@@ -72,7 +72,7 @@ test('viewer: 作者名を確認する時は、「作者名を見る」を押し
   const view = await mount();
   const click = async (label: string) => act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === label)!.click(); await Promise.resolve(); });
   await click('学習方法を選ぶ');
-  await click('作者名を確認する');
+  await click('作者を確認');
   expect(view.querySelector<HTMLElement>('.author')!.style.getPropertyValue('--k')).toBe('0');
 });
 

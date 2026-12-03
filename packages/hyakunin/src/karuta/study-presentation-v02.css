@@ -1,0 +1,86 @@
+.hy-reading-note-v02-slot { min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; display: grid; justify-items: end; padding-block-end: .6rem; }
+.hy-reading-note-v02-slot[data-invisible] { visibility: hidden; }
+.hy-reading-note-v02 { position: relative; display: block; box-sizing: border-box; max-inline-size: 100%; padding: .35em .7em; border: 1px solid var(--color-focus); border-radius: var(--radius-md); background: var(--color-paper); color: var(--color-ink-muted); font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.hy-reading-note-v02::before, .hy-reading-note-v02::after { content: ''; position: absolute; inset-inline-end: 1.4em; inline-size: .7em; block-size: .7em; clip-path: polygon(0 0, 100% 0, 70% 100%); }
+.hy-reading-note-v02::before { inset-block-end: -.7em; background: var(--color-focus); }
+.hy-reading-note-v02::after { inset-block-end: calc(-.7em + 1.5px); background: var(--color-paper); }
+.hy-recall-v02 { display: grid; gap: var(--space-sm); inline-size: min(100%, 28rem); min-inline-size: 0; margin-inline: auto; }
+.hy-recall-v02-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
+.hy-recall-v02-header h2 { flex: 1 1 auto; margin: 0; font-size: var(--text-md); min-inline-size: 0; overflow-wrap: anywhere; }
+.hy-recall-v02 button.hy-recall-v02-back { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: .3em; border: 0; background: transparent; color: var(--color-ink-muted); }
+.hy-recall-v02 svg:not(.session-dial__bar) { inline-size: 1.4em; block-size: 1.4em; flex: none; }
+.hy-recall-v02-count { color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+.hy-recall-v02-progress { block-size: 4px; border-radius: 999px; background: var(--color-rule); overflow: hidden; }
+.hy-recall-v02-progress > span { display: block; block-size: 100%; background: var(--color-focus); }
+.hy-recall-v02-stage { position: relative; display: grid; grid-template-rows: minmax(2.5em, auto) auto; justify-items: center; gap: var(--space-xs); min-inline-size: 0; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); }
+.hy-recall-v02-prefix { display: grid; place-items: center; min-inline-size: 0; max-inline-size: 100%; font: 600 clamp(1.35rem, 6vw, 2rem)/1.4 var(--font-poem); overflow-wrap: anywhere; }
+.hy-recall-v02-face { display: grid; place-items: center; inline-size: min(100%, 10.5rem, 34svh * 195 / 265); aspect-ratio: 195 / 265; min-inline-size: 0; }
+.hy-recall-v02-face > .karuta-study-fuda { box-sizing: border-box; inline-size: 100%; }
+.hy-recall-v02-face > .karuta-study-fuda > .karuta-review-face { inline-size: 100%; }
+.hy-recall-v02-placeholder { box-sizing: border-box; inline-size: 100%; aspect-ratio: 195 / 265; border: 1px dashed var(--color-rule); border-radius: var(--radius-sm); display: grid; place-items: center; }
+.hy-recall-v02-ask { display: grid; justify-items: center; gap: .4rem; padding: .75rem; color: var(--color-ink-muted); font-size: var(--text-sm, .875rem); line-height: 1.5; text-align: center; }
+.hy-recall-v02-ask b { display: grid; place-items: center; inline-size: 2.2rem; block-size: 2.2rem; border-radius: 50%; background: var(--color-wisteria-soft, #f6ece8); color: var(--color-focus); font-size: 1.2rem; }
+.hy-recall-v02-pulse { position: absolute; inset-block-start: var(--space-xs); inset-inline-end: var(--space-xs); pointer-events: none; }
+.hy-recall-v02-pulse > span { display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border: 1px solid var(--color-focus); border-radius: 50%; color: var(--color-focus); background: var(--color-paper); }
+.hy-recall-v02-action { display: grid; min-inline-size: 0; min-block-size: 64px; align-items: stretch; }
+.hy-recall-v02-action > .primary { inline-size: 100%; min-inline-size: 0; min-block-size: 64px; }
+.hy-recall-v02-ratings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+.hy-recall-v02-ratings button { display: grid; justify-items: center; align-content: center; gap: .2em; box-sizing: border-box; min-inline-size: 0; min-block-size: 64px; padding: .3em .15em; overflow-wrap: anywhere; font-size: var(--text-sm); line-height: 1.4; }
+.hy-recall-v02-ratings svg { color: var(--color-focus); }
+.hy-recall-v02-error { display: grid; gap: var(--space-xs); }
+.hy-recall-v02-error p { margin: 0; }
+.hy-recall-v02-help { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.hy-recall-v02-help summary { display: flex; align-items: center; gap: .35em; min-block-size: 44px; cursor: pointer; }
+.hy-recall-v02-help summary::-webkit-details-marker { display: none; }
+.hy-recall-v02-help p { margin: 0 0 .35em; }
+.hy-memorize-v02-actions { box-sizing: border-box; inline-size: min(100%, 28rem); justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.hy-memorize-v02-actions[data-extend] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.hy-memorize-v02-actions > p { grid-column: 1 / -1; margin: 0; text-align: center; }
+.hy-memorize-v02-actions button { min-inline-size: 0; min-block-size: 44px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .hy-recall-v02-pulse > span { animation: hy-study-pulse-v02 .18s ease-out both; }
+}
+@keyframes hy-study-pulse-v02 { from { opacity: .25; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+/* Compact preview: one expanded detail, all targets remain visible. */
+.hy-preview-v02-list { list-style: none; display: grid; gap: var(--space-2xs); padding: 0; margin: 0; inline-size: 100%; min-inline-size: 0; }
+.hy-preview-v02-entry { min-inline-size: 0; border-block-end: 1px solid var(--color-rule); }
+.hy-preview-v02-row { display: flex; align-items: center; gap: var(--space-2xs); min-inline-size: 0; }
+.karuta-screen button.hy-preview-v02-toggle { flex: 1 1 auto; min-inline-size: 0; display: grid; grid-template-columns: minmax(2em, auto) minmax(0, 1fr) 1.1em; align-items: center; gap: var(--space-xs); min-block-size: 56px; border: 0; border-radius: var(--radius-sm); padding: var(--space-xs) 0; text-align: start; background: transparent; }
+.hy-preview-v02-toggle svg { inline-size: 1.1em; color: var(--color-focus); }
+.hy-preview-v02-number { font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-ink-muted); }
+.hy-preview-v02-text { display: grid; min-inline-size: 0; gap: .12em; overflow-wrap: anywhere; }
+.hy-preview-v02-text strong { color: var(--color-focus); font-family: var(--font-poem); font-size: var(--text-md); }
+.hy-preview-v02-text small { font-family: var(--font-poem); color: var(--color-ink); font-size: var(--text-sm); }
+.hy-preview-v02-marker { display: grid; justify-items: center; gap: .15em; flex: 0 1 auto; min-inline-size: 0; max-inline-size: 36%; font-size: var(--text-xs); overflow-wrap: anywhere; }
+.hy-preview-v02-detail { padding-block: var(--space-xs) var(--space-sm); min-inline-size: 0; }
+@media (max-width: 16rem) {
+  .hy-preview-v02-row { flex-wrap: wrap; }
+  .hy-preview-v02-marker { max-inline-size: 100%; }
+}
+
+.hy-memorize-v02-actions > button { inline-size: 100%; box-sizing: border-box; }
+.hy-recall-v02-stage { inline-size: 100%; box-sizing: border-box; }
+.tomofuda-panel > .hy-recall-v02-stage { inline-size: min(100%, 28rem); justify-self: center; }
+.friend-result-mark[data-result="passed"] { color: var(--mastery-green); inline-size: 2.6rem; }
+
+/* Compact recall only, not the timed board or other routes. Preserve 44px targets. */
+.karuta-screen:has(.hy-recall-v02) { padding-block: var(--space-xs); }
+.karuta-screen:has(.hy-recall-v02) > .hy-nav-v03 { padding-block: 0; }
+.hy-recall-v02 { gap: var(--space-xs); }
+.hy-recall-v02-header { min-block-size: 1.5em; justify-content: flex-end; }
+.hy-recall-v02-stage { padding: var(--space-xs); }
+@media (max-height: 720px) and (max-width: 600px) {
+  .hy-recall-v02 { gap: var(--space-2xs); }
+  .hy-recall-v02-action, .hy-recall-v02-action > .primary, .hy-recall-v02-ratings button { min-block-size: 54px; }
+}
+/* 開いた歌は、見出しの行と中身の間を点線で区切る（2026-12-03 利用者指示） */
+.hy-preview-v02-entry[data-open] > .hy-preview-v02-row { border-block-end: 1px dashed var(--color-rule); }
+/* 札流し：右上に円（2026-12-04 利用者指示） */
+.hy-recall-v02[data-dial] .hy-recall-v02-header { align-items: center; }
+.hy-recall-v02[data-dial] .hy-recall-v02-header .session-dial { position: relative; inset: auto; margin-inline-start: auto; }
+/* 札流し：見出しが画面上部と共通のときは、進み具合の円を札の枠の右上に重ねて縦の余白を詰める（2026-12-04）。 */
+.hy-recall-v02[data-dial][data-shared-header] { position: relative; }
+.hy-recall-v02[data-dial][data-shared-header] > .hy-recall-v02-header { position: absolute; inset-block-start: .4rem; inset-inline-end: .4rem; z-index: 1; pointer-events: none; }
+/* 円は暗唱と同じ大きさ・同じ字の釣り合いにする（縮めない、見出しの字の設定を受け継がない）（2026-12-04 利用者指示）。 */
+.hy-recall-v02[data-dial] .session-dial { font-size: 1rem; font-weight: 400; line-height: normal; letter-spacing: normal; }

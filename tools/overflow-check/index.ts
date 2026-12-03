@@ -313,6 +313,25 @@ try {
       }
     }
     // 本番の設定面はホームとも出題面とも別DOMである。範囲変更は閉じた状態と開いた状態の両方を測る。
+    // Sample horizontal overflow on every animation frame, then check the
+    // complete layout. The intentional vertical clipping while a fold opens
+    // must not be confused with a clipped, settled control.
+    const measureRangeMotion = async () => page.evaluate(async () => {
+      const screen = document.querySelector<HTMLElement>('.range-picker')!;
+      let overflow = 0;
+      const started = performance.now();
+      let quiet = 0;
+      while (quiet < 2) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        overflow = Math.max(overflow, document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          screen.scrollWidth - screen.clientWidth);
+        const running = screen.getAnimations({ subtree: true }).some(animation =>
+          animation.playState === 'running' || animation.pending);
+        quiet = running ? 0 : quiet + 1;
+        if (performance.now() - started > 2500) throw new Error('range-picker animation did not settle');
+      }
+      return overflow;
+    });
     for (const width of widths) {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
@@ -320,6 +339,9 @@ try {
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
         await page.getByRole('button', { name: '本番', exact: true }).click();
         await page.waitForSelector('.range-picker');
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, `${16 * zoom}px`);
+        const routeOverflow = await measureRangeMotion();
+        if (routeOverflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'routeMotionOverflow', observed: routeOverflow });
         const measured = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();
@@ -332,7 +354,6 @@ try {
           const authorButtons = [...document.querySelectorAll<HTMLButtonElement>('.range-picker .answer-mode button')];
           const authorYes = authorButtons.find((button) => button.textContent === 'あり');
           const visibleRangeInputs = document.querySelectorAll<HTMLInputElement>('.range-picker input[type="number"]').length;
-          document.documentElement.style.fontSize = '';
           return { clipped, overflow, authorSettingPresent: Boolean(authorYes), authorSettingChecked: authorYes?.getAttribute('aria-pressed') === 'true', visibleRangeInputs };
         }, `${16 * zoom}px`);
         rangePickerReflowCases += 1;
@@ -342,6 +363,8 @@ try {
         if (measured.overflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
         if (measured.clipped.length) rangePickerReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
         await page.getByRole('button', { name: '変更する' }).click();
+        const foldOverflow = await measureRangeMotion();
+        if (foldOverflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'foldMotionOverflow', observed: foldOverflow });
         const opened = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();
@@ -356,6 +379,14 @@ try {
         if (opened.visibleRangeInputs !== 2) rangePickerReflowFindings.push({ width, zoom, key: 'rangeInputsOpened', observed: opened.visibleRangeInputs });
         if (opened.overflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'openedNoPageOverflow', observed: opened.overflow });
         if (opened.clipped.length) rangePickerReflowFindings.push({ width, zoom, key: 'openedNoClipping', observed: opened.clipped.slice(0, 4) });
+        // Closing is also checked; retained inputs are deliberately inert.
+        await page.getByRole('button', { name: '変更を閉じる' }).click();
+        const closeOverflow = await measureRangeMotion();
+        const closed = await page.locator('#picker-range-panel').evaluate(panel => ({
+          inert: panel.hasAttribute('inert'), open: panel.getAttribute('data-open'), height: panel.getBoundingClientRect().height,
+        }));
+        if (closeOverflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'closeMotionOverflow', observed: closeOverflow });
+        if (!closed.inert || closed.open !== 'false' || closed.height > 1) rangePickerReflowFindings.push({ width, zoom, key: 'foldClosed', observed: closed });
         console.log(`check:overflow: 本番の範囲選択 ${width}px 文字${zoom * 100}% 違反 ${rangePickerReflowFindings.filter((finding) => finding.width === width && finding.zoom === zoom).length}件`);
       }
     }

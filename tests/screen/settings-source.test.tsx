@@ -62,7 +62,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-const button = (label: string) => Array.from(root!.querySelectorAll('button')).find((node) => node.textContent === label);
+const button = (label: string) => Array.from(root!.querySelectorAll('button')).find((node) => node.textContent === label || node.getAttribute('aria-label') === label);
 async function settle() {
   for (let index = 0; index < 3; index += 1) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 }
@@ -100,7 +100,7 @@ test('074-1a: 学年を選んだあと出題画面で読みを変えても、ホ
   await confirmNotice();
   await click('とりあえず始める');
   expect(root!.querySelector('input[placeholder]'), `出題画面に入っていない: ${root!.textContent?.slice(0, 300)}`).not.toBeNull();
-  await click('読みを確認する');
+  await click('表記を切り替える（今は原文）');
   await goHome();
   expect(root!.querySelector('.onboarding__dialog')).toBeNull();
 });
@@ -110,7 +110,7 @@ test('074-1b: 同じ経路で学年が保存領域に残る', async () => {
   await mount(port);
   await confirmNotice('中二');
   await click('とりあえず始める');
-  await click('読みを確認する');
+  await click('表記を切り替える（今は原文）');
   await goHome();
   const saved = await port.loadSettings();
   // 実害は学年である。`noticeConfirmed` だけを見ると、統計の学年区分が空になる欠陥を見落とす。
@@ -123,7 +123,7 @@ test('074-1c: 「横書きにする」でも学年と確認済みが消えない
   await mount(port);
   await confirmNotice('中三');
   await click('とりあえず始める');
-  await click('横書きにする');
+  await click('横書き');
   const saved = await port.loadSettings();
   expect(saved?.writing).toBe('horizontal');
   expect(saved?.grade).toBe('中三');
@@ -137,13 +137,13 @@ test('074-1d: Home から書いても Session から書いても、互いの項�
   await mount(port);
   await confirmNotice();
   // Home 側の設定操作（歌を確認する画面）で縦横書きを変える。
-  await click('歌を確認する');
-  await click('横書きにする');
+  await click('歌を確認');
+  await click('横書き'); // 2026-12-03 から縦｜横の2択（compact）。
   expect((await port.loadSettings())?.writing).toBe('horizontal');
   await click('範囲を選び直す');
   // Session 側の設定操作で読みを変える。ここで Home の縦横書きが消えてはならない。
   await click('とりあえず始める');
-  await click('読みを確認する');
+  await click('表記を切り替える（今は原文）');
   const afterSession = await port.loadSettings();
   expect(afterSession?.writing).toBe('horizontal');
   expect(afterSession?.reading).toBe('historical');

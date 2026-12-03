@@ -1,3 +1,4 @@
+import { createLocalId } from '../../domain/local-id.ts';
 import type { Report, Session, UserSettings } from '@koten/shared/domain/event';
 import { openDatabase } from '@koten/shared/storage/db';
 import { createExport, serializeExport, summarizeExport, type ExportSummary } from '@koten/shared/storage/export';
@@ -66,6 +67,8 @@ export type ApplicationPort = SessionPort & Partial<TransferPort> & {
    * 参加したときは `seedSyncOutbox` が端末内の全記録を積み直すため、捨てた分も送られる。
    */
   clearSyncQueue?(): Promise<void>;
+  /** v0.3a: never conflate unreadable storage with an empty ledger. */
+  readResumeLedgerV03?(): Promise<{ sessions: readonly Session[]; events: Awaited<ReturnType<SessionPort['listEvents']>> }>;
 };
 const fail = (error?: unknown): SaveFailure => ({ reason: 'write-failed', error });
 const receipt = (eventId: string): SaveReceipt => ({ eventId } as SaveReceipt);
@@ -90,6 +93,13 @@ export function createIndexedDbPort(): ApplicationPort {
     return result.ok ? receipt(id) : fail(result.error);
   }
   return {
+    async readResumeLedgerV03() {
+      const opened = await database;
+      if (!opened.ok) throw new Error('Learning storage unavailable.');
+      const [sessions, events] = await Promise.all([listSessions(opened.value), listEvents(opened.value)]);
+      if (!sessions.ok || !events.ok) throw new Error('Learning ledger unavailable.');
+      return { sessions: sessions.value.filter(row => row.product === 'hyakunin'), events: events.value };
+    },
     async appendEvent(event) { return withDatabase((db) => appendEvent(db, event), `hyakunin:event:${event.eventId}`, event, event.eventId); },
     async listEvents() {
       const opened = await database;
@@ -138,6 +148,13 @@ export function createIndexedDbPort(): ApplicationPort {
     async commitDelete(counts) {
       const opened = await database;
       if (!opened.ok) return null;
+      // v0.3a: 中断情報も同じ操作で消す。消した記録の続きが後で復活しないよう、先に消して受領を確かめる。
+      // 中断情報を消せなければ記録も消さない（「記録はそのまま」の案内と食い違わない）。
+      try {
+        const { readResumeJournalV03, commitResumeJournalV03 } = await import('../../domain/resume-v03.ts');
+        const journal = await readResumeJournalV03();
+        await commitResumeJournalV03(journal.revision, { kind: 'reset' });
+      } catch { return null; }
       // makeResetConfirmation を通さないと resetRecords は必ず拒否する。確認の証跡がここ。
       const result = await resetRecords(opened.value, makeResetConfirmation(DELETE_SCOPE, counts));
       return result.ok ? result.value : null;
@@ -178,7 +195,7 @@ export function createIndexedDbPort(): ApplicationPort {
       if (opened.ok) await removeOutbox(opened.value, outboxId);
     },
     async saveLocalReport(poemId, questionId) {
-      const report: Report = { reportId: crypto.randomUUID(), product: 'hyakunin', poemId, questionId, kind: 'other', createdOn: new Date().toISOString().slice(0, 10), status: 'local' };
+      const report: Report = { reportId: createLocalId(), product: 'hyakunin', poemId, questionId, kind: 'other', createdOn: new Date().toISOString().slice(0, 10), status: 'local' };
       const opened = await database;
       if (!opened.ok) return writeFallback(storage(), `hyakunin:report:${report.reportId}`, report).ok;
       const saved = (await saveReport(opened.value, report)).ok;

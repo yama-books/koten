@@ -35,7 +35,7 @@ jobs:
         env:
           REPO: ${{ github.event.repository.name }}
         run: |
-          VITE_BASE_PATH="/$REPO/100/" npm run build --workspace=@koten/hyakunin
+          VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGES=1 VITE_BASE_PATH="/$REPO/100/" npm run build --workspace=@koten/hyakunin
           VITE_BASE_PATH="/$REPO/kana/" npm run build --workspace=@koten/kanazukai
           npm run build:app-sync
       - name: Refuse to publish anything the manifest does not allow

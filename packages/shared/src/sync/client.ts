@@ -4,7 +4,7 @@
 // この層を経由して検証する。
 import { appConfig } from '../app-config.ts';
 import { firebaseApp, startAppCheck, appSyncPreview } from '../app-check.ts';
-import type { SyncKind } from './codec.ts';
+import type { ExtraSyncKind, SyncKind } from './codec.ts';
 
 export type RemoteRecord = { id: string; payload: unknown };
 
@@ -40,7 +40,7 @@ export async function getFirestore(): Promise<import('firebase/firestore').Fires
 
 export async function createRecord(
   houseId: string,
-  kind: SyncKind,
+  kind: SyncKind | ExtraSyncKind,
   id: string,
   payload: { enc: string },
 ): Promise<'created' | 'already-exists' | 'error'> {
@@ -65,7 +65,7 @@ export async function createRecord(
  * Firestore の書き込み束は**全件まとめて成否が決まる**ので、既にある記録が混じると束ごと失敗する。
  * 呼び出し側（`flushOutbox`）が 1 件ずつへ落とす。
  */
-export async function createRecords(houseId: string, items: readonly Readonly<{ kind: SyncKind; id: string; payload: { enc: string } }>[]): Promise<'ok' | 'error'> {
+export async function createRecords(houseId: string, items: readonly Readonly<{ kind: SyncKind | ExtraSyncKind; id: string; payload: { enc: string } }>[]): Promise<'ok' | 'error'> {
   if (items.length === 0) return 'ok';
   const { doc, writeBatch } = await import('firebase/firestore');
   const db = await getFirestore();
@@ -123,7 +123,7 @@ export async function readSettings(houseId: string): Promise<unknown | null> {
   return snapshot.exists() ? snapshot.data() : null;
 }
 
-export function watchCollection(houseId: string, kind: SyncKind, onRecords: (records: RemoteRecord[], fromServer?: boolean) => void, onError: (error: unknown) => void = () => {}): () => void {
+export function watchCollection(houseId: string, kind: SyncKind | ExtraSyncKind, onRecords: (records: RemoteRecord[], fromServer?: boolean) => void, onError: (error: unknown) => void = () => {}): () => void {
   let unsubscribed = false;
   let unsubscribe: (() => void) | null = null;
   void getFirestore().then(async (db) => {

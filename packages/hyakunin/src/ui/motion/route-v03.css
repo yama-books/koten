@@ -1,0 +1,7 @@
+.hy-route-v03, .hy-route-v03-content { min-inline-size: 0; inline-size: 100%; }
+.hy-route-v03[data-moving] { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) {
+  .hy-route-v03-content { animation: none !important; transition: none !important; }
+}
+
+.hy-route-v03[data-moving] [data-hy-motion-enter] > * { animation: none !important; }

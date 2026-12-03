@@ -14,3 +14,7 @@ Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefon
 
 - 日本語 Wikisource (https://ja.wikisource.org/) — Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), and for 『紫式部日記』（渋谷栄一校訂） Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) as stated on that page.
 - やたがらすナビ (https://yatanavi.org/) — edited texts under Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+## 百人一首工房の札画像（hyakunin のかるた）
+
+`packages/hyakunin/public/karuta/f1s1_001.jpg` – `f1s1_100.jpg` are the card images (2020 edition) from 百人一首工房 (https://100poem.blog.fc2.com/blog-entry-10.html), resized for the app, with the text of cards 70 and 92 corrected. The source states that the images are free to use, modify and use commercially. They are not covered by the project's CC BY 4.0 content license; the app shows the source in the karuta practice screen.

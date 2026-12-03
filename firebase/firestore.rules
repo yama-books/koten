@@ -117,12 +117,13 @@ service cloud.firestore {
           && request.resource.data.enc.size() <= 750000;
         allow update, delete: if false;
       }
+      // かるた（karutaPractice・karutaRecall）と決まり字の習得（missionEvents）も載せる（2026-12-04）。作るだけで書き換えない。
       match /apps/hyakunin/{kind}/{id} {
-        allow get, list: if member() && kind in ['events','sessions','reports'];
-        allow create: if member() && kind in ['events','sessions','reports']
+        allow get, list: if member() && kind in ['events','sessions','reports','karutaPractice','karutaRecall','missionEvents'];
+        allow create: if member() && kind in ['events','sessions','reports','karutaPractice','karutaRecall','missionEvents']
           && isCiphertextPayload(request.resource.data) && request.resource.data.enc.size() <= 750000;
         allow update: if member() && kind == 'sessions' && isCiphertextPayload(request.resource.data);
-        allow delete: if member() && kind in ['events','sessions','reports'];
+        allow delete: if member() && kind in ['events','sessions','reports','karutaPractice','karutaRecall','missionEvents'];
       }
       match /apps/hyakunin/settings/current {
         allow get: if member();
@@ -135,16 +136,16 @@ service cloud.firestore {
     // This compatibility block does not provide membership authorization.
     match /households/{houseId} {
       match /{recordKind}/{recordId} {
-        allow create: if recordKind in ['sessions', 'events', 'reports']
+        allow create: if recordKind in ['sessions', 'events', 'reports', 'karutaPractice', 'karutaRecall', 'missionEvents']
           && isCiphertextPayload(request.resource.data);
-        allow get: if recordKind in ['sessions', 'events', 'reports'];
+        allow get: if recordKind in ['sessions', 'events', 'reports', 'karutaPractice', 'karutaRecall', 'missionEvents'];
         // houseId は無作為な合言葉の SHA-256。購読には list が必要。
-        allow list: if recordKind in ['sessions', 'events', 'reports'];
+        allow list: if recordKind in ['sessions', 'events', 'reports', 'karutaPractice', 'karutaRecall', 'missionEvents'];
         // セッションは開始時と完了時に同じ ID で保存する。
         allow update: if recordKind == 'sessions' && isCiphertextPayload(request.resource.data);
         // 記録を消せるようにする（依頼者・2026-09-22）。**消せないと、端末から消しても戻ってくる。**
         // 合言葉を知っている者だけが houseId を作れるので、読み書きと同じ信頼の境目である。
-        allow delete: if recordKind in ['sessions', 'events', 'reports'];
+        allow delete: if recordKind in ['sessions', 'events', 'reports', 'karutaPractice', 'karutaRecall', 'missionEvents'];
       }
 
       match /settings/{settingsId} {

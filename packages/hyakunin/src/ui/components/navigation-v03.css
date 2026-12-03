@@ -1,0 +1,50 @@
+.hy-nav-v03 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); align-items: center; gap: .25rem; min-inline-size: 0; padding-block: var(--space-xs); }
+.hy-nav-v03 h1 { min-inline-size: 0; margin: 0; font-size: var(--text-md); text-align: center; overflow-wrap: anywhere; }
+.hy-nav-v03-left, .hy-nav-v03-right { display: flex; min-inline-size: 0; }
+.hy-nav-v03-right { justify-content: flex-end; }
+.hy-nav-v03 button { min-block-size: 44px; min-inline-size: 44px; max-inline-size: 100%; display: inline-flex; align-items: center; justify-content: center; gap: .15em; border: 0; background: transparent; color: var(--color-focus); padding: .25em; font-size: var(--text-sm); white-space: normal; overflow-wrap: anywhere; }
+.hy-nav-v03 svg, .hy-exit-v03-close svg { inline-size: 1.25em; block-size: 1.25em; flex: none; }
+.hy-exit-v03 { box-sizing: border-box; border: 1px solid var(--color-rule); border-radius: var(--radius-lg); color: var(--color-ink); background: var(--color-paper); padding: 0; inline-size: min(22rem, calc(100% - 24px)); max-block-size: calc(100% - 24px); overflow: auto; margin: auto; }
+.hy-exit-v03::backdrop { background: #25212b66; }
+.hy-exit-v03-inner { position: relative; display: grid; justify-items: center; gap: var(--space-sm); padding: var(--space-md); }
+.hy-exit-v03 h2 { margin: 0; font-size: var(--text-lg); text-align: center; overflow-wrap: anywhere; }
+.hy-exit-v03 p { margin: 0; font-size: var(--text-sm); line-height: 1.6; overflow-wrap: anywhere; }
+.hy-exit-v03 button.hy-exit-v03-close { justify-self: end; min-block-size: 44px; min-inline-size: 44px; display: grid; place-items: center; background: transparent; border: 0; padding: .3em; }
+.hy-exit-v03-cat { display: block; inline-size: min(88px, 60%); block-size: auto; max-block-size: 88px; object-fit: contain; margin-block-start: -0.75rem; }
+.hy-exit-v03-actions { display: grid; gap: var(--space-xs); inline-size: 100%; min-inline-size: 0; }
+.hy-exit-v03-actions button { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; white-space: normal; overflow-wrap: anywhere; }
+.hy-exit-v03-actions .hy-exit-v03-danger { color: var(--color-danger); border-color: var(--color-rule); }
+.hy-exit-v03-note { color: var(--color-ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .hy-exit-v03[open] { animation: hy-dialog-v03-in var(--hy-dialog-in, 280ms) cubic-bezier(.2,0,0,1) both; }
+  .hy-exit-v03[open]::backdrop { animation: hy-dialog-backdrop-in var(--hy-dialog-in, 280ms) ease-out both; }
+  .hy-exit-v03[data-closing]::backdrop { animation: hy-dialog-backdrop-out 200ms ease-in both; }
+}
+@keyframes hy-dialog-v03-in { from { opacity: 0; transform: scale(var(--hy-dialog-start-scale, .96)); } to { opacity: 1; transform: scale(1); } }
+@keyframes hy-dialog-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hy-dialog-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.hy-pause-v03 .hy-exit-v03-cat { margin-block-start: 0; }
+.hy-pause-v03 .hy-exit-v03-inner { text-align: center; }
+@media (max-width: 16rem) {
+  .hy-nav-v03 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .hy-nav-v03 h1 { grid-row: 1; grid-column: 1 / -1; }
+  .hy-nav-v03-left { grid-row: 2; grid-column: 1; }
+  .hy-nav-v03-right { grid-row: 2; grid-column: 2; }
+}
+
+/* Alternative resume cards for review; current is deliberately unchanged. */
+/* 比較候補（確認版）：fade は拡大縮小なし。 */
+:root[data-hy-dialog="fade"] { --hy-dialog-start-scale: 1; }
+
+/* 再開案内：種類・学習項目・再開ボタンの 1 行。藤色に寄せず、生成りの面と墨色のボタン（2026-11-30 利用者指示）。 */
+.hy-resume-v03 { min-inline-size: 0; padding: .375rem .375rem .375rem .5rem; background: var(--color-surface-soft); border: 0; border-radius: var(--home-radius-card, 16px); }
+.hy-resume-v03-row { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+.hy-resume-v03-row p { display: flex; align-items: center; gap: .5rem; flex: 1 1 auto; min-inline-size: 0; margin: 0; font-size: var(--text-sm); white-space: nowrap; }
+.hy-resume-v03-row strong { flex: none; padding: .125rem .5rem; border-radius: 999px; background: var(--color-surface); color: var(--color-ink); font-size: var(--text-xs, .75rem); font-weight: 700; }
+.hy-resume-v03-row small { min-inline-size: 0; color: var(--color-ink); font-size: inherit; overflow: hidden; text-overflow: ellipsis; }
+.hy-resume-v03-row button { flex: none; min-block-size: 36px; padding: 0 .875rem; border-radius: var(--home-radius-button, 12px); border: 0; font-size: var(--text-sm); background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+.hy-resume-v03[data-variant="outline"] { background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.hy-resume-v03[data-variant="line"] { background: transparent; padding-inline: 0; border-radius: 0; }
+/* 再開案内を挟むと、見出しの下線と出題範囲の上線が案内を囲む枠に見える。案内があるときは引かない。 */
+.home:has(> .hy-resume-v03) > .nav-edge { border-block-end-color: transparent; }
+.home > .hy-resume-v03 + .range-panel { border-block-start: 0; }

@@ -34,9 +34,8 @@ const products: Product[] = [
       await page.goto('http://localhost:4174/100/?from=57&to=57', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('button.primary');
       await scan(page, 'hyakunin:範囲選択');
-      // 閲覧画面（.poem-sheet）へ入るのは choose('view') だけである。台帳を承認した 2026-09-04 以降、
-      // 「とりあえず始める」は開始前の確認画面へ行く。overflow-check と同じ修正である。
-      await page.getByRole('button', { name: '歌を確認する' }).click();
+      // ホームの「歌を確認」から閲覧画面へ進み、縦書きと横書きを走査する。
+      await page.getByRole('button', { name: '歌を確認', exact: true }).click();
       await page.waitForSelector('.poem-sheet--vertical');
       await scan(page, 'hyakunin:歌の表示（縦書き）');
       await page.getByRole('button', { name: '横書きにする' }).click();

@@ -2,9 +2,11 @@ import type { Event } from '@koten/shared/domain/event';
 import { masteryDisplay, type MasteryColor } from '@koten/shared/domain/mastery/color';
 import { computeMastery } from '@koten/shared/domain/mastery/compute';
 import { poemMastery } from '@koten/shared/domain/mastery/poem';
+import { integratedPoemScore, supportLayers } from '@koten/shared/domain/mastery/integrate';
 import { recommendNext, type Recommendation } from '@koten/shared/domain/recommend/recommend';
 import { computePoints } from '@koten/shared/domain/points/compute';
 import { reviewQuestionIds } from './review.ts';
+import { nextStepCopy, type NextStepCopy } from '../ui/components/next-step.ts';
 
 export type OutcomeKind = 'viewed' | 'correct' | 'partial' | 'needs-review' | 'incorrect';
 
@@ -25,7 +27,9 @@ export type Breakdown = Readonly<{
  *   記録一覧の「作者も確認しましょう」と同じ条件である。
  */
 export type MasteryNote = 'daily-cap' | 'author';
-export type MasteryChange = Readonly<{ poemId: string; before: number; after: number; notes?: readonly MasteryNote[] }>;
+export type MasteryChange = Readonly<{ poemId: string; before: number; after: number; notes?: readonly MasteryNote[]; nextStep?: NextStepCopy;
+  /** 補助（K>0）のある首だけ。暗記で確かめた分（従来の首の値）の前後。「暗記で確かめた分 +n」に使う。 */
+  memorizedBefore?: number; memorizedAfter?: number }>;
 
 export type PoemOutcome = Readonly<{
   poemId: string;
@@ -37,6 +41,9 @@ export type PoemOutcome = Readonly<{
   authorUnconfirmed: boolean;
   /** 作者の項目だけの点。作者のイベントが 1 件も無ければ null。記録一覧と同じ出し方。 */
   authorPercent: number | null;
+  /** 補助を渡したときだけ。帯の濃い部分と淡い部分（記録一覧と同じ）。 */
+  memorizedPercent?: number;
+  supportPercent?: number;
 }>;
 
 export type SummarizeInput = Readonly<{
@@ -46,6 +53,11 @@ export type SummarizeInput = Readonly<{
   allEvents: readonly Event[];
   poemIds: readonly string[];
   today: string;
+  /**
+   * かるた系の補助 K（首ごと）。**表示にだけ使う**（APP-007 Q7：結果画面の伸びも統合後の値で示す）。
+   * 暗記の回の中では K は変わらないので、前後とも同じ K を重ねる。省略すると従来と同じ結果になる。
+   */
+  support?: ReadonlyMap<string, number>;
 }>;
 
 export type SessionResult = Readonly<{
@@ -91,7 +103,7 @@ export function summarizeSession(input: SummarizeInput): SessionResult {
   const breakdown = countBreakdown(attempts);
   const before = computeMastery(input.allEvents.filter((event) => event.sessionId !== input.sessionId));
   const after = computeMastery(input.allEvents);
-  const poems = input.poemIds.map((poemId) => poemOutcome(poemId, attempts, input.allEvents, after.scores));
+  const poems = input.poemIds.map((poemId) => poemOutcome(poemId, attempts, input.allEvents, after.scores, input.support));
   const reached = ninetyReachedOn(input.allEvents);
   /*
    * **補足のある歌は、習熟度が変わらなくても欄に出す**（依頼者・2026-10-01）。
@@ -102,14 +114,24 @@ export function summarizeSession(input: SummarizeInput): SessionResult {
     .map((poemId) => {
       const afterMastery = poemMastery(poemId, input.allEvents, after.scores);
       const notes = masteryNotes(poemId, sessionEvents, afterMastery, after.scores, reached);
+      const beforeScore = poemMastery(poemId, input.allEvents.filter((event) => event.sessionId !== input.sessionId), before.scores).score;
+      const K = input.support?.get(poemId) ?? 0;
+      const solvedOn = sessionEvents.filter(event => event.poemId === poemId).map(event => event.localDate).sort().at(-1);
+      const text = after.scores[`${poemId}:text`] ?? 0;
+      const author = after.scores[`${poemId}:author`] ?? 0;
+      const nextStep = solvedOn === undefined ? null : nextStepCopy({ memory: { text, author,
+        textDaily: text >= 90 && text < 100 && reached.get(`${poemId}:text`) === solvedOn,
+        authorDaily: author >= 90 && author < 100 && reached.get(`${poemId}:author`) === solvedOn } });
       return {
         poemId,
-        before: poemMastery(poemId, input.allEvents.filter((event) => event.sessionId !== input.sessionId), before.scores).score,
-        after: afterMastery.score,
+        before: K > 0 ? withSupport(poemId, before.scores, K) : beforeScore,
+        after: K > 0 ? withSupport(poemId, after.scores, K) : afterMastery.score,
         ...(notes.length > 0 ? { notes } : {}),
+        ...(nextStep && { nextStep }),
+        ...(K > 0 ? { memorizedBefore: beforeScore, memorizedAfter: afterMastery.score } : {}),
       };
     })
-    .filter((change) => change.before !== change.after || change.notes !== undefined);
+    .filter((change) => change.before !== change.after || change.notes !== undefined || change.nextStep !== undefined);
   const retryCardNumbers = [...new Set(attempts
     .filter((attempt) => attempt.kind === 'viewed' || attempt.kind === 'partial' || attempt.kind === 'needs-review' || attempt.kind === 'incorrect')
     .map((attempt) => cardNo(attempt.poemId)))]
@@ -168,19 +190,26 @@ function countBreakdown(attempts: readonly Readonly<{ kind: OutcomeKind }>[]): B
   return result;
 }
 
-function poemOutcome(poemId: string, attempts: readonly Readonly<{ poemId: string; kind: OutcomeKind }>[], events: readonly Event[], scores: Readonly<Record<string, number>>): PoemOutcome {
+function withSupport(poemId: string, scores: Readonly<Record<string, number>>, K: number): number {
+  return integratedPoemScore(scores[`${poemId}:text`] ?? 0, scores[`${poemId}:author`] ?? 0, K);
+}
+
+function poemOutcome(poemId: string, attempts: readonly Readonly<{ poemId: string; kind: OutcomeKind }>[], events: readonly Event[], scores: Readonly<Record<string, number>>, support?: ReadonlyMap<string, number>): PoemOutcome {
   const kinds = attempts.filter((attempt) => attempt.poemId === poemId).map((attempt) => attempt.kind);
   const mastery = poemMastery(poemId, events, scores);
-  const display = masteryDisplay(mastery.score);
+  const K = support?.get(poemId) ?? 0;
+  const layers = support ? supportLayers(scores[`${poemId}:text`] ?? 0, scores[`${poemId}:author`] ?? 0, K) : undefined;
+  const display = layers ?? masteryDisplay(mastery.score);
   return {
     poemId,
     cardNo: cardNo(poemId),
     kind: kinds.length === 0 ? null : kinds.reduce(weaker),
     percent: display.percent,
     color: display.color,
-    untouched: mastery.untouched,
+    untouched: mastery.untouched && K === 0,
     authorUnconfirmed: mastery.authorUnconfirmed,
     authorPercent: mastery.authorUnconfirmed ? null : masteryDisplay(scores[`${poemId}:author`] ?? 0).percent,
+    ...(layers && { memorizedPercent: layers.memorized, supportPercent: layers.support }),
   };
 }
 

@@ -54,7 +54,12 @@ async function openPicker(seeded: ReturnType<typeof legacyEvents> = []) {
   await act(async () => { render(<App port={port} />, root!); });
   for (let index = 0; index < 3; index += 1) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   await act(async () => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === '学習方法を選ぶ')!.click(); });
-  await act(async () => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === '歌本文')!.click(); });
+  await act(async () => {
+    const button = root!.querySelector<HTMLButtonElement>('button[aria-labelledby="home-learning-learn-label"]');
+    expect(button, '歌本文の選択肢が無い').not.toBeNull();
+    expect(root!.querySelector('#home-learning-learn-label')?.textContent).toBe('歌本文');
+    button!.click();
+  });
   for (let index = 0; index < 3; index += 1) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   return port;
 }

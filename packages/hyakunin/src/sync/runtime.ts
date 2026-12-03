@@ -7,6 +7,7 @@ import { createRecord, createRecords, putSettings, watchCollection, watchSetting
 import { groupCapability, joinGroup } from '@koten/shared/sync/group-client';
 import type { SyncKind } from '@koten/shared/sync/codec';
 import type { ApplicationPort } from '../ui/adapters/indexeddb-port.ts';
+import { withRecordLock } from '../domain/record-lock.ts';
 
 export type SyncStatus = 'connecting' | 'connected' | 'offline' | 'error';
 type SharedPreferences = Pick<UserSettings, 'reading' | 'writing' | 'order' | 'soundEnabled' | 'grade' | 'syncDeviceName' | 'syncPairingReceipt'>;
@@ -37,13 +38,15 @@ export function validPreferences(value: unknown): value is SharedPreferences {
 }
 
 /** 画面の存続とは独立に、端末の同期設定が有効な間だけ稼働する。 */
-export function startSync(settings: UserSettings, port: ApplicationPort, onSettings: (value: UserSettings) => void, onStatus: (status: SyncStatus) => void): () => void {
+/** `karuta` が真なら、かるたと決まり字の習得の記録も載せる（2026-12-04）。 */
+export function startSync(settings: UserSettings, port: ApplicationPort, onSettings: (value: UserSettings) => void, onStatus: (status: SyncStatus) => void, options: { karuta?: boolean } = {}): () => void {
   const code = settings.syncCode;
   if (!settings.syncEnabled || !code) return () => {};
   let stopped = false;
   let db: IDBDatabase | null = null;
   let houseId = '';
   let unsubscribers: Array<() => void> = [];
+  let stopKaruta: (() => void) | null = null;
   let flushing = false;
   let settingsReady = false;
   let preferencesApplied = false;
@@ -169,7 +172,9 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
           const current = await port.loadSettings();
           if (stopped || !current?.syncEnabled || current.syncCode !== code) return;
           ready.delete(kind);
-          const result = await applyRemoteRecords(db, code!, kind, records);
+          // 読み込み・削除の途中には取り込まない（終わるのを待つ）。
+          const result = await withRecordLock(async () =>
+            stopped || currentGeneration !== generation ? { added: 0 } : applyRemoteRecords(db!, code!, kind, records));
           if (stopped || currentGeneration !== generation) return;
           if (result.added > 0 || kind === 'sessions') window.dispatchEvent(new Event('koten:remote-records'));
           if (fromServer) ready.add(kind);
@@ -226,12 +231,18 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       }
       if (stopped) return;
       subscribe();
+      if (options.karuta) {
+        const [{ startKarutaSync, defaultKarutaSyncDeps }] = await Promise.all([import('./karuta-sync.ts')]);
+        const deps = await defaultKarutaSyncDeps();
+        if (!stopped) stopKaruta = startKarutaSync(houseId, code, deps, fail);
+      }
       await flush();
     } catch { fail(); }
   })();
 
   return () => {
     stopped = true;
+    stopKaruta?.();
     unsubscribers.forEach((stop) => stop());
     window.clearInterval(retry);
     window.removeEventListener('koten:record-saved', onRecordSaved);

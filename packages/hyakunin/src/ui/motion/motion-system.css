@@ -1,0 +1,111 @@
+/* Opt-in hyakunin motion tokens. Import once from hyakunin's own styles.css.
+   Do not apply to shared tokens, the reading glyphs or an active game board. */
+:root {
+  --hy-motion-press: 140ms;
+  --hy-motion-fold: 260ms;
+  --hy-motion-fold-close: 240ms;
+  --hy-motion-row: 420ms;
+  --hy-motion-progress: 400ms;
+  --hy-motion-ease: cubic-bezier(.22, .85, .26, 1);
+  --hy-motion-fold-ease: cubic-bezier(.2, 0, 0, 1);
+}
+.hy-motion-accordion { display: grid; min-inline-size: 0; }
+.hy-motion-accordion > button, [data-hy-motion-press] { -webkit-tap-highlight-color: transparent; }
+[data-hy-motion-press]:not(:disabled, [aria-disabled='true']):active { background-color: var(--color-wisteria-soft); }
+.hy-motion-fold {
+  display: grid; grid-template-rows: 1fr; min-inline-size: 0;
+  visibility: visible;
+}
+.hy-motion-fold[data-open='false'] {
+  grid-template-rows: 0fr; visibility: hidden;
+}
+.hy-motion-fold-inner { min-block-size: 0; min-inline-size: 0; overflow: hidden; }
+.hy-motion-fold-inner > [data-hy-motion-list] {
+  padding-block-start: var(--space-sm, 12px);
+  padding-block-end: 4px; /* room for visible keyboard focus */
+  padding-inline: 3px;
+}
+[data-hy-motion-list] > * { --hy-row-delay: 0ms; }
+[data-hy-motion-list] > :nth-child(2) { --hy-row-delay: 70ms; }
+[data-hy-motion-list] > :nth-child(n+3) { --hy-row-delay: 140ms; }
+[data-hy-motion-list] > :nth-child(n+4) { --hy-row-delay: 210ms; }
+[data-hy-motion-list] > :nth-child(n+5) { --hy-row-delay: 240ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .hy-motion-fold {
+    transition: grid-template-rows var(--hy-motion-fold) var(--hy-motion-fold-ease), visibility 0s;
+  }
+  .hy-motion-fold[data-open='false'] {
+    transition: grid-template-rows var(--hy-motion-fold-close) var(--hy-motion-fold-ease),
+      visibility 0s var(--hy-motion-fold-close);
+  }
+  .hy-motion-accordion .entry-method-toggle::before {
+    transition: transform var(--hy-motion-fold) var(--hy-motion-fold-ease);
+  }
+  [data-hy-motion-press] {
+    transition: transform var(--hy-motion-press) var(--hy-motion-ease),
+      background-color var(--hy-motion-press) ease-out, border-color var(--hy-motion-press) ease-out;
+  }
+  [data-hy-motion-press]:not(:disabled, [aria-disabled='true'], [aria-expanded], [aria-haspopup='dialog']):active {
+    transform: scale(.98);
+  }
+  [data-hy-motion-enter] > :nth-child(-n+8) {
+    animation: hy-motion-slide-in var(--hy-motion-row) var(--hy-motion-ease) backwards;
+    animation-delay: min(240ms, calc(var(--hy-motion-index, 0) * 55ms));
+  }
+  [data-hy-motion-progress] {
+    transition: transform var(--hy-motion-progress) var(--hy-motion-ease);
+    transform-origin: left center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hy-motion-press] { transition: none; }
+  [data-hy-motion-press]:active { transform: none; }
+}
+@keyframes hy-motion-slide-in {
+  from { opacity: 0; transform: translateY(-16px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+/* WAAPI owns the stack entrance. A bounded CSS fallback is enabled only
+   when necessary. Never animate the rotated card itself. */
+.karuta-board[data-hy-motion-deal='stack'][data-dealing] > .karuta-slot { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-board[data-hy-motion-deal='stack'][data-dealing][data-deal-motion='css'] > .karuta-slot {
+    animation: karuta-stack-fallback var(--karuta-deal-duration) cubic-bezier(.22,.85,.26,1) var(--karuta-deal-delay) both;
+  }
+}
+@keyframes karuta-stack-fallback {
+  from { opacity: 0; transform: translate(var(--karuta-deal-x), var(--karuta-deal-y)) scale(.82); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Fold/layout and touch-track scope: hyakunin only. */
+:root { -webkit-tap-highlight-color: transparent; }
+:is(.poem-range-control, .poem-range-track, .karuta-range-bar, .karuta-range-track,
+  .karuta-speed-bar, .karuta-level-stepper, .karuta-level-meter,
+  .friend-meter, .tomofuda-line-progress, input[type="range"], progress, [role="slider"]),
+:is(.poem-range-control, .karuta-range-bar, .karuta-speed-bar, .karuta-level-stepper) * {
+  -webkit-tap-highlight-color: transparent;
+}
+.hy-motion-fold, .hy-native-fold-body { min-inline-size: 0; overflow-anchor: none; }
+.hy-motion-fold { grid-template-columns: minmax(0, 1fr); }
+.hy-native-fold-body { box-sizing: border-box; }
+[data-hy-native-fold][data-animating] > .hy-native-fold-body { overflow: hidden; }
+.hy-native-fold-content { display: flow-root; min-inline-size: 0; }
+.karuta-options[data-hy-native-fold] > summary { margin-block-end: 0; }
+.karuta-options > .hy-native-fold-body > .hy-native-fold-content { padding-block-start: var(--space-sm); }
+.sync-panel > .hy-native-fold-body, .sync-alternative > .hy-native-fold-body { inline-size: 100%; }
+:is(.sync-panel, .sync-alternative) > .hy-native-fold-body > .hy-native-fold-content {
+  display: grid; justify-items: start; gap: var(--space-sm);
+}
+.history-group-item[data-wide="true"] { grid-column: 1 / -1; }
+.history-group-item[data-wide="false"]:has(.history-list) { grid-column: auto; }
+.history-group-item > .hy-motion-fold[data-open="false"] { margin-block-start: calc(-1 * var(--space-xs)); }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-screen .friend-rivals-section { transition-duration: var(--hy-motion-fold), 0s; }
+  .karuta-screen .friend-rivals-section:not([data-expanded="true"]) { transition-duration: var(--hy-motion-fold-close), 0s; transition-delay: 0s, var(--hy-motion-fold-close); }
+}
+
+/* Keep the final expanded range inputs away from the clipping edge.
+   The inner box only clips during grid expansion, not its settled contents. */
+.range-picker .hy-motion-fold-inner > .range-fields { padding: 4px; box-sizing: border-box; }
+.range-picker > .primary { min-inline-size: min(12rem, 100%); }

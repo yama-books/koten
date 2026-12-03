@@ -65,7 +65,7 @@ test('R-4: 端末内に保存するだけの問題報告は学習画面と歌の
   expect(view.textContent).not.toContain('問題を報告');
   const reviewPoem = { ...poem, reading: { ...poem.reading, status: 'review' } } as never;
   render(<Home port={makePort()} poems={[reviewPoem]} questions={[]} />, view);
-  await act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '歌を確認する')!.click(); await Promise.resolve(); });
+  await act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '歌を確認')!.click(); await Promise.resolve(); });
   expect(view.textContent).not.toContain('問題を報告');
   expect(view.textContent).not.toContain('異同の確認記録');
 });
@@ -74,7 +74,7 @@ test('R-5: 歌の確認画面は表示した歌の閲覧イベントを保存す
   const port = makePort();
   const view = container();
   await act(async () => { render(<Home port={port} poems={[poem]} questions={[]} />, view); await Promise.resolve(); });
-  await act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '歌を確認する')!.click(); await Promise.resolve(); });
+  await act(async () => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '歌を確認')!.click(); await Promise.resolve(); });
   expect(port.events).toHaveLength(1);
   expect(port.events[0]).toMatchObject({ poemId: 'p010', kind: 'view', outcome: 'viewed' });
 });
@@ -96,9 +96,9 @@ test('R-6: 読みと向きは単一ボタンで巡回し次問はヒント未使
 test('R-7: トップは二入口で閲覧側に作者確認を置き穴埋め内に本番の説明を出す', async () => {
   const view = container();
   await act(() => { render(<Home port={makePort()} poems={[poem]} questions={questions} />, view); });
-  expect(['歌を確認する', 'とりあえず始める'].every((label) => Array.from(view.querySelectorAll('button')).some((button) => button.textContent === label))).toBe(true);
+  expect(['歌を確認', 'とりあえず始める'].every((label) => Array.from(view.querySelectorAll('button')).some((button) => button.textContent === label))).toBe(true);
   expect(view.textContent).not.toContain('まず、歌を確かめる。');
-  expect(view.textContent).toContain('作者名を確認する');
+  expect(view.textContent).toContain('作者を確認');
   await act(() => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '学習方法を選ぶ')!.click(); });
   expect(view.textContent).toContain('試験のように解いて採点');
 });

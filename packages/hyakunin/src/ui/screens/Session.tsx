@@ -1,3 +1,6 @@
+import { NavigationHeaderV03 } from '../components/NavigationV03.tsx';
+import { createLocalId } from '../../domain/local-id.ts';
+import { useRouteArrival, type RouteDirection } from '../motion/route-arrival.ts';
 import { appConfig } from "@koten/shared/app-config";
 import type { UserSettings } from "@koten/shared/domain/event";
 import { MasteryMeter } from "@koten/shared/mastery-meter";
@@ -36,12 +39,12 @@ import {
   PARTIAL_NOTE,
 } from "../components/AnswerFeedback.tsx";
 import { FeedbackMark } from "../components/FeedbackMark.tsx";
-import { ReadingToggle } from "../components/ReadingToggle.tsx";
-import { WritingModeToggle } from "../components/WritingModeToggle.tsx";
+import { PoemToolbar, PoemNumber } from "../components/PoemToolbar.tsx";
 import type { AnswerMode } from "./RangePicker.tsx";
 import { promptGroups } from "./prompt-layout.ts";
 
 type Props = {
+  routeMotion?: RouteDirection | null;
   questions: readonly PublishedQuestion[];
   /**
    * 歌ごとの段の進み具合（発注086）。**記録に残す段と「手で上げた」印をここから作る**
@@ -58,6 +61,7 @@ type Props = {
   settings: UserSettings;
   onSettings: (settings: UserSettings) => void;
   onBack?: () => void;
+  onRequestExit?: (guard: () => void) => Promise<void>;
   onComplete: (
     outcomes: readonly Readonly<{
       questionId: string;
@@ -173,6 +177,7 @@ function PromptLine({
 }
 
 export function Session({
+  routeMotion = null,
   questions,
   progress = new Map(),
   masteryScores = {},
@@ -184,8 +189,11 @@ export function Session({
   settings,
   onSettings,
   onBack = () => {},
+  onRequestExit,
   onComplete,
 }: Props) {
+  const routeRoot = useRef<HTMLElement>(null);
+  useRouteArrival(routeRoot, sessionId, routeMotion, ':scope > .nav-edge');
   const first = questions[0];
   const initial = useMemo<FlowState>(
     () => ({
@@ -208,6 +216,17 @@ export function Session({
   const [input, setInput] = useState("");
   const [paperOpen, setPaperOpen] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const writeInFlight = useRef(false);
+  const eventIds = useRef(new Map<string, string>());
+  const examReceipts = useRef(new Map<string, Awaited<ReturnType<ApplicationPort['appendEvent']>>>());
+  function eventIdFor(key: string) {
+    let id = eventIds.current.get(key);
+    if (!id) { id = createLocalId(); eventIds.current.set(key, id); }
+    return id;
+  }
+  const exitInFlight = useRef(false);
+  const [exitBusy, setExitBusy] = useState(false);
+  const [exitError, setExitError] = useState(false);
   const [outcomes, setOutcomes] = useState<
     readonly Readonly<{
       questionId: string;
@@ -251,6 +270,19 @@ export function Session({
     }
     wasConfirmExit.current = confirmExit;
   }, [confirmExit]);
+  function exitGuard() {
+    if (writeInFlight.current || savingGrades || gradeSaveFailed || unknownSaveFailed || flow.phase === 'answered' || flow.phase === 'save-failed' || completing.current) throw new Error('Save the current answer first.');
+  }
+  async function requestExit() {
+    if (!onRequestExit) { setConfirmExit(true); return; }
+    if (exitInFlight.current) return;
+    exitInFlight.current = true;
+    setExitBusy(true);
+    setExitError(false);
+    try { exitGuard(); await onRequestExit(exitGuard); }
+    catch { setExitError(true); }
+    finally { exitInFlight.current = false; setExitBusy(false); }
+  }
   const question =
     questions[Math.min(flow.questionIndex, questions.length - 1)];
   const authorScore = question
@@ -267,6 +299,8 @@ export function Session({
     [question?.questionId, question?.candidates, poems, authorChoiceCount],
   );
   const isExam = entry === "exam";
+  /** 出題中の見出し。「とりあえず始める」で始めた回は「とりあえず練習」と出す（2026-12-03 利用者指示）。 */
+  const sessionTitle = entry === "quick" ? "とりあえず練習" : ENTRY_LABELS[entry];
   // 答え合わせを終えた問も数える。最後の問を答え合わせした時点で 100% になる——
   // 以前は完了の画面だけが 100% を見せていた（2026-10-02 にその画面を外した）。
   const completedQuestionCount = Math.min(
@@ -287,6 +321,11 @@ export function Session({
     shownProgress.current = progressPercent;
     springIncrease(document.querySelector('[role="meter"][aria-label="セッションの進捗"] .mastery-meter__fill'), from, progressPercent);
   }, [progressPercent]);
+  /*
+   * 出題中の進み具合は円で見せる（2026-12-03 利用者指示）。上の帯をやめ、右上に円と歌番号を置く。
+   * 円は問の数で区切り、後の区切りほど配色の強調色を濃くする。中には「何首目か」を書く。
+   */
+  const ordinal = Math.min(flow.questionIndex + 1, flow.questionCount);
   const progressMeter = (
     <MasteryMeter
       label="セッション"
@@ -297,6 +336,7 @@ export function Session({
     />
   );
   async function finalizeExam() {
+    if (writeInFlight.current || exitInFlight.current) return;
     const answers =
       answerMode === "screen"
         ? examAnswers
@@ -310,12 +350,13 @@ export function Session({
       answers.some((item) => !item.judgement)
     )
       return;
+    writeInFlight.current = true;
     setSavingGrades(true);
     setGradeSaveFailed(false);
     const saved = await Promise.all(
       answers.map(async ({ question: answeredQuestion, judgement }) => {
         const common = {
-          eventId: crypto.randomUUID(),
+          eventId: eventIdFor('exam:' + answeredQuestion.questionId),
           product: "hyakunin",
           poemId: answeredQuestion.poemId,
           questionId: answeredQuestion.questionId,
@@ -339,13 +380,13 @@ export function Session({
               judgement,
               currentScore: 0,
             });
-        return {
-          question: answeredQuestion,
-          judgement,
-          result: await port.appendEvent(event),
-        };
+        const previous = examReceipts.current.get(event.eventId);
+        const result = previous ?? await port.appendEvent(event).catch((error: unknown) => ({ reason: 'write-failed' as const, error }));
+        if (!('reason' in result)) examReceipts.current.set(event.eventId, result);
+        return { question: answeredQuestion, judgement, result };
       }),
     );
+    writeInFlight.current = false;
     if (saved.some(({ result }) => "reason" in result)) {
       setSavingGrades(false);
       setGradeSaveFailed(true);
@@ -381,7 +422,9 @@ export function Session({
       answerMode === "screen" ||
       questions.every((item) => paperGrades[item.questionId] !== undefined);
     return (
-      <main class="session">
+      <main class="session" ref={routeRoot}>
+        {onRequestExit && <NavigationHeaderV03 title={sessionTitle} onBack={() => void requestExit()} onInterrupt={() => void requestExit()} busy={exitBusy} />}
+        {exitError && <p role="alert">保存を確認してからもう一度お試しください。</p>}
         {progressMeter}
         <h1>採点する</h1>
         <p class="review-note">
@@ -453,6 +496,7 @@ export function Session({
                   >
                     <button
                       type="button"
+                      disabled={savingGrades || gradeSaveFailed}
                       aria-pressed={judgement === "correct"}
                       onClick={() =>
                         setPaperGrades((grades) => ({
@@ -466,6 +510,7 @@ export function Session({
                     {hasKanaDifference(item) && (
                       <button
                         type="button"
+                        disabled={savingGrades || gradeSaveFailed}
                         aria-pressed={judgement === "partial"}
                         onClick={() =>
                           setPaperGrades((grades) => ({
@@ -479,6 +524,7 @@ export function Session({
                     )}
                     <button
                       type="button"
+                      disabled={savingGrades || gradeSaveFailed}
                       aria-pressed={judgement === "incorrect"}
                       onClick={() =>
                         setPaperGrades((grades) => ({
@@ -546,6 +592,8 @@ export function Session({
     answered: FlowState,
     method: "choice" | "free-input" | "paper-handwriting",
   ) {
+    if (writeInFlight.current || exitInFlight.current) return;
+    writeInFlight.current = true;
     const saving =
       answered.phase === "save-failed"
         ? { ...answered, phase: "answered" as const, saveFailure: null }
@@ -553,7 +601,7 @@ export function Session({
     setFlow(saving);
     const event = buildEvent({
       ...rungRecordFor(question, progress, masteryScores),
-      eventId: crypto.randomUUID(),
+      eventId: eventIdFor('answer:' + flow.questionIndex),
       product: "hyakunin",
       poemId: question.poemId,
       questionId: question.questionId,
@@ -569,7 +617,8 @@ export function Session({
       appVersion: appConfig.appVersion,
       dataVersion: appConfig.dataVersion,
     });
-    const result = await port.appendEvent(event);
+    const result = await port.appendEvent(event).catch((error: unknown) => ({ reason: 'write-failed' as const, error }));
+    writeInFlight.current = false;
     if (!("reason" in result))
       setOutcomes((items) => [
         ...items,
@@ -580,6 +629,7 @@ export function Session({
     );
   }
   async function submit(answer = input, method: "choice" | "free-input" = "free-input") {
+    if (writeInFlight.current || exitInFlight.current) return;
     const answered =
       displayFlow.phase === "save-failed"
         ? displayFlow
@@ -599,6 +649,7 @@ export function Session({
     await saveAnswered(answered, method);
   }
   async function showUnknown() {
+    if (writeInFlight.current || exitInFlight.current) return;
     if (isExam) {
       setExamAnswers((answers) => [
         ...answers,
@@ -607,11 +658,12 @@ export function Session({
       nextExam(displayFlow);
       return;
     }
+    writeInFlight.current = true;
     setUnknownSaveFailed(false);
     const result = await port.appendEvent(
       buildViewEvent({
         ...rungRecordFor(question, progress, masteryScores),
-        eventId: crypto.randomUUID(),
+        eventId: eventIdFor('view:' + flow.questionIndex),
         product: "hyakunin",
         poemId: question.poemId,
         questionId: question.questionId,
@@ -624,7 +676,8 @@ export function Session({
         appVersion: appConfig.appVersion,
         dataVersion: appConfig.dataVersion,
       }),
-    );
+    ).catch((error: unknown) => ({ reason: 'write-failed' as const, error }));
+    writeInFlight.current = false;
     if ("reason" in result) {
       setUnknownSaveFailed(true);
       return;
@@ -645,6 +698,7 @@ export function Session({
     );
   }
   function next() {
+    if (writeInFlight.current || exitInFlight.current) return;
     const advanced = advance(displayFlow);
     if (advanced.phase === "complete" && !isExam) {
       // 「結果を見る」の二度押し（クリックと Enter）で結果の集計を二度走らせない。
@@ -732,51 +786,47 @@ export function Session({
    * 見出し・字組み・紙の指示は「作者問題か」で決まるので `isAuthorQuestion` を使う。
    */
   const isAuthorChoice = isAuthorQuestion && question.candidates.length > 0;
+  /*
+   * 歌番号は歌の並びの先頭に置く（2026-12-03 利用者指示）。縦書きは漢数字の縦書きで歌の右の1列として、
+   * 横書きは算用数字で1行目のすぐ上に。どちらも本文と同じ書体で、数字を大きく「番」を小さく。
+   */
+  const poemNo = Number(question.poemId.slice(1));
+  const poemNumber = onRequestExit ? <PoemNumber cardNo={poemNo} writing={settings.writing} /> : null;
   return (
-    <main class="session" onKeyDown={keyDown}>
+    <main class="session" onKeyDown={keyDown} ref={routeRoot}>
+      {onRequestExit ? <NavigationHeaderV03 title={sessionTitle} onBack={() => void requestExit()} onInterrupt={() => void requestExit()} busy={exitBusy} /> :
       <header class="nav-edge">
-        <button
-          ref={backButtonRef}
-          class="back-link"
-          type="button"
-          onClick={() => setConfirmExit(true)}
-        >
-          ホームへ戻る
-        </button>
-        <span class="wordmark">{ENTRY_LABELS[entry]}</span>
-        <span class="progress" aria-live="polite">
-          {Number(question.poemId.slice(1))}番
-        </span>
-      </header>
-      <div class="session-progress">{progressMeter}</div>
+        <button ref={backButtonRef} class="back-link" type="button" onClick={() => setConfirmExit(true)}>ホームへ戻る</button>
+        <span class="wordmark">{sessionTitle}</span><span class="progress" aria-live="polite">{Number(question.poemId.slice(1))}番</span>
+      </header>}
+      {exitError && <p role="alert">保存が完了していません。保存を確認してからもう一度お試しください。</p>}
       {entry === "review" && (
         <p class="review-note review-note--persistent">{REVIEW_INTERRUPT_NOTE}</p>
       )}
-      <section class="session-controls">
-        {entry !== "exam" && (
-          <ReadingToggle
-            showState
-            value={settings.reading}
-            onChange={(nextReading) =>
-              persistSettings({ ...settings, reading: nextReading })
-            }
-          />
-        )}
-        <WritingModeToggle
-          value={settings.writing}
-          onChange={(writing) => persistSettings({ ...settings, writing })}
-        />
-      </section>
+      <PoemToolbar
+        reading={settings.reading}
+        writing={settings.writing}
+        onReading={(nextReading) => persistSettings({ ...settings, reading: nextReading })}
+        onWriting={(writing) => persistSettings({ ...settings, writing })}
+        showReading={entry !== "exam"}
+        firstHint
+        ordinal={ordinal}
+        total={flow.questionCount}
+        percent={progressPercent}
+      />
       <article class={`question-text question-text--${settings.writing}${isAuthorQuestion ? " question-text--author" : ""}`}>
         <h1 class="sr-only">{isAuthorQuestion ? "作者問題" : "穴埋め問題"}</h1>
+        {/* 歌番号は本文と同じ書体で。縦書きは右上、横書きは歌の左上（2026-12-03 利用者指示）。 */}
         {isAuthorQuestion ? poem ? (
           <div class="question-poem question-poem--author" lang="ja">
+            {poemNumber}
             {displayKu?.map((line, index) => <span class="question-line" key={`${question.questionId}-${index}`}>{line}</span>)}
           </div>
         ) : (
-          <div class="question-poem question-poem--author question-poem--fallback" lang="ja"><span class="question-line">{question.prompt}</span></div>
+          <div class="question-poem question-poem--author question-poem--fallback" lang="ja">{poemNumber}<span class="question-line">{question.prompt}</span></div>
         ) : displayKu ? (
           <div class="question-poem" lang="ja">
+            {poemNumber}
             {promptGroups(displayKu, question.blankedKu).map((group) =>
               group.kind === "line" ? (
                 <span class="question-line" key={`${question.questionId}-${group.from}`}>{group.line}</span>
@@ -819,6 +869,7 @@ export function Session({
           </div>
         ) : (
           <div class="question-poem question-poem--fallback">
+            {poemNumber}
             <span>{fallback[0]}</span>
             {hasBlank && (
               <span

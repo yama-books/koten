@@ -1,0 +1,18 @@
+/* Only scoped additions to v0.2. Keep existing palette, row and touch sizes. */
+.rv-review .rv-reasons{display:grid;gap:.3rem}
+.rv-review .rv-reason-v03{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.45rem;align-items:baseline}
+.rv-review .rv-reason-note{display:block;font-size:.9em;color:var(--color-ink-muted,#77717c);overflow-wrap:anywhere;line-height:1.4}
+.rv-review-coverage{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .7rem;margin-block:.65rem;font-size:.82rem;min-width:0}
+.rv-review-coverage p{flex:1 1 12rem;margin:0;overflow-wrap:anywhere}
+.rv-review-coverage button,.rv-review .rv-message button{min-height:44px;max-width:100%;white-space:normal}
+/* Reuse MissionCard: text face needs the same container sizing as the old sample. */
+.rv-album-host{min-width:0}
+.rv-card-face{container-type:inline-size}
+.rv-card-face .karuta-card-lines{max-width:100%;font-family:var(--font-poem,serif);line-height:1.15}
+.rv-review .rv-reason-v03>span:last-child{min-width:0;overflow-wrap:anywhere}
+.rv-tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+
+/* 札一覧：見出しと「取れた札のみ表示」を同じ行に置く。 */
+.rv-collection-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.rv-collection-head>:is(h2,h3){margin:0}
+.rv-collection-head .rv-chip{margin-inline-start:auto}

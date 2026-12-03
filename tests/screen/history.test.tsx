@@ -25,7 +25,7 @@ function mount(value = summary, onHome = () => {}) { root = document.createEleme
 /** 一覧のまとまりを開く。開くまで 100 首の行は出ない。 */
 function openGroup(view: HTMLElement) { act(() => { view.querySelector<HTMLButtonElement>('.history-group')!.click(); }); return view; }
 /** タブを切り替える。 */
-function switchTo(view: HTMLElement, label: string) { act(() => { Array.from(view.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((item) => item.textContent === label)!.click(); }); return view; }
+function switchTo(view: HTMLElement, label: string) { act(() => { Array.from(view.querySelectorAll<HTMLButtonElement>('.rv-tabs button')).find((item) => item.textContent === label)!.click(); }); return view; }
 afterEach(() => { root?.remove(); root = undefined; });
 test('history: まとまりを開くと全首の記録を表示する', () => { const view = openGroup(mount()); // 「番」は見出しが持つ。行には番号だけが出る。
   for (const card of ['12', '45', '99']) expect(view.querySelector('.history-list')?.textContent).toContain(card); });
@@ -71,12 +71,7 @@ test('history: 作者未確認を作者イベントがない首にだけ併記�
   expect(answered.querySelector('.author-stage')?.textContent).toBe('◎');
   expect(answered.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者: 覚えました');
 });
-test('history: 要確認を番号順で表示する', () => { const rows = Array.from(switchTo(mount(), '要確認').querySelectorAll('.history-entry:not(.history-head) .history-entry__no')).map((n) => n.textContent);
-  expect(rows).toEqual(['12', '45']); });
-test('history: 要確認なしの文言を表示する', () => expect(switchTo(mount({ ...summary, needsReview: [] }), '要確認').textContent).toContain('要確認の歌はありません'));
-test('history: 要確認の基準は一覧が空でも一度だけ示す', () => { const view = switchTo(mount({ ...summary, needsReview: [] }), '要確認'); expect(view.textContent?.split('最後に解いたとき、まちがえたか「わからない」を選んだ歌です。')).toHaveLength(2); });
 test('history: 空状態に始める導線がある', () => { const view = mount({ ...summary, isEmpty: true, entries: [], groups: [], needsReview: [], touchedCount: 0 }); expect(view.textContent).toContain('まだ記録がありません'); expect(view.textContent).toContain('始める'); });
-test('history: 完全な空記録でも要確認の基準を出す', () => { const view = switchTo(mount({ ...summary, isEmpty: true, entries: [], groups: [], needsReview: [], touchedCount: 0 }), '要確認'); expect(view.textContent).toContain('最後に解いたとき、まちがえたか「わからない」を選んだ歌です。'); });
 test('history: Home の記録導線はコールバックを呼ぶ', () => { let opened = false; root = document.createElement('div'); document.body.append(root); render(<Home poems={[] as never[]} questions={[]} onOpenHistory={() => { opened = true; }} />, root); Array.from(root.querySelectorAll('button')).find((button) => button.textContent === 'これまでの記録')!.click(); expect(opened).toBe(true); });
 test('history: 記録を開く間はloadingを表示する', async () => {
   const source = readFileSync(join(process.cwd(), 'packages/hyakunin/src/data/generated/poems.json'), 'utf8');
@@ -144,10 +139,6 @@ test('history: メーターの読み上げ名にも初句が入る', () => {
   expect(row.querySelector('[role="meter"]')?.getAttribute('aria-label')).toBe('1番「秋の田の」の習熟度');
 });
 
-test('history: 要確認の面にも初句が出る', () => {
-  const view = switchTo(mount(summaryWithKu('秋の田の')), '要確認');
-  expect(view.querySelector('.history-entry:not(.history-head) .history-entry__ku')?.textContent).toBe('秋の田の');
-});
 
 test('history: どの行も同じ数の升を出す', () => {
   // **帯の長さと位置を全首で揃えるための土台**（依頼者・2026-09-21）。
@@ -218,6 +209,6 @@ test('history: 押せる行に左右の余白を足さない', () => {
 test('history: 作者欄の凡例は出さない', () => {
   // 幅を作るため畳んだ（依頼者・2026-09-22）。意味は印の読み上げ名と title が持つ。
   const view = openGroup(mount(summaryWithPoem()));
-  expect(view.querySelector('.history-legend')).toBeNull();
+  expect(view.querySelector('.history-groups .history-legend')).toBeNull();
   expect(view.querySelector('.author-stage')?.getAttribute('title')).toBe('作者: もう少し');
 });

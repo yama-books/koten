@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { BothFullMark } from './BothFullMark.tsx';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { MasteryMeter } from '@koten/shared/mastery-meter';
 import type { MasteryColor } from '@koten/shared/domain/mastery/color';
+import { captureDialogReturn } from '../motion/page-position.ts';
 import { authorStage, type AuthorStage, type HistoryPoem } from '../../domain/history.ts';
 
 /**
@@ -17,6 +19,8 @@ export type PoemRowData = Readonly<{
   authorPercent: number | null;
   poem: HistoryPoem | null;
   conquered?: boolean;
+  /** かるたで付いた分（APP-007）。帯の淡い部分。 */
+  supportPercent?: number;
 }>;
 
 /** 作者の段階の見た目。**記号と言葉は 1 か所に置く**——画面ごとに 食い違わせない。 */
@@ -25,7 +29,7 @@ const AUTHOR_WORDS = { none: 'まだ確認していません', low: 'もう少�
 
 function AuthorStageMark({ stage, next }: { stage: AuthorStage; next?: boolean }) {
   // `next` は「本文は満点で、残るのは作者だけ」の首。**次にやることとして強調する。**
-  const words = next ? '作者も確認しましょう' : `作者: ${AUTHOR_WORDS[stage]}`;
+  const words = next ? '作者：未確認' : `作者: ${AUTHOR_WORDS[stage]}`;
   // 凡例の行は畳んだ（依頼者・2026-09-22）。**意味は印そのものが持つ**——
   // 読み上げ名と `title`（長押し・ホバー）から読める。
   return <span class={`author-stage author-stage--${stage}${next ? ' author-stage--next' : ''}`} role="img" aria-label={words} title={words}>{AUTHOR_MARKS[stage]}</span>;
@@ -67,13 +71,14 @@ export function PoemRow({ row, onOpen }: { row: PoemRowData; onOpen?: (row: Poem
       color={row.untouched ? 'gray' : row.color}
       text={row.untouched ? '—' : `${row.percent}%`}
       meterLabel={row.untouched ? `${name}は未着手` : `${name}の習熟度`}
+      support={row.untouched ? 0 : row.supportPercent}
     />
     <AuthorStageMark stage={authorStage(row.authorPercent)} next={authorCapReached} />
   </>;
   const className = `history-entry${authorCapReached ? ' history-entry--author-cap' : ''}${row.untouched ? ' history-entry--untouched' : ''}`;
   // **押せる行はボタンにする。** `li` に onClick を付けるとキーボードから届かない。
   return openable
-    ? <li class={`${className} history-entry--openable`}><button type="button" class="history-entry__open" aria-label={`${name} を開く`} onClick={() => onOpen!(row)}>{cells}</button></li>
+    ? <li class={`${className} history-entry--openable`}><button type="button" class="history-entry__open" aria-label={`${name} を開く`} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onOpen!(row); }}>{cells}</button></li>
     : <li class={className}>{cells}</li>;
 }
 
@@ -85,6 +90,7 @@ export function PoemRow({ row, onOpen }: { row: PoemRowData; onOpen?: (row: Poem
 export function PoemOverlay({ row, onClose }: { row: PoemRowData; onClose: () => void }) {
   const poem = row.poem!;
   const ku = poem.ku;
+  useLayoutEffect(() => captureDialogReturn(), []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -94,7 +100,7 @@ export function PoemOverlay({ row, onClose }: { row: PoemRowData; onClose: () =>
     <div class="poem-overlay" role="dialog" aria-modal="true" aria-labelledby="poem-overlay-title" onClick={onClose}>
       {/* 中身を押しても閉じない。閉じたいのは「外を押したとき」である。 */}
       <article class="poem-overlay__sheet poem-sheet poem-sheet--vertical" onClick={(event) => event.stopPropagation()}>
-        <h2 id="poem-overlay-title" class="poem-overlay__no">{row.cardNo}番</h2>
+        <h2 id="poem-overlay-title" class="poem-overlay__no">{row.cardNo}番{'bothFull' in row && row.bothFull && <BothFullMark />}</h2>
         <div class="poem" lang="ja">
           <div class="poem__half" aria-label={`上の句 ${ku.slice(0, 3).join(' ')}`}>{ku.slice(0, 3).map((line) => <span key={line}>{line}</span>)}</div>
           <div class="poem__half" aria-label={`下の句 ${ku.slice(3).join(' ')}`}>{ku.slice(3).map((line) => <span key={line}>{line}</span>)}</div>

@@ -143,60 +143,51 @@ function stubAnimate() {
     let finish = () => {};
     const finished = new Promise<void>((resolve) => { finish = resolve; });
     calls.push({ el: this, keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions, finish });
-    return { finished } as unknown as Animation;
+    return { finished, cancel: finish } as unknown as Animation;
   };
   return { calls, restore: () => { Element.prototype.animate = original; } };
 }
 
-/** jsdom は寸法を持たない。帯は 72%（溝 100px のうち 72px）として測らせる。 */
-function stubWidths() {
-  const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!;
-  const track = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!;
-  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return 72; } });
-  Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get() { return 100; } });
-  return () => { Object.defineProperty(HTMLElement.prototype, 'offsetWidth', own); Object.defineProperty(Element.prototype, 'clientWidth', track); };
-}
-
-test('開閉: 開くと行が上から順に滑り込み、各歌の帯が左から伸びる', async () => {
+test('開閉: 開いた行は個別に透明化せず、共通の高さだけで展開する', async () => {
   media(false, false);
   const { calls, restore } = stubAnimate();
-  const restoreWidths = stubWidths();
   try {
     const view = mount();
     calls.length = 0;
     await act(() => { group('1〜10番').click(); });
     const rows = Array.from(view.querySelectorAll('.history-group-item .history-list > li'));
     expect(rows).toHaveLength(11);
-    const rowCalls = calls.filter((call) => rows.includes(call.el));
-    expect(rowCalls.map((call) => call.options.delay)).toEqual(rows.map((_, index) => index * 35));
-    expect(rowCalls[0]!.keyframes[0]).toMatchObject({ opacity: 0 });
-    const bars = calls.filter((call) => (call.el as HTMLElement).classList?.contains('mastery-meter__fill'));
-    expect(bars).toHaveLength(10);
-    // 「びよーん」：0 から伸び、終点を行き過ぎてから戻る（依頼者・2026-10-01）。
-    expect(bars[0]!.keyframes.map((frame) => frame.transform)).toEqual(['scaleX(0)', 'scaleX(1.06)', 'scaleX(0.976)', 'scaleX(1.009)', 'none']);
-  } finally { restore(); restoreWidths(); }
+    expect(calls.filter(call => rows.includes(call.el))).toHaveLength(0);
+    expect(view.querySelector<HTMLElement>('#history-panel-1')?.dataset.open).toBe('true');
+  } finally { restore(); }
 });
 
-test('開閉: しまう時は下の行から順に抜いてから閉じる', async () => {
+test('開閉: 行は消さず高さを閉じ、完了してから幅を戻す', async () => {
   media(false, false);
   const { calls, restore } = stubAnimate();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   try {
     const view = mount();
     await act(() => { group('1〜10番').click(); });
     const rows = Array.from(view.querySelectorAll('.history-group-item .history-list > li'));
+    const panel = view.querySelector<HTMLElement>('#history-panel-1')!;
+    let finish!: () => void;
+    const finished = new Promise<void>(resolve => { finish = resolve; });
+    Object.defineProperty(panel, 'getAnimations', { configurable: true, value: () => [
+      { transitionProperty: 'grid-template-rows', finished },
+    ] });
     calls.length = 0;
     await act(() => { group('1〜10番').click(); });
-    const delays = calls.filter((call) => rows.includes(call.el)).map((call) => call.options.delay!);
-    expect(delays).toHaveLength(11);
-    // 下の行ほど先に抜ける（遅延が小さい）。
-    expect(delays[10]).toBe(0);
-    expect(delays.slice().sort((a, b) => b - a)).toEqual(delays);
-    // 抜き終えるまでは開いたまま。
-    expect(group('1〜10番').getAttribute('aria-expanded')).toBe('true');
-    await act(async () => { calls.forEach((call) => call.finish()); await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(calls.filter(call => rows.includes(call.el))).toHaveLength(0);
     expect(group('1〜10番').getAttribute('aria-expanded')).toBe('false');
-    expect(view.querySelector('.history-group-item .history-list')).toBeNull();
-  } finally { restore(); }
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.dataset.open).toBe('false');
+    expect(panel.querySelector('.history-list')).not.toBeNull();
+    expect(panel.parentElement?.dataset.wide).toBe('true');
+    await act(async () => { calls.forEach(call => call.finish()); finish(); await Promise.resolve(); });
+    expect(panel.querySelector('.history-list')).toBeNull();
+    expect(panel.parentElement?.dataset.wide).toBe('false');
+  } finally { hidden.mockRestore(); restore(); }
 });
 
 test('開閉: 動かせない環境では、その場で開け閉めする', async () => {

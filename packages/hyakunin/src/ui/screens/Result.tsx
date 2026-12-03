@@ -1,11 +1,13 @@
-import type { MasteryChange, MasteryNote, OutcomeKind, PoemOutcome, SessionResult } from '../../domain/result.ts';
+import { NavigationHeaderV03 } from '../components/NavigationV03.tsx';
+import type { MasteryChange, OutcomeKind, PoemOutcome, SessionResult } from '../../domain/result.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Poem } from '../../data/schema.ts';
 import { PoemOverlay, PoemRows, type PoemRowData } from '../components/PoemRows.tsx';
 import { PerfectMark } from '../components/FeedbackMark.tsx';
 import { CatMascot } from '../components/CatMascot.tsx';
-import { slideRowsIn } from '../list-motion.ts';
 import { playResultMotion } from '../result-motion.ts';
+import { MotionDetails } from '../motion/MotionDetails.tsx';
+import { NextStepBadge } from '../components/NextStepBadge.tsx';
 import { MasteryMeter } from '@koten/shared/mastery-meter';
 import { masteryDisplay } from '@koten/shared/domain/mastery/color';
 
@@ -42,7 +44,7 @@ export function Result({ result, poems = [], onRetryWeak, onRetrySame, onHome }:
   // 出した時に 1 回だけ動かす。動きを減らす設定では何もしない。
   useEffect(() => playResultMotion(root.current), []);
   return <main class="result-screen" ref={root}>
-    <header class="nav-edge"><span class="wordmark">結果</span><button type="button" onClick={onHome}>ホームへ戻る</button></header>
+    <NavigationHeaderV03 title="結果" onBack={onHome} backLabel="ホームへ戻る" />
     <section class="result-summary" aria-labelledby="result-heading" data-result-enter>
       <h1 id="result-heading" class="sr-only">今回の結果</h1>
       <p class="result-meta">{result.range.from}番〜{result.range.to}番・{result.questionCount}問</p>
@@ -70,8 +72,7 @@ export function Result({ result, poems = [], onRetryWeak, onRetrySame, onHome }:
       開けることが分かるよう、見出しを枠のボタンの形にする（依頼者・2026-10-02）。▼ と中身の予告は飾り（CSS）で、
       見出しの文字は「学習記録の詳細」のまま。詳細を開いた時、変化の行と歌の行を上から順に出し、帯を伸ばす（2026-10-01）。
     */}
-    <details class="result-details" data-result-enter onToggle={(event) => { const details = event.currentTarget as HTMLDetailsElement; if (!details.open) return; details.querySelectorAll('.result-changes, .history-list').forEach((list) => slideRowsIn(list)); lightChanges(details.querySelector('.result-changes')); }}>
-      <summary data-hint={`${result.changes.length === 0 ? '習熟度の変化なし' : `習熟度の変化 ${result.changes.length}首`}・歌ごとの状態 ${result.poems.length}首`}>学習記録の詳細</summary>
+    <MotionDetails class="result-details" resultEnter summary="学習記録の詳細" summaryHint={`${result.changes.length === 0 ? '習熟度の変化なし' : `習熟度の変化 ${result.changes.length}首`}・歌ごとの状態 ${result.poems.length}首`} onOpen={details => lightChanges(details.querySelector('.result-changes'))}>
       <p class="result-details__note">習熟度は、これまでの学習記録をもとにした目安です。今回の正答率ではありません。</p>
       <section class="result-section" aria-labelledby="changes-heading">
         <h2 id="changes-heading">習熟度の変化</h2>
@@ -83,7 +84,7 @@ export function Result({ result, poems = [], onRetryWeak, onRetrySame, onHome }:
             二度書くと片方だけ直る。 */}
         <PoemRows rows={result.poems.map((outcome) => ({ ...outcome, poem: poemOf.get(outcome.poemId) ?? null }))} />
       </section>
-    </details>
+    </MotionDetails>
   </main>;
 }
 
@@ -169,11 +170,6 @@ function formatPercent(value: number): string {
  * 補足のバッジ（依頼者・2026-10-01）。**標題と説明は依頼者の文言そのまま。**
  * バッジは押せる。押すとその行の下に説明が開く（比較モックの案A）。
  */
-const NOTES: Readonly<Record<MasteryNote, Readonly<{ badge: string; text: string }>>> = {
-  'daily-cap': { badge: '当日上限', text: '本日の上限に達しました。この先は別の日に取り組むことで上げられます。' },
-  author: { badge: '要作者', text: '作者を答える問題にも取り組みましょう。' },
-};
-
 /**
  * 増えた分・減った分を光らせる（依頼者・2026-10-01、比較モックの G1）。帯が伸び終わった後に一度だけ。
  * 印を付け直すので、詳細を開くたびに一度光る。動きを減らす設定では CSS が止める。
@@ -186,7 +182,6 @@ function lightChanges(list: Element | null): void {
 }
 
 function ChangeRow({ change, index }: { change: MasteryChange; index: number }) {
-  const [openNote, setOpenNote] = useState<MasteryNote | null>(null);
   const no = Number(change.poemId.slice(1));
   const delta = change.after - change.before;
   const rounded = Number(Math.abs(delta).toFixed(1));
@@ -197,9 +192,15 @@ function ChangeRow({ change, index }: { change: MasteryChange; index: number }) 
   const high = clampPercent(Math.max(change.before, change.after));
   const words = direction === 'same' ? '変わらず' : `${rounded}${direction === 'up' ? '増えました' : '減りました'}`;
   const notes = change.notes ?? [];
-  const noteId = (note: MasteryNote) => `${change.poemId}-${note}`;
+  // Legacy summaries have notes but not raw item scores. Use only known facts.
+  const nextStep = change.nextStep ?? (notes.includes('daily-cap')
+    ? { heading: '本文の当日上限達成', action: '別の日に「歌本文」の問題で確認します。' }
+    : notes.includes('author') ? { heading: '本文の習熟度100%', action: '次は「作者」の問題です。' } : undefined);
+  // かるたの分がある歌は、総合の伸びが小さく見える。暗記で確かめた分の伸びを小さく添える（APP-007 §12.2 E）。
+  const memorized = change.memorizedAfter !== undefined && change.memorizedBefore !== undefined
+    ? Number((change.memorizedAfter - change.memorizedBefore).toFixed(1)) : 0;
   return <li class={`result-change mastery-meter--${masteryDisplay(change.after).color}`} style={{ '--i': index }}>
-    <span class="result-change__summary sr-only">{`${no}番 ${formatPercent(change.before)}から${formatPercent(change.after)}、${words}`}</span>
+    <span class="result-change__summary sr-only">{`${no}番 ${formatPercent(change.before)}から${formatPercent(change.after)}、${words}${memorized > 0 ? `。暗記の分は${memorized}増えました` : ''}`}</span>
     <span class="result-change__no" aria-hidden="true">{no}</span>
     <span class="result-change__bar" aria-hidden="true">
       <span class="result-change__before" data-list-bar style={{ width: `${low}%` }} />
@@ -208,13 +209,9 @@ function ChangeRow({ change, index }: { change: MasteryChange; index: number }) 
     <span class="result-change__nums" aria-hidden="true">
       <strong class={`result-change__delta result-change__delta--${direction}`}>{mark}{sign}{rounded}</strong>
       <small><span class="result-change__from">{formatPercent(change.before)}</span> → <span class="result-change__to">{formatPercent(change.after)}</span></small>
+      {memorized > 0 && <small class="result-change__memorized">暗記分 +{memorized}</small>}
     </span>
-    {notes.length > 0 && <span class="result-change__badges">{notes.map((note) => (
-      <button key={note} type="button" class={`result-note-badge result-note-badge--${note}`} aria-expanded={openNote === note} aria-controls={noteId(note)} onClick={() => setOpenNote((current) => current === note ? null : note)}>
-        {NOTES[note].badge}<span aria-hidden="true"> ›</span>
-      </button>
-    ))}</span>}
-    {notes.map((note) => <p key={note} id={noteId(note)} class="result-change__note" hidden={openNote !== note}>{NOTES[note].text}</p>)}
+    {nextStep && <NextStepBadge copy={nextStep} className="result-change__next-step" />}
   </li>;
 }
 

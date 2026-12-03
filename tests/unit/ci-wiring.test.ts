@@ -75,7 +75,13 @@ test('independent app sync has a demo-only Auth/Firestore and two-browser CI job
   assert.match(workflow, /VITE_APP007_EMULATOR: '1'/);
   assert.match(workflow, /run: npm run build/);
   assert.match(workflow, /run: npm run test:app-sync/);
-  assert.match(workflow, /playwright install --with-deps chromium webkit/);
+  // The hosted path still installs OS dependencies. The home runner already
+  // has those libraries and deliberately must not invoke an install via sudo.
+  const routed = workflow.includes('vars.KOTEN_CI_RUNNER');
+  const deps = routed ? "${{ vars.KOTEN_CI_RUNNER != 'self-hosted' && '--with-deps' || '' }}" : '--with-deps';
+  assert.ok(workflow.includes('playwright install ' + deps + ' chromium webkit'), 'Both browsers must be installed on either runner');
+  assert.ok(workflow.includes('playwright install ' + deps + ' webkit'), 'Layout-only WebKit install must follow the same policy');
+  if (routed) assert.match(workflow, /fromJSON\('\["self-hosted","Linux","koten-ci"\]'\)/);
   assert.match(runner, /demo-koten-rules/);
   assert.match(runner, /app-sync-check.mjs','--webkit'/);
   assert.ok('test:app-sync' in scripts);

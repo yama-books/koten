@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { History } from '../../packages/hyakunin/src/ui/screens/History.tsx';
 import { createIndexedDbPort, IMPORT_RECORD_LIMIT } from '../../packages/hyakunin/src/ui/adapters/indexeddb-port.ts';
 import type { ApplicationPort } from '../../packages/hyakunin/src/ui/adapters/indexeddb-port.ts';
@@ -41,7 +41,15 @@ const button = (text: string) => Array.from(root!.querySelectorAll('button')).fi
  * 持ち出しは**タブの向こう**へ移った（2026-09-16）。取り返しのつかない操作を一覧と同じ面に
  * 置かないための移動なので、試験でもタブを押してから見る。押す口が無ければ何もしない。
  */
-function openTransfer() { const tab = Array.from(root!.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((item) => item.textContent === 'データ管理'); if (tab) act(() => { tab.click(); }); return root!; }
+async function openTransfer() {
+  const tab = Array.from(root!.querySelectorAll<HTMLButtonElement>('.rv-tabs button')).find((item) => item.textContent === 'データ管理');
+  if (tab) act(() => { tab.click(); });
+  // v0.3a: 統合バックアップは口がそろってから出る（準備は非同期）。
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  return root!;
+}
+/** 通常記録の旧形式（schemaVersion を持つ）。統合バックアップの入口でも読める。 */
+const legacyLearning = '{"schemaVersion":1}';
 
 /**
  * 転送の口は `Partial` で任意にしてある。本番のポートから落ちても型は通り、
@@ -58,22 +66,22 @@ test('transfer: 取り込みには上限がある', () => {
   expect(IMPORT_RECORD_LIMIT).toBeGreaterThan(0);
 });
 
-test('transfer: 記録の画面に書き出しと読み込みを出す', () => {
-  const view = (mount(stub()), openTransfer());
+test('transfer: 記録の画面に書き出しと読み込みを出す', async () => {
+  const view = await (mount(stub()), openTransfer());
   expect(view.textContent).toContain('データ管理');
   expect(button('記録を書き出す')).toBeTruthy();
   expect(view.querySelector('input[type="file"]')).toBeTruthy();
   expect(button('記録を消す')).toBeTruthy();
 });
 
-test('transfer: 記録が空でも取り込みの入口を出す', () => {
+test('transfer: 記録が空でも取り込みの入口を出す', async () => {
   // 別の端末から持ち込む人にとって、ここが唯一の入口である。
-  const view = (mount(stub(), { ...summary, isEmpty: true, touchedCount: 0 }), openTransfer());
+  const view = await (mount(stub(), { ...summary, isEmpty: true, touchedCount: 0 }), openTransfer());
   expect(view.textContent).toContain('データ管理');
 });
 
-test('transfer: 口を持たないポートでは出さない', () => {
-  const view = (mount(stub({ exportRecords: undefined, previewImport: undefined, commitImport: undefined, previewDelete: undefined, commitDelete: undefined })), openTransfer());
+test('transfer: 口を持たないポートでは出さない', async () => {
+  const view = await (mount(stub({ exportRecords: undefined, previewImport: undefined, commitImport: undefined, previewDelete: undefined, commitDelete: undefined })), openTransfer());
   expect(view.textContent).not.toContain('データ管理');
 });
 
@@ -83,26 +91,26 @@ test('transfer: port を渡さなければ出さない', () => {
 
 test('transfer: 読み込みは件数を見せてから、押されて初めて書く', async () => {
   let committed = 0;
-  const view = (mount(stub({ async commitImport() { committed += 1; return { sessions: { added: 1, duplicates: 0 }, events: { added: 5, duplicates: 2 }, reports: { added: 0, duplicates: 0 } }; } })), openTransfer());
+  const view = await (mount(stub({ async commitImport() { committed += 1; return { sessions: { added: 1, duplicates: 0 }, events: { added: 5, duplicates: 2 }, reports: { added: 0, duplicates: 0 } }; } })), openTransfer());
   const input = view.querySelector('input[type="file"]') as HTMLInputElement;
-  Object.defineProperty(input, 'files', { value: [{ text: async () => '{}' }], configurable: true });
+  Object.defineProperty(input, 'files', { value: [{ text: async () => legacyLearning }], configurable: true });
 
-  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await Promise.resolve(); });
-  expect(view.textContent).toContain('回 2 件・解答 7 件');
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(view.textContent).toContain('通常学習 9件');
   // 下見の段階では 1 件も書いていないこと。ここが §9 の「確認してから」である。
   expect(committed).toBe(0);
 
-  await act(async () => { button('この内容で読み込む')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+  await act(async () => { button('この内容で読み込む')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(committed).toBe(1);
-  expect(view.textContent).toContain('6件を追加し、2件は同じ記録なので重ねませんでした');
+  expect(view.textContent).toContain('記録を読み込みました。');
 });
 
 test('transfer: やめると書かずに戻る', async () => {
   let committed = 0;
-  const view = (mount(stub({ async commitImport() { committed += 1; return null; } })), openTransfer());
+  const view = await (mount(stub({ async commitImport() { committed += 1; return null; } })), openTransfer());
   const input = view.querySelector('input[type="file"]') as HTMLInputElement;
-  Object.defineProperty(input, 'files', { value: [{ text: async () => '{}' }], configurable: true });
-  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await Promise.resolve(); });
+  Object.defineProperty(input, 'files', { value: [{ text: async () => legacyLearning }], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
   await act(async () => { button('やめる')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
   expect(committed).toBe(0);
   expect(view.textContent).not.toContain('この内容で読み込む');
@@ -110,21 +118,26 @@ test('transfer: やめると書かずに戻る', async () => {
 
 test('transfer: 読めないファイルは理由を出し、書かない', async () => {
   let committed = 0;
-  const view = (mount(stub({
+  const view = await (mount(stub({
     async previewImport() { return { ok: false, message: 'このアプリの書き出し形式ではありません。' }; },
     async commitImport() { committed += 1; return null; },
   })), openTransfer());
   const input = view.querySelector('input[type="file"]') as HTMLInputElement;
-  Object.defineProperty(input, 'files', { value: [{ text: async () => 'x' }], configurable: true });
-  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await Promise.resolve(); });
+  Object.defineProperty(input, 'files', { value: [{ text: async () => legacyLearning }], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(view.querySelector('[role="alert"]')?.textContent).toContain('このアプリの書き出し形式ではありません。');
+  expect(committed).toBe(0);
+  // 壊れたファイルは生のエラー文を出さず、記録を変えていないことを伝える。
+  Object.defineProperty(input, 'files', { value: [{ text: async () => 'x' }], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(view.querySelector('[role="alert"]')?.textContent).toContain('記録ファイルを読み取れませんでした。');
   expect(committed).toBe(0);
 });
 
 test('transfer: 削除は件数を見せてから、押されて初めて消す', async () => {
   let deleted = 0;
   let changed = 0;
-  const view = (mount(stub({ async commitDelete(counts) { deleted += 1; return counts; } }), summary, () => { changed += 1; }), openTransfer());
+  const view = await (mount(stub({ async commitDelete(counts) { deleted += 1; return counts; } }), summary, () => { changed += 1; }), openTransfer());
 
   await act(async () => { button('記録を消す')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
   expect(view.textContent).toContain('回 3 件・解答 40 件・報告 1 件');
@@ -141,7 +154,7 @@ test('transfer: 削除は件数を見せてから、押されて初めて消す'
 
 test('transfer: 削除をやめると消さない', async () => {
   let deleted = 0;
-  const view = (mount(stub({ async commitDelete(counts) { deleted += 1; return counts; } })), openTransfer());
+  const view = await (mount(stub({ async commitDelete(counts) { deleted += 1; return counts; } })), openTransfer());
   await act(async () => { button('記録を消す')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
   await act(async () => { button('やめる')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
   expect(deleted).toBe(0);
@@ -150,11 +163,11 @@ test('transfer: 削除をやめると消さない', async () => {
 
 test('transfer: 取り込みも一覧の読み直しを促す', async () => {
   let changed = 0;
-  const view = (mount(stub(), summary, () => { changed += 1; }), openTransfer());
+  const view = await (mount(stub(), summary, () => { changed += 1; }), openTransfer());
   const input = view.querySelector('input[type="file"]') as HTMLInputElement;
-  Object.defineProperty(input, 'files', { value: [{ text: async () => '{}' }], configurable: true });
-  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await Promise.resolve(); });
-  await act(async () => { button('この内容で読み込む')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+  Object.defineProperty(input, 'files', { value: [{ text: async () => legacyLearning }], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  await act(async () => { button('この内容で読み込む')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(changed).toBe(1);
 });
 
@@ -218,11 +231,15 @@ test('同期先を消せなかったら、端末の記録も消さない', async
   const order: string[] = [];
   const view = await openDeleteConfirm({
     port: stub({ async commitDelete(counts) { order.push('local'); return counts; } }),
-    onDeleteRemote: async () => false,
+    onDeleteRemote: async () => { order.push('remote'); return false; },
   });
-  await act(async () => { button('同期先とこの端末から消す')!.click(); });
-  expect(order).toEqual([]);
-  expect(view.textContent).toContain('同期先の記録を消せませんでした');
+  const confirm = button('同期先とこの端末から消す')!;
+  expect(confirm.disabled).toBe(false);
+  await act(async () => { confirm.click(); });
+  await vi.waitFor(() => {
+    expect(view.querySelector('[role="alert"]')?.textContent).toContain('同期先の記録を消せませんでした');
+  });
+  expect(order).toEqual(['remote']);
 });
 
 test('「同期先とこの端末から消す」は消すあいだ購読を止めて張り直す', () => {

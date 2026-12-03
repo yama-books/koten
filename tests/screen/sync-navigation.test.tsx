@@ -31,11 +31,11 @@ test('ホームの短い案内から同期設定へ進み、OK で案内を閉�
   let opened = 0;
   const port = { ...createMemoryPort(), loadSettings: async () => ({ ...initialSettings, noticeConfirmed: true, grade: '中一' }) };
   const view = mount(<Home port={port} poems={[]} questions={[]} onOpenSync={() => { opened += 1; }} />);
-  await vi.waitFor(() => expect(view.textContent).toContain('端末間で記録を自動同期する機能を追加しました。'));
+  await vi.waitFor(() => expect(view.textContent).toContain('QRコードでスマホやタブレットの学習記録を同期できます。'));
   act(() => { button('試してみる')!.click(); });
   expect(opened).toBe(1);
   act(() => { view.querySelector<HTMLButtonElement>('.sync-intro__actions button:nth-child(2)')!.click(); });
-  expect(view.textContent).not.toContain('端末間で記録を自動同期する機能を追加しました。');
+  expect(view.textContent).not.toContain('QRコードでスマホやタブレットの学習記録を同期できます。');
 });
 
 test('ホーム末尾にはデータ管理を重複して出さない', () => {
@@ -48,7 +48,7 @@ test('記録が空でもデータ管理から端末間同期を開ける', () =>
   let opened = false;
   const empty: HistorySummary = { isEmpty: true, points: 0, touchedCount: 0, entries: [], groups: [], needsReview: [] };
   const view = mount(<History summary={empty} onHome={() => {}} initialTab="データ管理" onOpenSync={() => { opened = true; }} />);
-  expect(view.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('データ管理');
+  expect(view.querySelector('.rv-tabs button[aria-pressed="true"]')?.textContent).toBe('データ管理');
   expect(view.textContent).toContain('自分のスマホとタブレットをつなぐ');
   act(() => { button('同期を設定する')!.click(); });
   expect(opened).toBe(true);

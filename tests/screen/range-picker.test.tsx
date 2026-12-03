@@ -8,8 +8,8 @@ test('range-picker: returns the chosen range and random order', async () => { le
 test('range-picker: shows a compact numbered range and explains paper grading after the range', async () => {
   const root = document.createElement('div'); document.body.append(root);
   await act(() => { render(<RangePicker entry="exam" range={{ from: 10, to: 20 }} order="number" onBack={() => {}} onStart={() => {}} />, root); });
-  expect(root.textContent).toContain('範囲を確認する');
-  expect(root.textContent).toContain('10番〜20番');
+  expect(root.querySelector('[aria-label="範囲を確認する"]')).not.toBeNull();
+  expect(root.textContent).toContain('11首');
   await act(() => { Array.from(root.querySelectorAll('button')).find((button) => button.textContent === '紙に書く')!.click(); });
   expect(root.textContent).toContain('範囲を解き終えたあとに、正答を見て自己採点します。');
   root.remove();
@@ -40,18 +40,18 @@ test('074-6: 本番の問数は規則から表示し、自己採点の文言を�
   root.remove();
 });
 
-test('range-picker: 範囲入力は既定で出ない', async () => {
+test('range-picker: 範囲入力はトップと同じバーで最初から出る（2026-12-04 利用者指示）', async () => {
   const root = document.createElement('div'); document.body.append(root);
   await act(() => { render(<RangePicker entry="exam" range={{ from: 10, to: 20 }} order="number" onBack={() => {}} onStart={() => {}} />, root); });
-  expect(root.querySelectorAll('input[type="number"]')).toHaveLength(0);
+  expect(root.querySelectorAll('input[type="number"]')).toHaveLength(2);
+  expect(root.querySelector('.hy-range-v02')).not.toBeNull();
   root.remove();
 });
 
-test('range-picker: 変更すると範囲入力が二つ出る', async () => {
+test('range-picker: 最初の範囲はトップで選んだ範囲', async () => {
   const root = document.createElement('div'); document.body.append(root);
   await act(() => { render(<RangePicker entry="exam" range={{ from: 10, to: 20 }} order="number" onBack={() => {}} onStart={() => {}} />, root); });
-  await act(() => { Array.from(root.querySelectorAll('button')).find((button) => button.textContent === '変更する')!.click(); });
-  expect(root.querySelectorAll('input[type="number"]')).toHaveLength(2);
+  expect(Array.from(root.querySelectorAll<HTMLInputElement>('input[type="number"]')).map(input => input.value)).toEqual(['10', '20']);
   root.remove();
 });
 
@@ -59,9 +59,9 @@ test('range-picker: 変更した範囲を開始時に渡す', async () => {
   const root = document.createElement('div'); document.body.append(root);
   let received: unknown;
   await act(() => { render(<RangePicker entry="exam" range={{ from: 10, to: 20 }} order="number" onBack={() => {}} onStart={(range) => { received = range; }} />, root); });
-  await act(() => { Array.from(root.querySelectorAll('button')).find((button) => button.textContent === '変更する')!.click(); });
   const [from, to] = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="number"]'));
-  await act(() => { from.value = '31'; from.dispatchEvent(new InputEvent('input', { bubbles: true, data: '31', inputType: 'insertText' })); to.value = '37'; to.dispatchEvent(new InputEvent('input', { bubbles: true, data: '37', inputType: 'insertText' })); });
+  await act(() => { from.value = '31'; from.dispatchEvent(new InputEvent('input', { bubbles: true, data: '31', inputType: 'insertText' })); });
+  await act(() => { to.value = '37'; to.dispatchEvent(new InputEvent('input', { bubbles: true, data: '37', inputType: 'insertText' })); });
   await act(() => { root.querySelector('button.primary')!.click(); });
   expect(received).toEqual({ from: 31, to: 37 });
   root.remove();

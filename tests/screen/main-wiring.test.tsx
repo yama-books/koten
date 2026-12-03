@@ -39,6 +39,8 @@ async function mount(search: string, customPort = { ...createMemoryPort(), saveL
 
 async function start() {
   await act(async () => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === 'とりあえず始める')!.click(); await Promise.resolve(); });
+  // v0.3a: 新規開始は回の保存の受領を待ってから画面を移す。
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(root!.querySelector('input[placeholder]')).not.toBeNull();
   expect(root!.textContent).not.toContain('開始前の確認');
 }
@@ -89,7 +91,8 @@ test('main-wiring: 復元は保存済みの回を新規保存せず再開する'
   const savedIds: string[] = [];
   const port = { ...base, saveSession: async (session: typeof saved) => { savedIds.push(session.sessionId); return base.saveSession(session); }, saveLocalReport: async () => true };
   const { view } = await mount('?from=1&to=1', port);
-  await act(() => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '続きから始める')!.click(); });
+  await act(() => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '続きから再開')!.click(); });
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(currentNumber()).toBe('10');
   expect(savedIds).toEqual([]);
 });
@@ -99,7 +102,8 @@ test('main-wiring: 復元は保存済みseedのランダム順を再現する', 
   const saved = { sessionId: 'random-resume', product: 'hyakunin' as const, from: 1, to: 21, entry: 'learn' as const, order: 'random' as const, seed: 'fixed-resume-seed', startedOn: '2026-09-01', completed: false, questionCount: 5 };
   await base.saveSession(saved);
   const { view } = await mount('?from=50&to=60', { ...base, saveLocalReport: async () => true });
-  await act(() => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '続きから始める')!.click(); });
+  await act(() => { Array.from(view.querySelectorAll('button')).find((button) => button.textContent === '続きから再開')!.click(); });
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   const expected = planQuestions('learn', question, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], saved.seed, 'random')[0]!;
   expect(expected).toBeDefined();
   expect(currentNumber()).toBe(String(Number(expected.poemId.slice(1))));
@@ -129,7 +133,7 @@ test('main-wiring: the session id does not change when settings change mid-sessi
   await mount('?from=10&to=20', port);
   await start();
   await act(async () => {
-    Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === '読みを確認する')!.click();
+    Array.from(root!.querySelectorAll('button')).find((button) => button.classList.contains('reading-toggle'))!.click();
     await Promise.resolve();
   });
   expect(sessions).toHaveLength(1);
@@ -184,14 +188,15 @@ test('main: 再確認はまちがえた歌だけを出す', async () => {
   expect(root!.querySelector('.session .nav-edge .progress')?.textContent).toBe('10番');
 });
 
-test('main: 保存失敗でも結果と失敗の一行を表示する', async () => {
+// v0.3a: 新規開始は回の保存の受領を確かめてから画面を移す。保存できなければ開始せず、その旨を出す。
+test('main: 回を保存できなければ開始せず失敗を表示する', async () => {
   const base = createMemoryPort();
   const port = { ...base, saveSession: async () => ({ reason: 'write-failed' as const }), saveLocalReport: async () => true };
   await mount('?from=10&to=10', port);
-  await start();
-  await finish();
-  expect(root!.textContent).toContain('今回の結果');
-  expect(root!.textContent).toContain('保存に失敗しました。結果は表示しています。');
+  await act(async () => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === 'とりあえず始める')!.click(); });
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(root!.querySelector('input[placeholder]')).toBeNull();
+  expect(root!.textContent).toContain('練習を開始できませんでした');
 });
 
 test('main: 結果の読み込み中は完了前に文言を表示する', async () => {
