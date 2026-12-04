@@ -87,11 +87,11 @@ test('result: 作者未確認で80%に達した首だけ次の確認先を強調
   const view = mount({ ...base, poems: cases });
   const rows = Array.from(detailsOf(view).querySelectorAll('li.history-entry:not(.history-head)'));
   // 「作者も確認」の文字は印の強調に替えた（2026-09-22）。意味は読み上げ名が持つ。
-  expect(rows[0]?.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者も確認しましょう');
+  expect(rows[0]?.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者：未確認');
   expect(rows[0]?.classList.contains('history-entry--author-cap')).toBe(true);
   expect(rows[1]?.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者: まだ確認していません');
   expect(rows[1]?.classList.contains('history-entry--author-cap')).toBe(false);
-  expect(rows[2]?.querySelector('.author-stage')?.getAttribute('aria-label')).not.toBe('作者も確認しましょう');
+  expect(rows[2]?.querySelector('.author-stage')?.getAttribute('aria-label')).not.toBe('作者：未確認');
 });
 test('result: 学習済みの首は色付きメーターと数値を表示する', () => {
   const item = rowOf(mount(), '3');
@@ -336,30 +336,32 @@ test('result: 当日上限のバッジを押すと、その行の下に説明が
   const view = mount({ ...base, changes: [{ poemId: 'p008', before: 72, after: 72, notes: ['daily-cap'] }] });
   const row = view.querySelector<HTMLElement>('.result-change')!;
   expect(row.querySelector('.result-change__delta')?.textContent).toBe('±0');
-  const badge = row.querySelector<HTMLButtonElement>('.result-note-badge--daily-cap')!;
-  expect(badge.textContent).toBe('当日上限 ›');
+  const badge = row.querySelector<HTMLButtonElement>('.next-step__button')!;
+  expect(badge.textContent?.trim()).toBe('次の一歩');
   const note = row.querySelector<HTMLElement>(`#${badge.getAttribute('aria-controls')}`)!;
   expect(note.hidden).toBe(true);
   await act(() => { badge.click(); });
   expect(badge.getAttribute('aria-expanded')).toBe('true');
   expect(note.hidden).toBe(false);
-  expect(note.textContent).toBe('本日の上限に達しました。この先は別の日に取り組むことで上げられます。');
+  expect(note.querySelector('.next-step__heading')?.textContent).toBe('本文の当日上限達成');
+  expect(note.querySelector('.next-step__action')?.textContent).toContain('別の日');
   await act(() => { badge.click(); });
   expect(note.hidden).toBe(true);
 });
 
 test('result: 要作者のバッジは作者の問題へ誘う', async () => {
   const view = mount({ ...base, changes: [{ poemId: 'p010', before: 72, after: 80, notes: ['author'] }] });
-  const badge = view.querySelector<HTMLButtonElement>('.result-note-badge--author')!;
-  expect(badge.textContent).toBe('要作者 ›');
+  const badge = view.querySelector<HTMLButtonElement>('.next-step__button')!;
+  expect(badge.textContent?.trim()).toBe('次の一歩');
   await act(() => { badge.click(); });
-  expect(view.querySelector(`#${badge.getAttribute('aria-controls')}`)?.textContent).toBe('作者を答える問題にも取り組みましょう。');
+  expect(view.querySelector('.next-step__heading')?.textContent).toBe('本文の習熟度100%');
+  expect(view.querySelector('.next-step__action')?.textContent).toContain('「作者」');
 });
 
 test('result: 補足の無い行にはバッジを出さない', () => {
   const view = mount({ ...base, changes: [{ poemId: 'p003', before: 12, after: 21 }] });
-  expect(view.querySelector('.result-note-badge')).toBeNull();
-  expect(view.querySelector('.result-change__note')).toBeNull();
+  expect(view.querySelector('.next-step__button')).toBeNull();
+  expect(view.querySelector('.next-step__bubble')).toBeNull();
 });
 
 // --- 2026-10-02・依頼者：結果画面の組み直し（比較モックの A＋C） ---

@@ -101,5 +101,6 @@ conj/data/aux-example-meanings.json
 .txt
 .svg
 .png
+.jpg
 .webp
 .ico

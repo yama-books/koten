@@ -56,6 +56,20 @@ export function springIncrease(bar: Element | null | undefined, from: number, to
   ], { duration: 800 });
 }
 
+/** 出題中の進み具合の円を、増えた分だけ「びよーん」と回す（2026-12-03 利用者指示）。帯の `springIncrease` と同じ揺れ方。 */
+export function springDial(ring: Element | null | undefined, from: number, to: number): void {
+  if (!motionAllowed(ring) || to <= from) return;
+  const over = Math.max(1.5, (to - from) * 0.25);
+  const at = (value: number) => String(Math.max(0, Math.min(100, value)));
+  ring.animate([
+    { '--hy-dial': at(from), easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)' },
+    { '--hy-dial': at(to + over), offset: 0.5, easing: 'ease-in-out' },
+    { '--hy-dial': at(to - over * 0.4), offset: 0.72, easing: 'ease-in-out' },
+    { '--hy-dial': at(to + over * 0.15), offset: 0.88, easing: 'ease-in-out' },
+    { '--hy-dial': at(to) },
+  ] as Keyframe[], { duration: 800 });
+}
+
 /**
  * 行を上から順に出す。中の帯（`.mastery-meter__fill` と `[data-list-bar]`）は左から伸ばす。
  * `after` は最初の行が動き出すまでの間（結果画面で、まとまりの登場を待ってから行を出す時に使う）。
@@ -73,14 +87,19 @@ export function slideRowsIn(list: Element | null | undefined, after = 0): void {
  * 行を下から順に抜く。**動かせない環境では `null`** を返す——呼ぶ側はその場で閉じる。
  * 抜き終えた行は見えないまま残す（`fill: forwards`）。閉じれば行ごと消える。
  */
-export function slideRowsOut(list: Element | null | undefined): Promise<void> | null {
+export function slideRowsOut(list: Element | null | undefined, options?: {
+  maxDuration?: number; onAnimations?: (animations: Animation[]) => void;
+}): Promise<void> | null {
   if (!motionAllowed(list)) return null;
   const rows = Array.from(list.children);
-  const step = Math.max(12, Math.min(ROW_STEP, 360 / Math.max(1, rows.length)));
+  const naturalStep = Math.max(12, Math.min(ROW_STEP, 360 / Math.max(1, rows.length)));
+  const step = options?.maxDuration === undefined ? naturalStep : Math.min(naturalStep,
+    Math.max(0, options.maxDuration - 240) / Math.max(1, rows.length - 1));
   const animations = rows.map((row, index) => row.animate(
     [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(2.5rem, 0, 0)' }],
     { duration: 240, delay: (rows.length - 1 - index) * step, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' },
   ));
+  options?.onAnimations?.(animations);
   return Promise.all(animations.map((animation) => animation.finished)).then(() => undefined, () => undefined);
 }
 

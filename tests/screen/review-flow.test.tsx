@@ -108,6 +108,8 @@ async function answerOnce(text: string) {
 async function playRound(wrongAt: number): Promise<{ count: number; wrongId: string }> {
   let count = 0;
   let wrongId = '';
+  // v0.3a: 開始は保存・準備の受領を待ってから画面を移す。
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   while (answerField()) {
     const shown = shownQuestion();
     if (count === wrongAt) wrongId = shown;

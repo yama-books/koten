@@ -78,9 +78,12 @@ test("T-1: 折りたたみは歌本文・作者・本番の三択である", asy
   });
   expect(
     Array.from(node.querySelectorAll(".practice-choice button")).map(
-      (button) => button.textContent,
+      (button) => node.querySelector('#' + button.getAttribute('aria-labelledby'))?.textContent,
     ),
   ).toEqual(["歌本文", "作者", "本番"]);
+  expect(Array.from(node.querySelectorAll(".practice-choice button")).map(
+    button => node.querySelector('#' + button.getAttribute('aria-describedby'))?.textContent,
+  )).toEqual(["歌の空欄を埋める", "歌から作者名を答える", "試験のように解いて採点"]);
   node.remove();
 });
 test("T-2: ホームに三つの説明を出す", async () => {
@@ -93,8 +96,8 @@ test("T-2: ホームに三つの説明を出す", async () => {
       .find((button) => button.textContent === "学習方法を選ぶ")!
       .click();
   });
-  expect(node.textContent).toContain("穴埋めで確認");
-  expect(node.textContent).toContain("歌と作者を結びつける");
+  expect(node.textContent).toContain("歌の空欄を埋める");
+  expect(node.textContent).toContain("歌から作者名を答える");
   expect(node.textContent).toContain("試験のように解いて採点");
   node.remove();
 });
@@ -295,10 +298,10 @@ test("T-10: 作者確認は穴埋めの折りたたみ外から開ける", async
     Array.from(node.querySelectorAll(".practice-choices button")).map(
       (button) => button.textContent,
     ),
-  ).not.toContain("作者名を確認する");
+  ).not.toContain("作者を確認");
   await act(() => {
     Array.from(node.querySelectorAll("button"))
-      .find((button) => button.textContent === "作者名を確認する")!
+      .find((button) => button.textContent === "作者を確認")!
       .click();
   });
   expect(node.textContent).toContain("作者名を見る");
@@ -306,8 +309,8 @@ test("T-10: 作者確認は穴埋めの折りたたみ外から開ける", async
 });
 test("T-11: READMEに新しい三つのモード名と説明がある", () => {
   const readme = readFileSync("README.md", "utf8");
-  expect(readme).toContain("歌本文（穴埋めで確認）");
-  expect(readme).toContain("作者（歌と作者を結びつける）");
+  expect(readme).toContain("歌本文（歌の空欄を埋める）");
+  expect(readme).toContain("作者（歌から作者名を答える）");
   expect(readme).toContain("本番（試験のように解いて採点）");
 });
 

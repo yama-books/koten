@@ -73,7 +73,7 @@ export function canSendStats(settings: UserSettings | null): boolean {
  * 059 F-3 で「送るようになるまで案内を出さない」と決めたため、送信を実装するまで偽だった。
  * 送信の出口（`ui/adapters/stats-sender.ts`）を配線した 2026-09-06 に真へ変えた。
  */
-export const STATS_COLLECTION_ENABLED = true;
+export const STATS_COLLECTION_ENABLED = import.meta.env?.VITE_HYAKUNIN_KARUTA_PREVIEW !== '1';
 
 /**
  * 送ってよい「終わった日」を返す。**今日は返さない**——まだ終わっておらず、

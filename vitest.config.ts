@@ -8,6 +8,7 @@ export default defineConfig({
     environmentOptions: {
       jsdom: { url: 'http://localhost/' },
     },
+    setupFiles: ['./tests/screen/setup-storage.ts'],
     include: ['tests/screen/**/*.test.tsx'],
     passWithNoTests: false,
   },

@@ -49,7 +49,8 @@ test('074-4: 区切りの線を重ねない', () => {
 test('074-8: 横書きの出題画面の線の本数を実画面で数える', () => {
   // 距離では区別できない。基準線の引き方へ戻しても最小の間隔は変わらず、増えるのは本数だけだった。
   expect(overflow()).toContain("'horizontalRuleCount'");
-  expect(overflow()).toContain('if (structuralRules.length !== 3)');
+  // 2026-12 の出題画面は見出しと進捗の下に線を引かず、歌の器の下の 1 本だけになった。
+  expect(overflow()).toContain('if (structuralRules.length !== 1)');
 });
 
 test('074-6: 本番の問数は数字を直接書かない', () => {

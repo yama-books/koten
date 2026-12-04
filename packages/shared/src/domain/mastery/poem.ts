@@ -16,8 +16,8 @@ export type PoemMastery = Readonly<{
  * 本文と作者をともに学ぶので、配点は 80% / 20% である。
  * 出題画面と同じ変更で戻す。どちらかだけだと本文を満点にしても 80% 止まりになる。
  */
-const TEXT_WEIGHT = 0.8;
-const AUTHOR_WEIGHT = 0.2;
+export const TEXT_WEIGHT = 0.8;
+export const AUTHOR_WEIGHT = 0.2;
 
 export function poemMastery(
   poemId: string,

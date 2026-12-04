@@ -1,11 +1,19 @@
+import { ThemePicker } from '../components/ThemePicker.tsx';
+import { useLoadFallback } from '../../domain/load-fallback.ts';
+import { createLocalId } from '../../domain/local-id.ts';
+import { capturePagePosition, type PagePosition } from '../motion/page-position.ts';
+import { useRouteArrival, type RouteDirection } from '../motion/route-arrival.ts';
 import { appConfig } from "@koten/shared/app-config";
-import { MasteryMeter } from "@koten/shared/mastery-meter";
+import { NavigationHeaderV03, ResumeOfferV03 } from "../components/NavigationV03.tsx";
 import type { Session, UserSettings } from "@koten/shared/domain/event";
 import { loadJson } from "@koten/shared/data/load";
-import { ErrorScreen } from "@koten/shared/error-screen";
 import { GradePicker } from "@koten/shared/grade-picker";
 import { StatsNotice } from "@koten/shared/stats-notice";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { lazy, Suspense } from "preact/compat";
+
+const HomeMission = lazy(() => import("../../karuta/HomeMission.tsx"));
+const HomeKarutaCount = lazy(() => import("../../karuta/HomeKarutaCount.tsx"));
 import { parsePoems, type Poem } from "../../data/schema.ts";
 import {
   parseQuestions,
@@ -28,12 +36,22 @@ import { resolveActiveRange } from "../../domain/session.ts";
 import { createMemoryPort } from "../../domain/ports.ts";
 import type { ApplicationPort } from "../adapters/indexeddb-port.ts";
 import { initialSettings, loadUserSettings } from "../settings.ts";
-import { ReadingToggle } from "../components/ReadingToggle.tsx";
-import { WritingModeToggle } from "../components/WritingModeToggle.tsx";
+import { PoemToolbar, PoemNumber } from "../components/PoemToolbar.tsx";
 import { SyncInstallGuide } from '../components/SyncInstallGuide.tsx';
-import { slideRowsIn } from '../list-motion.ts';
+import { MotionDisclosure } from '../motion/MotionDisclosure.tsx';
+import { MenuIcon } from "../components/MenuIcon.tsx";
+import { CatMascot } from "../components/CatMascot.tsx";
+import { HomeRangePickerV02 } from "../components/HomeRangePickerV02.tsx";
+
+export type HomeData = { poems?: Poem[]; questions?: PublishedQuestion[] };
 
 type Props = {
+  loadedData?: HomeData;
+  resumeOfferV03?: { mode: string; detail: string; onResume: () => void } | null;
+  /** 続きの案内を調べ終えたか。渡さなければ調べ終えたものとして扱う。 */
+  resumeChecked?: boolean;
+  routeMotion?: RouteDirection | null;
+  returnPosition?: PagePosition | null;
   port?: ApplicationPort;
   onPickEntry?: (
     entry: EntryId,
@@ -63,6 +81,8 @@ type Props = {
   onSettings?: (settings: UserSettings) => void;
   syncedSettings?: UserSettings | null;
   onOpenSync?: () => void;
+  onOpenKaruta?: (mode: 'practice' | 'kimariji' | 'tomofuda', poems: Poem[], range: { from: number; to: number }, startMission?: boolean, view?: 'free' | 'list' | 'flow' | 'album') => void;
+  tomofudaPreview?: boolean;
   poems?: Poem[];
   questions?: PublishedQuestion[];
 };
@@ -153,6 +173,8 @@ const memoryPort = {
 } as ApplicationPort;
 
 export function Home({
+  routeMotion = null,
+  returnPosition,
   port,
   onPickEntry,
   onQuickStart,
@@ -161,16 +183,27 @@ export function Home({
   onSettings,
   syncedSettings,
   onOpenSync,
+  onOpenKaruta,
+  tomofudaPreview,
   poems: suppliedPoems,
   questions: suppliedQuestions,
+  loadedData,
+  resumeOfferV03,
+  resumeChecked = true,
 }: Props) {
   const activePort = port ?? memoryPort;
   const initialRange = parseRange(window.location.search);
-  const [poems, setPoems] = useState<Poem[] | null>(suppliedPoems ?? null);
+  const [poems, setPoems] = useState<Poem[] | null>(suppliedPoems ?? loadedData?.poems ?? null);
   const [questions, setQuestions] = useState<PublishedQuestion[]>(
-    suppliedQuestions ?? [],
+    suppliedQuestions ?? loadedData?.questions ?? [],
   );
-  const [failed, setFailed] = useState(false);
+  const [poemsFailed, setPoemsFailed] = useState(false);
+  const [poemAttempt, setPoemAttempt] = useState(0);
+  const [questionStatus, setQuestionStatus] = useState<"loading" | "ready" | "failed">(
+    suppliedPoems || suppliedQuestions || loadedData?.questions ? "ready" : "loading",
+  );
+  const [questionAttempt, setQuestionAttempt] = useState(0);
+  const questionsReady = questionStatus === "ready";
   const [from, setFrom] = useState(initialRange.from);
   const [to, setTo] = useState(initialRange.to);
   const [activeRange, setActiveRange] = useState({
@@ -182,12 +215,13 @@ export function Home({
   const [authorPractice, setAuthorPractice] = useState(false);
   const [authorOpen, setAuthorOpen] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
-  const [viewSessionId] = useState(() => crypto.randomUUID());
+  const [viewSessionId] = useState(() => createLocalId());
   const [settings, setSettings] = useState<UserSettings>(initialSettings);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+  // 読み込みが長引いても、ホームを出さないままにはしない。
+  const settleTimedOut = useLoadFallback(1500);
   const [pendingGrade, setPendingGrade] = useState<string | undefined>();
   const [restorable, setRestorable] = useState<Restorable | null>(null);
-  const [restoring, setRestoring] = useState(true);
   const [standalone] = useState(isStandaloneLaunch);
   const [installDismissed, setInstallDismissed] = useState(installNoticeWasDismissed);
   const [installSessionHidden, setInstallSessionHidden] = useState(installNoticeWasSessionHidden);
@@ -204,9 +238,6 @@ export function Home({
   onSettingsRef.current = onSettings;
 
   useEffect(() => { if (syncedSettings) setSettings(syncedSettings); }, [syncedSettings]);
-  // 学習方法を開いた時、3 つの選び方を上から順に滑り込ませる（依頼者・2026-10-02）。
-  const practiceRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (practiceOpen) slideRowsIn(practiceRef.current); }, [practiceOpen]);
 
   useEffect(() => {
     const receiveInstallPrompt = (event: Event) => {
@@ -219,28 +250,43 @@ export function Home({
 
   useEffect(() => {
     if (suppliedPoems) return;
+    if (loadedData?.poems) {
+      setPoems(loadedData.poems);
+      return;
+    }
     let active = true;
-    loadJson(poemsUrl, parsePoems)
-      .then((loaded) => {
+    loadJson(poemsUrl, parsePoems).then(
+      (loaded) => {
+        if (loadedData) loadedData.poems = loaded;
         if (active) setPoems(loaded);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
+      },
+      () => { if (active) setPoemsFailed(true); },
+    );
+    return () => { active = false; };
+  }, [suppliedPoems, loadedData, poemAttempt]);
+
+  useEffect(() => {
+    if (suppliedPoems || suppliedQuestions) return;
+    if (loadedData?.questions) {
+      setQuestions(loadedData.questions);
+      setQuestionStatus("ready");
+      return;
+    }
+    let active = true;
     Promise.all([
       loadJson(blankQuestionsUrl, parseQuestions),
       loadJson(authorQuestionsUrl, parseQuestions),
-    ])
-      .then(([blanks, authors]) => {
-        if (active) setQuestions([...blanks, ...authors]);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [suppliedPoems]);
+    ]).then(([blanks, authors]) => {
+      const loaded = [...blanks, ...authors];
+      if (loadedData) loadedData.questions = loaded;
+      if (!active) return;
+      setQuestions(loaded);
+      setQuestionStatus("ready");
+    }, () => {
+      if (active) setQuestionStatus("failed");
+    });
+    return () => { active = false; };
+  }, [suppliedPoems, suppliedQuestions, loadedData, questionAttempt]);
 
   useLayoutEffect(() => {
     document.title = appConfig.products.hyakunin.displayName;
@@ -281,14 +327,21 @@ export function Home({
     selected.findIndex((poem) => poem.cardNo === current),
   );
   const poem = selected[index];
+  const routeRoot = useRef<HTMLElement>(null);
+  const returnedFromViewer = useRef(false);
+  const viewerPosition = useRef<PagePosition>();
+  useRouteArrival(routeRoot, poems && !poemsFailed ? (viewing && poem ? 'viewer' : 'home') : null,
+    viewing && poem ? 'forward' : returnedFromViewer.current ? 'back' : routeMotion,
+    viewing && poem ? ':scope > .poem-toolbar' : ':scope > .nav-edge, :scope > .range-panel', undefined, returnedFromViewer.current ? viewerPosition.current : returnPosition);
   // 再確認は厳密な問題ID列を保存しないため途中から再開できない（発注057 R2）。
   // 誘いを出してから断るより、最初から出さない。ここが唯一の関門である。
   const shouldOfferRestore =
+    questionsReady &&
     restorable !== null &&
     restorable.session.entry !== "review" &&
+    restorable.session.entry !== "exam" &&
     !restorable.session.completed &&
-    restorable.plan.remainingInRange > 0 &&
-    restoring;
+    restorable.plan.remainingInRange > 0;
   // iPadOS 13 以降の Safari は Macintosh を名乗る。UA だけ見ると iPad へ Android 向けの文面が出る。
   const installForIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -320,7 +373,7 @@ export function Home({
       buildViewEvent({
         // 歌を眺めただけで、問題に答えていない。段を持たない。
         rung: null,
-        eventId: crypto.randomUUID(),
+        eventId: createLocalId(),
         product: "hyakunin",
         poemId: `p${String(poem.cardNo).padStart(3, "0")}`,
         sessionId: viewSessionId,
@@ -348,9 +401,12 @@ export function Home({
     setTo(range.to);
   }
   function returnToRangeSelection() {
+    returnedFromViewer.current = true;
     setViewing(false);
   }
   function startView(authors = false) {
+    viewerPosition.current = capturePagePosition();
+    returnedFromViewer.current = false;
     setAuthorPractice(authors);
     setAuthorOpen(false);
     const range = normalizeRange(from, to);
@@ -372,16 +428,18 @@ export function Home({
     }
     onPickEntry?.(entry, normalizeRange(from, to), questions, poems ?? []);
   }
-  if (failed)
-    return (
-      <ErrorScreen>
-        100首のデータを読み込めませんでした。ページを再読み込みしてください。
-      </ErrorScreen>
-    );
   if (!poems)
     return (
-      <main class="loading" aria-busy="true">
-        <p>100首を読み込んでいます…</p>
+      <main class={poemsFailed ? "error-screen" : "loading"}>
+        <h1>{appConfig.products.hyakunin.displayName}</h1>
+        {poemsFailed ? <>
+          <p role="alert">歌のデータを読み込めませんでした。</p>
+          <button type="button" onClick={() => { setPoemsFailed(false); setPoemAttempt(attempt => attempt + 1); }}>もう一度読み込む</button>
+        </> : <div class="app-loading" role="status">
+          <CatMascot />
+          <p>100首の歌を読み込み中</p>
+          <div class="app-loading__bar" aria-hidden="true"><span /></div>
+        </div>}
       </main>
     );
   if (viewing && poem) {
@@ -394,26 +452,18 @@ export function Home({
         ? null
         : poem.reading[settings.reading].author;
     return (
-      <main class="viewer">
-        <header class="nav-edge">
-          <span class="wordmark">
-            {authorPractice ? "作者名を確認する" : "歌を確認する"}
-          </span>
-          <span class="progress" aria-live="polite">
-            <span class="poem-number">{poem.cardNo}番</span>
-          </span>
-          <button type="button" onClick={returnToRangeSelection}>範囲を選び直す</button>
-        </header>
-        <section class="reading-controls">
-          <ReadingToggle
-            value={settings.reading}
-            onChange={(reading) => persist({ ...settings, reading })}
-          />
-          <WritingModeToggle
-            value={settings.writing}
-            onChange={(writing) => persist({ ...settings, writing })}
-          />
-        </section>
+      <main class="viewer" ref={routeRoot}>
+        <NavigationHeaderV03 title={authorPractice ? "作者を確認" : "歌を確認"} onBack={returnToRangeSelection} backLabel="範囲を選び直す" />
+        {/* 表記・縦横・円と歌番号は、出題画面と同じ規則で出す（2026-12-03 利用者指示）。 */}
+        <PoemToolbar
+          reading={settings.reading}
+          writing={settings.writing}
+          onReading={(reading) => persist({ ...settings, reading })}
+          onWriting={(writing) => persist({ ...settings, writing })}
+          ordinal={index + 1}
+          total={selected.length}
+          percent={selected.length === 0 ? 0 : Math.round(((index + 1) / selected.length) * 100)}
+        />
         {/*
           歌を出す時、句を順にふわっと浮かべる（依頼者・2026-10-02）。歌ごとに作り直して動きを付け直す。
           動きは CSS だけで、動きを減らす設定では止める。
@@ -428,6 +478,7 @@ export function Home({
             {!authorPractice && ` ${poem.author.canonical}`}
           </h1>
           <div class="poem" lang="ja">
+            <PoemNumber cardNo={poem.cardNo} writing={settings.writing} />
             <div
               class="poem__half"
               aria-label={`上の句 ${ku.slice(0, 3).join(" ")}`}
@@ -484,10 +535,16 @@ export function Home({
       </main>
     );
   }
+  /*
+   * 設定と続きの案内がそろうまで、ホームの中身を透明にしておく（2026-12-03 利用者指示）。
+   * そろう前に見せると、同期の案内や続きのカードが後から上に差し込まれ、
+   * 首数の吹き出しなどが触る直前に下へずれて「押しても反応しない」ように見えた。
+   */
+  const settled = (settingsLoaded && resumeChecked) || settleTimedOut;
   const showStatsOnboarding =
     statsCollectionEnabled && settingsLoaded && !settings.noticeConfirmed;
   return (
-    <main class="home">
+    <main class="home" ref={routeRoot} data-settling={settled ? undefined : ""}>
       <header class="nav-edge">
         <h1 class="wordmark">{appConfig.products.hyakunin.displayName}</h1>
       </header>
@@ -508,163 +565,128 @@ export function Home({
       {appConfig.features.sync && settingsLoaded && !showStatsOnboarding && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
         <span class="sync-intro__sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5Z" fill="currentColor" /></svg></span>
         <h2 id="sync-intro-title">端末同士をつなごう</h2>
-        <p>端末間で記録を自動同期する機能を追加しました。<br />QRコードで設定すると、<span class="sync-intro__devices"><span class="sync-intro__device">スマホ</span>や<span class="sync-intro__device">タブレット</span></span>など複数の端末で学習状況を共有できます。</p>
+        <p>QRコードでスマホやタブレットの学習記録を同期できます。</p>
         <div class="sync-intro__actions"><button class="sync-intro__try" type="button" onClick={onOpenSync}>試してみる</button><button type="button" onClick={() => dismissSyncIntro(false)}>OK</button><button type="button" onClick={() => dismissSyncIntro(true)}>今後は表示しない</button></div>
       </section>}
-      {shouldOfferRestore && (
-        <section class="review-note restore-offer">
-          <h2 class="restore-title">
-            前回の「{ENTRY_LABELS[restorable.session.entry]}」の続きがあります
-          </h2>
-          {restorable.plan.chunkCount === 1 ? (
-            <p>
-              範囲 {restorable.session.from}番〜{restorable.session.to}番・あと
-              {restorable.plan.remainingInRange}首
-            </p>
-          ) : (
-            <>
-              <p>
-                範囲 {restorable.session.from}番〜{restorable.session.to}番（{CHUNK_CARD_COUNT}首ずつ・全{restorable.plan.chunkCount}セット）
-              </p>
-              <p class="restore-next-chunk">
-                次は {restorable.session.from + restorable.plan.chunkIndex * CHUNK_CARD_COUNT}番〜{Math.min(restorable.session.to, restorable.session.from + (restorable.plan.chunkIndex + 1) * CHUNK_CARD_COUNT - 1)}番（{restorable.plan.chunkFullyConfirmed ? 0 : restorable.plan.cardNumbers.length}首）
-              </p>
-            </>
-          )}
-          <MasteryMeter
-            label="範囲全体"
-            meterLabel="範囲全体の進み具合"
-            text={`${restorable.session.to - restorable.session.from + 1 - restorable.plan.remainingInRange}首/${restorable.session.to - restorable.session.from + 1}首`}
-            percent={Math.round(((restorable.session.to - restorable.session.from + 1 - restorable.plan.remainingInRange) / (restorable.session.to - restorable.session.from + 1)) * 100)}
-            color="blue"
-          />
-          <div class="restore-actions">
-            <button
-              type="button"
-              onClick={() => {
-                onResume?.(
-                  restorable.session,
-                  restorable.plan.cardNumbers,
-                  questions,
-                  poems,
-                  restorable.masteryScores,
-                  restorable.progress,
-                );
-                setRestoring(false);
-              }}
-            >
-              続きから始める
-            </button>
-            <button type="button" onClick={() => setRestoring(false)}>
-              最初から選び直す
-            </button>
-          </div>
-        </section>
-      )}
+      {resumeOfferV03 && <ResumeOfferV03 {...resumeOfferV03} />}
+      {resumeOfferV03 === undefined && shouldOfferRestore && restorable && <ResumeOfferV03 mode="暗唱"
+        detail={`${restorable.session.entry === 'quick' ? '' : ENTRY_LABELS[restorable.session.entry] + '・'}${restorable.session.from}〜${restorable.session.to}番・あと${restorable.plan.remainingInRange}首`}
+        onResume={() => onResume?.(restorable.session, restorable.plan.cardNumbers, questions, poems, restorable.masteryScores, restorable.progress)} />}
       <section class="range-panel">
-        <h2>範囲</h2>
-        <div class="range-fields">
-          <label>
-            <input
-              aria-label="最初の番"
-              type="number"
-              min="1"
-              max="100"
-              value={from}
-              onInput={(event) => setFrom(Number(event.currentTarget.value))}
-            />
-            <span aria-hidden="true">番</span>
-          </label>
-          <span aria-hidden="true">〜</span>
-          <label>
-            <input
-              aria-label="最後の番"
-              type="number"
-              min="1"
-              max="100"
-              value={to}
-              onInput={(event) => setTo(Number(event.currentTarget.value))}
-            />
-            <span aria-hidden="true">番</span>
-          </label>
-        </div>
-        <div class="entry-introduction">
-          <p class="entry-help">
-            「とりあえず始める」では、穴埋めと作者の問題の両方を出します。1回の学習は
-            {ENTRY_RULES.quick.questionCount}問です。
-          </p>
-          {plannedChunkCount > 1 && (
-            <p class="entry-help">
-              {normalizeRange(from, to).from}〜{normalizeRange(from, to).to}番だと
-              {CHUNK_CARD_COUNT}首ずつの{plannedChunkCount}つのまとまりに分かれます。
-            </p>
-          )}
-        </div>
-        <div class="entry-actions">
+        <HomeRangePickerV02 from={from} to={to} onChange={range => { setFrom(range.from); setTo(range.to); }}
+          help={<>
+            <p>穴埋め・作者の問題を1回に{ENTRY_RULES.quick.questionCount}問出します。</p>
+            {plannedChunkCount > 1 && <p>{CHUNK_CARD_COUNT}首ずつ、{plannedChunkCount}組に分けます。</p>}
+          </>}>
           <button
             class="primary entry-start"
             type="button"
-            disabled={!isEntryAvailable("learn", questions.length)}
-            aria-disabled={!isEntryAvailable("learn", questions.length)}
+            disabled={!questionsReady || !isEntryAvailable("learn", questions.length)}
+            aria-disabled={!questionsReady || !isEntryAvailable("learn", questions.length)}
             onClick={() =>
               onQuickStart?.(normalizeRange(from, to), questions, poems)
             }
           >
             とりあえず始める
           </button>
-        </div>
+        </HomeRangePickerV02>
+        {questionStatus === "loading" && <p role="status">問題を読み込んでいます。</p>}
+        {questionStatus === "failed" && <div class="entry-actions">
+          <p role="alert">問題を読み込めませんでした。</p>
+          <button type="button" onClick={() => { setQuestionStatus("loading"); setQuestionAttempt(attempt => attempt + 1); }}>もう一度読み込む</button>
+        </div>}
+        {questionsReady && questions.length === 0 && <p role="status">出題できる問題がありません。</p>}
         {/*
           押せることが分かりにくかった（依頼者・2026-10-02）。結果画面の「学習記録の詳細」と同じ枠のボタンにし、
           ▼ と中身の予告（`data-hint`）を飾りとして添える。ボタンの文字は「学習方法を選ぶ」のまま。
         */}
+        <div class="hy-motion-accordion">
         <button
+          id="home-learning-method-trigger"
           class="entry-method-toggle"
           type="button"
+          aria-controls="home-learning-method-panel"
           data-hint="穴埋め・作者・試験から選ぶ"
           aria-expanded={practiceOpen}
           onClick={() => setPracticeOpen((open) => !open)}
         >
           学習方法を選ぶ
         </button>
-        {practiceOpen && (
-          <div class="practice-choices" aria-label="学習方法" ref={practiceRef}>
+        <MotionDisclosure open={practiceOpen} id="home-learning-method-panel" triggerId="home-learning-method-trigger">
+          <div class="practice-choices" aria-label="学習方法" data-hy-motion-list>
             <div class="practice-choice">
-              <button type="button" onClick={() => choose("learn")}>
-                {ENTRY_LABELS.learn}
+              <button class="menu-icon-button home-learning-choice" type="button" data-hy-motion-press aria-labelledby="home-learning-learn-label" aria-describedby="home-learning-learn-hint" disabled={!questionsReady} onClick={() => choose("learn")}>
+                <MenuIcon name="blank" />
+                <span class="home-learning-choice__copy">
+                  <span id="home-learning-learn-label" class="home-learning-choice__label">{ENTRY_LABELS.learn}</span>
+                  <span id="home-learning-learn-hint" class="home-learning-choice__hint">歌の空欄を埋める</span>
+                </span>
+                <span class="home-learning-choice__chevron" aria-hidden="true" />
               </button>
-              <p>穴埋めで確認</p>
             </div>
             <div class="practice-choice">
-              <button type="button" onClick={() => choose("author")}>
-                {ENTRY_LABELS.author}
+              <button class="menu-icon-button home-learning-choice" type="button" data-hy-motion-press aria-labelledby="home-learning-author-label" aria-describedby="home-learning-author-hint" disabled={!questionsReady} onClick={() => choose("author")}>
+                <MenuIcon name="author" />
+                <span class="home-learning-choice__copy">
+                  <span id="home-learning-author-label" class="home-learning-choice__label">{ENTRY_LABELS.author}</span>
+                  <span id="home-learning-author-hint" class="home-learning-choice__hint">歌から作者名を答える</span>
+                </span>
+                <span class="home-learning-choice__chevron" aria-hidden="true" />
               </button>
-              <p>歌と作者を結びつける</p>
             </div>
             <div class="practice-choice">
-              <button type="button" onClick={() => choose("exam")}>
-                {ENTRY_LABELS.exam}
+              <button class="menu-icon-button home-learning-choice" type="button" data-hy-motion-press aria-labelledby="home-learning-exam-label" aria-describedby="home-learning-exam-hint" disabled={!questionsReady} onClick={() => choose("exam")}>
+                <MenuIcon name="exam" />
+                <span class="home-learning-choice__copy">
+                  <span id="home-learning-exam-label" class="home-learning-choice__label">{ENTRY_LABELS.exam}</span>
+                  <span id="home-learning-exam-hint" class="home-learning-choice__hint">試験のように解いて採点</span>
+                </span>
+                <span class="home-learning-choice__chevron" aria-hidden="true" />
               </button>
-              <p>試験のように解いて採点</p>
+            </div>
+          </div>
+        </MotionDisclosure>
+        </div>
+        <div class="entry-secondary menu-grid" aria-label="見るだけ">
+          <span class="menu-section-title">見るだけ</span>
+          <button class="menu-icon-button" type="button" onClick={() => choose("view")}>
+            <MenuIcon name="poem" /><span class="home-menu-label">歌を確認</span>
+          </button>
+          <button class="menu-icon-button" type="button" onClick={() => startView(true)}>
+            <MenuIcon name="author" /><span class="home-menu-label">作者を確認</span>
+          </button>
+        </div>
+        {onOpenKaruta && poems?.length === 100 && (
+          <div class="entry-secondary menu-grid" aria-label="札で学ぶ">
+            <span class="menu-section-title">かるたで学ぶ</span>
+            {!tomofudaPreview && <button class="menu-icon-button" type="button" aria-label="決まり字を覚える" onClick={() => onOpenKaruta("kimariji", poems, normalizeRange(from, to))}>
+              <MenuIcon name="kimariji" /><span class="home-menu-label">決まり字を覚える</span>
+              {tomofudaPreview && <small class="menu-icon-hint">友札・暗記</small>}
+            </button>}
+            <div class="home-karuta-practice-wrap">
+              <button class="menu-icon-button home-karuta-practice" type="button" aria-label="かるた練習" onClick={() => onOpenKaruta("practice", poems, normalizeRange(from, to))}>
+                <MenuIcon name="karuta" /><span class="home-menu-label">かるた練習</span>
+                {tomofudaPreview && <small class="menu-icon-hint">札を取って力試し</small>}
+              </button>
+              {/* 累計の札は札一覧への入口（2026-12-04 利用者指示）。ボタンの中に入れ子にしないよう、隣に重ねる。 */}
+              {tomofudaPreview && <Suspense fallback={null}><HomeKarutaCount onOpen={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} /></Suspense>}
+            </div>
+            <div class="home-mission">
+              {/* ミッションの入口はここ 1 か所（v0.3a 入口の裁定 #9）。暗唱が主なので、暗唱の入口より下、かるた練習の下に置く（利用者・2026-12-01、12-02）。 */}
+              {tomofudaPreview && <Suspense fallback={<section class="tomofuda-panel friend-feature home-mission-placeholder" aria-hidden="true" />}>
+                <HomeMission poems={poems} onOpen={start => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), start)} onFree={() => onOpenKaruta("kimariji", poems, normalizeRange(from, to), false, 'free')}
+                  onList={() => onOpenKaruta("kimariji", poems, normalizeRange(from, to), false, 'list')}
+                  onFlow={() => onOpenKaruta("kimariji", poems, normalizeRange(from, to), false, 'flow')}
+                  onAlbum={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} />
+              </Suspense>}
             </div>
           </div>
         )}
-        <div class="entry-secondary" aria-label="確認して学ぶ">
-          <button type="button" onClick={() => choose("view")}>
-            歌を確認する
-          </button>
-          <button type="button" onClick={() => startView(true)}>
-            作者名を確認する
-          </button>
-        </div>
-        {questions.length === 0 && (
-          <p role="status">
-            問題はまだ準備中です。いまは「歌を確認する」を使えます。
-          </p>
-        )}
       </section>
-      <button type="button" onClick={() => onOpenHistory?.(questions, poems ?? [])}>
+      <button type="button" disabled={!questionsReady} onClick={() => onOpenHistory?.(questions, poems)}>
         これまでの記録
       </button>
+      <ThemePicker />
       <footer class="foot-line">
         {/* 文面とボタンは conj・vintage-kana の案内とそろえる。<wbr> で文節の切れ目だけを折り返し位置にする。 */}
         {!showStatsOnboarding && settings.syncEnabled && settings.syncCode && <SyncInstallGuide code={settings.syncCode} />}

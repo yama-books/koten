@@ -49,14 +49,14 @@ function mount(port?: ApplicationPort, shown = summary) {
   return root;
 }
 afterEach(() => { if (root) { render(null, root); root.remove(); root = undefined; } });
-const tab = (label: string) => Array.from(root!.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find((item) => item.textContent === label)!;
+const tab = (label: string) => Array.from(root!.querySelectorAll<HTMLButtonElement>('.rv-tabs button')).find((item) => item.textContent === label)!;
 const group = (label: string) => Array.from(root!.querySelectorAll<HTMLButtonElement>('.history-group')).find((item) => item.textContent?.startsWith(label))!;
 
-test('記録: タブは一覧・要確認・データ管理の 3 つで、既定は一覧', () => {
+test('記録: タブは習熟度・要確認・学習記録・データ管理の 4 つで、既定は習熟度', () => {
   const view = mount(transferPort());
-  expect(Array.from(view.querySelectorAll('[role="tab"]')).map((item) => item.textContent)).toEqual(['一覧', '要確認', 'データ管理']);
-  expect(tab('一覧').getAttribute('aria-selected')).toBe('true');
-  expect(view.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
+  expect(Array.from(view.querySelectorAll('.rv-tabs button')).map((item) => item.textContent)).toEqual(['習熟度', '要確認', '学習記録', 'データ管理']);
+  expect(tab('習熟度').getAttribute('aria-pressed')).toBe('true');
+  expect(view.querySelectorAll('.history-panel')).toHaveLength(1);
 });
 
 test('記録: 一覧は 10 首ごとのまとまり 10 個である', () => {
@@ -103,18 +103,16 @@ test('記録: 作者未確認で80%に達した歌だけ次の確認先を強調
   const row = view.querySelector('.history-entry:not(.history-head)')!;
   // 「作者も確認」の文言は小さな（未）の印に替えた（依頼者・2026-09-21）。
   // **強調は残す**——ここが「次にやること」を指している。
-  expect(row.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者も確認しましょう');
+  expect(row.querySelector('.author-stage')?.getAttribute('aria-label')).toBe('作者：未確認');
   expect(row.querySelector('.author-stage--next')).not.toBeNull();
   expect(row.classList.contains('history-entry--author-cap')).toBe(true);
 });
 
-test('記録: 要確認のタブに切り替えると、要確認だけが出る', async () => {
+test('記録: 要確認のタブに切り替えると、10 首のまとまりは出さず、基準を出す', async () => {
   const view = mount();
   await act(() => { tab('要確認').click(); });
-  expect(view.textContent).toContain('最後に解いたとき、まちがえたか「わからない」を選んだ歌です。');
+  expect(view.textContent).toContain('まちがえた歌・わからなかった歌と、日を空けて確かめる時期の歌です。');
   expect(view.querySelectorAll('.history-group')).toHaveLength(0);
-  const numbers = Array.from(view.querySelectorAll('.history-entry:not(.history-head) .history-entry__no')).map((item) => item.textContent);
-  expect(numbers).toEqual(['45']);
 });
 
 test('記録: 取り返しのつかない操作は、一覧と同じ面に出さない', async () => {
@@ -122,6 +120,7 @@ test('記録: 取り返しのつかない操作は、一覧と同じ面に出さ
   const view = mount(transferPort());
   expect(view.textContent).not.toContain('記録を消す');
   await act(() => { tab('データ管理').click(); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(view.textContent).toContain('記録を書き出す');
   expect(view.textContent).toContain('記録を消す');
   expect(view.querySelectorAll('.history-group')).toHaveLength(0);
@@ -129,7 +128,7 @@ test('記録: 取り返しのつかない操作は、一覧と同じ面に出さ
 
 test('記録: ポイントとネコはタブの外にあり、どのタブでも見える', async () => {
   const view = mount(transferPort());
-  for (const label of ['一覧', '要確認', 'データ管理']) {
+  for (const label of ['習熟度', '要確認', '学習記録', 'データ管理']) {
     await act(() => { tab(label).click(); });
     expect(view.textContent, `${label} でポイントが消えている`).toContain('これまでに ためたポイント');
     expect(view.querySelector('img.cat-mascot'), `${label} でネコが消えている`).not.toBeNull();

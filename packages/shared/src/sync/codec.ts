@@ -2,6 +2,12 @@ import { decryptField, encryptField, isCiphertext } from './crypto.ts';
 import type { Event, Report, Session } from '../domain/event.ts';
 
 export type SyncKind = 'sessions' | 'events' | 'reports';
+/**
+ * かるたと決まり字の習得の記録（2026-12-04 利用者指示で同期に載せる）。
+ * 送信待ちの行列は使わず、手元と同期先の記録の和をとる（`packages/hyakunin/src/sync/karuta-sync.ts`）。
+ */
+export type ExtraSyncKind = 'karutaPractice' | 'karutaRecall' | 'missionEvents';
+export const extraSyncKinds: readonly ExtraSyncKind[] = ['karutaPractice', 'karutaRecall', 'missionEvents'];
 type RecordFor<K extends SyncKind> = K extends 'sessions' ? Session : K extends 'events' ? Event : Report;
 const idField: Record<SyncKind, string> = { sessions: 'sessionId', events: 'eventId', reports: 'reportId' };
 

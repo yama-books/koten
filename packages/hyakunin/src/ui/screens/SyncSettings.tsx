@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useRouteArrival, type RouteDirection } from '../motion/route-arrival.ts';
+import { NavigationHeaderV03 } from '../components/NavigationV03.tsx';
 import type { UserSettings } from '@koten/shared/domain/event';
 import { decryptField, houseIdFor, isCiphertext, makePairingCode, normalizeCode } from '@koten/shared/sync/crypto';
 import { readSettings } from '@koten/shared/sync/client';
@@ -6,10 +8,12 @@ import { isPairingCode, pairingPayload, parsePairingPayload } from '@koten/share
 import { guessDeviceName, normalizeDeviceName } from '@koten/shared/sync/device-name';
 import { validPreferences, type SyncStatus } from '../../sync/runtime.ts';
 import { SyncInstallGuide } from '../components/SyncInstallGuide.tsx';
+import { MotionDetails } from '../motion/MotionDetails.tsx';
 import { savedGroup, saveGroup } from '@koten/shared/sync/group-store';
 import { createGroup, hyakuninGroupMode } from '@koten/shared/sync/group-client';
 
 type Props = {
+  routeMotion?: RouteDirection | null;
   settings: UserSettings;
   status: SyncStatus | 'off';
   onChange: (settings: UserSettings) => Promise<boolean>;
@@ -23,7 +27,9 @@ const statusText: Record<SyncStatus | 'off', string> = {
   offline: 'オフラインです。接続が戻ると再試行します', error: '同期できません。接続を確認してください',
 };
 
-export function SyncSettings({ settings, status, onChange, onBack, onOpenHistory, backLabel = 'ホームへ戻る' }: Props) {
+export function SyncSettings({ settings, status, onChange, onBack, onOpenHistory, backLabel = 'ホームへ戻る', routeMotion = null }: Props) {
+  const routeRoot = useRef<HTMLElement>(null);
+  useRouteArrival(routeRoot, 'sync', routeMotion, ':scope > *');
   const [joined, setJoined] = useState(!!settings.syncJoinRequest);
   const [joining, setJoining] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -219,8 +225,8 @@ export function SyncSettings({ settings, status, onChange, onBack, onOpenHistory
     } catch { setMessage('画像を読み込めませんでした。'); }
   }
 
-  return <main class="sync-settings">
-    <header class="nav-edge"><h1>端末間同期</h1><button type="button" onClick={onBack}>{backLabel}</button></header>
+  return <main class="sync-settings" ref={routeRoot}>
+    <NavigationHeaderV03 title="端末間同期" onBack={onBack} backLabel={backLabel} />
     <div class="sync-overview"><p class={`sync-status ${status === 'connected' ? 'sync-status--active' : ''}`} role="status" aria-live="polite"><span class="sync-status__dot" aria-hidden="true" />{statusText[status]}</p><p>複数の端末で記録を共有できるようにします。</p></div>
     {message && !joined && <p class="sync-notice" role="status" aria-live="polite">{message}</p>}
     {commonGroup && commonGroup !== code && <section class="sync-panel">
@@ -229,7 +235,7 @@ export function SyncSettings({ settings, status, onChange, onBack, onOpenHistory
       <button type="button" onClick={() => { void verify(commonGroup); }}>既存グループへの参加を確認</button>
     </section>}
     {code && candidate && <section class="sync-panel"><h2>共有先の変更を確認</h2><p>コード末尾 {candidate.slice(-4)} へ、この端末の百人一首の記録を追加します。現在とは異なるグループの場合も、双方のグループを自動統合しません。</p><button type="button" disabled={!verified || checking || joining} onClick={() => { void join(); }}>確認して参加する</button><button type="button" onClick={() => { verifyRef.current += 1; setCandidate(null); setVerified(false); }}>取り消す</button></section>}
-    {(code || commonGroup) && <details class="sync-panel"><summary>別の共有グループを新しく作る</summary><p>現在とは別の共有先を作り、この端末の百人一首の記録を追加します。以前のグループは削除・統合しません。</p><button type="button" disabled={joining} onClick={() => { void beginNew(true); }}>確認して新規グループを作成</button></details>}
+    {(code || commonGroup) && <MotionDetails class="sync-panel" summary="別の共有グループを新しく作る"><p>現在とは別の共有先を作り、この端末の百人一首の記録を追加します。以前のグループは削除・統合しません。</p><button type="button" disabled={joining} onClick={() => { void beginNew(true); }}>確認して新規グループを作成</button></MotionDetails>}
     {code && joined && <section class="sync-panel sync-completion" aria-live="polite">
       <h2>{completed ? '同期が完了しました' : '記録を同期しています'}</h2>
       {completed ? <><p>この端末でも同じ学習記録を使えます。これからの記録も自動で同期します。</p><div class="sync-actions"><button class="primary" type="button" onClick={() => { void onOpenHistory?.().catch(() => setMessage('記録を開けませんでした。もう一度お試しください。')); }}>記録を見る</button><button type="button" onClick={onBack}>あとで見る</button></div><SyncInstallGuide code={code} /><button type="button" onClick={() => setShowQr(!showQr)}>{showQr ? '共有QRを閉じる' : '別の端末にも共有する'}</button></> : <p>{status === 'offline' || status === 'error' ? statusText[status] : '記録の読み込みと送信が終わるまで、このままお待ちください。'}</p>}
@@ -237,7 +243,7 @@ export function SyncSettings({ settings, status, onChange, onBack, onOpenHistory
     </section>}
     {code ? (!joined || showQr) && <div class="sync-flow">
       <section class="sync-panel sync-step"><div class="sync-step__heading"><span class="sync-step__number" aria-hidden="true">1</span><h2>この端末の QR</h2></div><p>共有する端末で読み取ってください。</p><div class="sync-qr"><canvas ref={qrRef} aria-label="同期用の QR" role="img" /></div>
-        <details class="sync-alternative"><summary>リンク・共有コードを使う</summary><label>招待リンク<input readOnly value={inviteUrl} onFocus={(event) => event.currentTarget.select()} /></label><button type="button" onClick={() => { if (!navigator.clipboard?.writeText) { setMessage('リンクを選択してコピーしてください。'); return; } void navigator.clipboard.writeText(inviteUrl).then(() => setMessage('招待リンクをコピーしました。'), () => setMessage('コピーできませんでした。リンクを選択してコピーしてください。')); }}>リンクをコピー</button><p>共有コード <code>{code}</code></p></details>
+        <MotionDetails class="sync-alternative" summary="リンク・共有コードを使う"><label>招待リンク<input readOnly value={inviteUrl} onFocus={(event) => event.currentTarget.select()} /></label><button type="button" onClick={() => { if (!navigator.clipboard?.writeText) { setMessage('リンクを選択してコピーしてください。'); return; } void navigator.clipboard.writeText(inviteUrl).then(() => setMessage('招待リンクをコピーしました。'), () => setMessage('コピーできませんでした。リンクを選択してコピーしてください。')); }}>リンクをコピー</button><p>共有コード <code>{code}</code></p></MotionDetails>
       </section>
       <section class="sync-panel sync-step"><div class="sync-step__heading"><span class="sync-step__number" aria-hidden="true">2</span><h2>共有する端末でQRを読み取る</h2></div><p>読み取り後に「確認して参加する」を押せば完了です。</p></section>
       <section class="sync-stop">{stopConfirm ? <div class="sync-actions"><p>同期を停止します。この端末の記録は残ります。</p><button type="button" onClick={() => { void onChange({ ...settings, syncEnabled: false, syncCode: undefined, syncSeededFor: undefined, syncJoinRequest: undefined }).then((ok) => { if (ok) { setStopConfirm(false); setJoined(false); setJoining(false); setShowQr(false); setMessage('同期を停止しました。'); } }); }}>停止する</button><button type="button" onClick={() => setStopConfirm(false)}>戻る</button></div> : <button type="button" onClick={() => setStopConfirm(true)}>同期を停止</button>}</section>

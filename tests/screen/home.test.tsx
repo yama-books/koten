@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { appConfig } from '@koten/shared/app-config';
+import { loadJson } from '@koten/shared/data/load';
 import { createMemoryPort } from '../../packages/hyakunin/src/domain/ports.ts';
 import type { Session } from '@koten/shared/domain/event';
 
@@ -25,13 +26,13 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-async function renderHome() {
+async function renderHome(onOpenKaruta?: Parameters<typeof Home>[0]['onOpenKaruta']) {
   const port = { ...createMemoryPort(), saveLocalReport: async () => true };
   await port.saveSettings({ key: 'user', reading: 'no-ruby', writing: 'vertical', order: 'number', soundEnabled: false, noticeConfirmed: true });
   container = document.createElement('div');
   document.body.append(container);
   await act(async () => {
-    render(<Home port={port} />, container!);
+    render(<Home port={port} onOpenKaruta={onOpenKaruta} />, container!);
     await Promise.resolve();
   });
   return container;
@@ -45,6 +46,10 @@ test('home: renders the product display name', async () => {
 test('home: shows the range inputs', async () => {
   const root = await renderHome();
   expect(root.querySelectorAll('input[type="number"]')).toHaveLength(2);
+  const count = root.querySelector('.hy-range-v02-fields output');
+  expect(count?.textContent).toBe('100首');
+  expect(root.querySelector('.hy-range-v02-start')?.firstElementChild).toBe(root.querySelector('.entry-start'));
+  expect(root.querySelector('.poem-range-summary')).toBeNull();
 });
 
 async function renderRestorableHome(to: number, confirmed = 0) {
@@ -66,23 +71,23 @@ async function renderRestorableHome(to: number, confirmed = 0) {
   return container;
 }
 
-test('home: a one-chunk restore does not explain splitting and shows completed-card progress', async () => {
+// v0.3a RES-02: 再開案内は小型。題・モード・範囲と残りの首数・「続きから」だけで、分割の説明や進捗メーターを重ねない。
+test('home: a one-chunk restore shows the compact offer with range and remaining cards', async () => {
   const root = await renderRestorableHome(20);
-  const restore = root.querySelector('.restore-offer')!;
-  expect(restore.textContent).toContain('範囲 1番〜20番・あと20首');
+  const restore = root.querySelector('.hy-resume-v03')!;
+  expect(restore.textContent).toContain('中断した練習があります');
+  expect(restore.textContent).toContain('1〜20番・あと20首');
   expect(restore.textContent).not.toContain('20首ずつ');
   expect(restore.textContent).not.toContain('1回目');
-  expect(restore.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('0');
-  expect(restore.textContent).toContain('0首/20首');
+  expect(restore.querySelector('[role="meter"]')).toBeNull();
 });
 
-test('home: a multi-chunk restore explains splitting only once when remaining counts agree', async () => {
+test('home: a multi-chunk restore names only the remaining cards of the whole range', async () => {
   const root = await renderRestorableHome(21, 20);
-  const restore = root.querySelector('.restore-offer')!;
-  expect(restore.textContent).toContain('20首ずつ・全2セット');
-  expect(restore.textContent).toContain('次は 21番〜21番（1首）');
-  expect(restore.textContent).toContain('20首/21首');
-  expect(restore.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('95');
+  const restore = root.querySelector('.hy-resume-v03')!;
+  expect(restore.textContent).toContain('1〜21番・あと1首');
+  expect(restore.textContent).not.toContain('セット');
+  expect(restore.querySelector('[role="meter"]')).toBeNull();
 });
 
 // 発注074 工程3。**画面から消すだけでなく、版は名乗り続ける。**
@@ -139,4 +144,39 @@ test('home: standalone launch does not show an install notice', async () => {
   const root = await renderHome();
   expect(root.querySelector('.install-guide')).toBeNull();
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: original });
+});
+
+
+test('home: missing questions leave karuta available and can be retried in place', async () => {
+  const load = vi.mocked(loadJson);
+  const poems = Array.from({ length: 100 }, (_, i) => ({ cardNo: i + 1 }));
+  load.mockResolvedValueOnce(poems).mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce([]);
+  const onOpenKaruta = vi.fn();
+  const root = await renderHome(onOpenKaruta);
+  const karuta = root.querySelector<HTMLButtonElement>('button[aria-label="かるた練習"]')!;
+  expect(karuta).toBeTruthy();
+  act(() => karuta.click());
+  expect(onOpenKaruta).toHaveBeenCalledWith('practice', poems, { from: 1, to: 100 });
+  await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent).toBe('問題を読み込めませんでした。'));
+  expect(root.querySelector<HTMLButtonElement>('.entry-start')?.disabled).toBe(true);
+  const retry = [...root.querySelectorAll('button')].find(button => button.textContent === 'もう一度読み込む')!;
+  const before = load.mock.calls.length;
+  load.mockResolvedValueOnce([{}]).mockResolvedValueOnce([]);
+  await act(async () => retry.click());
+  expect(load.mock.calls.slice(before).map(([url]) => String(url))).toEqual([
+    expect.stringContaining('questions.blank'), expect.stringContaining('questions.author'),
+  ]);
+  await vi.waitFor(() => expect(root.querySelector<HTMLButtonElement>('.entry-start')?.disabled).toBe(false));
+  expect(root.querySelector('[role="alert"]')).toBeNull();
+});
+
+test('home: a poem fetch failure can be retried without fetching questions again', async () => {
+  const load = vi.mocked(loadJson);
+  load.mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+  const root = await renderHome();
+  expect(root.querySelector('[role="alert"]')?.textContent).toBe('歌のデータを読み込めませんでした。');
+  const before = load.mock.calls.length;
+  await act(async () => root.querySelector('button')!.click());
+  expect(load.mock.calls.slice(before).map(([url]) => String(url))).toEqual([expect.stringContaining('poems')]);
+  await vi.waitFor(() => expect(root.querySelector('.range-panel')).not.toBeNull());
 });

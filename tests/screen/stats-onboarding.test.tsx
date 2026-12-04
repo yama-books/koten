@@ -300,11 +300,11 @@ test('N-16: ホームの入口は説明、開始、方法選択、確認の順�
   // 「とりあえず始める」ボタンを消しても順序が保たれ、緑のまま通る（検収 V-1 の指摘4）。
   const named = (label: string) => Array.from(panel.querySelectorAll('button')).find((button) => button.textContent?.trim() === label) ?? null;
   const ordered: [string, Element | null][] = [
-    ['説明', panel.querySelector('.entry-introduction .entry-help')],
+    ['説明', panel.querySelector('.hy-range-v02-help')],
     ['とりあえず始める', named('とりあえず始める')],
     ['学習方法を選ぶ', named('学習方法を選ぶ')],
-    ['歌を確認する', named('歌を確認する')],
-    ['作者名を確認する', named('作者名を確認する')],
+    ['歌を確認', named('歌を確認')],
+    ['作者を確認', named('作者を確認')],
   ];
   for (const [name, node] of ordered) expect(node, `${name} が無い`).not.toBeNull();
   for (let index = 1; index < ordered.length; index += 1) {

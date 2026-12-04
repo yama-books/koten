@@ -7,6 +7,8 @@ type Props = {
   label: string;
   /** まとまりの歌が 1 首も解かれていない。 */
   untouched?: boolean;
+  /** かるたで付いた分（APP-007）。淡い弧になる。`percent` はその分を含む総合。 */
+  support?: number;
 };
 
 /**
@@ -21,10 +23,13 @@ type Props = {
  * **未着手のまとまりは破線の空の輪に「未」**（依頼者・2026-10-01、比較モックで裁定）。
  * 0% と「まだ解いていない」を見分けるため。読み上げにも「未着手」を渡す。
  */
-export function RingMeter({ percent, color, label, untouched = false }: Props) {
+export function RingMeter({ percent, color, label, untouched = false, support = 0 }: Props) {
   // 半径 16 の円周。`stroke-dasharray` の実線ぶんを割合で切る。
   const circumference = 2 * Math.PI * 16;
-  const length = (circumference * percent) / 100;
+  const light = untouched ? 0 : Math.max(0, Math.min(support, percent));
+  // 濃い弧は暗記の分だけ。淡い弧は総合の長さで下に敷き、濃い弧の先に続いて見える。
+  const length = (circumference * (percent - light)) / 100;
+  const total = (circumference * percent) / 100;
   return (
     <span
       class={`ring-meter ring-meter--${color}${untouched ? ' ring-meter--untouched' : ''}`}
@@ -33,22 +38,24 @@ export function RingMeter({ percent, color, label, untouched = false }: Props) {
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuetext={untouched ? '未着手' : undefined}
+      aria-valuetext={untouched ? '未着手' : light > 0 ? `${percent}%、うちかるたの分 ${light}%` : undefined}
     >
       <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
         <circle class="ring-meter__track" cx="20" cy="20" r="16" />
+        {light > 0 && <circle class="ring-meter__fill ring-meter__fill--support" cx="20" cy="20" r="16"
+          style={{ '--ring-len': total.toFixed(2) }} stroke-dasharray={`${total} ${circumference}`} />}
         {/*
           実線の長さを `--ring-len` でも渡す。CSS はこれに `--history-draw`（既定 1）を掛けて、
           開いた時に時計回りへ伸ばす。属性の `stroke-dasharray` は、CSS が効かない環境での完成形。
         */}
-        <circle
+        {(light === 0 || length > 0) && <circle
           class="ring-meter__fill"
           cx="20"
           cy="20"
           r="16"
           style={{ '--ring-len': length.toFixed(2) }}
           stroke-dasharray={`${length} ${circumference}`}
-        />
+        />}
       </svg>
       <span class="ring-meter__value">{untouched ? '未' : `${percent}%`}</span>
     </span>

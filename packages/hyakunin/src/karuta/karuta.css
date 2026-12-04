@@ -1,0 +1,1955 @@
+.karuta-screen {
+  --karuta-accordion-duration: var(--hy-motion-fold, 260ms);
+  box-sizing: border-box;
+  width: min(100%, 62rem);
+  margin-inline: auto;
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+.karuta-screen h1, .karuta-screen h2, .karuta-screen p { margin: 0; }
+.karuta-screen .nav-edge { flex-wrap: wrap; gap: var(--space-xs); }
+.karuta-screen :is(a, button, select, summary) { touch-action: manipulation; }
+.karuta-screen :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
+.karuta-screen :is(button, summary) { -webkit-user-select: none; user-select: none; }
+.karuta-screen button { white-space: normal; }
+.karuta-preview-note { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-practice-footer { display: grid; gap: var(--space-2xs); }
+.karuta-practice-footer a { color: inherit; text-underline-offset: 0.15em; }
+.karuta-setup, .karuta-game, .karuta-result, .karuta-kimariji, .karuta-recall, .karuta-paused, .karuta-compare {
+  display: grid;
+  gap: var(--space-md);
+  align-items: start;
+}
+.karuta-screen summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.karuta-options, .karuta-compare, .karuta-recall-card {
+  border: var(--rule-thin) solid var(--color-rule);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.karuta-options summary { cursor: pointer; }
+.karuta-options[open] summary, .karuta-options .karuta-fields { margin-bottom: var(--space-sm); }
+.karuta-checks { display: grid; gap: var(--space-xs); }
+.karuta-actions, .karuta-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
+.karuta-progress { justify-content: space-between; font-size: var(--text-sm); }
+.karuta-play { display: grid; gap: var(--space-xs); }
+.karuta-reader {
+  display: grid;
+  justify-items: center;
+  background: var(--color-surface);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  padding: var(--space-xs);
+}
+.karuta-reading {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: 9em;
+  font-family: var(--font-poem);
+  font-size: var(--text-md);
+  line-height: 1.1;
+}
+.karuta-reading-line { min-width: 1.1em; writing-mode: vertical-rl; white-space: nowrap; }
+.karuta-reading[data-full-poem] {
+  display: grid;
+  direction: rtl;
+  grid-template-columns: repeat(5, 1.35em);
+  align-items: start;
+  inline-size: 100%;
+}
+.karuta-reading[data-full-poem] .karuta-reading-line { direction: ltr; }
+.karuta-reading[data-full-poem] .karuta-begin { grid-column: 1 / -1; direction: ltr; }
+.karuta-compare strong { color: var(--color-focus); text-decoration: underline; }
+.karuta-message { min-height: 1.7em; text-align: center; font-size: var(--text-sm); }
+.karuta-message .feedback-mark img { width: 1.2em; height: 1.2em; }
+.karuta-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2xs); }
+.karuta-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 195 / 265;
+  position: relative;
+}
+.karuta-board[data-clue] { row-gap: 1.6em; margin-bottom: 1.6em; }
+.karuta-slot small {
+  position: absolute;
+  inset-block-start: 100%;
+  z-index: 1;
+  background: var(--color-paper);
+  white-space: nowrap;
+}
+.karuta-slot .karuta-card-clue {
+  inset-block: auto -0.65em;
+  inset-inline: 50% auto;
+  transform: translateX(-50%);
+  padding: 0.25em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--color-wisteria-soft);
+  color: var(--color-focus);
+  font: 700 clamp(0.75rem, 3.5vw, 0.95rem)/1 var(--font-ui);
+}
+.karuta-board[data-turned] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.karuta-board[data-turned] .karuta-slot { aspect-ratio: 1; }
+.karuta-board[data-turned] .karuta-card { width: 58%; }
+.karuta-screen .karuta-card {
+  box-sizing: border-box;
+  width: 94%;
+  padding: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  aspect-ratio: 195 / 265;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--mastery-green);
+  background: var(--color-surface);
+  transform: rotate(var(--angle));
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-poem);
+  font-weight: 600;
+  container-type: inline-size;
+  line-height: 1;
+}
+.karuta-screen .karuta-card:disabled { opacity: 1; }
+.karuta-card-lines { display: flex; flex-direction: row-reverse; gap: 0.06em; font-size: min(1.05rem, 22cqw); }
+.karuta-card-lines span { writing-mode: vertical-rl; }
+.karuta-screen .karuta-card[data-state='answer'] { border-color: var(--color-wisteria); background: var(--karuta-cream, var(--color-wisteria-soft)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-wisteria) 28%, transparent), 0 4px 10px color-mix(in srgb, var(--color-wisteria) 25%, transparent); }
+.karuta-screen .karuta-card:not(:disabled):active { background: var(--color-surface-soft); }
+.karuta-board[data-dealing] .karuta-slot { animation: karuta-deal var(--dur-short) var(--ease-out) var(--delay) both; }
+@keyframes karuta-deal {
+  from { transform: translateY(-28%) scale(0.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .karuta-board[data-dealing] .karuta-slot { animation: none; }
+}
+@media (max-width: 370px) { .karuta-board[data-turned] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) {
+  .karuta-play { grid-template-columns: minmax(9rem, 1fr) 4fr; align-items: start; }
+  .karuta-board[data-turned] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.karuta-list { list-style: none; padding: 0; margin: 0; }
+.karuta-list li { border-top: var(--rule-thin) solid var(--color-rule); padding: var(--space-xs) 0; }
+.karuta-list summary { cursor: pointer; min-height: 44px; }
+.karuta-list small { margin-inline: var(--space-xs); }
+.karuta-poem { font-family: var(--font-poem); font-size: var(--text-md); }
+.karuta-recall-card { min-height: 5em; }
+.karuta-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: 0; }
+.karuta-stats > div { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-sm); }
+.karuta-stats dd { margin: 0; font-size: var(--text-lg); }
+
+.karuta-file {
+  position: relative; display: inline-flex; align-items: center; box-sizing: border-box;
+  min-block-size: 44px; max-inline-size: 100%; padding: var(--space-xs) var(--space-md);
+  border: var(--rule-thin) solid var(--color-ink); border-radius: var(--radius-sm);
+  background: var(--color-surface); overflow-wrap: anywhere; cursor: pointer;
+}
+.karuta-file input {
+  position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0;
+  opacity: 0; cursor: pointer; touch-action: manipulation;
+}
+.karuta-file:focus-within { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+.karuta-card-image { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.karuta-screen .karuta-card:has(.karuta-card-image) { padding: 0; border-color: transparent; }
+.karuta-screen .karuta-card:has(.karuta-card-image)[data-state='answer'] { border-color: var(--color-focus); }
+
+.karuta-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-sm); }
+.karuta-setting-panel, .karuta-setting {
+  box-sizing: border-box; min-inline-size: 0; margin: 0;
+  border: 1px solid var(--color-rule); border-radius: var(--radius-md); padding: var(--space-sm);
+  background: var(--color-surface);
+}
+.karuta-setting-panel { display: grid; gap: var(--space-sm); }
+.karuta-setting-panel--wide { grid-column: 1 / -1; }
+.karuta-setting-panel > .karuta-setting { border: 0; padding: 0; }
+.karuta-setting legend { padding: 0 var(--space-2xs); font-weight: 700; }
+.karuta-setting-panel > .karuta-setting legend { padding: 0; margin-bottom: var(--space-xs); }
+.karuta-setting:disabled { opacity: 0.6; }
+.karuta-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.2rem),1fr)); gap: var(--space-2xs); }
+.karuta-choices--compact { grid-template-columns: repeat(auto-fill,minmax(min(100%, 3.35rem),1fr)); }
+.karuta-choice { position: relative; display: grid; min-width: 0; }
+.karuta-choice input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+.karuta-choice > span {
+  display: grid; place-items: center; padding: var(--space-2xs) var(--space-xs); min-height: 44px;
+  box-sizing: border-box; background: var(--color-paper); border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm); text-align: center; line-height: 1.3; overflow-wrap: anywhere;
+}
+.karuta-choice input:checked + span { background: var(--color-wisteria-soft); border-color: var(--color-focus); color: var(--color-focus); font-weight: 700; }
+.karuta-choice input:focus-visible + span, .karuta-switch input:focus-visible + span::before { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.karuta-range { display: grid; gap: 2px; min-width: 0; }
+.karuta-field-note { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.karuta-switch { display: grid; position: relative; min-height: 44px; align-items: center; }
+.karuta-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
+.karuta-switch span { display: flex; gap: var(--space-xs); align-items: center; }
+.karuta-switch span::before {
+  content: ''; flex: 0 0 2.3rem; height: 1.25rem; border-radius: 2rem; border: 1px solid var(--color-rule);
+  background: radial-gradient(circle at 27% center, var(--color-surface) 0.36rem, transparent 0.38rem) var(--color-ink-muted);
+}
+.karuta-switch input:checked + span::before { background: radial-gradient(circle at 73% center, var(--color-surface) 0.36rem, transparent 0.38rem) var(--color-focus); }
+.karuta-ratings { display: grid; gap: var(--space-xs); }
+.karuta-ratings button {
+  display: grid; gap: var(--space-2xs); justify-items: start; text-align: start;
+  border-color: var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.karuta-ratings small { color: var(--color-ink-muted); font-weight: 400; }
+.karuta-ratings button:first-of-type { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .karuta-choice input:not(:checked):not(:disabled):hover + span { background: var(--color-surface-soft); }
+}
+
+.karuta-quick, .karuta-custom { display: grid; gap: var(--space-sm); }
+.karuta-setup, .karuta-quick { grid-template-columns: minmax(0, 1fr); }
+.karuta-result, .karuta-paused { grid-template-columns: minmax(0, 1fr); }
+.karuta-result h2, .karuta-paused h2,
+.karuta-screen :is(.karuta-result, .karuta-paused) button {
+  min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere;
+}
+.karuta-quick { max-inline-size: 32rem; }
+.karuta-screen .karuta-custom > button {
+  min-width: 0; width: fit-content; padding: var(--space-xs) var(--space-sm);
+}
+.karuta-screen .karuta-quick > button {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+}
+.karuta-screen .karuta-quick > .primary { min-block-size: 64px; font-size: var(--text-lg); }
+.karuta-settings-toggle { border-color: var(--color-rule); }
+.karuta-custom .karuta-fields { align-items: start; }
+.karuta-setting { padding: var(--space-xs) var(--space-sm); }
+.karuta-choices, .karuta-choices--compact { display: flex; flex-wrap: wrap; gap: 4px; }
+.karuta-choice { max-inline-size: 100%; }
+.karuta-choice > span {
+  padding: 4px 9px; min-inline-size: 44px; font-size: 0.86rem;
+  overflow-wrap: normal; line-break: strict; word-break: auto-phrase;
+}
+.karuta-choices--compact .karuta-choice > span { padding-inline: 5px; }
+.karuta-choices--illustrated { display: grid; grid-template-columns: repeat(4,minmax(0,4.25rem)); }
+.karuta-choices--illustrated .karuta-choice > span { min-inline-size: 0; min-block-size: 55px; padding: 4px 2px; gap: 3px; }
+.karuta-choice-caption { white-space: nowrap; font-size: 0.9em; }
+.karuta-card-sample { display: flex; align-items: center; justify-content: center; min-block-size: 20px; gap: 3px; }
+.karuta-card-sample--stack { display: block; position: relative; width: 28px; }
+.karuta-sample-tile {
+  display: block; box-sizing: border-box; position: relative; width: 11px; height: 15px;
+  border: 1px solid #2b6548; border-radius: 1px; background: #f8f6e9; transform: rotate(var(--angle));
+}
+.karuta-card-sample--stack .karuta-sample-tile { position: absolute; inset-block-start: 2px; inset-inline-start: calc(2px + var(--layer) * 4px); width: 14px; height: 19px; }
+.karuta-sample-tile img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.karuta-sample-tile[data-fallback='true'] img { display: none; }
+.karuta-sample-tile[data-fallback='true']::before {
+  content: ''; position: absolute; inset: 3px 2px; background: repeating-linear-gradient(90deg,#647969 0 1px,transparent 1px 3px);
+}
+.karuta-ratings h3 { margin: 0; }
+.karuta-ratings button { padding-block: var(--space-2xs); min-block-size: 44px; line-height: 1.35; }
+.karuta-range-current { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.karuta-range-number {
+  min-inline-size: 3.1rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--color-wisteria-soft);
+  color: var(--color-focus);
+  font-weight: 700;
+  text-align: center;
+}
+.karuta-range-number:last-child { background: #f5e4e6; color: #763c50; }
+.karuta-range-count { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-range-bar { position: relative; min-block-size: 72px; touch-action: pan-y; }
+.karuta-range-track {
+  position: absolute; pointer-events: none; inset: 32px 22px auto; block-size: 8px; border-radius: 8px;
+  background: linear-gradient(90deg,var(--color-rule) var(--from),#c6a7e2 var(--from) var(--to),var(--color-rule) var(--to));
+}
+.karuta-range-bar input {
+  appearance: none; -webkit-appearance: none; position: absolute; inset: 14px 0 auto;
+  width: 100%; height: 44px; margin: 0; border: 0; padding: 0; background: transparent; pointer-events: none;
+  --range-handle: var(--color-focus);
+  --range-halo: var(--color-wisteria-soft);
+}
+.karuta-range-bar .karuta-range-end { --range-handle: #763c50; --range-halo: #f5e4e6; }
+.karuta-range-bar input::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+.karuta-range-bar input::-moz-range-track { height: 44px; background: transparent; }
+.karuta-range-bar input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+  background: radial-gradient(circle,var(--color-surface) 0 7px,var(--range-handle) 8px 10px,var(--range-halo) 11px 14px,transparent 15px);
+}
+.karuta-range-bar input::-moz-range-thumb {
+  box-sizing: border-box; width: 44px; height: 44px; border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+  background: radial-gradient(circle,var(--color-surface) 0 7px,var(--range-handle) 8px 10px,var(--range-halo) 11px 14px,transparent 15px);
+}
+.karuta-range-bar[data-close] .karuta-range-start { inset-block-start: 0; }
+.karuta-range-bar[data-close] .karuta-range-end { inset-block-start: 28px; }
+.karuta-range-start[data-at-end='true'] { z-index: 1; }
+.karuta-range-bar input:focus-visible { z-index: 2; outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.karuta-speed-bar { position: relative; padding-top: 1.55rem; }
+.karuta-speed-bar input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--color-focus); }
+.karuta-speed-value {
+  position: absolute; inset-block-start: 0;
+  inset-inline-start: clamp(2.9rem, var(--speed-position), calc(100% - 2.9rem));
+  transform: translateX(-50%); padding: 2px 7px; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); line-height: 1.4; white-space: nowrap;
+  background: var(--color-wisteria-soft); color: var(--color-focus);
+}
+.karuta-speed-value::after {
+  content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: calc(50% - 4px);
+  border-inline: 4px solid transparent; border-block-start: 4px solid var(--color-wisteria-soft);
+}
+.karuta-speed-labels { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-reading-char { display: inline-block; }
+.karuta-reading-char[data-emphasized='true'] { color: var(--color-focus); font-weight: 700; text-decoration: underline; }
+.karuta-card-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.karuta-card-face::after, .karuta-card-mark { position: absolute; pointer-events: none; }
+.karuta-card-face::after { content: ''; inset: 0; opacity: 0; background: var(--color-focus); }
+.karuta-card:not(:disabled):active .karuta-card-face::after { opacity: 0.28; }
+.karuta-card-mark {
+  inset: 0; z-index: 1; display: grid; place-items: center; border-radius: 1px;
+  background: color-mix(in srgb, var(--color-focus) 36%, transparent);
+  color: white; font: 700 clamp(14px, 57cqw, 28px)/1 system-ui; text-shadow: 0 1px 4px #241b20;
+}
+.karuta-card-mark-glyph { transform: rotate(calc(0deg - var(--angle))); }
+.karuta-card[data-state='wrong'] .karuta-card-mark { background: color-mix(in srgb, var(--color-danger) 51%, transparent); }
+.karuta-slot[data-outcome='wrong'], .karuta-slot[data-outcome='taken'] { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-card[data-state='wrong'] .karuta-card-face { animation: karuta-card-shake var(--dur-short) var(--ease-out); }
+  .karuta-screen .karuta-card[data-state='taken'] { animation: karuta-card-take 390ms var(--ease-out) both; }
+  .karuta-card[data-state='taken'] .karuta-card-mark-glyph { animation: karuta-mark-counterturn 390ms var(--ease-out) both; }
+}
+@keyframes karuta-character-in {
+  from { opacity: 0.02; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes karuta-card-shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  53% { transform: translateX(3px); }
+  76% { transform: translateX(-1px); }
+}
+@keyframes karuta-card-take {
+  0% { transform: translateY(0) rotate(var(--angle)) scale(1); opacity: 1; }
+  36% { transform: translateY(-8px) rotate(var(--angle)) scale(1.09); opacity: 1; }
+  100% { transform: translateY(-46px) rotate(calc(var(--angle) - 9deg)) scale(0.88); opacity: 0; }
+}
+@keyframes karuta-mark-counterturn {
+  0%, 36% { transform: rotate(calc(0deg - var(--angle))); }
+  100% { transform: rotate(calc(9deg - var(--angle))); }
+}
+
+
+.karuta-choices--one-line {
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr);
+  gap: 2px; overflow-x: auto; padding: 2px;
+}
+.karuta-choices--one-line .karuta-choice > span {
+  min-inline-size: 0; padding-inline: 3px; font-size: 0.8rem; white-space: nowrap;
+}
+
+.karuta-screen .karuta-begin {
+  align-self: center;
+  inline-size: min(100%, 14rem);
+  min-block-size: 3.5rem;
+  font: 700 var(--text-lg)/1.25 system-ui, sans-serif;
+}
+.karuta-level-hint {
+  min-block-size: 1.6em;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  color: var(--color-ink-muted);
+}
+.karuta-level-hint strong { color: var(--color-focus); }
+.karuta-level-heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); }
+.karuta-level-badge {
+  display: inline-block;
+  padding: 0.18em 0.65em;
+  border-radius: 1em;
+  background: var(--color-wisteria-soft);
+  color: var(--color-focus);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.karuta-level-panel {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  container-type: inline-size;
+}
+.karuta-level-panel h2 { text-align: center; font-size: var(--text-sm); }
+.karuta-level-category { display: flex; justify-content: center; align-items: center; gap: var(--space-xs); }
+.karuta-level-category .karuta-level-badge { font-size: 0.75rem; }
+.karuta-level-up { position: relative; }
+.karuta-level-tip {
+  position: absolute;
+  z-index: 4;
+  inset-block-end: calc(100% + var(--space-2xs));
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: min(13rem, 64vw);
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--rule-thin) solid var(--color-wisteria);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 6px rgb(26 20 18 / 0.12);
+  background: var(--color-wisteria-soft);
+  color: var(--color-focus);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+.karuta-level-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  inline-size: min(100%, 12rem);
+  justify-self: center;
+  text-align: center;
+}
+.karuta-screen .karuta-level-stepper button {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: var(--rule-thin) solid var(--color-wisteria);
+  border-radius: var(--radius-md);
+  background: var(--color-wisteria-soft);
+  color: var(--color-focus);
+  font-size: min(var(--text-xl), 32px);
+  line-height: 1;
+}
+.karuta-screen .karuta-level-stepper button:disabled {
+  border-color: var(--color-rule);
+  background: var(--color-surface-soft);
+  color: var(--color-ink-muted);
+}
+.karuta-level-stepper output {
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.karuta-level-stepper output span { display: inline-block; }
+.karuta-level-meter {
+  position: relative;
+  block-size: 7px;
+  overflow: hidden;
+  border-radius: 1em;
+  background: var(--color-wisteria-soft);
+  pointer-events: none;
+}
+.karuta-level-meter span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background: var(--color-focus);
+}
+.karuta-level-conditions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2xs) var(--space-xs);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.karuta-level-conditions > div { display: grid; grid-template-rows: 3.1rem auto auto; justify-items: center; text-align: center; }
+.karuta-level-conditions dt { grid-row: 3; color: var(--color-ink-muted); font-size: 0.75rem; }
+.karuta-level-conditions dd { grid-row: 2; margin: 0; font-weight: 700; }
+.karuta-level-sample { inline-size: 3.6rem; display: grid; place-items: center; }
+@container (max-width: 11rem) {
+  .karuta-level-conditions { grid-template-columns: minmax(0, 1fr); }
+  .karuta-level-conditions > div {
+    grid-template-columns: minmax(0, 3.6rem) minmax(0, 1fr); grid-template-rows: auto auto;
+    align-items: center; justify-items: start; text-align: start; column-gap: var(--space-xs);
+  }
+  .karuta-level-conditions .karuta-level-sample { grid-area: 1 / 1 / span 2; max-inline-size: 100%; }
+  .karuta-level-conditions dt { grid-area: 1 / 2; }
+  .karuta-level-conditions dd { grid-area: 2 / 2; overflow-wrap: anywhere; }
+}
+.karuta-level-sample .karuta-card-sample { gap: 4px; }
+.karuta-level-sample .karuta-sample-tile { inline-size: 0.92rem; block-size: 1.25rem; }
+.karuta-level-sample .karuta-card-sample--stack { inline-size: 2.7rem; min-block-size: 1.9rem; }
+.karuta-level-sample .karuta-card-sample--stack .karuta-sample-tile {
+  inset-inline-start: calc(var(--layer) * 5px);
+  inline-size: 1.2rem;
+  block-size: 1.65rem;
+}
+.karuta-aid-sample { display: flex; gap: 0.22rem; }
+.karuta-aid-sample > span {
+  display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.7rem;
+  border: var(--rule-thin) solid var(--color-rule); border-radius: 2px;
+  color: var(--color-focus); background: var(--color-paper); font-family: var(--font-poem);
+}
+.karuta-aid-sample > span + span { border-color: var(--mastery-green); }
+.karuta-aid-sample b { visibility: hidden; }
+.karuta-aid-sample[data-aids='both'] b, .karuta-aid-sample[data-aids='reading'] > span:first-child b { visibility: visible; }
+.karuta-aid-sample[data-aids='both'] > span, .karuta-aid-sample[data-aids='reading'] > span:first-child { background: var(--color-wisteria-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-level-stepper button { transition: transform var(--dur-micro) var(--ease-out); }
+  .karuta-level-stepper button:active:not(:disabled) { transform: translateY(1px); }
+  .karuta-level-meter span { transition: inline-size var(--dur-short) var(--ease-out); }
+  .karuta-level-stepper output span { animation: karuta-level-number-in var(--dur-micro) var(--ease-out) both; }
+  .karuta-level-conditions { animation: karuta-level-conditions-in var(--dur-micro) var(--ease-out) both; }
+  .karuta-level-tip { animation: karuta-level-conditions-in var(--dur-micro) var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .karuta-level-meter span, .karuta-level-stepper button { transition-property: none; }
+  .karuta-level-stepper button:active { transform: none; }
+}
+@keyframes karuta-level-number-in {
+  from { transform: translateY(2px); opacity: 0.65; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes karuta-level-conditions-in { from { opacity: 0.65; } to { opacity: 1; } }
+.karuta-level-note { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-promotion { position: relative; justify-self: start; min-inline-size: 0; max-inline-size: 100%; }
+.karuta-promotion-chip { display: inline-flex; align-items: center; gap: .375rem; min-block-size: 36px; padding: 0 .75rem 0 .5rem; border: 0; border-radius: 999px; background: var(--color-surface-soft); color: var(--color-ink); font-size: var(--text-sm); }
+.karuta-promotion-chip svg { inline-size: 18px; block-size: 18px; flex: none; }
+.karuta-promotion-chip .track { fill: none; stroke: var(--color-paper); stroke-width: 3; }
+.karuta-promotion-chip .fill { fill: none; stroke: var(--color-focus); stroke-width: 3; stroke-linecap: round; }
+.karuta-promotion-chip b { color: var(--color-ink); }
+.karuta-promotion-bubble { position: absolute; z-index: 5; inset-block-start: calc(100% + .5rem); inset-inline-start: 0; inline-size: max-content; max-inline-size: min(17rem, calc(100vw - 2rem)); padding: .5rem .75rem; border-radius: var(--radius-md); background: var(--color-paper); box-shadow: 0 4px 16px rgb(37 33 43 / .14); }
+.karuta-promotion-bubble::before { content: ''; position: absolute; inset-block-start: -.3rem; inset-inline-start: 1.1rem; inline-size: .6rem; block-size: .6rem; transform: rotate(45deg); background: inherit; }
+.karuta-promotion-bubble ul { margin: 0; }
+.karuta-promotion p { margin: .25rem 0 0; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+.karuta-screen .karuta-lower-button { display: inline-flex; gap: 0.45em; align-items: center; justify-content: center; min-block-size: 44px; }
+.karuta-play-icon {
+  inline-size: 0;
+  block-size: 0;
+  border-block: 0.32em solid transparent;
+  border-inline-start: 0.55em solid currentColor;
+}
+.karuta-card-review, .karuta-guide-body { display: grid; gap: var(--space-xs); }
+.karuta-card-review h3, .karuta-review-dialog h3 { margin: 0; }
+.karuta-review-grid, .karuta-guide-examples {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.karuta-review-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.45rem), 1fr)); }
+.karuta-screen .karuta-review-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  min-block-size: 44px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-2xs);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.karuta-review-face {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 4.25rem);
+  aspect-ratio: 195 / 265;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: var(--color-surface-soft);
+  box-shadow: 0 0 0 1px var(--color-rule);
+  font-family: var(--font-poem);
+  line-height: 1;
+}
+.karuta-review-face img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.karuta-review-number, .karuta-review-badge { font-size: 0.75rem; }
+.karuta-review-badge { border-radius: 0.65rem; padding: 0.16em 0.28em; line-height: 1.3; }
+.karuta-review-badge[data-kind='taken'] { color: #1f553d; background: #e1efe2; }
+.karuta-review-badge[data-kind='assisted'] { color: #54316f; background: #ece0f5; }
+.karuta-review-badge[data-kind='missed'] { color: #68462c; background: #f4e7d8; }
+.karuta-review-dialog {
+  --karuta-dialog-open-ms: 520;
+  --karuta-dialog-close-ms: 300;
+  --karuta-dialog-top: max(var(--space-xs), env(safe-area-inset-top, 0px));
+  --karuta-dialog-bottom: max(var(--space-xs), env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset-block: var(--karuta-dialog-top) var(--karuta-dialog-bottom);
+  margin: auto;
+  box-sizing: border-box;
+  inline-size: min(25rem, calc(100% - 2rem));
+  max-block-size: calc(100vh - var(--karuta-dialog-top) - var(--karuta-dialog-bottom));
+  max-block-size: calc(100dvh - var(--karuta-dialog-top) - var(--karuta-dialog-bottom));
+  overflow: hidden;
+  padding: 0;
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.karuta-review-dialog::backdrop { background: rgb(26 20 18 / 0.5); }
+html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+.karuta-dialog-shell { display: flex; flex-direction: column; max-block-size: inherit; }
+.karuta-review-dialog-header {
+  display: flex; flex: none; align-items: center; justify-content: space-between;
+  gap: var(--space-xs); padding: var(--space-xs) var(--space-sm);
+  border-block-end: var(--rule-thin) solid var(--color-rule);
+}
+.karuta-review-dialog-header button { min-block-size: 44px; }
+.karuta-dialog-body { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-sm); }
+.karuta-review-poem {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  gap: var(--space-xs);
+  margin-block: var(--space-sm);
+  overflow-wrap: anywhere;
+}
+.karuta-review-author { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.karuta-review-details { display: grid; gap: var(--space-xs); margin: 0; }
+.karuta-review-details dt { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-review-details dd { margin: 0; }
+.karuta-screen .karuta-guide-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-block-size: 44px;
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-focus);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.karuta-guide-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  box-sizing: border-box;
+  border: var(--rule-thin) solid var(--color-wisteria);
+  border-radius: 50%;
+  background: var(--color-wisteria-soft);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.karuta-screen .karuta-guide-button:active { background: var(--color-wisteria-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .karuta-screen .karuta-guide-button:hover { background: var(--color-wisteria-soft); }
+}
+.karuta-guide-content:not([hidden]), .karuta-guide-body { display: grid; gap: var(--space-xs); }
+.karuta-guide-examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.karuta-screen .karuta-guide-example, .karuta-screen .karuta-guide-hero {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 0.25rem;
+  padding: var(--space-2xs);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+}
+.karuta-screen .karuta-guide-hero { grid-template-columns: 1fr auto 1fr; }
+.karuta-guide-hero-card { display: grid; justify-items: center; gap: var(--space-2xs); }
+.karuta-guide-hero-number { font-size: var(--text-sm); }
+.karuta-guide-arrow { color: var(--color-ink-muted); }
+.karuta-guide-reading { writing-mode: vertical-rl; font: 600 var(--text-lg)/1.4 var(--font-poem); }
+.karuta-guide-reading strong, .karuta-guide-verse strong {
+  color: var(--color-focus); text-decoration: underline; text-underline-offset: 0.15em;
+}
+.karuta-guide-examples strong { color: var(--color-focus); }
+.karuta-guide-example > span:not(.karuta-review-face) { font-size: var(--text-sm); }
+.karuta-guide-example > span.karuta-guide-example-opening {
+  font-size: 0.75rem; line-height: 1.3; text-align: center;
+}
+.karuta-guide-body { container-type: inline-size; }
+.karuta-guide-body p strong { color: var(--color-focus); }
+.karuta-guide-examples--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.karuta-guide-examples--pair li { display: grid; justify-items: center; gap: var(--space-2xs); }
+.karuta-guide-full { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); align-items: start; }
+.karuta-guide-full-card { display: grid; justify-items: center; gap: var(--space-xs); text-align: center; }
+.karuta-guide-verse, .karuta-guide-verse > div { display: flex; flex-direction: row-reverse; gap: 0.15em; }
+.karuta-guide-verse { font: 600 var(--text-md)/1.32 var(--font-poem); }
+.karuta-guide-verse span { writing-mode: vertical-rl; }
+.karuta-guide-lower {
+  padding: 0.25em 0.2em; border-radius: var(--radius-sm); background: var(--color-wisteria-soft);
+}
+@container (max-width: 13rem) {
+  .karuta-guide-full { grid-template-columns: minmax(0, 1fr); }
+  .karuta-guide-verse { flex-direction: column; align-items: center; }
+}
+.karuta-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(26 20 18 / 0.45);
+  pointer-events: none;
+}
+.karuta-countdown-frame {
+  color: #fff8eb;
+  display: grid;
+  place-items: center;
+  position: relative;
+  inline-size: min(59vw, 37svh, 19rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(255 248 235 / 0.68);
+  box-shadow: 0 0 0 8px rgb(255 248 235 / 0.18);
+  background: rgb(30 21 17 / 0.38);
+}
+.karuta-countdown-frame::before {
+  content: '';
+  position: absolute;
+  inset: -.5rem;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 10%, rgb(255 248 235 / .3) 45%, #fff8eb 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+.karuta-countdown-number {
+  z-index: 1;
+  font: 600 clamp(3.5rem, min(31vw, 23svh), 9rem)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px #1f150f;
+}
+.karuta-screen .karuta-countdown button {
+  position: absolute;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+  pointer-events: auto;
+}
+.karuta-card[data-state='answer'] .karuta-card-mark {
+  /* 飛ばしたときの正解：紫の縞をやめ、梅色の淡い色と柔らかい光で示す（2026-12-02 利用者） */
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--color-wisteria) 22%, transparent), transparent 75%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-screen .karuta-card[data-state='answer'] { animation: karuta-answer-bounce 520ms var(--ease-out) both; }
+}
+@keyframes karuta-answer-bounce {
+  0% { transform: rotate(var(--angle, 0deg)) translateY(0); }
+  40% { transform: rotate(var(--angle, 0deg)) translateY(-6px); }
+  70% { transform: rotate(var(--angle, 0deg)) translateY(1px); }
+  100% { transform: rotate(var(--angle, 0deg)) translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-countdown-frame::before { animation: karuta-countdown-sweep 1s linear infinite; }
+  .karuta-countdown-number { animation: karuta-countdown-tick var(--dur-short) var(--ease-out) both; }
+}
+@keyframes karuta-countdown-sweep {
+  to { transform: rotate(1turn); }
+}
+@keyframes karuta-countdown-tick {
+  from { opacity: 0.72; transform: scale(1.24); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.tomofuda, .tomofuda-panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+.tomofuda-panel {
+  justify-self: stretch;
+  padding: var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.tomofuda-panel h3 { margin: 0; }
+.tomofuda > .karuta-options, .tomofuda-play, .tomofuda-compare { justify-self: stretch; min-inline-size: 0; }
+.tomofuda-heading {
+  display: flex;
+  justify-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.tomofuda button, .tomofuda summary { min-block-size: 44px; }
+.tomofuda summary { align-content: center; }
+.tomofuda-progress, .tomofuda-list small { color: var(--color-ink-muted); }
+.tomofuda-meter {
+  overflow: hidden;
+  width: min(100%, 24rem);
+  height: 0.42rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-wisteria-soft);
+}
+.tomofuda-meter span {
+  display: block;
+  height: 100%;
+  background: var(--color-focus);
+  transform-origin: left;
+}
+.tomofuda-compare, .tomofuda-album {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.1rem), 1fr));
+  gap: var(--space-sm);
+}
+.tomofuda-compare article { min-inline-size: 0; }
+.tomofuda-pair {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.tomofuda-verse {
+  display: flex;
+  flex-direction: row-reverse;
+  font-family: var(--font-poem);
+  line-height: 1.12;
+}
+.tomofuda-verse [data-emphasized] { color: var(--color-focus); font-weight: 700; text-decoration: underline; }
+.tomofuda-sample {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  aspect-ratio: 195 / 265;
+  container-type: inline-size;
+  border: var(--rule-thin) solid var(--mastery-green);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.tomofuda-reading {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  min-block-size: 4.9em;
+  gap: var(--space-xs);
+}
+.tomofuda-play { align-items: center; }
+.tomofuda-board { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+.tomofuda-board .karuta-card { width: 100%; padding: 1px; }
+.tomofuda-board .karuta-card-clue { font-size: clamp(0.63rem, 2.8vw, 0.85rem); }
+.karuta-screen .tomofuda-board .karuta-card[data-state='taken'],
+.tomofuda-board .karuta-card[data-state='taken'] .karuta-card-mark-glyph { animation: none; }
+.tomofuda-discovery, .tomofuda-award, .tomofuda-summary[data-clear] {
+  border-radius: var(--radius-sm);
+  background: var(--color-wisteria-soft);
+  padding: var(--space-xs) var(--space-sm);
+}
+.tomofuda-list, .tomofuda-album { margin: 0; padding: 0; list-style: none; }
+.tomofuda-list li { display: grid; gap: var(--space-2xs); padding-block: var(--space-xs); }
+.tomofuda-list li + li { border-block-start: var(--rule-thin) solid var(--color-rule); }
+.tomofuda-album li { display: grid; justify-items: center; gap: var(--space-2xs); text-align: center; }
+.tomofuda-line-progress {
+  inline-size: min(100%, 24rem); block-size: .42rem;
+  border-radius: 999px; overflow: hidden; background: var(--color-wisteria-soft);
+}
+.tomofuda-line-progress > span { display: block; block-size: 100%; background: var(--color-focus); }
+.tomofuda-chapters { justify-self: stretch; }
+.tomofuda-chapter, .tomofuda-unit { border-block-start: var(--rule-thin) solid var(--color-rule); }
+.tomofuda-chapter { margin-block-start: var(--space-xs); }
+.tomofuda-row {
+  display: flex; gap: var(--space-xs); align-items: center; inline-size: 100%;
+  padding: var(--space-xs) 0; border: 0; background: transparent;
+  text-align: start; overflow-wrap: anywhere;
+}
+.tomofuda-row > span { flex: 1; min-inline-size: 0; }
+.tomofuda-row .menu-icon { inline-size: 2rem; block-size: 2rem; }
+.tomofuda-row small { display: block; color: var(--color-ink-muted); }
+.tomofuda-row > small { text-align: end; flex: 0 1 auto; max-inline-size: 31%; }
+.tomofuda-unit h3 { font-size: var(--text-sm); margin: var(--space-xs) 0 0; }
+.tomofuda-mission-detail {
+  display: grid; gap: var(--space-xs); padding: var(--space-xs);
+  border-radius: var(--radius-md); background: var(--color-wisteria-soft);
+}
+.karuta-condition-list { display: grid; gap: var(--space-2xs); padding: 0; margin: var(--space-2xs) 0; list-style: none; }
+.karuta-condition-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-xs); }
+.karuta-condition-list li > :last-child { text-align: end; }
+.karuta-condition-list li small { display: block; }
+
+@media (max-width: 305px) {
+  .tomofuda-board { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tomofuda button:not([data-hy-motion-press]) { transition: transform 100ms var(--ease-out); }
+  .tomofuda button:not(:disabled, [aria-disabled='true'], [aria-expanded], [aria-haspopup='dialog'], [data-hy-motion-press]):active { transform: scale(0.97); }
+  .tomofuda-meter span { animation: tomofuda-meter-in 260ms linear both; }
+  .tomofuda-discovery, .tomofuda-board .karuta-card[data-state='taken'] .karuta-card-mark {
+    animation: tomofuda-enter 180ms var(--ease-out) both;
+  }
+  .tomofuda-award, .tomofuda-summary[data-clear='mission'] {
+    animation: tomofuda-enter 360ms var(--ease-out) both;
+  }
+  .tomofuda-summary[data-clear='chapter'] { animation: tomofuda-enter 540ms var(--ease-out) both; }
+}
+@keyframes tomofuda-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tomofuda-meter-in {
+  from { transform: scaleX(0); }
+}
+
+/* Friend-card routes: short labels, stable icon/text columns, one primary action.
+   Scoped to menu and action areas; never change the timing or card hit boxes. */
+.karuta-screen { grid-template-columns: minmax(0, 1fr); }
+.karuta-screen .nav-edge { min-inline-size: 0; }
+.karuta-screen .nav-edge .wordmark { flex: 1 1 10rem; min-inline-size: 0; line-height: 1.35; }
+.karuta-screen .nav-edge > button { flex: 0 0 auto; min-block-size: 44px; }
+.friend-menu, .friend-learning, .friend-preview, .friend-summary, .kimariji-free { min-inline-size: 0; justify-items: stretch; }
+.friend-menu h2, .friend-menu h3, .friend-feature h2, .friend-feature h3,
+.friend-learning h2, .friend-learning h3, .friend-preview h2, .friend-summary h2, .kimariji-free h2 {
+  margin: 0; min-inline-size: 0; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; line-break: strict;
+}
+.friend-feature { justify-items: stretch; align-content: start; gap: var(--space-xs); }
+.friend-launch-loading { min-block-size: calc(3.2em + var(--space-sm)); color: var(--color-ink-muted); }
+.friend-launch-action-space { min-block-size: 44px; }
+.friend-feature-heading { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-xs); align-items: center; min-inline-size: 0; }
+.friend-feature-heading .menu-icon, .friend-feature-heading .chapter-icon { inline-size: 56px; block-size: 56px; max-inline-size: 100%; object-fit: contain; }
+.friend-copy { display: grid; gap: var(--space-2xs); min-inline-size: 0; text-align: start; line-height: 1.4; overflow-wrap: anywhere; word-break: normal; line-break: strict; }
+.friend-copy strong { font-weight: 700; }
+.friend-copy small, .friend-copy p, .friend-muted, .friend-eyebrow { color: var(--color-ink-muted); font-size: var(--text-sm); font-weight: 500; }
+.friend-feature h2.friend-eyebrow { font-size: var(--text-sm); }
+.friend-current, .friend-meta, .friend-meter-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); min-inline-size: 0; }
+.friend-count { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; max-inline-size: 100%; }
+.friend-meter { display: grid; gap: var(--space-2xs); min-inline-size: 0; inline-size: 100%; }
+.friend-meter-label { justify-content: space-between; }
+.friend-meter progress { inline-size: 100%; max-inline-size: none; }
+.friend-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); inline-size: 100%; min-inline-size: 0; }
+.karuta-screen .friend-actions button, .karuta-screen .friend-next {
+  inline-size: 100%; min-inline-size: 0; min-block-size: 44px; box-sizing: border-box;
+  padding: var(--space-xs) var(--space-sm); line-height: 1.4; overflow-wrap: anywhere;
+}
+.karuta-screen button.friend-text-button { border: 0; background: transparent; color: var(--color-focus); font-size: var(--text-sm); }
+.karuta-screen button.friend-text-button:not(:disabled):active {
+  background: var(--color-wisteria-soft);
+  transform: none;
+}
+.friend-menu-list, .friend-chapters {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0;
+  border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.karuta-screen .friend-menu-row, .karuta-screen .friend-chapters .tomofuda-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 16px; align-items: center; gap: var(--space-xs);
+  inline-size: 100%; min-inline-size: 0; min-block-size: 44px; box-sizing: border-box;
+  padding: var(--space-xs) var(--space-sm); margin: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; text-align: start; line-height: 1.4; overflow-wrap: anywhere;
+}
+.friend-menu-list > .friend-menu-row + .friend-menu-row { border-block-start: var(--rule-thin) solid var(--color-rule); }
+.friend-menu-row .menu-icon, .friend-chapters .chapter-icon { display: block; inline-size: 44px; block-size: 44px; object-fit: contain; }
+.friend-row-symbol, .friend-mission-mark, .chapter-icon-fallback { display: grid; place-items: center; color: var(--color-ink-muted); font-size: var(--text-lg); }
+.friend-chevron {
+  display: grid; place-items: center; inline-size: 16px; block-size: 16px;
+  font-size: 20px; line-height: 16px; color: var(--color-ink-muted);
+}
+.friend-chevron[data-open] { transform: rotate(90deg); }
+.friend-chapters .tomofuda-chapter { margin: 0; min-inline-size: 0; }
+.friend-chapters .tomofuda-chapter:first-child { border-block-start: 0; }
+.friend-chapters .tomofuda-chapter[data-current] > button, .friend-chapters .tomofuda-unit[data-current] > button { background: var(--color-wisteria-soft); }
+.friend-chapters .tomofuda-list { padding: 0 var(--space-xs) var(--space-xs); min-inline-size: 0; }
+.friend-chapters .tomofuda-unit { min-inline-size: 0; }
+.karuta-screen .friend-chapters .tomofuda-unit > button.tomofuda-row { grid-template-columns: 28px minmax(0, 1fr) 16px; padding: var(--space-xs); }
+.friend-mission-mark { inline-size: 28px; block-size: 28px; border-radius: 50%; border: var(--rule-thin) solid var(--color-rule); font-size: var(--text-sm); }
+.friend-mission-mark[data-complete], .friend-meta [data-complete] { color: var(--mastery-green); }
+.friend-meta, .friend-prefixes { font-size: var(--text-sm); color: var(--color-ink-muted); }
+.friend-prefixes { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); }
+.friend-prefixes > span { display: inline-block; }
+.friend-detail-label { display: grid; gap: var(--space-2xs); }
+.friend-chapters .tomofuda-mission-detail { min-inline-size: 0; background: var(--color-surface-soft); }
+.friend-chapters .karuta-condition-list li { grid-template-columns: 1.25em minmax(0, 1fr); align-items: start; column-gap: var(--space-xs); row-gap: 0; }
+.friend-chapters .karuta-condition-list li > :last-child { grid-column: 2; text-align: start; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.friend-backup { min-inline-size: 0; }
+.friend-backup .karuta-actions { margin-block-start: var(--space-xs); }
+.friend-backup .karuta-file { min-inline-size: 0; }
+.friend-album .tomofuda-album { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+.friend-album .tomofuda-album li > span, .friend-album .tomofuda-album small { overflow-wrap: anywhere; min-inline-size: 0; }
+.kimariji-free { display: grid; gap: var(--space-xs); }
+.kimariji-free-content { display: grid; gap: var(--space-xs); min-inline-size: 0; padding: var(--space-xs); border-block-start: var(--rule-thin) solid var(--color-rule); }
+.kimariji-free-content .karuta-list summary { overflow-wrap: anywhere; line-height: 1.5; }
+.friend-guides { justify-content: flex-start; }
+.friend-learning { container-type: inline-size; }
+.friend-learning .tomofuda-heading { align-items: center; }
+.friend-learning .tomofuda-heading h2 { flex: 1 1 10rem; }
+.friend-learning .tomofuda-heading button {
+  flex: 0 1 auto; min-block-size: 44px; min-inline-size: 0; max-inline-size: 100%;
+  box-sizing: border-box; overflow-wrap: anywhere;
+}
+.friend-learning .tomofuda-panel { min-inline-size: 0; justify-items: stretch; }
+.friend-learning .tomofuda-panel > .karuta-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); align-items: stretch; gap: var(--space-xs); }
+.friend-learning .tomofuda-panel > .karuta-actions > p { grid-column: 1 / -1; }
+.friend-learning .tomofuda-panel > .karuta-actions > button { min-inline-size: 0; min-block-size: 44px; line-height: 1.4; overflow-wrap: anywhere; }
+.friend-learning .tomofuda-panel > .primary { justify-self: stretch; }
+.friend-learning .tomofuda-panel > .tomofuda-sample { justify-self: center; }
+.friend-preview .tomofuda-compare, .friend-learning .tomofuda-compare { inline-size: 100%; min-inline-size: 0; }
+.friend-preview .tomofuda-compare article, .friend-learning .tomofuda-compare article { overflow-wrap: anywhere; }
+.friend-preview .tomofuda-compare summary, .friend-learning .tomofuda-compare summary { min-block-size: 44px; }
+@container (max-width: 15rem) {
+  .friend-learning .tomofuda-board { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+}
+@media (max-width: 360px) {
+  .karuta-screen .friend-menu-row, .karuta-screen .friend-chapters .tomofuda-row { padding-inline: var(--space-xs); }
+  .friend-feature-heading { grid-template-columns: 48px minmax(0, 1fr); }
+  .friend-feature-heading .menu-icon, .friend-feature-heading .chapter-icon { inline-size: 48px; block-size: 48px; }
+}
+@media (min-width: 40rem) {
+  .friend-chapters .karuta-condition-list li { grid-template-columns: 1.25em minmax(0, 1fr) minmax(0, auto); }
+  .friend-chapters .karuta-condition-list li > :last-child { grid-column: auto; text-align: end; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .karuta-screen .friend-menu-row:not(:disabled):hover, .karuta-screen .friend-chapters .tomofuda-row:hover { background: var(--color-surface-soft); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .friend-chevron { transition: transform var(--dur-micro) var(--ease-out); }
+}
+
+/* Chapter detail has its own page; the overview never opens 19 rows at once. */
+.friend-chapters .tomofuda-list.friend-chapter-units { display: grid; gap: var(--space-2xs); padding-block-start: var(--space-xs); }
+.friend-chapter-count { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); font-size: var(--text-sm); }
+.friend-chapter-units > .tomofuda-line-progress { inline-size: 100%; }
+.friend-chapter-units > .tomofuda-unit:first-of-type { margin-block-start: var(--space-xs); }
+.karuta-screen .friend-album-tile {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
+  align-content: start; gap: var(--space-2xs); box-sizing: border-box;
+  inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding: var(--space-xs);
+  background: var(--color-surface); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-sm);
+  white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.3;
+}
+.friend-album-tile .tomofuda-sample { box-sizing: border-box; inline-size: min(3.5rem, 100%); min-inline-size: 0; }
+.friend-album-tile small { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.friend-album-dialog .karuta-review-dialog-header h3 { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.friend-album-dialog .karuta-review-dialog-header { flex-wrap: wrap; }
+
+/* Keep keyboard focus visible when returning from a chapter or card detail. */
+.karuta-screen :is(.friend-menu-row, .friend-album-tile, .friend-chapters .tomofuda-row, .friend-text-button):focus-visible {
+  outline: 2px solid var(--color-focus); outline-offset: -2px;
+}
+
+/* Album poem details: independent of the explanation dialogs. A long vertical
+   verse must never compress the card column or break a single ku into columns.
+   Preserve the five canonical ku; only the layout changes on narrow screens. */
+.friend-album-dialog .karuta-dialog-body { min-inline-size: 0; align-content: start; }
+.friend-poem-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  min-inline-size: 0;
+}
+.friend-poem-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  min-inline-size: 0;
+}
+.friend-poem-portrait .friend-poem-card {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  inline-size: min(5rem, 100%);
+  aspect-ratio: 195 / 265;
+  min-inline-size: 0;
+}
+.friend-poem-portrait figcaption {
+  min-inline-size: min(100%, 6em);
+  max-inline-size: 100%;
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.friend-poem-verse {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.35em;
+  direction: rtl;
+  align-items: start;
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: 14em;
+  min-inline-size: 0;
+  font: 600 var(--text-md)/1.4 var(--font-poem);
+}
+.friend-poem-upper, .friend-poem-lower {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.12em;
+  padding: 0.25em 0.2em;
+  align-items: start;
+  justify-items: center;
+  min-inline-size: 0;
+  direction: rtl;
+}
+.friend-poem-lower {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: var(--radius-sm);
+  background: var(--color-wisteria-soft);
+}
+.friend-poem-verse span {
+  display: block;
+  writing-mode: vertical-rl;
+  direction: ltr;
+  inline-size: max-content;
+  block-size: 1.4em;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-orientation: mixed;
+}
+@container (min-width: 22rem) {
+  .friend-poem-layout {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+  .friend-poem-portrait { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; justify-self: stretch; }
+}
+@container (max-width: 13rem) {
+  .friend-poem-verse {
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 9em;
+  }
+  .friend-poem-upper, .friend-poem-lower { justify-self: center; inline-size: fit-content; }
+  .friend-poem-upper { grid-template-columns: repeat(3, 1.4em); }
+  .friend-poem-lower { grid-template-columns: repeat(2, 1.4em); }
+}
+
+/* Compare upper verses and cards at a common top edge. Full poems open in
+   the same read-only vertical dialog as the album, never in expanding prose. */
+.friend-learning:has(.friend-comparison), .friend-compare-panel, .friend-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tomofuda-compare.friend-comparison {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.25rem, 28%)), 1fr));
+  gap: var(--space-xs);
+}
+.friend-comparison-guide { min-inline-size: 0; overflow-wrap: anywhere; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.friend-comparison article {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+}
+.friend-compare-number { margin: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.friend-comparison .tomofuda-pair {
+  display: grid;
+  grid-template-columns: minmax(min(44px, 100%), 1fr) max-content;
+  align-items: start;
+  justify-items: center;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+}
+.friend-comparison .tomofuda-pair > .tomofuda-verse {
+  grid-column: 2; grid-row: 1; justify-content: center; min-inline-size: 0;
+  gap: .16em; padding-inline: .14em; line-height: 1.28; letter-spacing: .04em;
+}
+.friend-comparison .tomofuda-verse [data-emphasized] {
+  text-underline-position: right; text-underline-offset: .12em; text-decoration-thickness: .055em;
+}
+.friend-comparison .friend-compare-detail .tomofuda-sample {
+  box-sizing: border-box;
+  inline-size: min(3.5rem, 100%); min-inline-size: 0;
+}
+.friend-comparison .karuta-reading-line, .friend-study-reading .karuta-reading-line { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+.karuta-screen .friend-compare-detail {
+  grid-column: 1; grid-row: 1;
+  display: grid; place-items: center; gap: var(--space-2xs);
+  inline-size: 100%; min-inline-size: 0; min-block-size: 44px; box-sizing: border-box;
+  padding: 0; border: 0; color: var(--color-focus); background: transparent;
+  font-size: var(--text-sm); text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+.friend-compare-hint { font-size: .85em; line-height: 1.35; }
+@media (hover: hover) and (pointer: fine) {
+  .karuta-screen .friend-compare-detail:hover { text-decoration: underline; }
+}
+.friend-study-reading {
+  display: grid; justify-items: center; min-inline-size: 0; inline-size: 100%;
+}
+.friend-study-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.25rem), 1fr));
+  gap: var(--space-xs); justify-items: center; align-items: start; min-inline-size: 0;
+}
+.karuta-screen .friend-study-card {
+  position: relative; display: grid; place-items: center; box-sizing: border-box;
+  inline-size: min(100%, 5.5rem); min-inline-size: min(100%, 44px); min-block-size: 44px;
+  padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent;
+}
+.friend-study-card .tomofuda-sample {
+  position: relative; box-sizing: border-box; inline-size: 100%; min-inline-size: 0;
+}
+.friend-study-card:disabled { opacity: 1; }
+.friend-study-mark {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  background: color-mix(in srgb, var(--color-focus) 36%, transparent);
+  color: white; font: 700 clamp(18px, 45cqw, 32px)/1 system-ui; text-shadow: 0 1px 4px #241b20;
+}
+.friend-study-card[data-marked='wrong'] .friend-study-mark { background: color-mix(in srgb, var(--color-danger) 51%, transparent); }
+.friend-study-label {
+  position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* With enlarged text, the three vertical lines can be wider than half a tile.
+   Stack the pair in that case rather than clipping a line or shrinking type. */
+@container (max-width: calc(8.75rem - 24px)) {
+  .friend-comparison .tomofuda-pair {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content max-content;
+  }
+  .friend-comparison .tomofuda-pair > .tomofuda-verse { grid-column: 1; grid-row: 1; }
+  .friend-comparison .tomofuda-pair > .friend-compare-detail { grid-column: 1; grid-row: 2; }
+}
+
+/* Reading-card geometry, shared by free/standard practice and friend-card takes.
+   The five columns occupy 86% of the usable reader width on phones, with
+   a separate interval between upper (3) and lower (2). All positions and
+   the longest eight-character line are reserved before any character appears.
+   Do not expose unrevealed text or change the engine's clock. */
+.karuta-game, .friend-learning { container-name: karuta-play-area; container-type: inline-size; }
+.karuta-play { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.karuta-reader {
+  box-sizing: border-box; inline-size: 100%; min-inline-size: 0;
+  container: karuta-reading-area / inline-size;
+  align-content: start;
+}
+.karuta-reading-layout.karuta-reading, .karuta-reading-layout.tomofuda-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  direction: rtl;
+  inline-size: min(100%, 9em, max(86%, 3.7em));
+  min-block-size: 8.5em;
+  min-inline-size: 0;
+  font: var(--text-md)/1.1 var(--font-poem);
+  gap: 0;
+  align-items: start;
+  justify-items: stretch;
+}
+.karuta-reading-layout.karuta-reading-layout[data-full-poem] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  inline-size: min(100%, 13em, max(86%, 6.2em));
+  column-gap: .65em;
+}
+.karuta-reading-layout > :is(.karuta-reader-verse, .tomofuda-verse) {
+  display: grid; direction: rtl;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center; align-items: start;
+  min-inline-size: 0; min-block-size: 8.15em;
+  font: inherit;
+}
+.karuta-reading-layout.karuta-reading-layout[data-full-poem] > :is(.karuta-reader-verse, .tomofuda-verse):nth-child(2) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.karuta-reading-layout .karuta-reading-line {
+  direction: ltr; writing-mode: vertical-rl; white-space: nowrap;
+  min-width: 1.1em; justify-self: center; align-self: start;
+}
+.karuta-reading-layout > .karuta-begin {
+  grid-column: 1 / -1; direction: ltr; justify-self: center; align-self: center;
+  min-block-size: 44px;
+}
+.karuta-reader .karuta-level-hint {
+  min-block-size: 1.6em; inline-size: 100%; text-align: center;
+}
+.karuta-reader .karuta-message {
+  inline-size: 100%; min-inline-size: 0; overflow-wrap: anywhere; text-align: center;
+}
+/* At very narrow *available* widths, stack the two verses instead of
+   reducing enlarged text or overflowing a horizontal row. */
+@container karuta-reading-area (max-width: 8rem) {
+  .karuta-reading-layout.karuta-reading-layout[data-full-poem] {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%; row-gap: .75em;
+  }
+  .karuta-reading-layout.karuta-reading-layout[data-full-poem] > :is(.karuta-reader-verse, .tomofuda-verse):nth-child(2) {
+    inline-size: min(100%, 6em); justify-self: start;
+  }
+}
+/* The landscape/tablet reader needs enough space for five columns, not a
+   squeezed 1:4 sidebar. The container query also keeps enlarged text in
+   the single-column layout when its available space is too small. */
+@container karuta-play-area (min-width: 42rem) {
+  .karuta-play { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+}
+.karuta-game > .karuta-game-actions {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch; gap: var(--space-xs);
+}
+.karuta-game-actions > button {
+  box-sizing: border-box; min-inline-size: 0; min-block-size: 44px;
+  inline-size: 100%; justify-content: center; line-height: 1.4; overflow-wrap: anywhere;
+}
+.karuta-game-actions > .karuta-action-wide { grid-column: 1 / -1; }
+@container karuta-play-area (max-width: 14rem) {
+  .karuta-game > .karuta-game-actions { grid-template-columns: minmax(0, 1fr); }
+}
+.friend-learning .tomofuda-board[data-small-board] {
+  grid-template-columns: repeat(var(--friend-board-size), minmax(0, 1fr));
+  /* Keep approximately the existing five-slot card size, but center short rows. */
+  inline-size: min(100%, max(calc(var(--friend-board-size) * 44px + (var(--friend-board-size) - 1) * var(--space-2xs)), calc(var(--friend-board-size) * 20%)));
+  justify-self: center;
+}
+.friend-prefix-separator { color: var(--color-ink-muted); }
+.friend-prerequisite { font-size: var(--text-sm); line-height: 1.5; }
+
+.friend-poem-layout.friend-poem-edition {
+  inline-size: 100%; max-inline-size: 20rem; justify-self: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.friend-poem-edition .friend-poem-portrait {
+  display: grid;
+  grid-template: "author lower upper" auto ". card bubble" auto / max-content minmax(0, 2fr) minmax(0, 3fr);
+  align-items: stretch; justify-items: stretch;
+  gap: var(--space-sm) var(--space-xs);
+}
+.friend-poem-edition .friend-poem-verse { display: contents; }
+.friend-poem-edition .friend-poem-upper, .friend-poem-edition .friend-poem-lower {
+  font: 600 var(--text-md)/1.4 var(--font-poem);
+}
+.friend-poem-edition .friend-poem-upper { grid-area: upper; }
+.friend-poem-edition .friend-poem-lower {
+  grid-area: lower;
+  background: color-mix(in srgb, var(--color-wisteria-soft) 65%, var(--color-surface));
+}
+.friend-poem-edition .friend-poem-portrait .friend-poem-author {
+  grid-area: author; justify-self: center; align-self: end;
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font: 600 calc(var(--text-sm) + .1rem)/1.5 var(--font-poem);
+  inline-size: max-content; block-size: 1.5em;
+  min-inline-size: 0; max-inline-size: none;
+  white-space: nowrap; word-break: normal; overflow-wrap: normal;
+  text-align: start; padding-block: 0; padding-inline: 0 .25em;
+}
+.friend-poem-edition .friend-poem-card { grid-area: card; place-self: center; inline-size: min(4.5rem, 100%); }
+.friend-kimariji-bubble {
+  grid-area: bubble; place-self: center; position: relative;
+  border: 1px solid var(--color-focus); border-radius: .7rem;
+  padding: .45rem .35rem; background: var(--color-surface);
+}
+.friend-kimariji-bubble::before {
+  content: ''; position: absolute;
+  inset-block-start: -.31rem; inset-inline-start: 50%;
+  inline-size: .55rem; block-size: .55rem;
+  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-focus);
+  border-inline-end: 1px solid var(--color-focus);
+  transform: translateX(-50%) rotate(-45deg);
+  pointer-events: none;
+}
+.friend-kimariji-note {
+  display: flex; flex-direction: row-reverse; align-items: center;
+  gap: .22rem; margin: 0;
+}
+.friend-kimariji-note dt, .friend-kimariji-note dd {
+  writing-mode: vertical-rl; text-orientation: mixed; margin: 0; white-space: nowrap;
+}
+.friend-kimariji-note dt { font: var(--text-sm)/1.5 var(--font-poem); color: var(--color-ink-muted); }
+.friend-kimariji-note dd { font: 600 var(--text-md)/1.35 var(--font-poem); color: var(--color-focus); }
+.friend-poem-verse mark.friend-kimariji-mark {
+  color: var(--color-focus); background: transparent; font-weight: 700;
+  text-decoration: underline; text-underline-offset: .1em; text-decoration-thickness: .06em;
+}
+.friend-rivals { min-inline-size: 0; }
+.friend-album-dialog .friend-rivals-toggle {
+  display: flex; justify-content: center; align-items: center; gap: .55em;
+  inline-size: 100%; min-block-size: 44px; padding: var(--space-2xs) var(--space-xs);
+  border-color: var(--color-focus); background: var(--color-surface); color: var(--color-focus);
+  font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere;
+}
+.friend-rivals-arrow {
+  flex: none; inline-size: .5em; block-size: .5em;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+.friend-rivals-toggle[aria-expanded='true'] .friend-rivals-arrow { transform: translateY(25%) rotate(225deg); }
+.friend-no-rivals { margin: 0; text-align: center; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.friend-rivals-section { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.friend-rivals-section[data-expanded='true'] { grid-template-rows: 1fr; visibility: visible; }
+.friend-rivals-list {
+  list-style: none; padding: 0; margin: 0; display: grid; min-block-size: 0; overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); gap: var(--space-xs);
+}
+.friend-rivals-list li {
+  display: grid; justify-items: center; align-content: start; min-inline-size: 0;
+  padding-block-start: var(--space-xs); gap: var(--space-2xs);
+  color: var(--color-ink-muted); text-align: center; overflow-wrap: anywhere;
+}
+.friend-rivals-list .tomofuda-sample { inline-size: min(3.5rem, 100%); }
+.friend-rivals-list strong { color: var(--color-focus); font-family: var(--font-poem); }
+@container (max-width: 15rem) {
+  .friend-poem-edition .friend-poem-portrait {
+    grid-template-areas: "upper upper upper" "author lower ." ". card bubble";
+    grid-template-rows: auto auto auto;
+  }
+  .friend-poem-edition .friend-poem-upper {
+    justify-self: center; grid-template-columns: repeat(3, minmax(0, 1fr)); inline-size: min(100%, 6em);
+  }
+  .friend-poem-edition .friend-poem-lower { justify-self: center; grid-template-columns: repeat(2, 1.4em); }
+}
+.friend-poem-verse .friend-kimariji-base { background: transparent; color: var(--color-focus); font-weight: inherit; }
+.friend-poem-verse .friend-kimariji-ruby { ruby-position: over; ruby-align: center; }
+.friend-poem-verse .friend-kimariji-ruby rt { font-size: .52em; font-weight: 500; }
+.friend-poem-verse .friend-kimariji-ruby rt .friend-kimariji-mark {
+  font-weight: 700; text-decoration: underline; text-underline-position: right;
+  text-decoration-thickness: .08em; text-underline-offset: .13em;
+}
+.friend-poem-edition .friend-poem-upper > span[data-ruby] { block-size: 1.75em; }
+
+.karuta-screen button:is([aria-expanded], [aria-haspopup='dialog']):active { transform: none; }
+.karuta-screen :is(.friend-compare-detail, .friend-album-tile, .friend-menu-row,
+  .tomofuda-row, .friend-rivals-toggle):active { background-color: var(--color-wisteria-soft); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-disclosure {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr;
+  }
+  .karuta-disclosure-content { min-block-size: 0; overflow: clip; overflow-clip-margin: 4px; }
+  .friend-rivals-section {
+    transition: grid-template-rows var(--hy-motion-fold-close, 240ms) cubic-bezier(.2,0,0,1),
+      visibility 0s var(--hy-motion-fold-close, 240ms);
+  }
+  .friend-rivals-section[data-expanded='true'] { transition-duration: var(--hy-motion-fold, 260ms), 0s; transition-delay: 0s; }
+  .friend-rivals-arrow { transition: transform 240ms ease-out; }
+
+  .karuta-review-dialog[open]:not([data-card-origin]) {
+    animation: karuta-dialog-in calc(var(--karuta-dialog-open-ms) * 1ms) ease-out;
+  }
+  .karuta-review-dialog[open]::backdrop {
+    animation: karuta-fade-in calc(var(--karuta-dialog-open-ms) * 1ms) ease-out;
+    transition: opacity calc(var(--karuta-dialog-close-ms) * 1ms) ease-out;
+  }
+  .karuta-review-dialog[data-closing]::backdrop { animation: none; opacity: 0; }
+  .karuta-review-dialog .karuta-guide-content:not([hidden]),
+  .karuta-review-dialog .karuta-guide-full,
+  .karuta-review-dialog .karuta-review-poem {
+    animation: karuta-content-in 320ms ease-out;
+  }
+}
+
+@keyframes karuta-dialog-in {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes karuta-fade-in {
+  from { opacity: 0; }
+}
+@keyframes karuta-content-in {
+  from { opacity: .65; }
+}
+
+/* The guide swaps its content in the same modal. Keep the friend-poem geometry
+   and show only the other teaching example, not the entire friend group. */
+.friend-guide-detail { display: grid; gap: var(--space-sm); min-inline-size: 0; }
+.friend-guide-detail .friend-poem-card > .karuta-review-face { inline-size: 100%; }
+.friend-guide-comparison {
+  min-inline-size: 0; border-block-start: var(--rule-thin) solid var(--color-rule);
+  padding-block-start: var(--space-xs);
+}
+.friend-guide-comparison-label { margin: 0; color: var(--color-ink-muted); font-size: var(--text-sm); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-review-dialog .friend-guide-detail { animation: karuta-content-in 320ms ease-out; }
+}
+
+/* Shared reading motion: 560ms interval / 780ms fade at mission speed.
+   Only opacity changes; no translation, blur, animation library, or hidden future text. */
+.karuta-reading-cell {
+  display: inline-grid;
+  inline-size: 1em;
+  block-size: 1.1em;
+  place-items: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+.karuta-reading-cell > .karuta-reading-char { line-height: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-reading-layout:not([data-feedback]) .karuta-reading-char:not([data-settled]) {
+    animation: karuta-ink-in var(--karuta-character-fade, 780ms) cubic-bezier(.32,0,.22,1) both;
+  }
+}
+@keyframes karuta-ink-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .karuta-reading-layout .karuta-reading-char { animation: none; opacity: 1; }
+}
+
+/* Memorization: same reader footprint, never obscure or move the board. */
+.karuta-reading-layout.karuta-reading { position: relative; }
+.karuta-reading-layout[data-memorizing] > .karuta-reader-verse { visibility: hidden; }
+.karuta-memorize-inline {
+  position: absolute; inset: 0; direction: ltr;
+  display: grid; align-content: center; justify-items: center;
+  gap: .25em; min-inline-size: 0; text-align: center;
+  font: var(--text-sm)/1.35 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.karuta-memorize-label { color: var(--color-ink-muted); font-weight: 600; }
+.karuta-memorize-left { position: absolute; top: .5rem; left: 50%; translate: -50% 0; direction: ltr; font: 700 var(--text-sm)/1.4 var(--font-ui); z-index: 1; margin: 0; white-space: nowrap; padding: .1em .9em; border-radius: 999px; background: color-mix(in oklch, var(--color-focus) 12%, var(--color-paper)); color: var(--color-focus); font-weight: 700; }
+.karuta-memorize-left b { margin: 0 .1em; font-size: 1.6em; line-height: 1; }
+.karuta-memorize-number { display: block; color: var(--color-focus); font-size: 2.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.karuta-memorize-number small { font-size: .45em; margin-inline-start: .3em; }
+.karuta-memorize-meter { inline-size: min(80%, 9rem); block-size: .35em; accent-color: var(--color-focus); }
+.karuta-memorize-guide { max-inline-size: 100%; color: var(--color-ink); }
+.karuta-memorize-inline > .karuta-begin { min-inline-size: 0; min-block-size: 44px; font-size: 1em; }
+
+.karuta-memorize-controls { display: grid; gap: var(--space-xs); }
+.karuta-memorize-controls button { min-block-size: 44px; overflow-wrap: anywhere; white-space: normal; }
+.karuta-study-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: var(--space-sm); min-inline-size: 0; }
+.karuta-study-lower > p, .karuta-study-lower > button { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.karuta-study-lower .friend-poem-lower { display: flex; flex-direction: row-reverse; font: 600 var(--text-md)/1.4 var(--font-poem); }
+.karuta-study-lower .friend-poem-lower span { writing-mode: vertical-rl; }
+.karuta-study-lower .tomofuda-sample { inline-size: min(100%, 5rem); }
+.karuta-memorize-inline { font-size: var(--text-sm); }
+
+
+.karuta-study-title { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; min-inline-size: 0; }
+.karuta-mini-mastery { display: inline-flex; align-items: center; vertical-align: middle; }
+.karuta-mini-mastery .ring-meter svg { width: 2rem; height: 2rem; }
+.karuta-mini-mastery .ring-meter__value { font-size: .57rem; font-variant-numeric: tabular-nums; }
+
+.karuta-study-lower .tomofuda-sample { aspect-ratio: 195 / 265; }
+.karuta-reading-layout[data-memorizing] { min-inline-size: 0; }
+.karuta-memorize-inline { padding: .15rem; box-sizing: border-box; gap: .15em; }
+.karuta-mini-mastery .ring-meter__value { font-size: .65rem; }
+@container karuta-reading-area (max-width: 8rem) {
+ .karuta-memorize-inline { font-size: var(--text-xs, .75rem); }
+}
+/* Read-only preview: canonical vertical poem body is reused, not redrawn. */
+.friend-study-preview { inline-size: 100%; min-inline-size: 0; gap: var(--space-sm); }
+.friend-study-preview-count strong { color: var(--color-focus); font-variant-numeric: tabular-nums; }
+.friend-study-preview-list {
+  list-style: none; padding: 0; margin: 0; inline-size: 100%; min-inline-size: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-sm);
+}
+.friend-study-preview-item {
+  min-inline-size: 0; display: grid; align-content: start; justify-items: center;
+  gap: var(--space-xs); padding: var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md);
+  background: var(--color-surface); container-type: inline-size;
+}
+.friend-study-preview-item h3 { inline-size: 100%; display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-xs); margin: 0; font-size: var(--text-sm); }
+.friend-study-preview-item h3 small { color: var(--color-ink-muted); font-weight: 400; }
+.friend-study-preview-actions { inline-size: 100%; }
+.friend-study-preview-actions button { min-block-size: 44px; }
+
+.mission-preparation .karuta-reader { min-inline-size: 0; }
+
+.karuta-reading-layout.tomofuda-reading { position: relative; }
+.karuta-reading-layout[data-memorizing] > .tomofuda-verse { visibility: hidden; }
+
+/* Reuse the ordinary karuta semantic colours. No answer or score changes. */
+.karuta-screen .friend-study-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.25rem), 1fr)); }
+.karuta-screen .friend-study-choice { min-block-size: 44px; min-inline-size: 0; overflow-wrap: anywhere; }
+.karuta-screen .friend-study-choice[data-marked='correct'] {
+  color: var(--color-focus);
+  border-color: var(--color-focus);
+  background: color-mix(in srgb, var(--color-focus) 22%, var(--color-surface));
+  opacity: 1;
+}
+.karuta-screen .friend-study-choice[data-marked='wrong'] {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 17%, var(--color-surface));
+}
+.karuta-screen .friend-study-choice-mark { margin-inline-start: .3em; font-weight: 700; }
+
+/*
+ * かるた・友札の終了画面の「歌の習熟度」（APP-007・2026-11-29、裁定文書 §12）。
+ * 案内は最小限：ピクトグラムと短い言葉のバッジだけを出し、押すと一文の吹き出しが開く。
+ */
+.support-result { display: grid; gap: var(--space-xs); }
+.support-poems { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.support-poem {
+  display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: var(--space-3xs) var(--space-xs); align-items: center;
+  border-radius: var(--radius-md); padding: var(--space-xs) var(--space-sm); background: var(--color-surface);
+}
+.support-poem__no { grid-row: 1; font-variant-numeric: tabular-nums; }
+.support-poem__ku { grid-row: 1; }
+.support-poem__ku { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.support-poem__delta { grid-row: 1; grid-column: 3; color: var(--color-ink-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.support-poem__delta--up { color: var(--color-ink); font-weight: 700; }
+.support-poem .mastery-meter { grid-column: 2 / 4; display: flex; }
+.support-poem .mastery-meter > span:first-child { min-width: 2.8em; font-variant-numeric: tabular-nums; }
+.support-poem .mastery-meter [role="meter"] { flex: 1; width: auto; }
+.support-badge-wrap { grid-column: 2 / 4; display: grid; justify-items: start; gap: var(--space-3xs); }
+.support-badge {
+  display: inline-flex; align-items: center; gap: 0.3em; min-height: 0; border: var(--rule-thin) solid; border-radius: 999px;
+  padding: 0.1em 0.7em 0.1em 0.5em; font-size: 0.8rem; font-weight: 700; line-height: 1.6;
+  animation: support-pop 0.38s cubic-bezier(0.2, 0.8, 0.3, 1.25) calc(var(--i, 0) * 70ms + 240ms) both;
+}
+.support-badge svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 押せる範囲は見た目より広く取る（タップ領域 44px）。 */
+.support-badge { position: relative; }
+.support-badge::before { content: ""; position: absolute; inset: -0.75rem -0.2rem; }
+.support-badge--rest { border-color: var(--mastery-blue); background: oklch(93% 0.04 250); color: oklch(38% 0.11 250); }
+.support-badge--step { border-color: var(--mastery-yellow); background: oklch(95% 0.05 85); color: oklch(42% 0.09 75); }
+.support-badge--done { border-color: var(--mastery-green); background: oklch(94% 0.035 162); color: oklch(36% 0.08 162); }
+.support-badge[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--color-focus); }
+/* ミニ吹き出し。しっぽはバッジの左寄りを指す。 */
+.support-bubble {
+  position: relative; max-width: 22rem; margin-top: 0.35rem; border-radius: var(--radius-md); padding: 0.35em 0.7em;
+  background: var(--color-surface-soft); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.55;
+  box-shadow: 0 0 0 var(--rule-thin) var(--color-rule); transform-origin: 1.4em 0;
+  animation: support-pop 0.24s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+.support-bubble::before {
+  content: ""; position: absolute; top: -0.35rem; left: 1rem; width: 0.6rem; height: 0.6rem; transform: rotate(45deg);
+  background: inherit; box-shadow: calc(-1 * var(--rule-thin)) calc(-1 * var(--rule-thin)) 0 0 var(--color-rule);
+}
+.support-bubble[hidden] { display: none; }
+.support-points { display: flex; align-items: baseline; justify-content: space-between; margin: 0; border-radius: var(--radius-md); padding: var(--space-xs) var(--space-sm); background: var(--color-surface); }
+.support-points strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+@keyframes support-pop {
+  from { opacity: 0; transform: scale(0.86) translateY(2px); }
+  60% { opacity: 1; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-badge, .support-bubble { animation: none; }
+}
+
+/* Decision-list: a single tap opens the shared poem/compare dialog. */
+.karuta-screen .kimariji-poem-list > li { padding: 0; }
+.karuta-screen .kimariji-poem-row {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center;
+  gap: var(--space-xs); min-inline-size: 0; inline-size: 100%; min-block-size: 44px;
+  padding: var(--space-xs) 0; text-align: start; border: 0; background: transparent;
+}
+.kimariji-poem-row > strong { font-weight: 700; color: var(--color-focus); }
+.karuta-list .kimariji-poem-row > small { margin: 0; white-space: nowrap; }
+.kimariji-poem-row > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.kimariji-poem-row > span:last-child { color: var(--color-ink-muted); }
+.kimariji-comparison { display: grid; gap: var(--space-xs); min-inline-size: 0; }
+.kimariji-comparison h4, .kimariji-comparison p { margin: 0; }
+.kimariji-comparison p { font-size: var(--text-sm); }
+.kimariji-comparison-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.2rem), 1fr));
+  gap: var(--space-xs); list-style: none; padding: 0; margin: 0;
+}
+.kimariji-comparison-grid li {
+  display: grid; justify-items: center; align-content: start; gap: .2em; min-inline-size: 0;
+  border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-sm); padding: var(--space-2xs);
+}
+.kimariji-comparison-grid li[data-selected] { border-color: var(--color-focus); background: var(--color-wisteria-soft); }
+.kimariji-comparison-grid .karuta-review-face { inline-size: min(100%, 6rem); }
+.kimariji-comparison-prefix { font-family: var(--font-poem); overflow-wrap: anywhere; text-align: center; }
+.kimariji-comparison-prefix mark { background: transparent; color: var(--color-focus); text-decoration: underline; }
+.kimariji-poem-dialog .friend-poem-card > .karuta-review-face { inline-size: 100%; }
+
+/* The 18番 teaching example is intentionally larger than compact result tiles. */
+.karuta-guide-hero-card { inline-size: 100%; min-inline-size: 0; }
+.karuta-guide-hero-card > .karuta-review-face { inline-size: min(100%, 8rem); }
+.karuta-screen .karuta-guide-hero { grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1fr); }
+/* Countdown motion is driven by the engine's deadline, not CSS clocks. */
+.karuta-smooth-meter {
+  display: block; position: relative; overflow: hidden; border-radius: 999px;
+  background: var(--color-rule); direction: ltr;
+}
+.karuta-smooth-meter > span {
+  display: block; block-size: 100%; inline-size: 100%; border-radius: inherit;
+  background: var(--color-focus); transform-origin: left center; transform: scaleX(0);
+}
+.karuta-count-digit { display: inline-block; min-inline-size: 2ch; font-variant-numeric: tabular-nums; text-align: end; }
+.karuta-acquisition-clock {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3em;
+  min-block-size: 1.5em; color: var(--color-ink-muted); font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap;
+}
+.karuta-acquisition-clock svg { inline-size: 1em; block-size: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.karuta-acquisition-value { min-inline-size: 5ch; text-align: end; font-weight: 600; }
+.karuta-condition-note { font-size: var(--text-sm); color: var(--color-ink-muted); line-height: 1.4; }
+/* Status chips distinguish a locked stage from a successful one without color alone. */
+.friend-status-badge {
+  display: inline-flex; align-items: center; gap: .25em; align-self: center;
+  border: var(--rule-thin) solid currentColor; border-radius: 999px;
+  padding: .04em .5em .04em .35em; font-size: .75rem; font-weight: 600; line-height: 1.45; white-space: nowrap;
+}
+.friend-status-badge svg { inline-size: 1em; block-size: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.friend-status-badge[data-status='locked'] { color: var(--color-ink-muted); background: var(--color-surface-soft); }
+.friend-status-badge[data-status='open'] { color: var(--color-focus); background: var(--color-wisteria-soft); }
+.friend-status-badge[data-status='complete'] { color: var(--mastery-green); background: var(--color-surface); }
+.friend-status-badge[data-status='passed'] { color: var(--color-paper); background: var(--mastery-green); }
+
+.kimariji-compare-face { display: grid; justify-items: center; inline-size: 100%; min-inline-size: 0; }
+
+/* Memorization controls: equal width, common row heights, center aligned. */
+.karuta-screen .karuta-memorize-controls {
+  box-sizing: border-box; inline-size: min(100%, 19rem); justify-self: center;
+  margin-inline: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; align-items: stretch;
+}
+.karuta-screen .karuta-memorize-controls[data-extend] { grid-template-rows: repeat(2, minmax(44px, 1fr)); }
+.karuta-screen .karuta-memorize-controls > button {
+  box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding-block: .65em; line-height: 1.4;
+}
+.karuta-memorize-controls > p { text-align: center; }
+.tomofuda-one-letter { color: var(--color-focus); font-weight: 700; }
+.tomofuda-board[data-loading] { visibility: hidden; }
+.karuta-study-notice { min-block-size: 1.5em; min-inline-size: 0; text-align: center; font-size: var(--text-sm); }
+.karuta-study-notice > span {
+  display: inline-block; max-inline-size: 100%; box-sizing: border-box;
+  padding: .25em .6em; border-radius: var(--radius-sm); color: var(--color-ink);
+  background: var(--color-surface-soft); overflow-wrap: anywhere;
+}
+
+/* First-time introduction only: no layout shift, no intercepted taps. */
+.karuta-board { position: relative; }
+.karuta-study-tutorial {
+  position: absolute; z-index: 4; inset-block-start: 0; inset-inline-start: 50%;
+  translate: -50% -65%; pointer-events: none;
+  box-sizing: border-box; inline-size: max-content; max-inline-size: calc(100% - .5rem);
+  padding: .25em .65em; border: var(--rule-thin) solid var(--color-focus);
+  border-radius: .85em; color: var(--color-ink); background: var(--color-paper);
+  box-shadow: 0 2px 8px #0001; font-size: var(--text-sm); line-height: 1.35;
+  text-align: center; overflow-wrap: anywhere;
+}
+.karuta-study-tutorial::after {
+  content: ''; position: absolute; inset-block-end: -.3em; inset-inline-start: calc(50% - .25em);
+  inline-size: .5em; block-size: .5em; transform: rotate(45deg);
+  background: var(--color-paper); border-inline-end: var(--rule-thin) solid var(--color-focus);
+  border-block-end: var(--rule-thin) solid var(--color-focus);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-study-tutorial { animation: karuta-tutorial-float 2.1s ease-in-out infinite; }
+}
+@keyframes karuta-tutorial-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Final review: quiet timing chip and explicit practice scope. */
+.karuta-acquisition-clock { justify-self: center; inline-size: max-content; max-inline-size: 100%; padding: .25em .65em; border: var(--rule-thin) solid var(--color-rule); border-radius: 999px; background: var(--color-surface); }
+.karuta-memorize-number { font-size: 1.65em; }
+.friend-stage-progress { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+.friend-stage-progress ol { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 0 var(--space-2xs); padding: 0; list-style: none; }
+.friend-stage-progress li { display: grid; position: relative; justify-items: center; align-content: start; gap: 2px; flex: 1 1 0; min-inline-size: 0; text-align: center; white-space: nowrap; font-size: var(--text-xs, .75rem); color: var(--color-ink-muted); }
+/* 番号の丸を1本の線でつなぎ、済んだところまで線を濃くする（2026-12-02 利用者） */
+.friend-stage-progress li > span:first-child { z-index: 1; display: grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%; border: 1.5px solid var(--color-rule); background: var(--color-paper); color: var(--color-ink-muted); font-size: .75rem; font-weight: 700; }
+.friend-stage-progress li::before { content: ""; position: absolute; inset-block-start: .8rem; inset-inline: -50% 50%; border-top: 2px solid var(--color-rule); }
+.friend-stage-progress li:first-child::before { display: none; }
+.friend-stage-progress li[data-linked]::before { border-top-color: var(--color-ink); }
+.friend-stage-progress li[data-complete] { color: var(--color-ink); }
+.friend-stage-progress li[data-complete] > span:first-child { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
+.friend-stage-progress li[aria-current="step"] { color: var(--color-focus); font-weight: 700; }
+.friend-stage-progress li[aria-current="step"] > span:first-child { border: 2.5px solid var(--color-focus); background: var(--color-paper); color: var(--color-focus); }
+.friend-stage-here { padding: 0 .5em; border-radius: 999px; background: var(--color-focus); color: var(--color-paper); font-size: .65rem; line-height: 1.6; }
+.friend-stage-progress li:not([data-complete]):not([aria-current="step"]) > span:first-child { border-style: dashed; }
+.friend-stage-progress p { margin: 0; color: var(--color-ink-muted); }
+.friend-stage-meter { display: flex; align-items: center; gap: 3px; }
+.friend-stage-meter { flex-wrap: wrap; justify-content: flex-end; gap: 1px; }
+.friend-stage-meter .cat-mascot { inline-size: 1.5rem; block-size: auto; }
+.friend-stage-single { display: flex; align-items: center; gap: .5em; margin: 0; color: var(--color-focus); }
+.friend-stage-note { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .75em; }
+.friend-result-mark { display: block; inline-size: 2rem; margin: 0 auto var(--space-2xs); color: var(--color-focus); }
+.karuta-scope-intro { display: grid; gap: var(--space-xs); padding: var(--space-sm); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-sm); }
+.karuta-scope-intro p { margin: 0; overflow-wrap: anywhere; }
+.friend-shortcut-help { font-size: var(--text-sm); color: var(--color-ink-muted); }
+
+.kimariji-guide-body, .kimariji-poem-dialog .karuta-guide-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); padding: var(--space-xs); container-type: inline-size; }
+.kimariji-guide-body .karuta-guide-hero-card > .karuta-review-face { inline-size: min(100%, 6rem); }
+.kimariji-poem-dialog .karuta-review-dialog-header :is(h3, button), .kimariji-comparison > button { min-inline-size: 0; overflow-wrap: anywhere; }
+.kimariji-comparison { grid-template-columns: minmax(0, 1fr); }
+.kimariji-comparison-grid .karuta-review-face { inline-size: min(100%, 4.5rem); }
+@container (max-width: 13rem) {
+  .kimariji-poem-dialog .friend-poem-edition .friend-poem-portrait {
+    grid-template: "upper" auto "lower" auto "author" auto "card" auto "bubble" auto / minmax(0, 1fr);
+    justify-items: center;
+  }
+  .kimariji-poem-dialog .friend-poem-upper { grid-template-columns: repeat(3, 1.4em); }
+  .kimariji-poem-dialog .friend-poem-lower { grid-template-columns: repeat(2, 1.4em); }
+}
+.karuta-study-fuda { display: grid; place-items: center; max-inline-size: 100%; }
+.karuta-study-fuda > .karuta-review-face { inline-size: 100%; }
+.friend-poem-card > .karuta-study-fuda { inline-size: 100%; }
+.karuta-recall :is(h2, .karuta-recall-count, .karuta-recall-card p, .karuta-recall-status) { margin: 0; }
+.karuta-recall-card { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs); }
+.karuta-recall-count { color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+.karuta-rating-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-2xs); }
+.karuta-ratings .karuta-rating-buttons button { display: grid; justify-items: center; align-content: center; min-inline-size: 0; min-block-size: 56px; padding: var(--space-2xs); overflow-wrap: anywhere; }
+.karuta-rating-buttons svg, .karuta-recall-status svg { inline-size: 1.25em; vertical-align: middle; color: var(--color-focus); }
+.karuta-rating-help summary { min-block-size: 44px; align-content: center; cursor: pointer; }
+.karuta-rating-help p { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); }
+.karuta-recall-status { min-block-size: 1.4em; color: var(--color-focus); }
+@media (prefers-reduced-motion: no-preference) {
+  .friend-result-mark { animation: friend-result-in 200ms var(--ease-out); }
+  .karuta-recall-status span { display: inline-block; animation: friend-result-in 125ms var(--ease-out); }
+}
+@keyframes friend-result-in {
+  from { opacity: .6; transform: scale(.96); }
+}
+
+/* 決まり字一覧：区切り線を重ねない（2026-11-30 利用者指示）。並び順は小さな丸い切替。 */
+.karuta-screen .kimariji-poem-list > li { border-top: 0; }
+.karuta-screen .kimariji-poem-list > li + li { border-top: var(--rule-thin) dashed color-mix(in srgb, var(--color-rule) 60%, transparent); }
+#kimariji-list-panel .kimariji-free-content { border-block-start: 0; }
+.kimariji-sort { display: flex; gap: .25rem; justify-content: flex-end; }
+.kimariji-sort button { min-block-size: 32px; padding: 0 .75rem; border: 0; border-radius: 999px; font-size: var(--text-sm); background: transparent; color: var(--color-ink-muted); }
+.kimariji-sort button[aria-pressed="true"] { background: var(--color-surface-soft); color: var(--color-ink); font-weight: 700; }
+
+/* 確認版の比較候補（?timer=）。既定 both は何もしない。 */
+:root[data-hy-timer="bar"] .karuta-memorize-number { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-hy-timer="number"] .karuta-memorize-meter { display: none; }
+
+/*
+ * 2026-12-02 利用者裁定：かるたの画面の紫をやめる。強調・選択は弁柄（落ち着いた朱）、淡い地は朱の淡色にする。
+ * 共通の色の値は他のアプリと共有なので、かるたの画面と決まり字のカードの中だけで上書きする。
+ */
+.karuta-screen, .tomofuda-panel {
+  /* 梅色（2026-12-02 利用者指示・調整案採用）。梅を少し暖かく抑え、淡い地は梅とクリームの間の色にする。 */
+  /* 2026-12-03 配色の裁定：強調・枠・淡い地は、選んだ配色（ルートの値）に従う。既定の梅がこの値と同じ。 */
+  --karuta-cream: oklch(96% 0.032 80);
+}
+
+/*
+ * 取れた札の知らせ（2026-12-02 利用者裁定）：ネコの吹き出しで、ふわふわ浮かぶ。
+ */
+.karuta-screen .tomofuda-award { display: flex; align-items: center; gap: 8px; margin-block: var(--space-xs); padding: 0; background: none; }
+.tomofuda-award .cat-mascot { flex: none; }
+.tomofuda-award__bubble {
+  position: relative; flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 18px;
+  background: var(--karuta-cream); color: var(--color-ink); font-weight: 700; line-height: 1.5;
+  box-shadow: 0 2px 8px oklch(45% 0.06 70 / 0.16);
+}
+.tomofuda-award__bubble::before {
+  content: ""; position: absolute; inset-inline-start: -7px; inset-block-start: calc(50% - 7px);
+  width: 14px; height: 14px; border-radius: 3px; background: inherit; transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-screen .tomofuda-award { animation: tomofuda-award-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .tomofuda-award__bubble { animation: tomofuda-award-float 2.6s ease-in-out 420ms infinite; }
+  .tomofuda-award .cat-mascot { animation: tomofuda-award-float 2.6s ease-in-out 720ms infinite; }
+}
+@keyframes tomofuda-award-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tomofuda-award-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.tomofuda-award__text { flex: 1; }
+.tomofuda-award__card { flex: none; width: 40px; line-height: 0; transform: rotate(4deg); }
+.tomofuda-award__card .karuta-review-face { display: block; width: 40px; font-size: 0.42rem; line-height: 1.1; }
+.tomofuda-award__card img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 1px 3px oklch(22% 0.018 55 / 0.25); }
+.karuta-screen > .hy-nav-v03 h1 { font-size: var(--text-base, 1rem); }
+.friend-stage-progress li > span:nth-child(2) { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+.stage-clear-dialog h2 { font-size: var(--text-md); }
+
+/* 範囲のバー：ホームの出題範囲と同じ見た目（墨の帯、白地に墨の縁のつまみ、つまみの外側がバーの端にそろう）。2026-12-03 利用者指示 */
+.karuta-range-number, .karuta-range-number:last-child { background: var(--color-surface-soft); color: var(--color-ink); }
+.karuta-range-track { inset: 33px 11px auto; block-size: 6px; border-radius: var(--radius-md);
+  background: linear-gradient(90deg,var(--color-rule) var(--from),var(--color-ink) var(--from) var(--to),var(--color-rule) var(--to)); }
+.karuta-range-bar input, .karuta-range-bar .karuta-range-end { inset-inline: -11px; width: calc(100% + 22px); --range-handle: var(--color-ink); }
+.karuta-range-bar input::-webkit-slider-thumb { background: radial-gradient(circle,var(--color-surface) 0 9px,var(--range-handle) 9px 11px,transparent 11.5px); }
+.karuta-range-bar input::-moz-range-thumb { background: radial-gradient(circle,var(--color-surface) 0 9px,var(--range-handle) 9px 11px,transparent 11.5px); }
+
+/* かるた練習の入口（2026-12-03 利用者指示）：クリア条件は枠の右上、難易度は「難易度／入門／1」を縦に中央ぞろえ */
+.karuta-level-panel { position: relative; }
+.karuta-level-panel > .karuta-promotion { position: absolute; inset-block-start: var(--space-xs); inset-inline-end: var(--space-xs); z-index: 5; }
+.karuta-level-panel > .karuta-promotion .karuta-promotion-chip { min-block-size: 32px; padding-inline: .4rem .6rem; font-size: var(--text-xs, .75rem); }
+.karuta-level-panel > .karuta-promotion .karuta-promotion-bubble { inset-inline-start: auto; inset-inline-end: 0; }
+.karuta-level-panel > .karuta-promotion .karuta-promotion-bubble::before { inset-inline-start: auto; inset-inline-end: 1.1rem; }
+.karuta-level-category { flex-direction: column; gap: .15rem; }
+.karuta-level-category h2 { margin: 0; font-size: var(--text-xs, .75rem); color: var(--color-ink-muted); }
+.karuta-level-panel .karuta-level-stepper { margin-block-start: calc(-1 * var(--space-2xs)); }
+/* クリア条件の印：達成は色付きの丸に白い✓、未達成は進み具合の小さな円グラフ */
+.karuta-condition-mark { display: inline-grid; place-items: center; inline-size: 1.1em; block-size: 1.1em; align-self: center; }
+.karuta-condition-mark svg { inline-size: 100%; block-size: 100%; overflow: visible; }
+.karuta-condition-mark[data-met] circle { fill: var(--color-focus); }
+.karuta-condition-mark[data-met] path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.karuta-condition-mark .track { fill: var(--color-surface-soft, #f3eef0); }
+.karuta-condition-mark .slice { fill: color-mix(in oklch, var(--color-focus) 70%, var(--color-wisteria-soft)); }
+.karuta-condition-mark .rim { fill: none; stroke: color-mix(in oklch, var(--color-focus) 45%, transparent); stroke-width: 1; }
+.karuta-condition-star { font-size: .6em; margin-inline-start: .1em; color: var(--color-ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-promotion-bubble .karuta-condition-mark[data-met] svg { animation: karuta-check-pop 320ms cubic-bezier(.34,1.56,.64,1) both; }
+}
+@keyframes karuta-check-pop { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
+/* 札流しの枠の下の決まり字 */
+.friend-stage-progress .friend-stage-sub { font-family: var(--font-serif, serif); font-size: .85rem; font-weight: 700; color: var(--color-ink); line-height: 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  .friend-stage-progress .friend-stage-sub { animation: karuta-check-pop 320ms cubic-bezier(.34,1.56,.64,1) both; }
+}
+/* 「タップで詳細」を1行に収める */
+.friend-compare-hint { white-space: nowrap; font-size: .78em; letter-spacing: -.02em; }
+.friend-stage-meter .friend-stage-cat { display: inline-grid; }
+/* 一時停止中は、ダイアログの裏で読み札の本文（上の句・下の句）が透けないよう隠す（2026-12-04 利用者指示） */
+.karuta-play[data-paused] .karuta-reader { visibility: hidden; }
+
+/* 2026-12-04 利用者指示 */
+/* 「暗記中のみ／札に表示」は語の切れ目でだけ折り返す */
+.karuta-level-conditions dd.karuta-keep { word-break: keep-all; overflow-wrap: normal; }
+/* クリア条件のふきだし：白い雲のようにふわふわした立体 */
+.karuta-promotion-bubble { background: #fff; border-radius: 1.4rem; padding: .7rem 1rem .6rem;
+  box-shadow: inset 0 -4px 0 rgb(37 33 43 / .05), inset 0 3px 0 rgb(255 255 255 / .9), 0 2px 0 rgb(37 33 43 / .04), 0 10px 24px rgb(37 33 43 / .13); }
+.karuta-promotion-bubble::before { inline-size: .75rem; block-size: .75rem; border-radius: 50%; transform: none; inset-block-start: -.55rem; box-shadow: 0 -1px 3px rgb(37 33 43 / .08); }
+.karuta-promotion-bubble::after { content: ''; position: absolute; inset-block-start: -1rem; inline-size: .42rem; block-size: .42rem; border-radius: 50%; background: #fff; box-shadow: 0 -1px 3px rgb(37 33 43 / .08); }
+.karuta-level-panel > .karuta-promotion .karuta-promotion-bubble::after { inset-inline-end: 1.6rem; }
+.karuta-promotion-bubble:not(.karuta-level-panel *)::after { inset-inline-start: 1.6rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .karuta-promotion-bubble { animation: karuta-cloud-in 360ms cubic-bezier(.34,1.56,.64,1) both; transform-origin: 85% 0; }
+}
+@keyframes karuta-cloud-in { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+/* 「難易度〇をクリアすると…」：クリア条件と重ならないよう難易度の帯の上に1行で。生成り色のふきだし */
+.karuta-level-up .karuta-level-tip { inset-block-end: auto; inset-block-start: calc(100% + .45rem); inset-inline-end: -.5rem; max-inline-size: none; white-space: nowrap;
+  padding: .3rem .7rem; border: 1px solid #e6dccb; border-radius: 999px; background: #fbf6ea; color: var(--color-ink); font-size: var(--text-xs, .75rem); box-shadow: 0 3px 10px rgb(37 33 43 / .12); }
+.karuta-level-up .karuta-level-tip::before { content: ''; position: absolute; inset-block-start: -.32rem; inset-inline-end: 1.55rem; inline-size: .55rem; block-size: .55rem; rotate: 45deg; background: #fbf6ea; border-block-start: 1px solid #e6dccb; border-inline-start: 1px solid #e6dccb; }
+/* かるた練習の入口：トップで決めた出題範囲を1行のふきだしで見せ、ここでも直せる（詳しい設定と連動） */
+.karuta-range-bubble { display: flex; align-items: center; justify-content: center; gap: .45rem; flex-wrap: nowrap; white-space: nowrap; justify-self: center;
+  padding: .35rem .9rem; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: var(--text-sm);
+  box-shadow: inset 0 -3px 0 rgb(37 33 43 / .05), 0 6px 16px rgb(37 33 43 / .1); }
+.karuta-range-bubble__label { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+.karuta-range-bubble__fields { display: inline-flex; align-items: baseline; gap: .2rem; }
+.karuta-screen .karuta-range-bubble input { inline-size: 3.2ch; min-block-size: 32px; padding: 0; border: 0; border-block-end: 1.5px solid var(--color-rule); border-radius: 0; background: transparent; text-align: center; font: 700 1rem/1 var(--font-ui); color: var(--color-ink); -moz-appearance: textfield; }
+.karuta-range-bubble input::-webkit-inner-spin-button, .karuta-range-bubble input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.karuta-range-bubble__count { color: var(--color-focus); font-size: 1rem; }
+.karuta-range-bubble__count small { font-size: .7em; margin-inline-start: 1px; }
+
+/* 自由練習・決まり字の一覧（2026-12-04 利用者指示）：範囲を最上部に、件数は範囲の下に小さく右寄せ。 */
+.kimariji-view { display: grid; gap: var(--space-sm); }
+.kimariji-view-count { margin: 0; justify-self: end; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.kimariji-view-count strong { color: var(--color-ink); font-size: var(--text-md); margin-inline: .15em; }
+.kimariji-view > .kimariji-free-content { padding: 0; border: 0; background: none; }
+
+/* 2026-12-04 利用者指示：項目名をアイコンの上に。暗記・札の確認の行は中央揃え。 */
+@container (min-width: 11.0625rem) {
+  .karuta-level-conditions > div { grid-template-rows: auto 3.1rem auto; }
+  .karuta-level-conditions dt { grid-row: 1; }
+  .karuta-level-conditions .karuta-level-sample { grid-row: 2; }
+  .karuta-level-conditions dd { grid-row: 3; }
+}
+.karuta-level-note--center { text-align: center; }
+/* 詳しい設定のとき、開始ボタンが画面上部に追従する。 */
+.karuta-start-follow { position: sticky; inset-block-start: calc(var(--app-header-block, 0px) + .5rem); z-index: 5; box-shadow: 0 6px 18px rgba(40, 30, 20, .18); }
+/* とばした・時間切れの正解は、改行して下の句を1行で。 */
+.karuta-answer-line { display: inline-block; white-space: nowrap; max-inline-size: 100%; overflow-x: auto; font-family: var(--font-poem); }
+.support-points { align-items: center; gap: var(--space-xs); }
+.support-points > span { margin-inline-end: auto; }
+/* 追従ボタンが設定の最後まで付いてくるよう、詳しい設定のときは入れ物をほどいて画面全体を基準にする。 */
+.karuta-quick[data-follow] { display: contents; }
+.karuta-quick[data-follow] > * { max-inline-size: 32rem; }
+.karuta-start-follow { inset-block-start: .5rem; }
+
+/* 出題方向は1行に2つ並べ、（札流し）は小さく添える（2026-12-04）。 */
+.kimariji-direction { display: inline-grid; justify-items: center; line-height: 1.25; }
+.kimariji-direction small { font-size: .72em; color: inherit; opacity: .85; }
+/* 2026-12-04 利用者指示。猫は1行に収め、数が多いときは少し重ねて詰める。 */
+.friend-stage-note { flex-wrap: nowrap; align-items: center; }
+.friend-stage-note > span:first-child { flex: 0 1 auto; min-inline-size: 0; }
+.friend-stage-meter { flex: 0 1 auto; flex-wrap: nowrap; min-inline-size: 0; margin-inline-start: auto; }
+.friend-stage-meter .friend-stage-cat { flex: 0 1 1.5rem; min-inline-size: .55rem; }
+.friend-stage-meter .friend-stage-cat .cat-mascot { inline-size: 1.5rem; max-inline-size: none; }
+/* 出題中の見出し：章は小さく上に、課題番号と課題名はその下に。 */
+.friend-learning .tomofuda-heading h2 small.friend-title-chapter { display: block; font-size: .72em; font-weight: 600; color: var(--color-ink-muted); }
+/* ヒントなしの印：読み札の枠の上辺に重なる、細長いふつうのバッヂ（2026-12-04 利用者指示で雲から変更）。 */
+.karuta-reader[data-hint-badge] { position: relative; overflow: visible; }
+.friend-hint-badge {
+  position: absolute; z-index: 3; inset-block-start: 0; inset-inline-start: 50%; translate: -50% -50%;
+  padding: .22em 1.4em; border-radius: 999px; background: var(--color-focus); color: #fff;
+  font: 700 .74rem/1.2 var(--font-ui); letter-spacing: .08em; white-space: nowrap; pointer-events: none;
+}

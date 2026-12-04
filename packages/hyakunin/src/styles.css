@@ -37,6 +37,7 @@ button {
   transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
+a[href]:focus-visible,
 button:focus-visible,
 summary:focus-visible,
 input:focus-visible {
@@ -44,7 +45,6 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-button:active { transform: translateY(1px); }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -168,8 +168,10 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .reading-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); padding-block: var(--space-md); }
 .writing-toggle { flex: 0 0 auto; align-self: end; }
-.entry-help { margin: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
-.entry-introduction { display: grid; gap: var(--space-2xs); }
+.home-range-fields input { width: min(5.5rem, 26vw); min-height: 44px; font-size: max(1rem, var(--text-md)); background: var(--color-wisteria-soft); border-radius: var(--radius-md); }
+.home-range-help { font-size: var(--text-sm); }
+.home-range-help summary { width: fit-content; min-block-size: 44px; align-content: center; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.home-range-help p { margin: 0 0 var(--space-2xs); color: var(--color-ink-muted); }
 .reading-control { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); }
 .reading-state { color: var(--color-ink-muted); font-size: var(--text-sm); }
 .reading-controls fieldset { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); min-width: 0; margin: 0; border: 0; padding: 0; }
@@ -381,6 +383,8 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .answer-choice--answer { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); color: var(--color-ink); }
 .blank-slot { box-sizing: border-box; display: inline-grid; min-inline-size: 3em; min-block-size: 1.45em; place-items: center; border: var(--rule-thin) solid var(--color-ink-muted); border-radius: var(--radius-md); margin-inline: var(--space-3xs); padding: 0 var(--space-2xs); background: var(--color-surface); vertical-align: middle; }
 .blank-slot--filled { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); }
+/* 縦書きでは middle だと枠が列の中心から右へ約5px ずれる。baseline（縦書きでは中央の基線）で列の中心にそろえる（2026-12-03 利用者指示）。 */
+.question-text--vertical .blank-slot { vertical-align: baseline; }
 /*
  * 続いた句をまとめた空欄（発注084・依頼者指示 2026-09-15）。
  * **行ごとに枠を並べない**——段4〜7 は最大 5 句を隠すので、枠だらけになって読めない。
@@ -672,6 +676,17 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .mastery-meter--yellow { color: var(--mastery-yellow); }
 .mastery-meter--blue { color: var(--mastery-blue); }
 .mastery-meter--green { color: var(--mastery-green); }
+/*
+ * かるたで付いた分（APP-007・2026-11-29、裁定文書 §12.3）。帯・輪・全体のバーを 2 層にする。
+ * 濃い＝暗記で確かめた分、淡い＝かるたで付いた分。**淡い色は同じ色帯の淡い色調で、色相は足さない。**
+ */
+.mastery-meter--layered [role="meter"] { display: flex; }
+.mastery-meter__fill--support { background: color-mix(in oklab, currentColor 50%, var(--color-surface-soft)); }
+.ring-meter__fill--support { stroke: color-mix(in oklab, currentColor 50%, var(--color-surface-soft)); }
+.history-legend { margin: 0 0 var(--space-xs); color: var(--color-ink-muted); font-size: var(--text-sm); }
+.history-legend i { display: inline-block; width: 1.1em; height: 0.6em; margin-inline: 0.6em 0.3em; border-radius: 2px; vertical-align: 0.05em; background: var(--color-wisteria); }
+.history-legend i:first-child { margin-inline-start: 0; }
+.history-legend .history-legend__light { background: color-mix(in oklab, var(--color-wisteria) 50%, var(--color-surface-soft)); border: 1px solid var(--color-wisteria); box-sizing: border-box; }
 .history-entry--author-cap .mastery-meter [role="meter"],
 .result-poem--author-cap .mastery-meter [role="meter"] { border-color: var(--mastery-blue); background: oklch(91% 0.055 250); box-shadow: 0 0 0 2px oklch(84% 0.07 250); }
 .mastery-next-step { display: inline-block; border: var(--rule-thin) solid var(--mastery-blue); border-radius: 999px; padding: 0 var(--space-xs); background: oklch(91% 0.055 250); color: oklch(38% 0.11 250); font-size: var(--text-sm); font-weight: 700; }
@@ -755,6 +770,10 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   mask-image: var(--history-ticks);
 }
 .history-overall__fill { display: block; width: calc(var(--p, 0) * 1%); height: 100%; border-radius: inherit; background: currentColor; transform-origin: left center; }
+/* かるたで付いた分（APP-007）。全体のバーも 2 層にする。端の丸みは溝が切る。 */
+.history-overall--layered .history-overall__track { display: flex; }
+.history-overall--layered .history-overall__fill { border-radius: 0; }
+.history-overall__fill--support { background: color-mix(in oklab, currentColor 50%, var(--color-surface-soft)); }
 .history-overall--gray { color: var(--mastery-gray); }
 .history-overall--red { color: var(--mastery-red); }
 .history-overall--yellow { color: var(--mastery-yellow); }
@@ -1014,3 +1033,441 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 /* 完全制覇（発注084）。**点ではなく印で表す**——`clamp` を 100 で止めたまま強さを示す。 */
 .history-conquered { display: inline-block; border-radius: var(--radius-md); padding: 0 var(--space-2xs); background: var(--color-wisteria); color: var(--color-surface); font-size: var(--text-sm); font-weight: bold; }
+
+/* Hyakunin menu pictograms. The illustration is decorative; labels keep the UI font. */
+.menu-icon { display: block; inline-size: 3.5rem; block-size: 3.5rem; max-inline-size: 100%; object-fit: contain; flex: none; }
+button.menu-icon-button { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); min-inline-size: 0; min-block-size: 44px; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.practice-choice button.menu-icon-button { justify-content: flex-start; text-align: start; }
+.practice-choice .menu-icon { inline-size: 2.5rem; block-size: 2.5rem; }
+.entry-secondary.menu-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 45%)), 1fr));
+  align-items: stretch;
+  gap: var(--space-xs);
+  padding-block-start: var(--space-xs);
+}
+.menu-section-title { grid-column: 1 / -1; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.menu-grid button.menu-icon-button {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-2xs);
+  text-align: center;
+  border-color: var(--color-rule);
+  border-radius: var(--radius-md);
+  font-size: clamp(0.875rem, 4vw, 1rem);
+  font-weight: 700;
+}
+.menu-grid .menu-icon { inline-size: 3rem; block-size: 3rem; }
+.menu-icon-hint { display: block; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-muted); }
+.menu-chapter-label { display: inline-flex; align-items: center; gap: var(--space-xs); vertical-align: middle; max-inline-size: calc(100% - 1.5em); }
+.menu-chapter-label .menu-icon { inline-size: 2.25rem; block-size: 2.25rem; }
+.menu-chapter-label > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.poem-range-slider { display: grid; gap: var(--space-2xs); }
+.poem-range-control { position: relative; min-block-size: 44px; touch-action: none; cursor: pointer; }
+.poem-range-track {
+  position: absolute; inset-inline: 11px; inset-block-start: calc(50% - 3px);
+  block-size: 6px; border-radius: var(--radius-md); background: var(--color-rule);
+}
+.poem-range-track span {
+  position: absolute; inset-block: 0; border-radius: inherit; background: var(--color-focus);
+}
+.poem-range-control input {
+  appearance: none; -webkit-appearance: none; pointer-events: none; position: absolute;
+  inset: 0; inline-size: 100%; block-size: 44px; margin: 0; border: 0; padding: 0; background: transparent;
+}
+.poem-range-control input:focus-visible { z-index: 1; outline: none; }
+.poem-range-control input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; inline-size: 22px; block-size: 22px;
+  border: 2px solid var(--color-focus); border-radius: 50%; background: var(--color-surface);
+}
+.poem-range-control input::-moz-range-thumb {
+  box-sizing: border-box; inline-size: 22px; block-size: 22px;
+  border: 2px solid var(--color-focus); border-radius: 50%; background: var(--color-surface);
+}
+.poem-range-control input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.poem-range-control input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.poem-range-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-xs); }
+.poem-range-summary button { font-size: var(--text-sm); }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-icon-button .menu-icon { transition: transform var(--dur-micro) var(--ease-out); }
+  .menu-icon-button:not(:disabled):active .menu-icon { transform: scale(.97); }
+}
+
+/* Home learning menu: same geometry for each pair, short labels, no forced text clipping. */
+.home .entry-secondary.menu-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr)); }
+.home .menu-grid button.menu-icon-button { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; min-inline-size: 0; inline-size: 100%; min-block-size: 44px; box-sizing: border-box; }
+.home .home-menu-label, .home .menu-icon-hint { min-inline-size: 0; max-inline-size: 100%; line-height: 1.35; word-break: normal; overflow-wrap: anywhere; }
+.home .practice-choice > button.menu-icon-button { min-block-size: 56px; }
+@media (max-width: 345px) {
+  .home .menu-grid .menu-icon { inline-size: 2.5rem; block-size: 2.5rem; }
+}
+@media (max-width: 15rem) {
+  .home .entry-secondary.menu-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Disable the native flash on the hit target, including nested link content. */
+html, :where(button, a[href], summary, [role="button"], input, label),
+:where(button, a[href], summary, [role="button"], label) * {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a[href], button, summary, [role="button"]) { touch-action: manipulation; }
+a[href]:active { background-color: var(--color-wisteria-soft); }
+/* Already opted-in controls retain motion-system.css; timed cards and
+   answer options retain their existing feedback. Do not change text color. */
+:where(.home, .viewer, .range-picker, .history-screen, .result-screen, .sync-settings)
+  :is(button, summary):not(:disabled, [aria-disabled="true"], [data-hy-motion-press]):active {
+  box-shadow: inset 0 0 0 2px var(--color-wisteria);
+}
+:where(.home, .viewer, .range-picker, .history-screen, .result-screen, .sync-settings)
+  button:not([data-hy-motion-press]) {
+  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.home, .viewer, .range-picker, .history-screen, .result-screen, .sync-settings) button {
+    transition: none;
+  }
+  :where(.home, .viewer, .range-picker, .history-screen, .result-screen, .sync-settings) button:active {
+    transform: none;
+  }
+  .entry-method-toggle::before, .result-details > summary::before { transition: none; }
+}
+
+
+/* APP-007: opt-in Home learning choices; after existing Home menu rules. */
+.home .practice-choice > button.home-learning-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: stretch;
+  gap: var(--space-sm);
+  box-sizing: border-box;
+  min-block-size: 64px;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  white-space: normal;
+  text-align: start;
+}
+.home .home-learning-choice .menu-icon {
+  inline-size: min(2.5rem, 48px);
+  block-size: min(2.5rem, 48px);
+}
+.home-learning-choice__copy {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.home-learning-choice__label {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.home-learning-choice__hint {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.home-learning-choice__chevron {
+  inline-size: 7px;
+  block-size: 7px;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-inline-end: 3px;
+  color: var(--color-ink-muted);
+}
+.home .practice-choices:has(> .practice-choice > .home-learning-choice) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.home .entry-method-toggle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .home-learning-choice, .home .home-learning-choice .menu-icon,
+  .home .entry-method-toggle::before { transition: none; }
+}
+.both-full-mark { display: inline-block; margin-inline-start: .25em; color: var(--mastery-yellow); font-size: .8em; line-height: 1; vertical-align: middle; }
+
+/* 読み込み中の画面（index.html の起動画面と同じ見た目）。 */
+.app-loading { display: grid; justify-items: center; gap: var(--space-sm); padding-block: var(--space-xl); }
+.app-loading .cat-mascot { inline-size: 72px; block-size: 72px; animation: app-loading-float 2.4s ease-in-out infinite; }
+.app-loading p { margin: 0; color: var(--color-ink-muted); }
+.app-loading__bar { inline-size: 180px; block-size: 6px; border-radius: 3px; background: var(--color-rule); overflow: hidden; }
+.app-loading__bar span { display: block; inline-size: 40%; block-size: 100%; border-radius: 3px; background: var(--color-focus); animation: app-loading-slide 1.4s ease-in-out infinite; }
+@keyframes app-loading-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes app-loading-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-loading .cat-mascot, .app-loading__bar span { animation: none; }
+  .app-loading__bar span { inline-size: 100%; opacity: .5; }
+}
+
+/*
+ * 暗記画面の 1 画面化（v0.3a 裁定 1）。共通ヘッダーに替えたあと外に出た番号表示の既定余白、
+ * 読み上げ用の状態文、答え欄・注記の上下余白が積み重なり 375×667 で 80px はみ出していた。
+ * 歌の器と操作ボタンの大きさは変えない。状態文は読み上げにだけ残す。
+ */
+.session > .progress { margin-block: 0; text-align: end; font-size: var(--text-sm); }
+.session .reading-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.session .answer-field { margin-block: var(--space-2xs); }
+.session #answer-help { margin-block: 0; font-size: var(--text-sm); }
+
+/*
+ * 記録画面の凡例（v0.3a 裁定 B）。帯は習熟度 5 色のまま、同じ色相の濃色が暗唱、淡色がかるた。
+ * 凡例は全体の帯の色相に連動させる。
+ */
+.history-legend--gray { --legend-hue: var(--mastery-gray); }
+.history-legend--red { --legend-hue: var(--mastery-red); }
+.history-legend--yellow { --legend-hue: var(--mastery-yellow); }
+.history-legend--blue { --legend-hue: var(--mastery-blue); }
+.history-legend--green { --legend-hue: var(--mastery-green); }
+.history-legend i { background: var(--legend-hue); }
+.history-legend .history-legend__light { background: color-mix(in oklab, var(--legend-hue) 50%, var(--color-surface-soft)); border-color: var(--legend-hue); }
+
+/*
+ * 暗記画面の小型化（2026-12-01 採用候補）。上部バーの変更は暗記画面（.session）に限る。
+ * 見た目 32px の丸い操作は ::after で上下左右 6px ずつ押せる範囲を広げ 44px 相当にする。
+ * 隣どうしは 12px 以上空け、押せる範囲が重ならないようにする。
+ */
+.session .hy-nav-v03 { padding-block: 0; }
+.session .hy-nav-v03 h1 { font-size: var(--text-base, 1rem); }
+.session .hy-nav-v03-right button { position: relative; isolation: isolate; padding-inline: 0.9em; color: var(--color-ink); }
+.session .hy-nav-v03-right button::before { content: ""; position: absolute; inset: 7px 0; z-index: -1; border-radius: 999px; background: var(--color-surface-soft); }
+.session-progress { align-items: center; gap: var(--space-sm); }
+.session-progress__poem { flex: none; margin: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.session-progress .mastery-meter { flex: 1 1 auto; min-width: 0; }
+.session .session-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding-block: 8px 2px; }
+.session .session-controls .reading-control { display: inline-flex; align-items: center; }
+/* 2026-12-01 利用者裁定：淡い墨（墨8%）。「表記」は枠も地もなし、縦・横は細い罫線の枠を残す。 */
+.chip-toggle, .chip-segment > button { position: relative; box-sizing: border-box; min-height: 32px; margin: 0; border: 0; border-radius: 999px; padding: 0 0.85em; background: transparent; color: var(--color-ink-muted); font-size: var(--text-sm); line-height: 1; box-shadow: none; }
+.chip-toggle::after, .chip-segment > button::after { content: ""; position: absolute; inset: -7px -6px; }
+.chip-toggle { display: inline-flex; align-items: center; gap: 0.45em; padding-inline: 0.2em 0; }
+.chip-toggle:hover, .chip-toggle:not(:disabled):hover { background: transparent; }
+.chip-toggle__state { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 26px; border-radius: 999px; padding: 0 1em; background: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface)); color: var(--color-ink); font-weight: 700; font-size: 0.85em; }
+.chip-segment { align-self: center; position: relative; isolation: isolate; display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--color-rule); border-radius: 999px; padding: 1px; background: var(--color-surface); }
+.chip-segment::before { content: ""; position: absolute; z-index: -1; inset: 1px auto 1px 1px; width: calc(50% - 1px); border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface)); transition: transform 220ms cubic-bezier(0.25, 1, 0.5, 1); }
+.chip-segment[data-value="horizontal"]::before { transform: translateX(100%); }
+.chip-segment > button { min-height: 22px; min-width: 44px; padding: 0 0.7em; font-size: 0.85em; transition: color 220ms ease; }
+.chip-segment > button:hover, .chip-segment > button:not(:disabled):hover { background: transparent; }
+.chip-segment > button::after { inset: -11px 0; }
+.chip-segment > button[aria-pressed="true"] { color: var(--color-ink); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .chip-segment::before, .chip-segment > button { transition: none; } }
+.session button.primary, .session .answer-actions button, .session form button { border-radius: 16px; }
+.home-mission-placeholder { min-height: 11rem; }
+.home-mission { grid-column: 1 / -1; }
+
+/*
+ * ホームの角（v0.3a、2026-12-02 利用者裁定）。四角の感じを保った中くらいの丸み。ボタン 12px、カード 16px、両端を丸くする形は使わない。
+ * 共通の角の値は他のアプリと共有なので、百人一首のホームだけで上書きする。
+ */
+.home { --radius-sm: 12px; --radius-md: 16px; --home-radius-button: 12px; --home-radius-card: 16px; }
+.home button, .home .entry-method-toggle, .home .primary.entry-start, .home .sync-intro button, .home .install-guide button { border-radius: var(--home-radius-button); }
+.home .menu-icon-button, .home .sync-intro, .home .install-guide, .home .mission-launch { border-radius: var(--home-radius-card); }
+.home .menu-grid button.menu-icon-button.home-karuta-practice { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; justify-items: start; align-content: center; align-items: center; column-gap: 12px; padding: 14px 18px; text-align: start; }
+.home .home-karuta-practice > :first-child { grid-row: 1 / 3; }
+.home .home-karuta-practice .home-menu-label { align-self: end; font-size: 1.15rem; font-weight: 700; }
+.home .home-karuta-practice .menu-icon-hint { grid-column: 2; align-self: start; }
+
+/* 決まり字を習得する（入口の裁定 #9・#2）。輪は朱、下の 2 つは淡い墨の地。 */
+.mission-launch { display: grid; gap: 10px; padding: 14px 16px; }
+.mission-launch__head { display: flex; align-items: center; gap: 10px; }
+.mission-launch__head h2 { flex: 1; margin: 0; font-size: 1.15rem; }
+.mission-launch__ring { position: relative; flex: none; width: 54px; height: 54px; }
+.mission-launch__ring svg { width: 100%; height: 100%; }
+.mission-launch__ring circle { fill: none; stroke-width: 7; }
+.mission-launch__ring-track { stroke: var(--color-surface-soft); }
+.mission-launch__ring-fill { stroke: var(--color-focus); stroke-linecap: round; }
+.mission-launch__ring > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.mission-launch__ring strong { font-size: 0.95rem; }
+.mission-launch__ring small { color: var(--color-ink-muted); font-size: 0.6rem; }
+.mission-launch__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home .mission-launch__go { grid-column: 1 / -1; display: grid; justify-items: center; gap: 2px; width: 100%; max-width: none; min-height: 56px; border-radius: var(--home-radius-button); padding: 8px; }
+.mission-launch__go > span { font-size: 1.05rem; font-weight: 700; }
+.mission-launch__go > small { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
+.home .mission-launch__sub { min-height: 40px; border: 0; border-radius: var(--home-radius-button); background: color-mix(in srgb, var(--color-ink) 7%, var(--color-surface)); color: var(--color-ink); font-size: var(--text-sm); }
+.home .mission-launch__sub:hover, .home .mission-launch__sub:not(:disabled):hover { background: color-mix(in srgb, var(--color-ink) 11%, var(--color-surface)); }
+.home .home-karuta-practice { position: relative; }
+.home-karuta-count { position: absolute; top: 10px; right: 12px; padding: 2px 10px; border-radius: 999px; background: var(--color-wisteria-soft); color: var(--color-ink); font-size: 0.75rem; line-height: 1.6; }
+.home-karuta-count strong { margin-inline: 1px; color: var(--color-focus); font-size: 0.9rem; }
+
+/*
+ * 2026-12-02 利用者裁定：紫の選択表示を外し、押した感触はすべてのボタンで「少し縮む」動きにそろえる。
+ * 押したときの地は淡い墨。キーボードで動かすときの枠だけは残し、色は墨にする（タップでは出ない）。
+ */
+:where(.home, .viewer, .range-picker, .history-screen, .result-screen, .sync-settings)
+  :is(button, summary):not(:disabled, [aria-disabled="true"], [data-hy-motion-press]):active { box-shadow: none; }
+a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):active { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+:is(a[href], button, summary, input):focus-visible { outline-color: var(--color-ink-muted); outline-width: 2px; }
+:is(a[href], button, summary, input):focus:not(:focus-visible) { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, summary, [role="button"]) { transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out); }
+  :where(button, summary, [role="button"]):not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, summary, [role="button"]):active { transform: none; }
+}
+
+/* ホームの出題範囲のバー（2026-12-02 利用者裁定）：紫をやめ、墨にする。 */
+.poem-range-track span { background: var(--color-ink); }
+.poem-range-control input::-webkit-slider-thumb { border-color: var(--color-ink); }
+.poem-range-control input::-moz-range-thumb { border-color: var(--color-ink); }
+.home .hy-range-v02-fields input { border-block-end-color: var(--color-ink-muted); }
+.home .hy-range-v02-help summary { color: var(--color-ink-muted); }
+.home .hy-range-v02-help-body { border-color: var(--color-rule); }
+/* 指やマウスで持ったときは焦点の輪を出さない（2026-12-03 利用者指示）。キーボードで動かすときは今までどおり出す。 */
+.poem-range-control[data-pointer] input:focus-visible::-webkit-slider-thumb { outline: none; }
+.poem-range-control[data-pointer] input:focus-visible::-moz-range-thumb { outline: none; }
+.karuta-range-bar[data-pointer] input:focus-visible { outline: none; }
+/* 表記の切り替えの案内（初めての人だけ）。ホームの首数と同じ白いふくらんだ吹き出しで、切り替えの下に浮かぶ。2026-12-03 利用者指示 */
+/* 表記の切り替えの案内（初めての人だけ）。札（原文など）の真上に浮かび、口は札の中央を指す。2026-12-03 利用者指示 */
+.chip-toggle__state { position: relative; }
+.reading-hint { position: absolute; z-index: 3; inset-block-end: calc(100% + .75rem); inset-inline-start: 50%; translate: -50% 0; pointer-events: none; animation: hy-hint-float 2.6s ease-in-out infinite alternate; }
+.reading-hint > span { position: relative; display: block; padding: .45em .95em; border-radius: 999px; background: #fff; color: var(--color-ink); font: 700 var(--text-sm)/1.3 var(--font-ui); white-space: nowrap; box-shadow: inset 0 -3px 0 #0000000a; filter: drop-shadow(0 1px 1px #0000001f) drop-shadow(0 4px 6px #00000014); }
+.reading-hint > span::after { content: ''; position: absolute; inset-block-start: calc(100% - 1px); inset-inline-start: 50%; translate: -50% 0; inline-size: .8rem; block-size: .69rem; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@keyframes hy-hint-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+/* 押したときのぷよぷよ（2026-12-03 利用者指示）。a / b は同じ動きで、押すたびに名前を替えて始めから流す。 */
+.reading-toggle[data-puyo="a"] .chip-toggle__state, .writing-toggle[data-puyo="a"] { animation: hy-puyo-a .45s ease-out; }
+.reading-toggle[data-puyo="b"] .chip-toggle__state, .writing-toggle[data-puyo="b"] { animation: hy-puyo-b .45s ease-out; }
+@keyframes hy-puyo-a { 0%, 100% { transform: none; } 25% { transform: scale(1.12, .86); } 50% { transform: scale(.94, 1.08); } 75% { transform: scale(1.03, .97); } }
+@keyframes hy-puyo-b { 0%, 100% { transform: none; } 25% { transform: scale(1.12, .86); } 50% { transform: scale(.94, 1.08); } 75% { transform: scale(1.03, .97); } }
+@media (prefers-reduced-motion: reduce) { .reading-hint, .reading-toggle[data-puyo] .chip-toggle__state, .writing-toggle[data-puyo] { animation: none; } }
+/* 表示の設定（2026-12-03 配色の裁定）。ホームのいちばん下。 */
+.hy-theme-picker { display: grid; gap: var(--space-xs); margin-block-start: var(--space-md); padding-block-start: var(--space-md); border-block-start: var(--rule-thin) solid var(--color-rule); }
+.hy-theme-picker h2 { margin: 0; font-size: var(--text-md); }
+.hy-theme-picker fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.hy-theme-picker legend { margin-block-end: var(--space-2xs); padding: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
+/* 文字を大きくして 5 色が 1 行に入らないときは折り返す。 */
+.hy-theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 2.75rem), 1fr)); gap: var(--space-2xs); }
+.hy-theme-option { position: relative; display: grid; justify-items: center; gap: var(--space-3xs); min-block-size: 44px; padding-block: var(--space-2xs); border-radius: 12px; cursor: pointer; font-size: var(--text-sm); }
+.hy-theme-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.hy-theme-swatch { --sw-focus: var(--color-focus); --sw-soft: var(--color-surface-soft); inline-size: 2.2rem; block-size: 2.2rem; border-radius: 50%; background: linear-gradient(135deg, var(--sw-focus) 0 50%, var(--sw-soft) 50% 100%); box-shadow: inset 0 0 0 1px #0000001a; transition: transform 160ms ease; }
+.hy-theme-option:has(input:checked) .hy-theme-swatch { box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-ink); }
+.hy-theme-option:has(input:checked) .hy-theme-name { font-weight: 700; }
+.hy-theme-option:has(input:focus-visible) { outline: 2px solid var(--color-ink-muted); outline-offset: 2px; }
+.hy-theme-option:active .hy-theme-swatch { transform: scale(.92); }
+@media (prefers-reduced-motion: reduce) { .hy-theme-swatch { transition: none; } }
+/* 出題中の進み具合の円と歌番号（2026-12-03 利用者指示）。表記・縦横の行の右に円、その下の歌の書き出しの高さに番号。 */
+@property --hy-dial { syntax: '<number>'; inherits: false; initial-value: 0; }
+.session .session-controls { position: relative; }
+.session-dial { position: absolute; z-index: 2; inset-block-start: 2px; inset-inline-end: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.session-dial__pie { position: relative; inline-size: 4rem; block-size: 4rem; border-radius: 50%; background: var(--color-wisteria-soft); }
+.session-dial__ring { --hy-dial: 0; --hy-dial-steps: var(--color-focus) 0 100%; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--hy-dial-steps)); mask: conic-gradient(#000 calc(var(--hy-dial) * 1%), #0000 0); -webkit-mask: conic-gradient(#000 calc(var(--hy-dial) * 1%), #0000 0); }
+.session-dial__text { position: absolute; inset: 6px; display: flex; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); line-height: 1; white-space: nowrap; }
+.session-dial__text b { font: 700 1.25rem/1 var(--font-ui); }
+.session-dial__text small { margin-block-start: .35rem; font: 700 .5rem/1 var(--font-ui); letter-spacing: -.05em; color: var(--color-ink-muted); }
+.session-dial__poem.progress { margin: 0; color: var(--color-ink); font: 700 1.6rem/1 var(--font-ui); letter-spacing: .02em; }
+/* 表記と縦横は横に並べ、円はその右で同じ行の高さの中央に置く（2026-12-03 利用者指示）。 */
+.session .session-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding-block: 10px 0; }
+.session .session-controls > .session-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.session .session-controls .session-dial { position: relative; inset: auto; }
+.session-dial__pie { inline-size: 4.4rem; block-size: 4.4rem; }
+.session-dial__text { flex-direction: column; gap: 0; }
+.session-dial__now { display: flex; align-items: baseline; gap: 1px; }
+.session-dial__now b { font: 700 1.2rem/1 var(--font-ui); }
+.session-dial__now small { margin: 0; font: 700 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
+.session-dial__bar { inline-size: 2.6rem; block-size: 4px; margin-block: 3px 4px; overflow: visible; }
+.session-dial__bar path { fill: none; stroke: var(--color-ink-muted); stroke-width: 1.3; stroke-linecap: round; }
+/* 歌番号：本文と同じ書体。数字を大きく、「番」を小さく、色は少し淡く。 */
+.question-number.progress { margin: 0; color: var(--color-ink-muted); font-family: var(--font-poem); font-weight: 600; line-height: 1; white-space: nowrap; }
+.question-number > span { font-size: 1.15em; }
+.question-number > small { font-size: .7em; }
+.question-text--vertical .question-number { display: inline-block; direction: ltr; writing-mode: vertical-rl; text-orientation: upright; margin-inline-start: .35em; }
+.question-text--horizontal .question-number { flex-basis: 100%; margin-block-end: .15em; }
+.question-text--horizontal .question-number > small { margin-inline-start: 2px; }
+/* 案内の吹き出しは本体を左へずらし、口だけ札の中央に残す（右の円に重ねない）。 */
+.reading-hint { translate: -70% 0; }
+.reading-hint > span::after { inset-inline-start: 70%; }
+.session .question-text--horizontal { align-content: start; }
+.session-dial__all { margin: 0; font: 700 .72rem/1 var(--font-ui); color: var(--color-ink-muted); }
+.session .session-controls > .session-row { grid-column: 1; grid-row: 1; }
+.session .session-controls > .session-dial { grid-column: 2; grid-row: 1; }
+.session-dial__text .session-dial__all { font-size: .72rem; letter-spacing: 0; }
+.reading-hint { translate: -50% 0; }
+.reading-hint > span::after { inset-inline-start: 50%; }
+.session .session-controls + .question-text { margin-block-start: var(--space-xs); }
+.session .question-text--horizontal { padding-block-start: var(--space-sm); }
+/* 2026-12-03 夜の調整（利用者指示）。 */
+/* 縦書きの歌番号は小さくし、歌の書き出しより少し上、右上に置く。 */
+.question-text--vertical .question-number { align-self: flex-start; font-size: .72em; margin-block-start: -1.2em; margin-inline-start: .1em; }
+/* 横書きは歌を少し右へ下げ、番号だけを左に出す。 */
+.question-text--horizontal .question-poem { padding-inline-start: 1em; }
+.question-text--horizontal .question-number { margin-inline-start: -1em; }
+/* 円の中：漢字はどれも同じ大きさ。全体の数は今の数より少し小さく。線を挟んで上下を詰め、少し上へ。 */
+.session-dial__text { translate: 0 -2px; }
+.session-dial__now b { font-size: 1.2rem; }
+.session-dial__text small,
+.session-dial__now small,
+.session-dial__text .session-dial__all small { margin: 0 0 0 1px; font: 700 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
+.session-dial__text .session-dial__all { display: flex; align-items: baseline; margin: 0; font-size: inherit; color: var(--color-ink); }
+.session-dial__all b { font: 700 .95rem/1 var(--font-ui); }
+.session-dial__bar { inline-size: 2.4rem; margin-block: 3px 3px; }
+/* 本番は表記の切り替えが無いので、縦横の切り替えを画面の幅の中央に置く（円は右に重ねる）。 */
+.session .session-controls--solo > .session-row { grid-column: 1 / -1; }
+/* 回答欄は印の列と同じ幅を右にも取り、入力欄を画面の中央にそろえる。 */
+.session .answer-field { grid-template-columns: 2rem minmax(0, 1fr) 2rem; }
+/* 区切りの線を手書き風に（2026-12-03 利用者指示）。線の太さは変えず、6px の画像を枠の上に重ねる。
+   線の色は配色で変わらない（--color-rule・--color-ink-muted）ので画像に焼き込む。配色の値を変えたらここも直す。 */
+.nav-edge, .question-text, .answer-mode, .rung-adjust { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4 C60 2.3 130 4 200 2.3 S330 4 399 3' fill='none' stroke='%23d6cfc4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 6 0 / 0 0 6px 0 / 0 0 3px 0 stretch; }
+.range-panel, .entry-secondary, .hy-theme-picker, .foot-line, .result-section, .data-management > .record-transfer, .sync-alternative, .sync-stop { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 2.8 C60 3.9 130 2.2 200 3.9 S330 2.2 399 3.4' fill='none' stroke='%23d6cfc4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 6 0 0 0 / 6px 0 0 0 / 3px 0 0 0 stretch; }
+.home .hy-range-v02-fields input { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.3 C60 2.4 130 3.9 200 2.4 S330 3.9 399 2.9' fill='none' stroke='%23625a54' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 6 0 / 0 0 6px 0 / 0 0 2px 0 stretch; }
+/* 縦書きも横書きと同じく、番号を本文の書き出しより少しだけ上に（2026-12-03 利用者指示）。
+   本文を下げた分だけ上の余白を詰め、全体の高さは増やしすぎない。 */
+.question-text--vertical .question-number { margin-block-start: 0; }
+.question-text--vertical .question-line { margin-top: 1em; }
+.session .question-text--vertical { padding-block-start: var(--space-2xs, .25rem); }
+/* ホームは設定と続きの案内がそろってから、ふわっと出す（data-settling は Home.tsx が付け外しする）。 */
+.home { transition: opacity 320ms ease-out; }
+.home[data-settling] { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .home { transition: none; } }
+/* 歌の上の操作の列（PoemToolbar）。出題画面と「歌を確認」で同じ。縦横は画面の幅の中央に固定、
+   表記はその左に右寄せ（長いときは左へはみ出させ、縦横の位置は動かさない）、円は右端。 */
+.poem-toolbar.session-controls { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; padding-block: 10px 0; }
+.poem-toolbar .poem-toolbar__start { display: flex; justify-content: flex-end; min-inline-size: 0; }
+.poem-toolbar .poem-toolbar__start > * { flex: none; }
+.poem-toolbar .poem-toolbar__center { display: flex; justify-content: center; }
+.poem-toolbar.session-controls > .session-dial { position: relative; inset: auto; justify-self: end; grid-column: 3; grid-row: 1; }
+.poem-toolbar .reading-control { display: inline-flex; align-items: center; }
+.poem-toolbar .reading-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chip-toggle__kind { white-space: nowrap; }
+/* 「歌を確認」の歌番号も出題画面と同じ置き方。 */
+.poem-sheet--vertical .question-number { display: inline-block; align-self: flex-start; direction: ltr; writing-mode: vertical-rl; text-orientation: upright; font-size: .72em; margin-inline-start: .1em; }
+.poem-sheet--vertical .poem__half { margin-top: 1em; }
+.poem-sheet--horizontal .question-number { margin-block-end: -.2em; }
+.poem-sheet--horizontal .poem__half { padding-inline-start: 1em; }
+.viewer .poem-toolbar + .poem-sheet { margin-block-start: var(--space-sm); }
+.poem-toolbar .chip-toggle__state { white-space: nowrap; padding-inline: .7em; }
+.poem-toolbar .chip-toggle { gap: .35em; }
+/* ホーム「決まり字を習得する」の円：習得／N首／／100首 を円の中に収める。 */
+.mission-launch__ring { width: 62px; height: 62px; }
+.mission-launch__ring circle { stroke-width: 5; }
+.mission-launch__ring > span { gap: 0; line-height: 1; }
+.mission-launch__ring .mission-launch__ring-kind { font-size: .5rem; font-weight: 700; color: var(--color-ink-muted); }
+.mission-launch__ring .mission-launch__ring-count { display: flex; align-items: baseline; justify-content: center; margin-block: 1px; }
+.mission-launch__ring .mission-launch__ring-count strong { font-size: .95rem; line-height: 1; }
+.mission-launch__ring .mission-launch__ring-count small { font-size: .5rem; margin-inline-start: 1px; }
+.mission-launch__ring .mission-launch__ring-all { font-size: .48rem; letter-spacing: -.02em; }
+
+/* 「新しく始めますか？」の「続きから始める」：続きの中身を小さく2段目に（2026-12-03 利用者指示） */
+.hy-resume-choice { display: inline-flex; flex-direction: column; align-items: center; gap: .1em; line-height: 1.3; }
+.hy-resume-choice small { font-size: .78em; font-weight: normal; color: var(--color-ink-muted); }
+
+/* 練習の準備中：ネコチャンの読み込み表示を画面に重ねる。すぐ終わるときにちらつかないよう少し遅れて出す。 */
+.app-start-loading { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: color-mix(in srgb, var(--color-paper) 88%, transparent); animation: app-start-loading-in 240ms ease-out 180ms both; }
+@keyframes app-start-loading-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-start-loading { animation: none; } }
+/* トップの4つのボタンは2列2段（2026-12-04 利用者指示） */
+.mission-launch__grid { display: contents; }
+
+/* 札一覧への入口（2026-12-04 利用者指示）：累計の札と習得の輪を押せるように。 */
+.home-karuta-practice-wrap { position: relative; display: grid; grid-column: 1 / -1; }
+.home-karuta-practice-wrap > .home-karuta-practice { grid-column: auto; }
+button.home-karuta-count { z-index: 1; min-block-size: 0; border: 0; cursor: pointer; font: inherit; font-size: 0.75rem; box-shadow: none; }
+button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; cursor: pointer; min-block-size: 0; color: inherit; }
+/* 2重目・3重目は同じ系統の別の色。 */
+.mission-launch__ring[data-rings="2"] circle, .mission-launch__ring[data-rings="3"] circle { stroke-width: 5.5; }
+.mission-launch__ring g[data-ring="2"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 55%, #c08a2b); }
+.mission-launch__ring g[data-ring="3"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 45%, #3d6b8c); }
+.mission-launch__head button.mission-launch__ring { flex: none; inline-size: 62px; block-size: 62px; min-inline-size: 0; max-inline-size: 62px; margin: 0 0 0 auto; padding: 0; }

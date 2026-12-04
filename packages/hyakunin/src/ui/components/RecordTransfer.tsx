@@ -1,4 +1,6 @@
 import { useState } from "preact/hooks";
+import { tryRecordLock } from "../../domain/record-lock.ts";
+import { useRecordLockBusy } from "../use-record-lock.ts";
 import type { ImportPlan } from "@koten/shared/storage/import";
 import type { ResetCounts } from "@koten/shared/storage/reset";
 import type { ApplicationPort } from "../adapters/indexeddb-port.ts";
@@ -17,6 +19,8 @@ type Props = {
   onPauseSync?: () => void;
   /** 止めた購読を張り直す。 */
   onResumeSync?: () => void;
+  /** v0.3a: 偽なら書き出し・読み込みを出さない（統合バックアップ RecordBackupV03 が受け持つ）。削除は残す。 */
+  fileTransfer?: boolean;
 };
 
 /**
@@ -43,9 +47,13 @@ const fileName = (today: string) => `百人一首練習帳_記録_${today}.json`
  * 記録の持ち出しと取り込み。APP_SPEC §9 に従い、**取り込みは 2 段階**にする——
  * まず件数を見せ、押されて初めて書く。下見の段階では 1 件も書かない。
  */
-export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteRemote, onStopSync, onPauseSync, onResumeSync }: Props) {
+export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteRemote, onStopSync, onPauseSync, onResumeSync, fileTransfer = true }: Props) {
   const [stage, setStage] = useState<Stage>({ kind: "idle" });
-  const [busy, setBusy] = useState(false);
+  const [ownBusy, setBusy] = useState(false);
+  const busy = useRecordLockBusy() || ownBusy;
+  const locked = (task: () => Promise<void>) => {
+    if (!tryRecordLock(task)) setStage({ kind: "failed", message: "ほかの記録の操作が終わってから、もう一度お試しください。" });
+  };
   // 口が無いポート（簡易ポート・試験のダブル）では機能ごと出さない。
   if (!canTransferRecords(port)) return null;
 
@@ -155,7 +163,8 @@ export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteR
   }
 
   return (
-    <section class="record-transfer" aria-labelledby="transfer-heading">
+    <section class="record-transfer" aria-labelledby={fileTransfer ? "transfer-heading" : undefined} aria-label={fileTransfer ? undefined : "記録を消す"}>
+      {fileTransfer && <>
       <h2 id="transfer-heading">ファイルで保存・移動</h2>
       <p class="transfer-help">
         機種変更やバックアップのために、記録をファイルへ書き出せます。読み込むと、同じ記録は重ねずにひとつにまとめます。
@@ -184,7 +193,7 @@ export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteR
           <p class="transfer-help">対象：{stage.plan.preview.products.join("、")}／書き出し版 {stage.plan.preview.schemaVersion}</p>
           <p class="transfer-help">いまの記録は消えません。同じものは重ねません。</p>
           <div class="transfer-actions">
-            <button class="primary" type="button" disabled={busy} onClick={() => void commit(stage.plan)}>
+            <button class="primary" type="button" disabled={busy} onClick={() => locked(() => commit(stage.plan))}>
               この内容で読み込む
             </button>
             <button type="button" disabled={busy} onClick={() => setStage({ kind: "idle" })}>
@@ -200,6 +209,7 @@ export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteR
         </p>
       )}
 
+      </>}
       <h2 class="transfer-danger-heading">記録を消す</h2>
       <p class="transfer-help">
         この端末の百人一首の記録を消します。<strong>元には戻せません。</strong>
@@ -225,10 +235,10 @@ export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteR
               </p>
               {/* **選択肢は縦に積む。** 消す操作どうしを横に並べると、押し間違えが起きる。 */}
               <div class="transfer-choices">
-                <button type="button" disabled={busy} onClick={() => void runDelete(stage.counts, 'everywhere')}>
+                <button type="button" disabled={busy} onClick={() => locked(() => runDelete(stage.counts, 'everywhere'))}>
                   同期先とこの端末から消す
                 </button>
-                <button type="button" disabled={busy} onClick={() => void runDelete(stage.counts, 'device')}>
+                <button type="button" disabled={busy} onClick={() => locked(() => runDelete(stage.counts, 'device'))}>
                   この端末だけ消す<span class="sync-nowrap">（同期を止めます）</span>
                 </button>
                 <button class="primary" type="button" disabled={busy} onClick={() => setStage({ kind: "idle" })}>
@@ -239,7 +249,7 @@ export function RecordTransfer({ port, onChanged, syncEnabled = false, onDeleteR
             </>
           ) : (
             <div class="transfer-actions">
-              <button type="button" disabled={busy} onClick={() => void runDelete(stage.counts)}>
+              <button type="button" disabled={busy} onClick={() => locked(() => runDelete(stage.counts))}>
                 消す
               </button>
               <button class="primary" type="button" disabled={busy} onClick={() => setStage({ kind: "idle" })}>

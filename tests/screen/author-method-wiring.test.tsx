@@ -58,6 +58,8 @@ async function mountWithHistory(seeded: Event[]) {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   await act(async () => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === 'とりあえず始める')!.click(); await Promise.resolve(); });
+  // v0.3a: 新規開始は回の保存の受領を待つ。
+  for (let i = 0; i < 3; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   // 1首なので穴埋めが 1 問だけ出る。答えて次へ進むと作者問題が出る。
   const input = root!.querySelector('input[placeholder]') as HTMLInputElement;
   await act(() => { input.value = 'あきのたの'; input.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'あ', inputType: 'insertText' })); });

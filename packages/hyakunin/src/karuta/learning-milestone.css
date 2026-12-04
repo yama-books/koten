@@ -1,0 +1,11 @@
+.learning-milestone {
+  display: grid; justify-items: stretch; gap: var(--space-xs);
+  min-inline-size: 0; max-inline-size: 24rem; margin-inline: auto;
+  padding: var(--space-md); border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md); background: var(--color-surface);
+}
+.learning-milestone h3, .learning-milestone p { margin: 0; }
+.learning-milestone > button { min-block-size: 44px; min-inline-size: 0; inline-size: 100%; }
+.learning-condition-list { display: flex; flex-wrap: wrap; gap: .3em .8em; padding: 0; margin: 0; list-style: none; font-size: var(--text-sm); }
+.learning-condition-list > li { display: inline-flex; align-items: center; gap: .25em; overflow-wrap: anywhere; }
+.learning-condition-list > li[data-met] > span { color: var(--mastery-green); font-weight: 700; }

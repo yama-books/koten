@@ -37,7 +37,12 @@ const blankedLine = () => root!.querySelector('.blank-slot')?.parentElement?.tex
 
 async function start(port: ReturnType<typeof createMemoryPort>) {
   await act(async () => { Array.from(root!.querySelectorAll('button')).find((item) => item.textContent === '学習方法を選ぶ')!.click(); });
-  await act(async () => { button('歌本文').click(); });
+  await act(async () => {
+    const learn = root!.querySelector<HTMLButtonElement>('button[aria-labelledby="home-learning-learn-label"]');
+    expect(learn, '歌本文への入口がない').not.toBeNull();
+    expect(root!.querySelector('#home-learning-learn-label')?.textContent).toBe('歌本文');
+    learn!.click();
+  });
   await settle();
   await act(async () => { button('この範囲で始める').click(); await Promise.resolve(); });
   await settle();

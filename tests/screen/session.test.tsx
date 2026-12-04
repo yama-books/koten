@@ -69,7 +69,7 @@ test('session: the saved event carries the versions from app-config, not a liter
   // A placeholder version silently breaks the mastery recompute and the export migration.
   expect(p.events[0].appVersion).not.toBe('0');
 });
-test('session: reading toggle records hint use', async () => { const p = port(); await mount(p); await act(() => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === '読みを確認する')!.click(); }); await answer('白妙の'); expect(p.events[0].hintUsed).toBe(true); });
+test('session: reading toggle records hint use', async () => { const p = port(); await mount(p); await act(() => { Array.from(root!.querySelectorAll('button')).find((button) => button.classList.contains('reading-toggle'))!.click(); }); await answer('白妙の'); expect(p.events[0].hintUsed).toBe(true); });
 test('session: saving failure does not reveal', async () => { const failing = { ...port(), appendEvent: async () => ({ reason: 'write-failed' as const }) }; await mount(failing); await answer('白妙の'); expect(root!.textContent).toContain('保存失敗'); expect(root!.textContent).not.toContain('正解'); });
 test('session: saving failure keeps the input', async () => { const failing = { ...port(), appendEvent: async () => ({ reason: 'write-failed' as const }) }; await mount(failing); await answer('白妙の'); expect((root!.querySelector('input[placeholder]') as HTMLInputElement).value).toBe('白妙の'); });
 function StatefulSession({ port: customPort, initialReading }: { port: ReturnType<typeof port>; initialReading: 'no-ruby' | 'historical' | 'modern' }) {
@@ -86,7 +86,7 @@ test('session: reading toggle does not change the judgement', async () => {
 
   const toggled = document.createElement('div'); document.body.append(toggled);
   await act(async () => { render(<StatefulSession port={port()} initialReading="no-ruby" />, toggled); });
-  await act(() => { Array.from(toggled.querySelectorAll('button')).find((button) => button.textContent === '読みを確認する')!.click(); });
+  await act(() => { Array.from(toggled.querySelectorAll('button')).find((button) => button.classList.contains('reading-toggle'))!.click(); });
   await (async () => { const input = toggled.querySelector('input[placeholder]') as HTMLInputElement; await act(() => { input.value = 'しろたえの'; input.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'しろたえの', inputType: 'insertText' })); }); await act(async () => { toggled.querySelector('button.primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); }); })();
   const toggledMark = toggled.querySelector('.answer-feedback p')!.textContent;
   render(null, toggled);
@@ -103,27 +103,24 @@ test('session: all four entries show question progress only in the meter', async
     const meter = view.querySelector('[role="meter"]');
     expect(meter?.getAttribute('aria-label')).toBe('セッションの進捗');
     expect(meter?.getAttribute('aria-valuenow')).toBe('0');
-    expect(view.textContent).toContain(`0問/${questions.length}問`);
-    const header = view.querySelector('.session .nav-edge')!;
-    const progress = view.querySelector('.session-progress')!;
-    const controls = view.querySelector('.session-controls')!;
-    expect(header.nextElementSibling).toBe(progress);
-    expect(progress.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 2026-12-03：上の帯をやめ、表記・縦横の行の右に円で出す。中は「何首目か」。
+    expect(meter?.getAttribute('aria-valuetext')).toBe(`1首目/${questions.length}首`);
+    expect(view.querySelector('.session-progress')).toBeNull();
+    expect(meter?.closest('.session-controls')).not.toBeNull();
   }
 });
 test('session: answering the last question fills the progress to 100 percent', async () => {
   await mount();
   await answer('白妙の');
   // 答え合わせを終えた問は数える（2026-10-02）。
-  expect(root!.textContent).toContain('1問/2問');
+  expect(root!.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('50');
   await act(() => { root!.querySelector('button.primary')!.click(); });
-  expect(root!.textContent).toContain('1問/2問');
+  expect(root!.querySelector('[role="meter"]')?.getAttribute('aria-valuetext')).toBe('2首目/2首');
   await answer('衣干す');
   const meter = root!.querySelector('[role="meter"]');
   expect(meter?.getAttribute('aria-valuenow')).toBe('100');
-  expect(root!.textContent).toContain('2問/2問');
 });
-test('session: writing setting is saved', async () => { const p = port(); await mount(p); await act(() => { Array.from(root!.querySelectorAll('button')).find((button) => button.textContent === '横書きにする')!.click(); }); expect((await p.loadSettings())?.writing).toBe('horizontal'); });
+test('session: writing setting is saved', async () => { const p = port(); await mount(p); await act(() => { Array.from(root!.querySelectorAll('button')).find((button) => button.getAttribute('aria-label') === '横書き')!.click(); }); expect((await p.loadSettings())?.writing).toBe('horizontal'); });
 test('session: local-only report action stays hidden', async () => { await mount(); await answer('白妙の'); expect(root!.textContent).not.toContain('問題を報告'); });
 /*
  * 練習を終えた直後の画面は外した（依頼者裁定・2026-10-02）。「今回の範囲を確認しました」と

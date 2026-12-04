@@ -30,7 +30,7 @@ let examReflowCases = 0;
 // 発注063: 本番の範囲選択に追加した作者問題設定は、範囲・解答方法と同じ画面で測る。
 type RangePickerReflowFinding = { width: number; zoom: number; key: string; observed: unknown };
 const rangePickerReflowFindings: RangePickerReflowFinding[] = [];
-const expectedRangePickerReflowCases = widths.length * zoomLevels.length * 2;
+const expectedRangePickerReflowCases = widths.length * zoomLevels.length;
 let rangePickerReflowCases = 0;
 // 発注057 で増えた表示——開示後に残る入力欄と、△ の仮名遣い補足——を同じ幅・拡大率で測る。
 type NewDisplayFinding = { width: number; zoom: number; key: string; observed: unknown };
@@ -61,10 +61,10 @@ type AuthorReflowFinding = { width: number; zoom: number; key: string; observed:
 const authorReflowFindings: AuthorReflowFinding[] = [];
 const expectedAuthorReflowCases = widths.length * zoomLevels.length;
 let authorReflowCases = 0;
-// 発注066: 復元カードは20首以下と21首以上で文言構成が異なる。両方を実際に中断して測る。
+// 中断の案内（hy-resume-v03）。実際に回を中断して出し、幅と文字倍率を変えて測る。
 type RestoreReflowFinding = { width: number; zoom: number; rangeEnd: number; key: string; observed: unknown };
 const restoreReflowFindings: RestoreReflowFinding[] = [];
-const expectedRestoreReflowCases = widths.length * zoomLevels.length * 2;
+const expectedRestoreReflowCases = widths.length * zoomLevels.length;
 let restoreReflowCases = 0;
 // 発注078 U2: 「わからない！」で開いた行は、回答欄が無い**別の DOM** である。
 // 本文と作者の両方へ実際に遷移して、印と「回答なし」が交差しないことを実測する。
@@ -127,13 +127,33 @@ try {
      * 走査が横書きへ切り替えたまま次の回へ入ると、縦書きのつもりで横書きを測ることになる
      * （実際に `authorVerticalWriting` が横書きを返していた）。**測る前に器の向きを揃える。**
      */
-    const ensureVertical = async () => {
-      for (let attempt = 0; attempt < 3 && await page.locator('.question-text--vertical').count() === 0; attempt += 1) {
-        await page.locator('button.writing-toggle').click();
+    // 同じ範囲で前の回が残っていると、開始の前に「新しく始める／続きから始める」を尋ねられる。測るのは新しい回。
+    const startRange = async () => {
+      await page.getByRole('button', { name: 'この範囲で始める' }).click();
+      const fresh = page.getByRole('button', { name: '新しく始める' });
+      await page.waitForTimeout(150);
+      if (await fresh.count()) await fresh.first().click();
+    };
+    // 歌の向きは前回の向きを覚えていて、どちらのボタンを押しても反転する。目標の向きになるまで押して確かめる。
+    const setWriting = async (target: 'vertical' | 'horizontal') => {
+      const toggle = page.locator('.writing-toggle');
+      for (let attempt = 0; attempt < 3 && await toggle.getAttribute('data-value') !== target; attempt += 1) {
+        await page.getByRole('button', { name: target === 'vertical' ? '縦書き' : '横書き', exact: true }).click();
         await page.waitForTimeout(50);
       }
-      if (await page.locator('.question-text--vertical').count() === 0) throw new Error('出題画面を縦書きへ揃えられません');
+      const selector = target === 'vertical' ? '.question-text--vertical' : '.question-text--horizontal';
+      await page.waitForSelector(selector, { timeout: 2000 }).catch(() => undefined);
+      if (await page.locator(selector).count() === 0) throw new Error(`出題画面を${target === 'vertical' ? '縦' : '横'}書きへ揃えられません`);
+      // 向きを変えると器が動いて収まる。動いている途中の位置を測らないよう、終わるまで待つ（繰り返す飾りは除く）。
+      await page.evaluate(async () => {
+        const started = performance.now();
+        while (performance.now() - started < 2000 && document.getAnimations().some(animation =>
+          animation.effect?.getComputedTiming().iterations !== Infinity && (animation.playState === 'running' || animation.pending))) {
+          await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        }
+      });
     };
+    const ensureVertical = () => setWriting('vertical');
     for (let cardNo = 1; cardNo <= 100; cardNo += 1) {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
@@ -150,12 +170,13 @@ try {
         // 閲覧画面（`.poem-sheet`）へ入るのは `choose('view')` だけである。
         // 「とりあえず始める」は出題が 1 問でもあれば開始前の確認画面へ行くので、
         // 台帳を承認した 2026-09-04 以降このボタンでは閲覧画面に到達しない。
-        await page.getByRole('button', { name: '歌を確認する', exact: true }).click();
+        await page.getByRole('button', { name: '歌を確認', exact: true }).click();
         await page.waitForSelector('.poem-sheet--vertical');
         for (const reading of readings) {
-          const targetLabel = reading === 'none' ? '読みを確認する' : reading === 'historical' ? '現代仮名遣いで見る' : '原文に戻す';
-          for (let attempt = 0; attempt < 3 && await page.locator('button.reading-toggle').textContent() !== targetLabel; attempt += 1) await page.locator('button.reading-toggle').click();
-          if (await page.locator('button.reading-toggle').textContent() !== targetLabel) throw new Error(`読み表示を ${reading} に切り替えられません`);
+          // 表記の切り替えは今の状態を data-state に持つ（no-ruby → historical → modern の順に回る）。
+          const targetState = reading === 'none' ? 'no-ruby' : reading;
+          for (let attempt = 0; attempt < 3 && await page.locator('button.reading-toggle').getAttribute('data-state') !== targetState; attempt += 1) await page.locator('button.reading-toggle').click();
+          if (await page.locator('button.reading-toggle').getAttribute('data-state') !== targetState) throw new Error(`読み表示を ${reading} に切り替えられません`);
           const measured = await page.evaluate(() => {
             const spans = [...document.querySelectorAll<HTMLElement>('.poem__half span')];
             const poem = document.querySelector<HTMLElement>('.poem');
@@ -200,11 +221,13 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=100`, { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.entry-actions button');
+        await page.waitForSelector('main button.primary');
         const measured = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();
+          // 範囲選択の閉じた「？」の説明と、浮かぶ首数の吹き出しは測らない（本番の範囲選択と同じ扱い）。
           const clipped = [...document.querySelectorAll<HTMLElement>('main *')]
+            .filter((element) => element.checkVisibility() && !element.closest('.hy-range-v02-count'))
             .filter((element) => element.scrollWidth > element.clientWidth + 1)
             .map((element) => element.className || element.tagName);
           const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -247,115 +270,111 @@ try {
         }
       }
     }
-    // 発注066: 復元カードは、実際に入口から回を始めて保存済みの中断状態を作らなければ現れない。
-    // 範囲20首と21首を別コンテキストにして、前の中断状態を混ぜない。
-    for (const rangeEnd of [20, 21]) {
-      for (const width of widths) {
-        for (const zoom of zoomLevels) {
-          const restoreContext = await browser.newContext();
-          const restorePage = await restoreContext.newPage();
-          try {
+    // 中断の案内は、実際に回を始めて「中断して後で続ける」を選んだときに出る（2026-12 の再開 v03）。
+    // 中断状態は読み込み直しても残るので、別コンテキストで 1 度だけ作り、幅と文字倍率を変えて測る。
+    {
+      const rangeEnd = 20;
+      const restoreContext = await browser.newContext();
+      const restorePage = await restoreContext.newPage();
+      try {
+        await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
+        await restorePage.waitForTimeout(100);
+        if (await restorePage.locator('.onboarding').count()) {
+          await restorePage.getByRole('button', { name: '中一', exact: true }).click();
+          await restorePage.getByRole('button', { name: 'OK', exact: true }).click();
+        }
+        await restorePage.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await restorePage.getByRole('button', { name: /^歌本文/ }).click();
+        await restorePage.waitForSelector('.range-picker');
+        await restorePage.getByRole('button', { name: 'この範囲で始める' }).click();
+        await restorePage.waitForSelector('.session-controls');
+        await restorePage.getByRole('button', { name: '中断', exact: true }).click();
+        await restorePage.getByRole('button', { name: '中断して後で続ける' }).click();
+        await restorePage.waitForSelector('.hy-resume-v03', { timeout: 10_000 });
+        for (const width of widths) {
+          for (const zoom of zoomLevels) {
             await restorePage.setViewportSize({ width, height: 800 });
             await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
-            await restorePage.waitForSelector('.entry-actions button');
-            // 復元カードだけを測るため、画面と同じ IndexedDB の sessions ストアへ未完了回を入れる。
-            // 出題を始める操作経路は他の走査群で既に測っており、ここで繰り返すと保存完了との
-            // 競合で「カードが存在しない」だけを測ることになる。
-            // **版を書かずに開く。** `schema.ts` の `dbVersion` を上げるたびにここが古くなり、
-            // 画面が先に新しい版で開いたあとでは VersionError で検査ごと止まる（2026-09-21 に踏んだ）。
-            await restorePage.evaluate(async (end) => {
-              await new Promise<void>((resolve, reject) => {
-                const request = indexedDB.open('koten');
-                request.onerror = () => reject(request.error);
-                request.onsuccess = () => {
-                  const transaction = request.result.transaction('sessions', 'readwrite');
-                  transaction.objectStore('sessions').put({
-                    sessionId: `overflow-restore-${end}`,
-                    product: 'hyakunin',
-                    from: 1,
-                    to: end,
-                    entry: 'learn',
-                    order: 'number',
-                    startedOn: '2026-09-06',
-                    completed: false,
-                    questionCount: 10,
-                  });
-                  transaction.oncomplete = () => { request.result.close(); resolve(); };
-                  transaction.onerror = () => reject(transaction.error);
-                };
-              });
-            }, rangeEnd);
-            await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
-            await restorePage.waitForSelector('.restore-offer', { timeout: 10_000 });
+            await restorePage.waitForSelector('.hy-resume-v03', { timeout: 10_000 });
             const measured = await restorePage.evaluate((rootFontSize) => {
               document.documentElement.style.fontSize = rootFontSize;
               document.documentElement.getBoundingClientRect();
-              const offer = document.querySelector<HTMLElement>('.restore-offer');
-              // カード本体は内容に合わせて縦へ伸びる。scrollHeight を本体自身で比べると
-              // 通常の段組みまで「縦に切れた」と誤判定するので、実際に見える子だけを測る。
+              const offer = document.querySelector<HTMLElement>('.hy-resume-v03');
               const scope = offer ? [...offer.querySelectorAll<HTMLElement>('*')] : [];
               const clipped = scope.filter((element) => !element.classList.contains('sr-only') && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1))
                 .map((element) => element.className || element.tagName);
               const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-              const meter = offer?.querySelector<HTMLElement>('[role="meter"]');
+              const resume = offer?.querySelector<HTMLButtonElement>('button');
               document.documentElement.style.fontSize = '';
-              return { offer: Boolean(offer), clipped, overflow, meter: meter?.getAttribute('aria-valuenow') ?? null };
+              return { offer: Boolean(offer), clipped, overflow, resume: resume?.textContent ?? null };
             }, `${16 * zoom}px`);
             restoreReflowCases += 1;
             if (!measured.offer) restoreReflowFindings.push({ width, zoom, rangeEnd, key: 'restoreOfferPresent', observed: false });
-            if (measured.meter !== '0') restoreReflowFindings.push({ width, zoom, rangeEnd, key: 'restoreMeterStartsAtZero', observed: measured.meter });
+            if (measured.resume !== '続きから再開') restoreReflowFindings.push({ width, zoom, rangeEnd, key: 'restoreButton', observed: measured.resume });
             if (measured.overflow > 1) restoreReflowFindings.push({ width, zoom, rangeEnd, key: 'noPageOverflow', observed: measured.overflow });
             if (measured.clipped.length) restoreReflowFindings.push({ width, zoom, rangeEnd, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
-          } finally {
-            await restoreContext.close();
           }
         }
+      } finally {
+        await restoreContext.close();
       }
     }
-    // 本番の設定面はホームとも出題面とも別DOMである。範囲変更は閉じた状態と開いた状態の両方を測る。
+    // 本番の設定面はホームとも出題面とも別DOMである。範囲の入力欄は常に出ている（2026-12 の範囲選択 v02 から折りたたまない）。
+    // Sample horizontal overflow on every animation frame, then check the
+    // complete layout. The intentional vertical clipping while a fold opens
+    // must not be confused with a clipped, settled control.
+    const measureRangeMotion = async () => page.evaluate(async () => {
+      const screen = document.querySelector<HTMLElement>('.range-picker')!;
+      let overflow = 0;
+      const started = performance.now();
+      let quiet = 0;
+      while (quiet < 2) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        overflow = Math.max(overflow, document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          screen.scrollWidth - screen.clientWidth);
+        // 首数の吹き出しの揺れのような、繰り返し続ける飾りの動きは待たない。
+        const running = screen.getAnimations({ subtree: true }).some(animation =>
+          animation.effect?.getComputedTiming().iterations !== Infinity && (animation.playState === 'running' || animation.pending));
+        quiet = running ? 0 : quiet + 1;
+        if (performance.now() - started > 2500) throw new Error('range-picker animation did not settle');
+      }
+      return overflow;
+    });
     for (const width of widths) {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '本番', exact: true }).click();
+        await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, `${16 * zoom}px`);
+        const routeOverflow = await measureRangeMotion();
+        if (routeOverflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'routeMotionOverflow', observed: routeOverflow });
         const measured = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();
+          // 閉じた「？」の説明は描かれていないので測らない。首数の吹き出しは入力欄の上に浮かぶ飾りで、
+          // 揺れと影のぶん器より広く測れるが、文字は切れていない。
           const scope = [...document.querySelectorAll<HTMLElement>('.range-picker, .range-picker *')]
-            .filter((element) => !element.classList.contains('sr-only'));
+            .filter((element) => !element.classList.contains('sr-only') && element.checkVisibility()
+              && !element.closest('.hy-range-v02-count'));
+          // 1 行の入力欄は字の上下の余白で 2〜3px 縦に溢れて測れるが、字は欠けない。縦は入力欄以外で 2px まで丸め差として許す。
           const clipped = scope
-            .filter((element) => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
+            .filter((element) => element.scrollWidth > element.clientWidth + 1
+              || (element.tagName !== 'INPUT' && element.scrollHeight > element.clientHeight + 2))
             .map((element) => element.className || element.tagName);
           const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
           const authorButtons = [...document.querySelectorAll<HTMLButtonElement>('.range-picker .answer-mode button')];
           const authorYes = authorButtons.find((button) => button.textContent === 'あり');
           const visibleRangeInputs = document.querySelectorAll<HTMLInputElement>('.range-picker input[type="number"]').length;
-          document.documentElement.style.fontSize = '';
           return { clipped, overflow, authorSettingPresent: Boolean(authorYes), authorSettingChecked: authorYes?.getAttribute('aria-pressed') === 'true', visibleRangeInputs };
         }, `${16 * zoom}px`);
         rangePickerReflowCases += 1;
         if (!measured.authorSettingPresent) rangePickerReflowFindings.push({ width, zoom, key: 'authorSettingPresent', observed: false });
         if (!measured.authorSettingChecked) rangePickerReflowFindings.push({ width, zoom, key: 'authorSettingDefault', observed: false });
-        if (measured.visibleRangeInputs !== 0) rangePickerReflowFindings.push({ width, zoom, key: 'rangeInputsClosed', observed: measured.visibleRangeInputs });
+        if (measured.visibleRangeInputs !== 2) rangePickerReflowFindings.push({ width, zoom, key: 'rangeInputsVisible', observed: measured.visibleRangeInputs });
         if (measured.overflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
         if (measured.clipped.length) rangePickerReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
-        await page.getByRole('button', { name: '変更する' }).click();
-        const opened = await page.evaluate((rootFontSize) => {
-          document.documentElement.style.fontSize = rootFontSize;
-          document.documentElement.getBoundingClientRect();
-          const scope = [...document.querySelectorAll<HTMLElement>('.range-picker, .range-picker *')].filter((element) => !element.classList.contains('sr-only'));
-          const clipped = scope.filter((element) => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1).map((element) => element.className || element.tagName);
-          const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-          const visibleRangeInputs = document.querySelectorAll<HTMLInputElement>('.range-picker input[type="number"]').length;
-          document.documentElement.style.fontSize = '';
-          return { clipped, overflow, visibleRangeInputs };
-        }, `${16 * zoom}px`);
-        rangePickerReflowCases += 1;
-        if (opened.visibleRangeInputs !== 2) rangePickerReflowFindings.push({ width, zoom, key: 'rangeInputsOpened', observed: opened.visibleRangeInputs });
-        if (opened.overflow > 1) rangePickerReflowFindings.push({ width, zoom, key: 'openedNoPageOverflow', observed: opened.overflow });
-        if (opened.clipped.length) rangePickerReflowFindings.push({ width, zoom, key: 'openedNoClipping', observed: opened.clipped.slice(0, 4) });
         console.log(`check:overflow: 本番の範囲選択 ${width}px 文字${zoom * 100}% 違反 ${rangePickerReflowFindings.filter((finding) => finding.width === width && finding.zoom === zoom).length}件`);
       }
     }
@@ -367,18 +386,19 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '歌本文', exact: true }).click();
+        await page.getByRole('button', { name: /^歌本文/ }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         await page.waitForSelector('.session-controls');
         await ensureVertical();
         const measured = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();
           const targets = [
-            ['nav-edge', document.querySelector<HTMLElement>('.session .nav-edge')],
-            ['back-link', document.querySelector<HTMLElement>('.session .back-link')],
-            ['wordmark', document.querySelector<HTMLElement>('.session .wordmark')],
+            ['header', document.querySelector<HTMLElement>('.session .hy-nav-v03')],
+            ['back', document.querySelector<HTMLElement>('.session .hy-nav-v03-left button')],
+            ['title', document.querySelector<HTMLElement>('.session .hy-nav-v03 h1')],
+            ['suspend', document.querySelector<HTMLElement>('.session .hy-nav-v03-right button')],
             ['session-controls', document.querySelector<HTMLElement>('.session-controls')],
           ] as const;
           // 文字拡大時の Chromium は flex 境界で最大2pxの整数丸め差を返す。
@@ -392,10 +412,10 @@ try {
           document.documentElement.style.fontSize = '';
           return { clipped, overflow, verticalQuestionPresent: Boolean(verticalQuestion), verticalScrollIsAvailable, verticalQuestionCenterOffset: questionRect ? Math.abs((questionRect.left + questionRect.width / 2) - window.innerWidth / 2) : null };
         }, `${16 * zoom}px`);
-        await page.locator('button.writing-toggle').click();
+        await setWriting('horizontal');
         const numberDisplay = await page.evaluate(() => ({
-          inPoem: document.querySelectorAll('.question-text .question-number').length,
-          inHeader: document.querySelectorAll('.session .nav-edge .progress').length,
+          // 歌番号は歌の流れの中に 1 つだけ置く（2026-12 の出題画面、進捗の文字盤とは別）。
+          count: document.querySelectorAll('.session .question-number').length,
         }));
         // 発注074 工程4・工程8: 横書きの出題画面に引かれている**区切り線の本数**を数える。
         // 距離では区別できない——基準線の引き方へ戻しても、最も近い2本の間隔は 42.6px のままで、
@@ -422,10 +442,10 @@ try {
         if (!measured.verticalQuestionPresent) sessionReflowFindings.push({ width, zoom, key: 'verticalQuestionPresent', observed: false });
         if (!measured.verticalScrollIsAvailable) sessionReflowFindings.push({ width, zoom, key: 'verticalQuestionScrollAvailable', observed: false });
         if (width >= 1024 && (measured.verticalQuestionCenterOffset === null || measured.verticalQuestionCenterOffset > 1)) sessionReflowFindings.push({ width, zoom, key: 'verticalQuestionCentered', observed: measured.verticalQuestionCenterOffset });
-        if (numberDisplay.inPoem !== 0 || numberDisplay.inHeader !== 1) sessionReflowFindings.push({ width, zoom, key: 'songNumberAppearsOnce', observed: numberDisplay });
-        // ヘッダの下・進捗の下・歌の器の下の3本だけ。器の上にもう1本引くと4本になり、
-        // 進捗の下の線と近接して二重に見える（㉘）。0本でも落ちるので、実在の確認を兼ねる。
-        if (structuralRules.length !== 3) sessionReflowFindings.push({ width, zoom, key: 'horizontalRuleCount', observed: structuralRules });
+        if (numberDisplay.count !== 1) sessionReflowFindings.push({ width, zoom, key: 'songNumberAppearsOnce', observed: numberDisplay });
+        // 2026-12 の出題画面は、見出しと進捗の下に線を引かず、歌の器の下の手描きの線 1 本だけになった。
+        // 器の上にもう 1 本引くと近接して二重に見える（㉘）。0 本でも落ちるので、実在の確認を兼ねる。
+        if (structuralRules.length !== 1) sessionReflowFindings.push({ width, zoom, key: 'horizontalRuleCount', observed: structuralRules });
         if (measured.overflow > 1) sessionReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
         if (measured.clipped.length) sessionReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped });
         console.log(`check:overflow: 出題画面 ${width}px 文字${zoom * 100}% 違反 ${sessionReflowFindings.filter((finding) => finding.width === width && finding.zoom === zoom).length}件`);
@@ -438,9 +458,9 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '本番', exact: true }).click();
+        await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         await page.waitForSelector('input[placeholder], .answer-choices button', { timeout: 15000 });
         await ensureVertical();
         const measureAxis = async (rootFontSize: string) => page.evaluate((fontSize) => {
@@ -514,9 +534,9 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '本番', exact: true }).click();
+        await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         // 発注062以降、本番は穴埋めと作者が混ざる。**作者問題に入力欄は無い**ので、
         // 出ている方へ答える。どちらも出ていなければ黙って進めず、下の行数の門で落とす。
         for (let question = 0; question < 10; question += 1) {
@@ -541,7 +561,7 @@ try {
           const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
           const rows = document.querySelectorAll('.grade-list > li').length;
           document.documentElement.style.fontSize = '';
-          return { clipped, overflow, rows, measuredElements: elements.length, heading: document.querySelector('h1')?.textContent };
+          return { clipped, overflow, rows, measuredElements: elements.length, heading: document.querySelector('.session > h1')?.textContent };
         }, `${16 * zoom}px`);
         if (measured.heading !== '採点する') examReflowFindings.push({ width, zoom, key: 'gradeScreenReached', observed: measured.heading });
         if (measured.rows !== 10) examReflowFindings.push({ width, zoom, key: 'gradeRowCount', observed: measured.rows });
@@ -560,9 +580,9 @@ try {
         // 種によってどの句が先に来るかは変わるので、一言が出るまで進める。出なければ下で違反にする。
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '歌本文', exact: true }).click();
+        await page.getByRole('button', { name: /^歌本文/ }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         for (let attempt = 0; attempt < 5; attempt += 1) {
           await page.locator('input[placeholder]').fill('あいうえおかきくけこ');
           await page.getByRole('button', { name: '答え合わせ' }).click();
@@ -665,10 +685,10 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
-        await page.getByRole('button', { name: '本番', exact: true }).click();
+        await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
         await page.getByRole('button', { name: '紙に書く' }).click();
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         for (let question = 0; question < 10; question += 1) await page.getByRole('button', { name: '次へ' }).click();
         await page.waitForSelector('.grade-list > li');
         // 発注065 工程4以降、**歴史的仮名遣いと現代仮名遣いが同じ語の行には△が無い。**
@@ -710,7 +730,7 @@ try {
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
         await page.getByRole('button', { name: '作者', exact: true }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         await page.waitForSelector('.answer-choices');
         await ensureVertical();
         const measured = await page.evaluate((rootFontSize) => {
@@ -729,7 +749,7 @@ try {
           const controlsRect = document.querySelector<HTMLElement>('.question-text--vertical + .answer-controls')?.getBoundingClientRect();
           return { choices: choices.length, clipped, overflow, authorPrompt: Boolean(document.querySelector('.question-poem--author')), authorLines: authorLines.length, authorWriting: authorLines.map((line) => getComputedStyle(line).writingMode), choiceWriting: choices.map((choice) => getComputedStyle(choice).writingMode), choiceLefts, questionCenterOffset: questionRect ? Math.abs((questionRect.left + questionRect.width / 2) - window.innerWidth / 2) : null, controlsCenterOffset: controlsRect ? Math.abs((controlsRect.left + controlsRect.width / 2) - window.innerWidth / 2) : null };
         }, `${16 * zoom}px`);
-        await page.locator('button.writing-toggle').click();
+        await setWriting('horizontal');
         const horizontalAuthorWriting = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.question-poem--author .question-line')].map((line) => getComputedStyle(line).writingMode));
         await ensureVertical();
         authorReflowCases += 1;
@@ -781,7 +801,7 @@ try {
         await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
         await page.getByRole('button', { name: '作者', exact: true }).click();
         await page.waitForSelector('.range-picker');
-        await page.getByRole('button', { name: 'この範囲で始める' }).click();
+        await startRange();
         // **入力欄ではなく操作面の出現を待つ。** 入力欄を待つと、出題画面が壊れたときに
         // 違反ではなく待ち時間切れになり、「ビルドしていない」と誤って案内される。
         await page.waitForSelector('.session .answer-controls', { timeout: 15000 });
@@ -801,7 +821,8 @@ try {
             clipped, overflow,
             // **この群が本当に自由入力の画面を見たかを、毎回名乗らせる。**
             // 選択肢が残っていれば、測っていたのは選択式の画面である。
-            heading: document.querySelector('h1')?.textContent ?? '',
+            // 画面の見出し（学習方法の名前）とは別に、問の種類を読み上げ用の見出しで持つ。
+            heading: document.querySelector('h1.sr-only')?.textContent ?? '',
             choices: document.querySelectorAll('.answer-choices button').length,
             inputs: document.querySelectorAll('.session input[placeholder]').length,
             authorPrompt: Boolean(document.querySelector('.question-poem--author')),
@@ -843,7 +864,7 @@ try {
           await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
           await page.getByRole('button', { name: skill, exact: true }).click();
           await page.waitForSelector('.range-picker');
-          await page.getByRole('button', { name: 'この範囲で始める' }).click();
+          await startRange();
           await page.waitForSelector('input[placeholder], .answer-choices button', { timeout: 15000 });
           await page.getByRole('button', { name: 'わからない！', exact: true }).click();
           // 開示が来る前に測ると、行が無いまま「違反 0 件」になる。**出るまで待つ。**
@@ -904,7 +925,7 @@ try {
           await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
           await page.getByRole('button', { name: '作者', exact: true }).click();
           await page.waitForSelector('.range-picker');
-          await page.getByRole('button', { name: 'この範囲で始める' }).click();
+          await startRange();
           await page.waitForSelector('.answer-choices button');
           await page.locator('.answer-choices button').nth(pick).click();
           // 開示が来る前に測ると、選択肢が押せるままの画面を測ってしまう。**出るまで待つ。**

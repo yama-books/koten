@@ -2,10 +2,15 @@ import { ENTRY_LABELS, ENTRY_RULES, canEase, canHarden, effectiveRung, type Entr
 import { FLAG_RUNG } from "@koten/shared/domain/mastery/rungs";
 import { canChangeOrder, type OrderMode } from "../../domain/order.ts";
 import { normalizeRange } from "../../domain/range.ts";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
+import { useRouteArrival, type RouteDirection } from '../motion/route-arrival.ts';
+
+import { NavigationHeaderV03 } from '../components/NavigationV03.tsx';
+import { HomeRangePickerV02 } from "../components/HomeRangePickerV02.tsx";
 
 export type AnswerMode = "screen" | "paper";
 type Props = {
+  routeMotion?: RouteDirection | null;
   entry: EntryId;
   range: { from: number; to: number };
   order: OrderMode;
@@ -24,13 +29,14 @@ type Props = {
   onBack: () => void;
 };
 
-export function RangePicker({ entry, range, order, autoRung, onStart, onBack }: Props) {
+export function RangePicker({ entry, range, order, autoRung, onStart, onBack, routeMotion = null }: Props) {
+  const routeRoot = useRef<HTMLElement>(null);
+  useRouteArrival(routeRoot, 'picker', routeMotion, ':scope > :not(.hy-nav-v03)');
   const [from, setFrom] = useState(range.from);
   const [to, setTo] = useState(range.to);
   const [selectedOrder, setSelectedOrder] = useState(order);
   const [answerMode, setAnswerMode] = useState<AnswerMode>("screen");
   const [includeAuthors, setIncludeAuthors] = useState(true);
-  const [rangeOpen, setRangeOpen] = useState(false);
   /**
    * **その回かぎりの難度の調整**（発注086・§4.2）。**保存しない。**
    * この画面を離れれば消え、次に始めるときは自動の位置に戻る。
@@ -48,47 +54,17 @@ export function RangePicker({ entry, range, order, autoRung, onStart, onBack }: 
   const mayEase = authorOnly ? rungAdjust <= 0 : autoRung !== undefined && canEase(autoRung, rungAdjust);
   const mayHarden = authorOnly ? rungAdjust >= 0 : autoRung !== undefined && canHarden(autoRung, rungAdjust);
   return (
-    <main class="range-picker">
-      <header class="nav-edge">
-        <span class="wordmark">開始前の確認</span>
-        <button type="button" onClick={onBack}>
-          戻る
-        </button>
-      </header>
+    <main class="range-picker" ref={routeRoot}>
+      <NavigationHeaderV03 title="開始前の確認" onBack={onBack} />
       <h1>{ENTRY_LABELS[entry]}</h1>
       <p>{entry === "exam" ? "試験のように解いて採点" : "一問一答で確認"}</p>
       {/* 問数は設定面の冒頭に置く。「答え方」の見出しの下だと、真下のボタンの説明に見える（発注074 工程5・㉞）。 */}
       {entry === "exam" && <p class="exam-question-count">この範囲では {ENTRY_RULES.exam.questionCount}問 出題します。</p>}
-      <h2 class="range-confirm-title">範囲を確認する</h2>
-      <p class="range-summary" aria-live="polite">
-        {normalized.from}番〜{normalized.to}番
-      </p>
-      <button type="button" onClick={() => setRangeOpen((open) => !open)}>{rangeOpen ? "変更を閉じる" : "変更する"}</button>
-      {rangeOpen && <div class="range-fields">
-        <label>
-          <input
-            aria-label="最初の番"
-            type="number"
-            min="1"
-            max="100"
-            value={from}
-            onInput={(event) => setFrom(Number(event.currentTarget.value))}
-          />
-          <span aria-hidden="true">番</span>
-        </label>
-        <span aria-hidden="true">〜</span>
-        <label>
-          <input
-            aria-label="最後の番"
-            type="number"
-            min="1"
-            max="100"
-            value={to}
-            onInput={(event) => setTo(Number(event.currentTarget.value))}
-          />
-          <span aria-hidden="true">番</span>
-        </label>
-      </div>}
+      {/* 出題範囲はトップと同じバーで、いつも見えるように出す（2026-12-04 利用者指示）。 */}
+      <section class="range-picker-range" aria-label="範囲を確認する">
+        <HomeRangePickerV02 from={from} to={to} onChange={next => { setFrom(next.from); setTo(next.to); }}
+          help={<p>この範囲の歌から出題します。トップで選んだ範囲から始まります。</p>}>{null}</HomeRangePickerV02>
+      </section>
       <section class="answer-mode" aria-labelledby="order-heading">
         <h2 id="order-heading">歌の順番</h2><div>
           <button type="button" aria-pressed={selectedOrder === "number"} disabled={!canChangeOrder({ questionIndexInChunk: 0 })} onClick={() => setSelectedOrder("number")}>番号順</button>

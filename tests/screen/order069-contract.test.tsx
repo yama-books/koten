@@ -20,11 +20,14 @@ test('069 M-7: 作者の上段には現代読みを出す', () => expect(feedbac
 test('069 M-8: 解答欄の印は開示時だけ置く', () => expect(session()).toContain('{displayFlow.phase === "revealed" && ('));
 test('069 M-9: 結果の各操作はpractice-choiceに入れる', () => expect(result().match(/class="practice-choice"/g)).toHaveLength(2));
 test('069 M-10: 歌順はラジオでなく押下状態を持つボタンで選ぶ', () => { expect(picker()).not.toContain('type="radio"'); expect(picker()).toContain('aria-pressed={selectedOrder === "number"}'); });
-test('069 M-11: 範囲入力は変更操作でだけ開く', () => expect(picker()).toContain('{rangeOpen && <div class="range-fields">'));
+test('069 M-11: 範囲はトップと同じバーでいつも見せる（2026-12-04 利用者指示で「変更操作でだけ開く」を改めた）', () => {
+  expect(picker()).toContain('<HomeRangePickerV02 from={from} to={to}');
+  expect(picker()).not.toContain('picker-range-panel');
+});
 test('069 M-12: 完全な空記録でも要確認の基準を出す', () => {
   // 文言は 1 か所（`REVIEW_CRITERION`）に置いた（2026-09-16）。**書き写すと片方だけ直る。**
   // 幅は 900 へ広げた。一覧の面に見出し行と凡例が入り、2 つの距離が伸びたためである。
   // **見ているのは近さではなく「同じ面に、1 つの定数から出ている」こと。**
   expect(history()).toMatch(/summary\.isEmpty[\s\S]{0,900}\{REVIEW_CRITERION\}/);
-  expect(history()).toContain("const REVIEW_CRITERION = '最後に解いたとき、まちがえたか「わからない」を選んだ歌です。'");
+  expect(history()).toContain("const REVIEW_CRITERION = 'まちがえた歌・わからなかった歌と、日を空けて確かめる時期の歌です。'");
 });

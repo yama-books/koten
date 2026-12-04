@@ -14,7 +14,7 @@ import { motionAllowed, slideRowsIn } from './list-motion.ts';
  * 呼ぶのは画面を出した時の 1 回だけ。戻り値で後片付けする。
  */
 export function playResultMotion(root: HTMLElement | null): () => void {
-  if (!motionAllowed(root)) return () => {};
+  if (!motionAllowed(root) || root.closest('[data-hy-route-owner]')) return () => {};
   const frames: number[] = [];
   const animations: Animation[] = [];
   let stopped = false;
