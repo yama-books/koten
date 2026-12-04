@@ -1339,7 +1339,8 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .hy-theme-picker h2 { margin: 0; font-size: var(--text-md); }
 .hy-theme-picker fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .hy-theme-picker legend { margin-block-end: var(--space-2xs); padding: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
-.hy-theme-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2xs); }
+/* 文字を大きくして 5 色が 1 行に入らないときは折り返す。 */
+.hy-theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 2.75rem), 1fr)); gap: var(--space-2xs); }
 .hy-theme-option { position: relative; display: grid; justify-items: center; gap: var(--space-3xs); min-block-size: 44px; padding-block: var(--space-2xs); border-radius: 12px; cursor: pointer; font-size: var(--text-sm); }
 .hy-theme-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .hy-theme-swatch { --sw-focus: var(--color-focus); --sw-soft: var(--color-surface-soft); inline-size: 2.2rem; block-size: 2.2rem; border-radius: 50%; background: linear-gradient(135deg, var(--sw-focus) 0 50%, var(--sw-soft) 50% 100%); box-shadow: inset 0 0 0 1px #0000001a; transition: transform 160ms ease; }
@@ -1356,7 +1357,7 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .session-dial__ring { --hy-dial: 0; --hy-dial-steps: var(--color-focus) 0 100%; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--hy-dial-steps)); mask: conic-gradient(#000 calc(var(--hy-dial) * 1%), #0000 0); -webkit-mask: conic-gradient(#000 calc(var(--hy-dial) * 1%), #0000 0); }
 .session-dial__text { position: absolute; inset: 6px; display: flex; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); line-height: 1; white-space: nowrap; }
 .session-dial__text b { font: 700 1.25rem/1 var(--font-ui); }
-.session-dial__text small { margin-block-start: .35rem; font: 600 .5rem/1 var(--font-ui); letter-spacing: -.05em; color: var(--color-ink-muted); }
+.session-dial__text small { margin-block-start: .35rem; font: 700 .5rem/1 var(--font-ui); letter-spacing: -.05em; color: var(--color-ink-muted); }
 .session-dial__poem.progress { margin: 0; color: var(--color-ink); font: 700 1.6rem/1 var(--font-ui); letter-spacing: .02em; }
 /* 表記と縦横は横に並べ、円はその右で同じ行の高さの中央に置く（2026-12-03 利用者指示）。 */
 .session .session-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding-block: 10px 0; }
@@ -1366,7 +1367,7 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .session-dial__text { flex-direction: column; gap: 0; }
 .session-dial__now { display: flex; align-items: baseline; gap: 1px; }
 .session-dial__now b { font: 700 1.2rem/1 var(--font-ui); }
-.session-dial__now small { margin: 0; font: 600 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
+.session-dial__now small { margin: 0; font: 700 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
 .session-dial__bar { inline-size: 2.6rem; block-size: 4px; margin-block: 3px 4px; overflow: visible; }
 .session-dial__bar path { fill: none; stroke: var(--color-ink-muted); stroke-width: 1.3; stroke-linecap: round; }
 /* 歌番号：本文と同じ書体。数字を大きく、「番」を小さく、色は少し淡く。 */
@@ -1380,7 +1381,7 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .reading-hint { translate: -70% 0; }
 .reading-hint > span::after { inset-inline-start: 70%; }
 .session .question-text--horizontal { align-content: start; }
-.session-dial__all { margin: 0; font: 600 .72rem/1 var(--font-ui); color: var(--color-ink-muted); }
+.session-dial__all { margin: 0; font: 700 .72rem/1 var(--font-ui); color: var(--color-ink-muted); }
 .session .session-controls > .session-row { grid-column: 1; grid-row: 1; }
 .session .session-controls > .session-dial { grid-column: 2; grid-row: 1; }
 .session-dial__text .session-dial__all { font-size: .72rem; letter-spacing: 0; }
@@ -1399,7 +1400,7 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .session-dial__now b { font-size: 1.2rem; }
 .session-dial__text small,
 .session-dial__now small,
-.session-dial__text .session-dial__all small { margin: 0 0 0 1px; font: 600 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
+.session-dial__text .session-dial__all small { margin: 0 0 0 1px; font: 700 .55rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink-muted); }
 .session-dial__text .session-dial__all { display: flex; align-items: baseline; margin: 0; font-size: inherit; color: var(--color-ink); }
 .session-dial__all b { font: 700 .95rem/1 var(--font-ui); }
 .session-dial__bar { inline-size: 2.4rem; margin-block: 3px 3px; }

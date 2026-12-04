@@ -38,7 +38,7 @@ const products: Product[] = [
       await page.getByRole('button', { name: '歌を確認', exact: true }).click();
       await page.waitForSelector('.poem-sheet--vertical');
       await scan(page, 'hyakunin:歌の表示（縦書き）');
-      await page.getByRole('button', { name: '横書きにする' }).click();
+      await page.getByRole('button', { name: '横書き', exact: true }).click();
       await page.waitForSelector('.poem-sheet--horizontal');
       await scan(page, 'hyakunin:歌の表示（横書き）');
     },
