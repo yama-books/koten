@@ -3,6 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261208";
 
 (function(){
 "use strict";
@@ -99,9 +100,75 @@ function updateCardBadge(){
 }
 
 
+// Card design keys. Families group the printed meanings so colour and crest follow the grammar.
+const FAMILY={ru_aux:"voice",raru_aux:"voice",su_aux:"voice",sasu_aux:"voice",shimu_aux:"voice",
+  zu:"neg",ji_aux:"neg",maji_aux:"neg",
+  mu_aux:"guess",muzu_aux:"guess",mashi_aux:"guess",kemu_aux:"guess",ramu_aux:"guess",beshi_aux:"guess",
+  rashi_aux:"guess",meri_aux:"guess",nari_hearsay_aux:"guess",
+  ki_aux:"past",keri:"past",tsu_aux:"past",nu_aux:"past",tari_comp_aux:"past",ri_aux:"past",
+  mahoshi_aux:"wish",tashi_aux:"wish",nari_assert_aux:"assert",tari_assert_aux:"assert",gotoshi_aux:"assert"};
+const family=id=>FAMILY[id]||"past";
+const romaji=id=>id.replace(/_(aux|comp|hearsay|assert)$/,"").replace(/_.*/,"").toUpperCase();
+const SLOTS_ORDER=["未然","連用","終止","連体","已然","命令","体言"];
+function connectionSlots(text){return SLOTS_ORDER.map((s,i)=>text.includes(s)?i:-1).filter(i=>i>=0)}
+const SVG_NS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs){const n=document.createElementNS(SVG_NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n}
+// Circle crest (D). The ring style follows the meaning family; dots on the rim mark the connection.
+function crest(fam,slots){
+  const s=svgEl("svg",{viewBox:"0 0 100 100",class:"kd-crest","aria-hidden":"true"});
+  const ring=(r,extra={})=>svgEl("circle",{cx:50,cy:50,r,fill:"none",...extra});
+  if(fam==="past")s.append(ring(41,{class:"kd-crest-echo",transform:"translate(-5 0)"}),ring(44),ring(36,{class:"kd-crest-thin"}));
+  else if(fam==="neg")s.append(ring(44,{"stroke-dasharray":"220 56.5","transform":"rotate(-62 50 50)"}),ring(36,{class:"kd-crest-thin"}));
+  else if(fam==="guess")s.append(ring(44,{"stroke-dasharray":"0.1 5.3","stroke-linecap":"round",class:"kd-crest-dots"}),ring(36,{class:"kd-crest-thin"}));
+  else if(fam==="voice")s.append(ring(38,{transform:"translate(-6 0)"}),ring(38,{transform:"translate(6 0)",class:"kd-crest-thin"}));
+  else if(fam==="wish"){s.append(ring(40),ring(33,{class:"kd-crest-thin"}));for(let i=0;i<5;i++){const a=(i*72-90)*Math.PI/180;s.append(ring(4.2,{cx:50+46*Math.cos(a),cy:50+46*Math.sin(a),class:"kd-crest-thin"}))}}
+  else s.append(ring(44),ring(40),svgEl("circle",{cx:50,cy:50,r:33,class:"kd-crest-disk"}));
+  SLOTS_ORDER.forEach((_,i)=>{
+    const a=(i*360/SLOTS_ORDER.length-90)*Math.PI/180, on=slots.includes(i), r=on?3:1.1;
+    s.append(svgEl("circle",{cx:50+48*Math.cos(a),cy:50+48*Math.sin(a),r,class:on?"kd-crest-slot kd-on":"kd-crest-slot"}));
+  });
+  return s;
+}
+
+// Keep each sense whole and the separator at its end, so a line never starts with ・ or breaks inside a sense.
+function senseSpans(text){
+  const senses=text.split("・");
+  return senses.map((m,i)=>{
+    const part=el("span","kd-fc-sense",m);
+    if(i<senses.length-1)part.append(el("span","kd-fc-dot","・"));
+    return part;
+  });
+}
+// Re-set the shared front fields as one composition: no pasted white strips, no breaks inside a meaning.
+function composeFront(content,model,v,x){
+  const pick=c=>content.querySelector("."+c);
+  const pos=pick("kc-pos"),word=pick("kc-word"),form=pick("kc-form"),meaning=pick("kc-meaning"),
+    connection=pick("kc-connection"),title=pick("kc-title"),rank=pick("kc-rank");
+  const fam=family(v.grammarId);
+  content.dataset.family=fam;
+  content.dataset.kind=v.kind||"";
+  const head=el("span","kd-fc-head");
+  head.append(pos);
+  if(x.kind)head.append(el("span","kd-fc-type",x.kind));
+  const no=el("span","kd-fc-no","No."+String(core.IDS.indexOf(v.grammarId)+1).padStart(2,"0"));
+  no.setAttribute("aria-hidden","true");
+  const center=el("span","kd-fc-center");
+  center.append(crest(fam,connectionSlots(model.connection)),word);
+  const latin=el("span","kd-fc-latin",romaji(v.grammarId));
+  latin.setAttribute("aria-hidden","true");
+  meaning.replaceChildren(...senseSpans(model.meaning));
+  connection.replaceChildren(el("span","kd-fc-label","接続"),document.createTextNode(" "),el("span","kd-fc-conn",model.connection));
+  const foot=el("span","kd-fc-foot");
+  if(form)foot.append(form);
+  foot.append(meaning,connection);
+  const ribbon=v.kind==="complete"?el("span","kd-fc-ribbon","完成"):null;
+  content.replaceChildren(...[head,no,ribbon,center,latin,foot,title,rank].filter(Boolean));
+}
+
 function card(v){
   const plain=v.rank==="N";
   const frame=el("span","kd-tile kd-"+v.rank+(plain?" kd-first kd-paper-"+v.paper:"")+(v.kind==="complete"?" kd-complete":""));
+  frame.dataset.family=family(v.grammarId);
   const title=word(v);
   frame.style.setProperty("--kd-glyphs",String([...title].length));
   if(!plain){
@@ -301,71 +368,66 @@ function flipCard(animate,direction=1){
   showCardFace($("kdTurn").dataset.face==="front",animate,cardAngle+direction*180);
 }
 
+// Trial values, to be tuned on devices: edge band per side, tap slop, tap time, tilt range.
+const GESTURE={edge:.12,slop:8,tapMs:600,yaw:18,pitch:12};
+const hiddenFx=createHiddenFx();
+// Centre: tilt and light only. Left/right edge tap, the flip button or the keyboard turn the card.
 function bindCardDrag(stage){
   const turn=$("kdTurn");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-  let drag=null, suppressClick=false;
+  let p=null;
+  const clamp=v=>Math.max(-1,Math.min(1,v));
   stage.addEventListener("pointerdown",event=>{
-    if(!event.isPrimary){suppressClick=true;settle(null);return}
+    if(!event.isPrimary){settle(null);return}
     if(event.button!==0)return;
-    suppressClick=false;
-    if(reduce.matches)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:stage.clientWidth,
-      scrollable:turn.dataset.face==="back"&&stage.dataset.scrollable==="true",active:false};
+    const r=stage.getBoundingClientRect();
+    const fx=(event.clientX-r.left)/r.width;
+    const zone=fx<GESTURE.edge?-1:fx>1-GESTURE.edge?1:0;
+    p={id:event.pointerId,x:event.clientX,y:event.clientY,t:performance.now(),zone,w:r.width,h:r.height,
+      scrollable:turn.dataset.face==="back"&&stage.dataset.scrollable==="true",tilt:false};
+    if(zone===0&&turn.dataset.face==="front"){
+      const tile=$("kdFrontButton").firstElementChild.getBoundingClientRect();
+      hiddenFx.down(event.clientX-tile.left,event.clientY-tile.top);
+    }
   });
   stage.addEventListener("pointermove",event=>{
-    if(drag?.id!==event.pointerId)return;
-    const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
-    if(!drag.active){
-      if(Math.hypot(dx,dy)<4)return;
-      if(drag.scrollable&&Math.abs(dy)>Math.abs(dx)){drag=null;suppressClick=true;return}
-      const matrix=new DOMMatrixReadOnly(getComputedStyle(turn).transform);
-      const visibleYaw=Math.atan2(matrix.m31,matrix.m11)*180/Math.PI;
-      drag.yaw=visibleYaw+360*Math.round((cardAngle-visibleYaw)/360);
-      drag.pitch=Math.atan2(matrix.m23,matrix.m22)*180/Math.PI;
-      drag.active=true;
-      suppressClick=true;
-      stage.setPointerCapture(drag.id);
+    if(p?.id!==event.pointerId)return;
+    const dx=event.clientX-p.x, dy=event.clientY-p.y;
+    if(!p.tilt){
+      if(Math.hypot(dx,dy)<GESTURE.slop)return;
+      hiddenFx.cancel();
+      if(p.scrollable&&Math.abs(dy)>Math.abs(dx)){p=null;return}
+      p.tilt=true;
+      stage.setPointerCapture(p.id);
       turn.dataset.animate="false";
     }
-    const tilt=Math.max(-55,Math.min(55,drag.pitch-dy*.85));
-    const yaw=drag.yaw+dx/drag.width*540;
-    turn.style.transform=cardPose(yaw,tilt);
-    setFoil(stage,tilt,yaw);
+    if(reduce.matches)return;
+    const yaw=clamp(dx/(p.w*.5))*GESTURE.yaw, pitch=clamp(-dy/(p.h*.5))*GESTURE.pitch;
+    turn.style.transform=cardPose(cardAngle+yaw,pitch);
+    setFoil(stage,pitch,cardAngle+yaw);
   });
   const settle=event=>{
-    if(!drag||(event&&drag.id!==event.pointerId))return;
-    const released=event?.type==="pointerup";
-    const dx=released?event.clientX-drag.x:0;
-    const dy=released?event.clientY-drag.y:0;
-    const {active,id,width,yaw}=drag;
-    drag=null;
+    if(!p||(event&&p.id!==event.pointerId))return;
+    const {id,tilt,zone,t}=p, released=event?.type==="pointerup";
+    p=null;
     if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);
-    if(!active)return;
-    let angle=cardAngle;
-    if(released&&Math.abs(dx)>=Math.abs(dy)*.8){
-      const displacement=yaw+dx/width*540-cardAngle;
-      if(Math.abs(displacement)>=65)
-        angle+=Math.sign(displacement)*180*Math.max(1,Math.round(Math.abs(displacement)/180));
-    }
-    showCardFace(Math.abs(angle/180%2)===1,true,angle);
+    if(released)hiddenFx.up();else hiddenFx.cancel();
+    if(tilt){showCardFace(turn.dataset.face==="back",true,cardAngle);return}
+    if(released&&zone&&performance.now()-t<=GESTURE.tapMs)flipCard(!reduce.matches,zone);
   };
   stage.addEventListener("click",event=>{
-    if(!event.detail){
-      if(event.target.closest(".kd-front-button"))flipCard(false);
-      return;
-    }
-    if(suppressClick)return;
-    const {left,width}=stage.getBoundingClientRect();
-    flipCard(true,event.clientX<left+width/2?-1:1);
+    // Pointer activation is handled above. Keyboard activation of the face still turns the card.
+    if(!event.detail&&event.target.closest(".kd-front-button"))flipCard(false);
   });
   stage.addEventListener("pointerup",settle);
   stage.addEventListener("pointercancel",settle);
   stage.addEventListener("lostpointercapture",event=>{
-    if(event.target===stage)settle(event);
+    if(event.target===stage&&p?.tilt)settle({type:"pointercancel",pointerId:event.pointerId});
   });
+  stage.addEventListener("contextmenu",event=>event.preventDefault());
   window.addEventListener("resize",()=>settle(null),{passive:true});
-  $("kdDetail").addEventListener("close",()=>{if(!$("kdDetail").open)settle(null)});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){settle(null);hiddenFx.cancel()}});
+  $("kdDetail").addEventListener("close",()=>{if(!$("kdDetail").open){settle(null);hiddenFx.reset()}});
   reduce.addEventListener("change",()=>settle(null));
 }
 
@@ -419,6 +481,12 @@ function renderCard(v,face){
   const back=$("kdBack"), copy=$("kdVerticalCopy");
   renderDetail(model,x,{front:content,back,tablePanel:$("kdTablePanel"),copy},
     {renderTable:ctx.renderTable,tableTarget:cardTableTarget(),highlightCell});
+  composeFront(content,model,v,x);
+  hiddenFx.attach(artwork,v.id);
+  $("kdTurn").dataset.family=back.dataset.family=family(v.grammarId);
+  $("kdTurn").dataset.kind=v.kind||"";
+  $("kdBackLatin").textContent=romaji(v.grammarId);
+  $("kdBackType").textContent=x.kind?"助動詞・"+x.kind:"助動詞";
   back.classList.add("kd-series-back");
   copy.parentElement.hidden=copy.hidden;
   back.dataset.copy=String(!copy.hidden);
@@ -429,8 +497,10 @@ function renderCard(v,face){
   $("kdCardCount").textContent=owned(v.id)?owned(v.id)+"枚":"プレビュー";
   $("kdBackWord").textContent=model.word;
   $("kdBackKind").textContent=model.form?model.lemma+"・"+model.form:kindLabel(v);
-  $("kdMeaning").textContent=model.meaning;
-  $("kdConnection").textContent="接続 "+model.connection;
+  const senses=el("span","kd-dd");
+  senses.append(...senseSpans(model.meaning));
+  $("kdMeaning").replaceChildren(el("span","kd-dl","意味"),document.createTextNode(" "),senses);
+  $("kdConnection").replaceChildren(el("span","kd-dl","接続"),document.createTextNode(" "),el("span","kd-dd",model.connection));
   if($("kdDetail").open)$("kdDetail").scrollTop=0;
   showCardFace(face==="back");
   updateCardScroll();
@@ -526,7 +596,9 @@ function mount(context){
         <div id="kdBack" class="kd-face kd-face-back" inert>
           <div class="kd-back-sheet" lang="ja">
             <div class="kd-back-heading">
+              <span id="kdBackLatin" class="kd-back-latin" aria-hidden="true"></span>
               <h2 id="kdBackWord"></h2><span id="kdBackRank" class="kd-back-rank"></span>
+              <p id="kdBackType" class="kd-back-type"></p>
               <p id="kdBackKind"></p>
               <p id="kdMeaning"></p>
               <p id="kdConnection"></p>
@@ -547,7 +619,7 @@ function mount(context){
       <div><span id="kdPagerCount"></span><p id="kdCardCount" class="kd-card-count"></p></div>
       <button id="kdNext" type="button">次へ</button>
     </div>
-    <p class="kd-drag-hint">ドラッグで回転 · 左右をタップして反転</p>`;
+    <p class="kd-drag-hint">左右の端をタップして裏返す</p>`;
 
   document.body.append(box,d,reward);
   try{$("kdCompactNotice").checked=localStorage.getItem(store?.KEY+":compact-notice")==="true"}catch{}
