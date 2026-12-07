@@ -91,14 +91,26 @@
     delete baseline.recordLedger;validateStats(baseline);
     return {version:1,baselineId:uid(),baseline,events:[],backups:[]};
   }
-  function write(storage,ledger){
+  // Device-only reward work sits beside the ledger. Export and sync project
+  // the ledger itself, so this metadata and card IDs never enter them.
+  function readRewardInbox(storage){
+    return JSON.parse(storage.getItem(KEY)||'null')?.kotodamaInbox||[];
+  }
+  function write(storage,ledger,inbox=readRewardInbox(storage)){
     validateLedger(ledger);const stats=project(ledger);
-    const text=JSON.stringify({...stats,recordLedger:ledger});
+    const text=JSON.stringify({...stats,recordLedger:ledger,...(inbox.length?{kotodamaInbox:inbox}:{})});
     if(new TextEncoder().encode(text).length>LIMIT)throw Error('記録容量が上限です。書き出して保管してください。');
     storage.setItem(KEY,text);return stats;
   }
-  function initialize(storage,normalized){const ledger=read(storage,normalized);return write(storage,ledger);}
+  function initialize(storage,normalized){return locked(()=>write(storage,read(storage,normalized)));}
   function locked(fn){return root.navigator?.locks?root.navigator.locks.request('koten:conj-record',fn):Promise.resolve().then(fn);}
+  function acknowledgeRewards(storage,ids){
+    return locked(()=>{
+      const pending=readRewardInbox(storage);
+      const remaining=pending.filter(event=>!ids.has(event.id));
+      if(remaining.length!==pending.length)write(storage,read(storage),remaining);
+    });
+  }
   async function recordAnswer(storage,before,after,rewardCandidate=null){
     const delta=difference(counters(before),counters(after));numericTree(delta);
     const count=(after.gradedCells||0)-(before.gradedCells||0)+(after.quiz?.totals?.total||0)-(before.quiz?.totals?.total||0);
@@ -111,13 +123,9 @@
       const result=await locked(()=>{
         const ledger=read(storage,before);
         ledger.events.push(event);
-        // Keep the pending reward paired with the same durable answer ID.
-        try{reward?.prepare(event,rewardCandidate)}catch{}
-        try{return write(storage,ledger)}
-        catch(error){
-          try{reward?.cancel(event)}catch{}
-          throw error;
-        }
+        const pending=readRewardInbox(storage);
+        if(reward)pending.push({...rewardCandidate,id:event.id,saved:true});
+        return write(storage,ledger,pending);
       });
       root.dispatchEvent?.(new Event('koten:record-saved'));
       try{reward?.complete()}catch{}
@@ -167,5 +175,5 @@
   async function commitImport(storage,plan,active=()=>true){
     return locked(()=>active()?write(storage,merge(read(storage),plan.incoming)):null);
   }
-  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger});
+  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger,readRewardInbox,acknowledgeRewards});
 })(typeof window==='undefined'?globalThis:window);

@@ -1,145 +1,274 @@
+import {cardModel,renderDetail,setFoil,connectPager} from "./kotodama-release/card-detail.mjs";
+import {buildSeries} from "./kotodama-release/series-catalog.mjs";
+import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
+import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
+import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
 
 (function(){
 "use strict";
 if(new URLSearchParams(location.search).get("kotodama")!=="1")return;
-const core=window.KotodamaCore, notes=[{"grammarId":"ru_aux","title":"四象の守護者・陽","tip":"らると意味は共通。四段・ナ変・ラ変の未然形に付く。"},{"grammarId":"raru_aux","title":"四象の守護者・陰","tip":"ると意味は共通。原則として四段・ナ変・ラ変以外の未然形に付く。"},{"grammarId":"su_aux","title":"万象の統率者・陽","tip":"さすと意味は共通。接続の分け方は、る・らると同じ。"},{"grammarId":"sasu_aux","title":"万象の統率者・陰","tip":"すと意味は共通。原則として四段・ナ変・ラ変以外の未然形に付く。"},{"grammarId":"shimu_aux","title":"万象の統率者・第三の印","tip":"す・さすと異なり、動詞の活用の種類を限定せず未然形に付く。"},{"grammarId":"zu","title":"虚無を統べる者","tip":"連体形の「ぬ」は完了の「ぬ」と同形。直前の接続を見て識別する。"},{"grammarId":"mu_aux","title":"未来を視る者","tip":"推量・意志などの判定には主語と文脈が手掛かりになる。"},{"grammarId":"muzu_aux","title":"未来を切り拓く者","tip":"むと近い意味を持つが、活用型が異なる。"},{"grammarId":"ji_aux","title":"拒絶の意志","tip":"打消推量と打消意志を、主語や文脈から見分ける。"},{"grammarId":"mashi_aux","title":"幻想世界の創造者","tip":"反実仮想では「せば」「ましかば」などの条件表現が手掛かりになる。"},{"grammarId":"mahoshi_aux","title":"願いの結晶","tip":"たしと同じ願望を表すが、まほしは未然形、たしは連用形に付く。"},{"grammarId":"ki_aux","title":"時の記憶者","tip":"自分が直接経験した過去を語るのが基本。カ変・サ変との接続には特殊な形がある。"},{"grammarId":"keri","title":"追憶の詠み手","tip":"伝え聞いた過去を表すことが多い。自分の気づきや詠嘆にも用いる。"},{"grammarId":"tsu_aux","title":"終焉を刻む者","tip":"意志的な動作の完了に用いられやすい。推量などを伴う場合は強意にもなる。"},{"grammarId":"nu_aux","title":"終焉を導く者","tip":"自然に起こる変化の完了に用いられやすい。つとの違いは絶対ではない。"},{"grammarId":"tari_comp_aux","title":"永劫の刻印","tip":"りと意味は共通。断定のたりとは接続が異なる。"},{"grammarId":"ri_aux","title":"不滅の残光","tip":"完了・存続のたりと意味は共通。サ変未然形・四段已然形に付く。"},{"grammarId":"kemu_aux","title":"失われし時の探究者","tip":"らむとの違いは時間。けむは過去の出来事やその原因を推量する。"},{"grammarId":"ramu_aux","title":"星霜の観測者","tip":"見えない現在の事柄や、現在起きている事柄の原因を推量する。"},{"grammarId":"beshi_aux","title":"天命の宣告","tip":"命令だけではなく推量・意志・可能・当然・適当も表す。文脈で判断する。"},{"grammarId":"maji_aux","title":"禁忌の門","tip":"べしに対応する否定的な意味を持つ。禁止だけに限定しない。"},{"grammarId":"rashi_aux","title":"真理の追跡者","tip":"推測の根拠が文中に示されることがある。"},{"grammarId":"meri_aux","title":"幻影の観測者","tip":"推定は主に視覚情報が手掛かり。聴覚情報を手掛かりとするなりと対比。"},{"grammarId":"nari_hearsay_aux","title":"幽玄の聴き手","tip":"耳で聞いた音や伝聞が判断の手掛かり。断定のなりとは接続も異なる。"},{"grammarId":"nari_assert_aux","title":"存在の定義者","tip":"体言・連体形に付く断定のなり。伝聞・推定のなりとは別の助動詞。"},{"grammarId":"tari_assert_aux","title":"存在の証明者","tip":"体言に付く断定のたり。連用形接続の完了・存続のたりと区別する。"},{"grammarId":"tashi_aux","title":"希望の灯火","tip":"まほしと同じ願望を表すが、たしは連用形に付く。"},{"grammarId":"gotoshi_aux","title":"森羅万象の鏡","tip":"比況だけでなく例示にも用いる。体言に付くときの「の」に注意。"}], backgrounds=[{"id":"BG-089","title":"蟹と水草","file":"bg-089-crab-water-grasses.webp"},{"id":"BG-090","title":"蓮の花と葉","file":"bg-090-lotus-pond.webp"},{"id":"BG-091","title":"蔦の葉","file":"bg-091-ivy-vines.webp"},{"id":"BG-093","title":"春はあけぼの","file":"bg-093-pillow-book-spring-dawn.webp"},{"id":"BG-094","title":"夏は夜","file":"bg-094-pillow-book-summer-night.webp"},{"id":"BG-095","title":"秋は夕暮れ","file":"bg-095-pillow-book-autumn-dusk.webp"},{"id":"BG-096","title":"冬はつとめて","file":"bg-096-pillow-book-winter-morning.webp"},{"id":"BG-097","title":"七宝文様風","file":"bg-097-shippo-pattern.webp"}];
-function storageAdapter(core,storage,locks,readLedger,catalog){
- const KEY="koten:conj:kotodama:trial:v1",PREFIX=KEY+":pending:",LOCK=KEY;
+const core=window.KotodamaCore, backgrounds=[{"id":"BG-089","title":"蟹と水草","file":"bg-089-crab-water-grasses.webp"},{"id":"BG-090","title":"蓮の花と葉","file":"bg-090-lotus-pond.webp"},{"id":"BG-091","title":"蔦の葉","file":"bg-091-ivy-vines.webp"},{"id":"BG-093","title":"春はあけぼの","file":"bg-093-pillow-book-spring-dawn.webp"},{"id":"BG-094","title":"夏は夜","file":"bg-094-pillow-book-summer-night.webp"},{"id":"BG-095","title":"秋は夕暮れ","file":"bg-095-pillow-book-autumn-dusk.webp"},{"id":"BG-096","title":"冬はつとめて","file":"bg-096-pillow-book-winter-morning.webp"},{"id":"BG-097","title":"七宝文様風","file":"bg-097-shippo-pattern.webp"}];
+function storageAdapter(core,storage,locks,records,catalog){
+ const KEY="koten:conj:kotodama:trial:v1",LEGACY=KEY+":pending:";
  function read(){const raw=storage.getItem(KEY);if(raw===null)return core.initialState();const s=JSON.parse(raw);core.checkState(s);return s}
- function pending(event,candidate){if(!candidate||!candidate.correct||!core.IDS.includes(candidate.grammarId)||!candidate.allowedIds.includes(candidate.grammarId))return;storage.setItem(PREFIX+event.id,JSON.stringify({...candidate,id:event.id,at:event.at,saved:true}));}
- function cancel(id){storage.removeItem(PREFIX+id)}
- function exclusive(fn){if(!locks?.request)throw Error("安全な同時保存に未対応");return locks.request(LOCK,fn)}
- function reconcile(){return exclusive(()=>{const s=read();let next=s;const durable=new Set(readLedger().events.map(e=>e.id));const pending=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k?.startsWith(PREFIX)){const e=JSON.parse(storage.getItem(k));if(k===PREFIX+e.id&&durable.has(e.id))pending.push(e)}}pending.sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));const granted=[];for(const e of pending){const r=core.applyAnswer(next,e,catalog);next=r.state;granted.push(...r.granted)}if(next!==s)storage.setItem(KEY,JSON.stringify(next));for(const e of pending)cancel(e.id);return {state:next,granted}})}
- function open(id,allowed){
-   return exclusive(()=>{
-     const before=read(), result=core.openPack(before,id,catalog,Math.random,allowed);
-     if(result.state===before)return result;
-     storage.setItem(KEY,JSON.stringify(result.state));
-     // UI-only tally taken under the same lock as the draw and save.
-     const shown=new Map();
-     const draws=result.result.map(id=>{
-       const previous=shown.get(id)??before.inventory[id]?.total??0;
-       shown.set(id,previous+1);
-       return {id,previous,total:previous+1};
-     });
-     return {...result,draws};
+ function reconcile(){
+   return locks.request(KEY,async()=>{
+     const before=read();
+     const legacy=[];
+     for(let i=0;i<storage.length;i++){
+       const key=storage.key(i);
+       if(key?.startsWith(LEGACY))legacy.push(key);
+     }
+     const pending=records.readRewardInbox(storage);
+     let state=before;
+     const granted=[];
+     const settledLegacy=[];
+     if(legacy.length){
+       const durable=new Set(records.read(storage).events.map(event=>event.id));
+       const recovery=legacy.filter(key=>durable.has(key.slice(LEGACY.length)))
+         .map(key=>({key,event:JSON.parse(storage.getItem(key))}))
+         .sort((a,b)=>a.event.at.localeCompare(b.event.at)||a.event.id.localeCompare(b.event.id));
+       for(const {key,event} of recovery){
+         if(key!==LEGACY+event.id)continue;
+         state=core.applyAnswer(state,event,catalog).state;
+         settledLegacy.push(key);
+       }
+     }
+     for(const event of pending){
+       const result=event.version===POLICY.version
+         ?applyReleaseAnswer(state,event,trialCatalog)
+         :core.applyDirectAnswer(state,event);
+       state=result.state;
+       granted.push(...result.granted);
+     }
+     if(state!==before)storage.setItem(KEY,JSON.stringify(state));
+     // A failed cleanup is harmless. The saved answer IDs make replay idempotent.
+     for(const key of settledLegacy){try{storage.removeItem(key)}catch{}}
+     if(pending.length)try{await records.acknowledgeRewards(storage,new Set(pending.map(event=>event.id)))}catch{}
+     return {state,granted};
    });
  }
- return {KEY,PREFIX,read,pending,cancel,reconcile,open};
+ return {KEY,read,reconcile};
 }
-let ctx=null,store=null,selected=null,working=false;
-const byNote=new Map(notes.map(x=>[x.grammarId,x]));
-const catalog=core.IDS.flatMap((grammarId,i)=>["N","R"].flatMap((rank,j)=>[0,1,2].map(k=>({id:grammarId+":"+rank+":"+k,grammarId,rank,fixed:k===0,pool:true,bg:backgrounds[(i+j*3+k)%backgrounds.length]}))));
+let ctx=null,store=null;
+const preview=new URLSearchParams(location.search).get("cardPreview")==="1";
+const catalog=core.IDS.flatMap((grammarId,i)=>["N","R"].flatMap((rank,j)=>[0,1,2].map(k=>({id:grammarId+":"+rank+":"+k,grammarId,rank,fixed:k===0,pool:true,noteIndex:j*3+k,paper:i%4,bg:backgrounds[(i+j*3+k)%backgrounds.length]}))));
+const {cards:seriesCards}=buildSeries();
+const samples=buildPreview(SLOTS,GRAMMAR);
+const approvedTips=compileTips(SLOTS,GRAMMAR,[]).cards;
+const sampleText=[
+  "短い原稿の表示例です。「　」や句読点の位置を確認できます。",
+  "長い原稿の表示例です。ここには一枚につき一つの知識が入ります。小さな画面では文章が縦の列に折り返されます。「引用の括弧」や読点、句点を含む文章でも、行の間隔と読みやすさを確かめられます。"
+];
+const sampleCards=preview?["keri","zu"].flatMap((id,index)=>{
+  const slot=samples.find(card=>card.grammarId===id&&!approvedTips.some(tip=>tip.cardId===card.cardId));
+  return slot?[{...slot,rank:"N",text:sampleText[index]}]:[];
+}):[];
+const trialCatalog=[...seriesCards,...approvedTips,...sampleCards].map(model=>{
+  const old=catalog.find(card=>card.id===model.cardId);
+  const paper=core.IDS.indexOf(model.grammarId)%4;
+  const active=model.kind!=="example"&&!model.previewOnly;
+  return {...(old||{bg:backgrounds[paper],paper}),...model,id:model.cardId,
+    rank:model.rank||"N",eligible:active,backTemplate:model.legacy?"table":model.backTemplate};
+});
+const trialById=new Map(trialCatalog.map(card=>[card.id,card]));
+const kindLabel=v=>({form:v.form,complete:"完成札",tip:"知識札",example:"用例札"})[v.kind]||"";
+const word=v=>v.surfaces?.join("・")||item(v.grammarId).lemma;
+const canOpen=v=>owned(v.id)>0||preview;
 const $=id=>document.getElementById(id), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 let state=core.initialState();
 function label(x){return x.lemma+(/^(nari_|tari_)/.test(x.id)?"（"+x.meaning+"）":"")}
 function item(id){return ctx.items.find(x=>x.id===id)}
 function setStatus(t){if($("kdStatus"))$("kdStatus").textContent=t}
 
+let seenCards=null;
+const cardTotal=()=>Object.values(state.inventory).reduce((sum,record)=>sum+record.total,0);
+function rememberCards(total){
+  seenCards=total;
+  try{if(store)localStorage.setItem(store.KEY+":seen-card-total",String(total))}catch{}
+}
+function updateCardBadge(){
+  const total=cardTotal();
+  const open=$("kdCollection").open;
+  if(seenCards===null||seenCards>total||(open&&total!==seenCards))rememberCards(total);
+  const unread=total-seenCards;
+  const badge=$("kdBadge");
+  badge.textContent=unread||"";
+  badge.hidden=!unread;
+  $("kdEntry").setAttribute("aria-label",cardEntryLabel(unread));
+}
+
+
 function card(v){
-  const x=item(v.grammarId);
-  const frame=el("span","kd-tile kd-"+v.rank);
-  const image=el("img","kd-bg");
-  image.src="./kotodama-bg/"+v.bg.file;
-  image.alt="";
-  image.loading="lazy";
-  frame.append(image);
-  if(v.rank==="N"){
-    const cat=el("img","kd-cat");
-    cat.src="./img/record-cat.webp";
-    cat.alt="";
-    cat.loading="lazy";
-    cat.onerror=()=>cat.remove();
-    frame.append(cat);
+  const plain=v.rank==="N";
+  const frame=el("span","kd-tile kd-"+v.rank+(plain?" kd-first kd-paper-"+v.paper:"")+(v.kind==="complete"?" kd-complete":""));
+  const title=word(v);
+  frame.style.setProperty("--kd-glyphs",String([...title].length));
+  if(!plain){
+    const image=el("img","kd-bg");
+    image.src="./kotodama-bg/"+v.bg.file;
+    image.alt="";
+    image.loading="lazy";
+    frame.append(image);
   }
-  frame.append(el("span","kd-word",x.lemma),el("span","kd-rank",v.rank==="R"?"★★ R":"★ N"));
-  if(v.rank==="R")frame.append(el("span","kd-title",byNote.get(x.id)?.title||""));
+  frame.append(el("span","kd-word",title),el("span","kd-rank",v.rank==="N"?"★ N":v.rank==="SR"?"★★★ SR":"★★ R"));
+  if(kindLabel(v))frame.append(el("span","kd-kind",kindLabel(v)));
   return frame;
 }
 
 let filter="all", expanded=null, gallerySnapshot="";
-function variants(group, cards){
+const owned=id=>state.inventory[id]?.total??0;
+function lockedCard(word,kind){
+  const locked=el("span","kd-tile kd-locked-face");
+  locked.style.setProperty("--kd-glyphs",String([...word].length));
+  locked.append(el("span","kd-word",word),icon("lock"));
+  if(kind)locked.append(el("span","kd-kind",kind));
+  return locked;
+}
+function variants(group){
   const panel=el("section","kd-variants");
   panel.id="kdVariants";
-  panel.append(el("h3","",label(item(group))+"の絵柄"),el("p","kd-variant-count",cards.length+"種の絵柄・所持 "+cards.reduce((sum,v)=>sum+state.inventory[v.id].total,0)+"枚"));
+  panel.setAttribute("aria-label",label(item(group)));
   const grid=el("div","kd-variant-grid");
-  for(const v of cards){
-    const button=el("button","kd-art");
-    button.type="button";
+  const series=trialCatalog.filter(v=>v.grammarId===group&&(v.eligible||v.previewOnly||owned(v.id))
+    &&(!v.legacy||v.rank==="R"||owned(v.id)));
+  const forms=series.filter(v=>v.kind==="form");
+  panel.append(el("h4","kd-series-title",label(item(group))+"のカード"),
+    el("p","kd-series-progress","活用札 "+forms.filter(v=>owned(v.id)).length+"/"+forms.length+"種"));
+  const view=series.filter(canOpen);
+  for(const v of series){
+    const total=owned(v.id);
+    const open=canOpen(v);
+    const button=el(open?"button":"div","kd-art");
     button.id="kd-art-"+v.id;
-    button.append(card(v),el("span","kd-art-label",v.bg.title+" ×"+state.inventory[v.id].total));
-    button.onclick=()=>detail(v,button);
+    const name=[word(v),kindLabel(v)].filter(Boolean).join("・");
+    if(open){
+      button.type="button";
+      button.setAttribute("aria-label",name+(total?" "+total+"枚":" 試し見る"));
+      button.onclick=()=>detail(v,button,view);
+      button.append(card(v));
+    }else{
+      const cover=lockedCard(word(v),kindLabel(v));
+      cover.setAttribute("aria-hidden","true");
+      button.append(cover,el("span","kd-sr",name+" 未獲得"));
+    }
+    if(total>1)button.append(el("span","kd-art-quantity","×"+total));
     grid.append(button);
   }
   panel.append(grid);
   return panel;
 }
 
-function render(){
+function animateGallery(gallery,before){
+  const viewport=$("kdCollectionScroll").getBoundingClientRect();
+  for(const tile of gallery.children){
+    const next=tile.getBoundingClientRect();
+    if(next.bottom<viewport.top||next.top>viewport.bottom)continue;
+    const previous=before.get(tile.id);
+    if(!previous){
+      tile.animate([{opacity:.7,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:160,easing:"ease-out"});
+      continue;
+    }
+    const x=previous.left-next.left,y=previous.top-next.top;
+    if(Math.abs(x)>1||Math.abs(y)>1)
+      tile.animate([{transform:"translate("+x+"px,"+y+"px)"},{transform:"none"}],{duration:200,easing:"ease-out"});
+  }
+}
+
+
+function render(animate=false){
   const gallery=$("kdGallery");
   if(!gallery)return;
-  const packs=Object.values(state.packs).filter(x=>x.status==="sealed");
-  $("kdEntry").textContent="言霊の系譜"+(packs.length?" ("+packs.length+")":"");
-  $("kdPackCount").textContent="未開封 "+packs.length+"個";
-  $("kdOpen").disabled=working||!packs.length||!store;
+  updateCardBadge();
+  const sealed=Object.values(state.packs).filter(pack=>pack.status==="sealed").length;
+  $("kdPackCount").textContent=sealed?"未開封の旧パック "+sealed+"個（開封休止中）":"";
+  $("kdPackCount").hidden=!sealed;
   if(!$("kdCollection").open)return;
-  const snapshot=JSON.stringify([filter,expanded,state.inventory]);
+  const columns=Number(getComputedStyle(gallery).getPropertyValue("--kd-gallery-cols"));
+  const snapshot=JSON.stringify([filter,expanded,columns,state.inventory]);
   if(gallerySnapshot===snapshot)return;
   gallerySnapshot=snapshot;
   const focusId=gallery.contains(document.activeElement)?document.activeElement.id:"";
+  const motion=animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const previous=motion?new Map([...gallery.children].map(tile=>[tile.id,tile.getBoundingClientRect()])):null;
   const fragment=document.createDocumentFragment();
-  const groups=core.IDS.map(id=>({id,cards:catalog.filter(v=>v.grammarId===id&&state.inventory[v.id])}));
+  const groups=core.IDS.map(id=>({id,cards:trialCatalog.filter(v=>v.grammarId===id&&owned(v.id))}));
   $("kdProgress").textContent="獲得済み助動詞 "+groups.filter(group=>group.cards.length).length+"/"+groups.length+"種";
-  for(const {id,cards} of groups){
+  $("kdTotals").textContent=cardTotal()+"枚 · "+Object.keys(state.inventory).length+"種";
+  const visible=groups.filter(({cards})=>filter==="all"||(filter==="owned"&&cards.length)||(filter==="locked"&&!cards.length));
+  const expandedIndex=visible.findIndex(group=>group.id===expanded);
+  const panelAfter=expandedIndex<0?-1:Math.min(visible.length,Math.ceil((expandedIndex+1)/columns)*columns)-1;
+  for(const [index,{id,cards}] of visible.entries()){
     const owned=cards.length>0;
-    if((filter==="owned"&&!owned)||(filter==="locked"&&owned))continue;
-    const open=expanded===id;
+    const open=expandedIndex===index;
     const x=item(id);
-    const entry=el(owned?"button":"div","kd-group"+(owned?"":" kd-locked"));
+    const entry=el("button","kd-group"+(owned?"":" kd-locked"));
     entry.id="kd-group-"+id;
     entry.dataset.grammar=id;
-    if(owned){
-      entry.type="button";
-      entry.setAttribute("aria-expanded",String(open));
-      if(open)entry.setAttribute("aria-controls","kdVariants");
-      entry.onclick=()=>{
-        expanded=open?null:id;
-        render();
-        if(!open){
-          const panel=$("kdVariants");
-          const scroller=$("kdCollectionScroll");
-          if(panel.getBoundingClientRect().top+65>scroller.getBoundingClientRect().bottom)
-            panel.scrollIntoView({block:"start"});
-        }
-      };
-    }
+    entry.type="button";
+    entry.setAttribute("aria-expanded",String(open));
+    if(open)entry.setAttribute("aria-controls","kdVariants");
+    entry.onclick=event=>{
+      expanded=open?null:id;
+      render(event.detail>0);
+      if(!open){
+        const panel=$("kdVariants"), scroller=$("kdCollectionScroll");
+        if(panel.getBoundingClientRect().top+65>scroller.getBoundingClientRect().bottom)
+          panel.scrollIntoView({block:"start"});
+      }
+    };
     const cover=el("span","kd-group-cover");
-    if(owned)cover.append(card(cards.find(v=>v.rank==="R")||cards[0]));
-    else cover.append(icon("lock"));
+    if(owned)cover.append(card(cards.find(v=>v.kind==="basic")||cards.find(v=>v.rank==="R")||cards[0]));
+    else cover.append(lockedCard(x.lemma));
     cover.setAttribute("aria-hidden","true");
-    entry.append(cover,el("span","kd-group-word",x.lemma));
+    entry.append(cover,el("span","kd-sr",x.lemma));
     if(/^(nari_|tari_)/.test(id))entry.append(el("span","kd-group-meaning",x.meaning));
-    entry.append(el("span","kd-group-count",owned?"所持 "+cards.reduce((sum,v)=>sum+state.inventory[v.id].total,0)+"枚":"未獲得"));
+    entry.append(el("span",owned?"kd-group-count":"kd-sr",owned?cards.reduce((sum,v)=>sum+state.inventory[v.id].total,0)+"枚":"未獲得"));
     fragment.append(entry);
-    if(open)fragment.append(variants(id,cards));
+    if(index===panelAfter)fragment.append(variants(expanded));
   }
   if(!fragment.childNodes.length)fragment.append(el("p","kd-empty",filter==="owned"?"獲得済みのカードはありません。":"すべての助動詞のカードを獲得しました。"));
   gallery.replaceChildren(fragment);
   if(focusId)$(focusId)?.focus({preventScroll:true});
+  if(previous)animateGallery(gallery,previous);
 }
 
 function refresh(){
   if(!store)return Promise.resolve();
   return store.reconcile().then(r=>{
     state=r.state;
-    if(r.granted.length){
-      const n=r.granted.filter(x=>x.type==="card").length,m=r.granted.length-n;
-      const notice=$("kdNotice");
-      notice.textContent=(n&&m?"カード・パック":n?"カード "+n+"枚":"パック "+m+"個")+" 獲得！";
-      notice.hidden=false;
-    }
+    setStatus("");
     render();
+    if(r.granted.length)afterGrade(()=>showReward(r.granted.at(-1).id));
   }).catch(()=>setStatus("カード記録を読み込めません。学習記録には影響しません。"));
+}
+
+// Grading restores focus and paints its feedback before the non-modal notice.
+function afterGrade(fn){requestAnimationFrame(()=>requestAnimationFrame(fn))}
+let noticeTimer;
+function hideReward(){
+  clearTimeout(noticeTimer);
+  $("kdReward").hidden=true;
+}
+function setCompactNotice(compact){
+  $("kdCompactNotice").checked=compact;
+  try{localStorage.setItem(store.KEY+":compact-notice",String(compact))}catch{}
+}
+function showReward(id){
+  const v=trialById.get(id);
+  if(!v)return;
+  const notice=$("kdNotice");
+  notice.textContent=word(v)+"の"+(kindLabel(v)||"カード")+"を獲得しました。";
+  const banner=$("kdReward");
+  const compact=$("kdCompactNotice").checked;
+  banner.classList.toggle("kd-reward-compact",compact);
+  $("kdRewardArt").replaceChildren(card(v));
+  $("kdRewardText").textContent=word(v)+" · "+(kindLabel(v)||"カード");
+  $("kdSimplify").hidden=compact;
+  clearTimeout(noticeTimer);
+  if($("kdCollection").open)return;
+  banner.hidden=false;
+  noticeTimer=setTimeout(()=>{if(!banner.contains(document.activeElement))hideReward()},2400);
 }
 
 function icon(name){
@@ -147,7 +276,7 @@ function icon(name){
   node.setAttribute("viewBox","0 0 24 24");
   node.setAttribute("aria-hidden","true");
   const path=document.createElementNS(node.namespaceURI,"path");
-  path.setAttribute("d",name==="lock"?"M7 11V8a5 5 0 0 1 10 0v3M6 11h12v10H6z":"M20 10a8 8 0 1 0-2 8M20 4v6h-6");
+  path.setAttribute("d",name==="cards"?"M8 3h11v14H8zM5 7H3v14h11v-2":name==="lock"?"M7 11V8a5 5 0 0 1 10 0v3M6 11h12v10H6z":"M20 10a8 8 0 1 0-2 8M20 4v6h-6");
   node.append(path);
   return node;
 }
@@ -157,57 +286,87 @@ function cardTableTarget(){
     left:$("kdTrackLeft"),right:$("kdTrackRight"),note:$("kdRowNote")};
 }
 
-function updateBackScroll(){
-  const scroll=$("kdBackScroll");
-  $("kdScrollHint").hidden=$("kdTurn").dataset.face!=="back"||scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<=2;
-}
-
 function syncCardTable(){
   if(!$("kdDetail").open||$("kdTurn").dataset.face!=="back")return;
-  ctx.syncTable($("kdTablePanel"),$("kdKatsuyo"));
-  updateBackScroll();
+  if(!$("kdTablePanel").hidden)ctx.syncTable($("kdTablePanel"),$("kdKatsuyo"));
 }
 
-let cardAngle=0, movedCard=false;
-function flipCard(event){
-  if(event.detail>0&&movedCard)return;
-  showCardFace($("kdTurn").dataset.face==="front",event.detail>0,cardAngle+180);
+let cardAngle=0;
+function cardPose(yaw,pitch=0){
+  // Leave room for the nearer edge as perspective enlarges it during a tilt.
+  const scale=1-Math.abs(pitch)/420;
+  return "rotateX("+pitch+"deg) rotateY("+yaw+"deg) scale3d("+scale+","+scale+","+scale+")";
+}
+function flipCard(animate,direction=1){
+  showCardFace($("kdTurn").dataset.face==="front",animate,cardAngle+direction*180);
 }
 
 function bindCardDrag(stage){
   const turn=$("kdTurn");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-  let drag=null;
+  let drag=null, suppressClick=false;
   stage.addEventListener("pointerdown",event=>{
-    if(!event.isPrimary||event.button!==0)return;
-    movedCard=false;
+    if(!event.isPrimary){suppressClick=true;settle(null);return}
+    if(event.button!==0)return;
+    suppressClick=false;
     if(reduce.matches)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:stage.clientWidth,angle:cardAngle,active:false};
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:stage.clientWidth,
+      scrollable:turn.dataset.face==="back"&&stage.dataset.scrollable==="true",active:false};
   });
   stage.addEventListener("pointermove",event=>{
     if(drag?.id!==event.pointerId)return;
     const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
     if(!drag.active){
-      if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>9){drag=null;return}
-      if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.25)return;
+      if(Math.hypot(dx,dy)<4)return;
+      if(drag.scrollable&&Math.abs(dy)>Math.abs(dx)){drag=null;suppressClick=true;return}
+      const matrix=new DOMMatrixReadOnly(getComputedStyle(turn).transform);
+      const visibleYaw=Math.atan2(matrix.m31,matrix.m11)*180/Math.PI;
+      drag.yaw=visibleYaw+360*Math.round((cardAngle-visibleYaw)/360);
+      drag.pitch=Math.atan2(matrix.m23,matrix.m22)*180/Math.PI;
       drag.active=true;
-      movedCard=true;
+      suppressClick=true;
       stage.setPointerCapture(drag.id);
       turn.dataset.animate="false";
     }
-    turn.style.transform="rotateY("+(drag.angle+dx/drag.width*720)+"deg)";
+    const tilt=Math.max(-55,Math.min(55,drag.pitch-dy*.85));
+    const yaw=drag.yaw+dx/drag.width*540;
+    turn.style.transform=cardPose(yaw,tilt);
+    setFoil(stage,tilt,yaw);
   });
   const settle=event=>{
-    if(drag?.id!==event.pointerId)return;
-    const active=drag.active;
-    const distance=event.type==="pointerup"?event.clientX-drag.x:0;
-    const steps=Math.round((drag.angle+distance/drag.width*720)/180);
+    if(!drag||(event&&drag.id!==event.pointerId))return;
+    const released=event?.type==="pointerup";
+    const dx=released?event.clientX-drag.x:0;
+    const dy=released?event.clientY-drag.y:0;
+    const {active,id,width,yaw}=drag;
     drag=null;
-    if(active)showCardFace(Math.abs(steps%2)===1,true,steps*180);
+    if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);
+    if(!active)return;
+    let angle=cardAngle;
+    if(released&&Math.abs(dx)>=Math.abs(dy)*.8){
+      const displacement=yaw+dx/width*540-cardAngle;
+      if(Math.abs(displacement)>=65)
+        angle+=Math.sign(displacement)*180*Math.max(1,Math.round(Math.abs(displacement)/180));
+    }
+    showCardFace(Math.abs(angle/180%2)===1,true,angle);
   };
+  stage.addEventListener("click",event=>{
+    if(!event.detail){
+      if(event.target.closest(".kd-front-button"))flipCard(false);
+      return;
+    }
+    if(suppressClick)return;
+    const {left,width}=stage.getBoundingClientRect();
+    flipCard(true,event.clientX<left+width/2?-1:1);
+  });
   stage.addEventListener("pointerup",settle);
   stage.addEventListener("pointercancel",settle);
-  stage.addEventListener("lostpointercapture",settle);
+  stage.addEventListener("lostpointercapture",event=>{
+    if(event.target===stage)settle(event);
+  });
+  window.addEventListener("resize",()=>settle(null),{passive:true});
+  $("kdDetail").addEventListener("close",()=>{if(!$("kdDetail").open)settle(null)});
+  reduce.addEventListener("change",()=>settle(null));
 }
 
 
@@ -215,112 +374,134 @@ function showCardFace(back,animate=false,angle=back?180:0){
   const turn=$("kdTurn");
   const faceChanged=turn.dataset.face!==(back?"back":"front");
   cardAngle=angle;
-  turn.style.transform="rotateY("+angle+"deg)";
   turn.dataset.animate=String(animate);
+  turn.style.transform=cardPose(angle);
+  setFoil($("kdStage"),0,angle,matchMedia("(prefers-reduced-motion: reduce)").matches);
   turn.dataset.face=back?"back":"front";
   if($(back?"kdFront":"kdBack").contains(document.activeElement))$("kdFlip").focus({preventScroll:true});
   $("kdFront").inert=back;
   $("kdBack").inert=!back;
   $("kdFlipText").textContent=back?"表面を見る":"裏面を見る";
-  if(!faceChanged)return;
-  $("kdScrollHint").hidden=true;
-  if(back){
-    $("kdBackScroll").scrollTop=0;
-    ctx.renderTable(item(selected.grammarId),cardTableTarget());
-    requestAnimationFrame(syncCardTable);
-  }
+  if(faceChanged&&back)requestAnimationFrame(syncCardTable);
 }
 
-let detailOpener="";
-function detail(v,opener){
-  selected=v;
-  detailOpener=opener.id;
+function highlightCell({track,formIndex}){
+  const row=$("kdFormBody").rows[formIndex];
+  const cell=row?.querySelector(".adjv-combo-cell")||row?.querySelector(track==="sub"?".sub":".main,.single");
+  if(!cell)return;
+  row.classList.add("kd-example-row");
+  const forms=cell.matches(".adjv-combo-cell")?cell.querySelectorAll(".display"):null;
+  const target=forms?.length?forms[track==="sub"?1:0]:cell.querySelector(".display");
+  (target||cell).classList.add("kd-example-cell");
+}
+
+let detailOpener="",detailCard=null,detailView=[],pager;
+function renderCard(v,face){
+  detailCard=v;
   const x=item(v.grammarId);
-  const artwork=card(v);
-  const flip=el("button","kd-art kd-front-button");
-  flip.type="button";
-  flip.setAttribute("aria-label",label(x)+"の裏面を見る");
-  flip.onclick=flipCard;
-  flip.append(artwork);
-  $("kdFront").replaceChildren(flip);
-  $("kdTurn").dataset.rank=v.rank;
-  $("kdBackRank").textContent=v.rank;
-  const own=state.inventory[v.id];
-  $("kdDetailTitle").textContent=label(x);
-  $("kdCardCount").textContent=v.bg.title+" · 所持 "+own.total+"枚（習得報酬 "+own.earned+"・パック "+own.pack+"）";
-  $("kdBackWord").textContent=x.lemma;
-  $("kdMeaning").textContent=x.meaning;
-  $("kdConnection").textContent="接続 "+x.connection;
-  $("kdTipText").textContent=byNote.get(x.id)?.tip||"";
-  movedCard=false;
-  showCardFace(false);
-  $("kdDetail").showModal();
-}
-
-function showPack(draws,animate){
-  const grid=$("kdResults");
-  grid.classList.toggle("kd-reveal",animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
-  $("kdPackResult").classList.toggle("kd-motion",grid.classList.contains("kd-reveal"));
-  grid.replaceChildren(...draws.map(({id,previous,total},index)=>{
-    const v=catalog.find(card=>card.id===id);
-    const tile=el("li","kd-result");
-    tile.style.setProperty("--kd-order",index);
-    tile.append(card(v),el("strong","",label(item(v.grammarId))),el("span","kd-art-label",v.bg.title),el("span",previous?"kd-duplicate":"kd-new",previous?"重複 · "+total+"枚目":"新しい絵柄"));
-    return tile;
+  const examples=x.auxExamples||[];
+  const meanings=examples.filter(e=>e.exampleMeanings?.status==="audited").map(e=>({
+    ...e,status:"audited",exampleMeanings:e.exampleMeanings.meanings,altMeanings:e.exampleMeanings.alt
   }));
-  $("kdSkip").hidden=!grid.classList.contains("kd-reveal");
-  $("kdPackResult").showModal();
+  const model=cardModel(v,x,{owned:!!owned(v.id),preview,
+    examples,meanings,approvedExampleIds:meanings.map(e=>e.id)});
+  if(v.previewOnly&&preview){
+    model.tip={heading:"表示見本",text:v.text};
+    model.unavailable=false;
+  }
+  const flip=$("kdFrontButton"), artwork=card(v);
+  const content=el("span","kd-front-content");
+  artwork.append(content);
+  flip.replaceChildren(artwork);
+  const cardName=[model.word,kindLabel(v)].filter(Boolean).join("・");
+  flip.setAttribute("aria-label",cardName+"の裏面を見る");
+  $("kdTurn").dataset.rank=v.rank;
+  const back=$("kdBack"), copy=$("kdVerticalCopy");
+  renderDetail(model,x,{front:content,back,tablePanel:$("kdTablePanel"),copy},
+    {renderTable:ctx.renderTable,tableTarget:cardTableTarget(),highlightCell});
+  back.classList.add("kd-series-back");
+  copy.parentElement.hidden=copy.hidden;
+  back.dataset.copy=String(!copy.hidden);
+  back.dataset.paper=v.rank==="N"?"plain":"frame";
+  back.style.setProperty("--kd-reverse-art",'url("./kotodama-bg/'+v.bg.file+'")');
+  $("kdBackRank").textContent=v.rank;
+  $("kdDetailTitle").textContent=cardName;
+  $("kdCardCount").textContent=owned(v.id)?owned(v.id)+"枚":"プレビュー";
+  $("kdBackWord").textContent=model.word;
+  $("kdBackKind").textContent=model.form?model.lemma+"・"+model.form:kindLabel(v);
+  $("kdMeaning").textContent=model.meaning;
+  $("kdConnection").textContent="接続 "+model.connection;
+  if($("kdDetail").open)$("kdDetail").scrollTop=0;
+  showCardFace(face==="back");
+  updateCardScroll();
+  if(face==="back")requestAnimationFrame(syncCardTable);
+}
+function detail(v,opener,view){
+  detailOpener=opener.id;
+  detailView=view;
+  renderCard(v,"front");
+  $("kdDetail").showModal();
+  updateCardScroll();
+  pager.update();
 }
 
-async function openPack(event){
-  if(working||!store)return;
-  const pack=Object.values(state.packs).find(x=>x.status==="sealed");
-  if(!pack)return;
-  working=true;
-  setStatus("");
-  render();
-  try{
-    const result=await store.open(pack.id,ctx.allowed());
-    state=result.state;
-    if(result.blocked)setStatus("現在の範囲では開封できません。パックは保持されます。");
-    else if(result.replay)setStatus("このパックはすでに開封されています。図鑑で確認できます。");
-    else if($("kdCollection").open)showPack(result.draws,event.detail>0);
-  }catch(e){
-    setStatus("保存できませんでした。開封結果は確定していません。");
-  }finally{
-    working=false;
-    render();
-  }
+function updateCardScroll(){
+  const dialog=$("kdDetail");
+  if(dialog.open)$("kdStage").dataset.scrollable=String(dialog.scrollHeight-dialog.clientHeight>4);
 }
 
 function mount(context){
   ctx=context;
   try{
     if(!navigator.locks?.request)throw Error("Web Locks unavailable");
-    store=storageAdapter(core,localStorage,navigator.locks,()=>ConjRecordTransfer.read(localStorage),catalog);
+    store=storageAdapter(core,localStorage,navigator.locks,ConjRecordTransfer,catalog);
     state=store.read();
   }catch(e){store=null}
-  const wrap=el("div","kd-bar");
-  wrap.innerHTML='<button class="ghost kd-entry" id="kdEntry" type="button">言霊の系譜</button><span id="kdNotice" class="kd-notice" role="status" hidden></span>';
-  document.querySelector(".wrap>header").after(wrap);
+  if(store){
+    try{
+      const saved=localStorage.getItem(store.KEY+":seen-card-total");
+      if(saved!==null&&Number.isSafeInteger(Number(saved))&&Number(saved)>=0)seenCards=Number(saved);
+    }catch{}
+  }
+  const entry=el("button","ghost icon-button kd-entry");
+  entry.id="kdEntry";
+  entry.type="button";
+  entry.setAttribute("aria-haspopup","dialog");
+  const badge=el("span","kd-badge");
+  badge.id="kdBadge";
+  badge.hidden=true;
+  badge.setAttribute("aria-hidden","true");
+  entry.append(createCardEntryIcon(),badge);
+  const notice=el("span","kd-sr");
+  notice.id="kdNotice";
+  notice.setAttribute("role","status");
+  $("openRecord").after(entry,notice);
+  const reward=el("aside","kd-reward");
+  reward.id="kdReward";
+  reward.hidden=true;
+  reward.innerHTML=`
+    <button id="kdRewardDismiss" class="kd-reward-dismiss" type="button" aria-label="カード獲得通知を閉じる">
+      <span id="kdRewardArt" class="kd-reward-art" aria-hidden="true"></span>
+      <span><small>札を獲得</small><strong id="kdRewardText"></strong></span>
+    </button>
+    <button id="kdSimplify" type="button">カード通知を簡略化</button>`;
 
   const box=el("dialog","kd-dialog kd-collection");
   box.id="kdCollection";
   box.setAttribute("aria-labelledby","kdCollectionTitle");
   box.innerHTML=`
     <header class="kd-top">
-      <h2 id="kdCollectionTitle">言霊の系譜<span>助動詞の図鑑</span></h2>
+      <h2 id="kdCollectionTitle">カード図鑑</h2>
       <button id="kdClose" type="button" autofocus>学習に戻る</button>
     </header>
     <div class="kd-collection-scroll" id="kdCollectionScroll">
       <p class="kd-muted">非公開試用版。カード記録は端末内に保存され、既存のQRでは移行できません。</p>
-      <section class="kd-pack">
-        <h3>言霊パック <span id="kdPackCount"></span></h3>
-        <button id="kdOpen" type="button">開封する <small>N2枚・R1枚</small></button>
-        <p id="kdStatus" role="status"></p>
-      </section>
+      <p class="kd-muted" id="kdPackCount" hidden></p>
+      <label class="kd-notice-setting"><input type="checkbox" id="kdCompactNotice"> カード通知を簡略化</label>
+      <p id="kdStatus" role="status"></p>
       <section aria-labelledby="kdProgress" class="kd-album">
         <h3 id="kdProgress"></h3>
+        <p id="kdTotals" class="kd-series-progress"></p>
         <div class="kd-filters" id="kdFilter" role="group" aria-label="図鑑の絞り込み">
           <button id="kd-filter-all" type="button" data-filter="all" aria-pressed="true">すべて</button>
           <button id="kd-filter-owned" type="button" data-filter="owned" aria-pressed="false">獲得済み</button>
@@ -341,50 +522,56 @@ function mount(context){
     <p id="kdDetailTitle" class="kd-sr"></p>
     <div class="kd-card-stage" id="kdStage">
       <div id="kdTurn" class="kd-turn">
-        <div id="kdFront" class="kd-face kd-face-front"></div>
+        <div id="kdFront" class="kd-face kd-face-front"><button id="kdFrontButton" class="kd-art kd-front-button" type="button"></button></div>
         <div id="kdBack" class="kd-face kd-face-back" inert>
-          <div id="kdBackScroll" class="kd-back-scroll" tabindex="0" role="region" aria-label="カード裏面">
-            <div class="kd-back-heading"><h2 id="kdBackWord"></h2><span id="kdBackRank" class="kd-back-rank"></span></div>
-            <p id="kdMeaning"></p>
-            <p id="kdConnection"></p>
+          <div class="kd-back-sheet" lang="ja">
+            <div class="kd-back-heading">
+              <h2 id="kdBackWord"></h2><span id="kdBackRank" class="kd-back-rank"></span>
+              <p id="kdBackKind"></p>
+              <p id="kdMeaning"></p>
+              <p id="kdConnection"></p>
+            </div>
             <section class="table-panel" id="kdTablePanel">
               <div class="table-title">活用表</div>
               <div class="track-heads" aria-hidden="true"><span id="kdTrackLeft"></span><span id="kdTrackRight"></span><span class="spacer">活用形</span></div>
               <table class="katsuyo" id="kdKatsuyo" aria-label="活用表"><tbody id="kdFormBody"></tbody></table>
               <div id="kdRowNote" class="row-note"></div>
             </section>
-            <p id="kdTip" class="kd-tip"><span id="kdTipText"></span> <small>校正前</small></p>
+            <div class="kd-vertical-slot" hidden><div id="kdVerticalCopy" class="kd-vertical-copy"></div></div>
           </div>
-          <div id="kdScrollHint" class="kd-scroll-hint" aria-hidden="true" hidden>↓ 下に続きます</div>
         </div>
       </div>
     </div>
-    <p id="kdCardCount" class="kd-card-count"></p>
-    <p class="kd-drag-hint">左右にドラッグで回転</p>`;
+    <div class="kd-pager">
+      <button id="kdPrev" type="button">前へ</button>
+      <div><span id="kdPagerCount"></span><p id="kdCardCount" class="kd-card-count"></p></div>
+      <button id="kdNext" type="button">次へ</button>
+    </div>
+    <p class="kd-drag-hint">ドラッグで回転 · 左右をタップして反転</p>`;
 
-  const results=el("dialog","kd-dialog kd-pack-result");
-  results.id="kdPackResult";
-  results.setAttribute("aria-labelledby","kdResultTitle");
-  results.innerHTML=`
-    <header class="kd-top">
-      <button id="kdResultAlbum" type="button" autofocus>図鑑で確認</button>
-      <button id="kdResultStudy" type="button">学習に戻る</button>
-    </header>
-    <div class="kd-result-content">
-      <h2 id="kdResultTitle">言霊パックの開封結果</h2>
-      <div class="kd-skip-row"><button id="kdSkip" type="button" hidden>演出をスキップ</button></div>
-      <ul id="kdResults" class="kd-result-grid"></ul>
-    </div>`;
-
-  document.body.append(box,d,results);
+  document.body.append(box,d,reward);
+  try{$("kdCompactNotice").checked=localStorage.getItem(store?.KEY+":compact-notice")==="true"}catch{}
+  $("kdCompactNotice").onchange=event=>setCompactNotice(event.target.checked);
+  $("kdSimplify").onclick=()=>{setCompactNotice(true);hideReward();$("next").focus({preventScroll:true})};
+  $("kdRewardDismiss").onclick=()=>{
+    const restore=reward.contains(document.activeElement);
+    hideReward();
+    if(restore)$("next").focus({preventScroll:true});
+  };
+  reward.addEventListener("focusout",event=>{
+    if(reward.hidden||reward.contains(event.relatedTarget))return;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(hideReward,700);
+  });
+  $("next").addEventListener("click",hideReward);
   $("kdFlip").prepend(icon("flip"));
   const collectionScroll=$("kdCollectionScroll");
-  let collectionTop=0, collectionFocus="", returningToAlbum=false;
+  let collectionTop=0, collectionFocus="";
   collectionScroll.addEventListener("focusin",event=>{if(event.target.id)collectionFocus=event.target.id});
-  const openCollection=()=>{
+  const openCollection=event=>{
     box.showModal();
-    $("kdNotice").hidden=true;
-    render();
+    hideReward();
+    render(event.detail>0);
     collectionTop=Math.min(collectionTop,collectionScroll.scrollHeight);
     $(collectionFocus)?.focus({preventScroll:true});
     collectionScroll.scrollTop=collectionTop;
@@ -408,52 +595,32 @@ function mount(context){
     if(!button)return;
     filter=button.dataset.filter;
     for(const choice of $("kdFilter").children)choice.setAttribute("aria-pressed",String(choice===button));
-    render();
+    render(event.detail>0);
   };
   $("kdDetailClose").onclick=()=>d.close();
-  d.addEventListener("close",()=>$(detailOpener)?.focus({preventScroll:true}));
-  $("kdFlip").onclick=event=>{
-    movedCard=false;
-    flipCard(event);
-  };
+  d.addEventListener("close",()=>{if(!d.open)$(detailOpener)?.focus({preventScroll:true})});
+  $("kdFlip").onclick=event=>flipCard(event.detail>0);
   bindCardDrag($("kdStage"));
-  $("kdBackScroll").addEventListener("scroll",updateBackScroll,{passive:true});
+  pager=connectPager({prev:$("kdPrev"),next:$("kdNext"),count:$("kdPagerCount")},
+    ()=>({view:detailView,cardId:detailCard?.id,face:$("kdTurn").dataset.face}),
+    (id,face)=>renderCard(trialById.get(id),face));
   $("kdTurn").addEventListener("transitionend",event=>{if(event.target===$("kdTurn"))syncCardTable()});
-  window.addEventListener("resize",()=>requestAnimationFrame(syncCardTable),{passive:true});
-  document.fonts.ready.then(syncCardTable);
+  window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncCardTable();updateCardScroll();if(box.open&&expanded)render()}),{passive:true});
+  document.fonts.ready.then(()=>{syncCardTable();updateCardScroll()});
 
-  const finishReveal=()=>{
-    $("kdResults").classList.remove("kd-reveal");
-    const skip=$("kdSkip");
-    if(document.activeElement===skip)$("kdResultAlbum").focus({preventScroll:true});
-    skip.hidden=true;
-  };
-  $("kdResults").addEventListener("animationend",event=>{
-    if(event.target===$("kdResults").lastElementChild)finishReveal();
-  });
-  $("kdSkip").onclick=finishReveal;
-  $("kdResultAlbum").onclick=()=>{returningToAlbum=true;results.close()};
-  $("kdResultStudy").onclick=()=>{
-    results.close();
-    closeCollection();
-  };
-  results.addEventListener("close",()=>{
-    finishReveal();
-    if(box.open){
-      const target=returningToAlbum?$("kdFilter").querySelector("[aria-pressed=true]"):$("kdOpen").disabled?$("kdClose"):$("kdOpen");
-      target.focus({preventScroll:!returningToAlbum});
-    }
-    returningToAlbum=false;
-  });
-  $("kdOpen").onclick=openPack;
   render();
   if(!store){
     setStatus("カード記録を安全に保存できない環境です。学習は通常どおり利用できます。");
     return;
   }
   refresh();
-  window.addEventListener("storage",e=>{if(e.key===store.KEY||e.key===ConjRecordTransfer.KEY)refresh()});
+  window.addEventListener("storage",e=>{if(e.key===store.KEY||e.key===ConjRecordTransfer.KEY)refresh();else if(e.key===store.KEY+":seen-card-total"&&e.newValue!==null){const count=Number(e.newValue);if(Number.isSafeInteger(count)&&count>=0){seenCards=count;refresh()}}});
 }
 
-window.Kotodama={mount,candidate(x,correct){try{if(!ctx||!store||!correct||x?.pos!=="aux")return null;return {grammarId:x.id,correct:true,allowedIds:ctx.allowed()}}catch{return null}},prepare(e,c){try{store?.pending(e,c)}catch{setStatus("報酬の記録準備に失敗しました。学習は続けられます。")}},cancel(e){try{store?.cancel(e.id)}catch{}},complete(){refresh()},isOpen(){return !!($("kdCollection")?.open||$("kdDetail")?.open)}};
+window.Kotodama={mount,candidate(x,correct,substantive){
+  if(!ctx||!store||x?.pos!=="aux"||!core.IDS.includes(x.id))return null;
+  return rewardCandidate(x.id,correct,{allowedIds:ctx.allowed(),teacher:ctx.teacher(),
+    quiz:ctx.quiz(),substantive});
+},complete(){refresh()},
+isOpen(){return !!($("kdCollection")?.open||$("kdDetail")?.open)}};
 })();
