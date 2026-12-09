@@ -2,7 +2,7 @@
 // A touch shows a faint light. Holding on a card that has an effect gathers the light until it fires once.
 // Effects only replay information that is already printed on the card. They never grant cards or change records.
 
-const CHARGE_MS=1450, TAP_GLOW_MS=220, DECAY_MS=300;
+const CHARGE_MS=1450, TAP_GLOW_MS=420, DECAY_MS=300;
 
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
@@ -104,12 +104,15 @@ export function createHiddenFx(){
     tile.append(layer);
   }
 
+  // Reduced motion keeps the light but drops its growth: opacity only.
   function tapGlow(x,y){
-    if(!layer||reducedMotion())return;
+    if(!layer)return;
     const g=node(layer.ownerDocument,"kd-fx-tap");
     g.style.left=x+"px";g.style.top=y+"px";
     layer.append(g);
-    g.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.5)"},{opacity:1,offset:.3},{opacity:0,transform:"translate(-50%,-50%) scale(1.25)"}],
+    const still=reducedMotion();
+    g.animate(still?[{opacity:0},{opacity:1,offset:.3},{opacity:0}]
+      :[{opacity:0,transform:"translate(-50%,-50%) scale(.5)"},{opacity:1,offset:.3},{opacity:0,transform:"translate(-50%,-50%) scale(1.25)"}],
       {duration:TAP_GLOW_MS,easing:"ease-out"}).finished.then(()=>g.remove(),()=>g.remove());
   }
 

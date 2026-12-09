@@ -320,6 +320,8 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-front-button .kd-rank { left: 8px; bottom: 8px; font-size: .8rem; }
 .kd-front-button img { -webkit-user-drag: none; pointer-events: none; }
 .kd-front-button { touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; }
+/* iOS long press: no selection, loupe or callout anywhere on the card. */
+.kd-card-stage, .kd-card-stage * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .kd-face-back {
   --kd-corner: 13px;
   --kd-back-ink: #342b23;
@@ -1016,17 +1018,18 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 /* Hidden light. No labels: a faint glint on touch; on set cards, holding gathers light until it fires once. */
 .kd-fx { position: absolute; inset: 0; z-index: 5; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .kd-fx-tap, .kd-fx-core, .kd-fx-burst { position: absolute; border-radius: 50%; transform: translate(-50%,-50%); }
-.kd-fx-tap { width: 30cqw; aspect-ratio: 1; background: radial-gradient(circle, #fffbea 0, #ffe7a8a6 26%, #ffd98a00 66%); }
+/* Warm gold, so it reads on the pale N planes as well as on dark images. */
+.kd-fx-tap { width: 34cqw; aspect-ratio: 1; background: radial-gradient(circle, rgb(255 236 170 / .95) 0, rgb(255 196 84 / .6) 28%, rgb(255 180 60 / 0) 66%); }
 .kd-fx-core {
   width: calc(16cqw + var(--kd-charge, 0) * 34cqw);
   aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(255 253 240 / calc(.5 + var(--kd-charge, 0) * .5)) 0, rgb(255 218 140 / calc(.18 + var(--kd-charge, 0) * .42)) 26%, transparent 68%);
+  background: radial-gradient(circle, rgb(255 246 214 / calc(.65 + var(--kd-charge, 0) * .35)) 0, rgb(255 196 84 / calc(.35 + var(--kd-charge, 0) * .45)) 28%, transparent 68%);
 }
 .kd-fx-rays {
   position: absolute;
   inset: -110%;
   border-radius: 50%;
-  background: repeating-conic-gradient(from 7deg, #ffe9b000 0 9deg, #fff0c8cc 9.6deg, #ffe9b000 10.4deg 19deg);
+  background: repeating-conic-gradient(from 7deg, #ffd27a00 0 9deg, #ffc860e6 9.6deg, #ffd27a00 10.4deg 19deg);
   -webkit-mask: radial-gradient(circle, transparent 14%, #000 26%, #0000 62%);
   mask: radial-gradient(circle, transparent 14%, #000 26%, #0000 62%);
   opacity: calc(var(--kd-charge, 0) * 1.1);
@@ -1042,6 +1045,7 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-front-content[data-rank="N"] .kd-fx-clone { text-shadow: 0 0 12px #fff, 0 0 4px #fff7df; }
 @media (prefers-reduced-motion: reduce) {
   .kd-front-content[data-family]::before { background: none; }
-  .kd-fx { display: none; }
+  /* Light stays; nothing grows, turns or fires. */
+  .kd-fx-core, .kd-fx-rays, .kd-fx-burst, .kd-fx-speck, .kd-fx-clone { display: none; }
   .kd-tile.kd-charging { box-shadow: none; }
 }

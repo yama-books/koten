@@ -3,7 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261208";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261209";
 
 (function(){
 "use strict";
@@ -425,7 +425,15 @@ function bindCardDrag(stage){
     if(event.target===stage&&p?.tilt)settle({type:"pointercancel",pointerId:event.pointerId});
   });
   stage.addEventListener("contextmenu",event=>event.preventDefault());
-  window.addEventListener("resize",()=>settle(null),{passive:true});
+  // iOS: a held finger on the front face must not start text selection, the loupe or the image callout,
+  // which cancel the pointer. Pinch (two fingers) and scrolling the back face keep their default.
+  stage.addEventListener("touchstart",event=>{
+    if(event.touches.length===1&&turn.dataset.face==="front"&&event.cancelable)event.preventDefault();
+  },{passive:false});
+  stage.addEventListener("selectstart",event=>event.preventDefault());
+  // Mobile toolbars fire resize while a finger is down; only a real width change ends the gesture.
+  let lastWidth=innerWidth;
+  window.addEventListener("resize",()=>{if(innerWidth!==lastWidth){lastWidth=innerWidth;settle(null)}},{passive:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){settle(null);hiddenFx.cancel()}});
   $("kdDetail").addEventListener("close",()=>{if(!$("kdDetail").open){settle(null);hiddenFx.reset()}});
   reduce.addEventListener("change",()=>settle(null));
