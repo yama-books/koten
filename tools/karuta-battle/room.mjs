@@ -43,11 +43,11 @@ export function createRoom({ capacity, cards, order, matchId }) {
   };
 }
 
-function update(state, changes, at) {
+export function update(state, changes, at) {
   return { ...state, ...changes, revision: state.revision + 1, lastChangeAt: at };
 }
 
-function startCountdown(state, players, at) {
+export function startCountdown(state, players, at) {
   const startAt = at + (state.roundIndex === -1 ? FIRST_COUNTDOWN : NEXT_COUNTDOWN);
   return update(state, {
     phase: 'COUNTDOWN',
@@ -58,7 +58,7 @@ function startCountdown(state, players, at) {
   }, at);
 }
 
-function resolveRound(state, players, owner, at) {
+export function resolveRound(state, players, owner, at) {
   const answerId = state.order[state.roundIndex];
   return update(state, {
     phase: 'ROUND_REVIEW',

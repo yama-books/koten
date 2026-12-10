@@ -21,7 +21,7 @@ function hasFields(value, fields) {
     Object.keys(value).length === fields.length && fields.every((field) => Object.hasOwn(value, field));
 }
 
-export function parseClientMessage(text) {
+export function parseClientMessage(text, { roundAck = false } = {}) {
   if (typeof text !== 'string') return { error: 'INVALID_MESSAGE' };
   if (text.length > MAX_INPUT_BYTES || byteLength(text) > MAX_INPUT_BYTES) {
     return { error: 'MESSAGE_TOO_LARGE' };
@@ -40,15 +40,22 @@ export function parseClientMessage(text) {
   if (message.v !== PROTOCOL_VERSION) return { error: 'VERSION_MISMATCH' };
 
   const { type, payload } = message;
-  if (!hasFields(message, type === 'TAP' ? tapFields : baseFields)) return { error: 'INVALID_MESSAGE' };
+  const roundMessage = type === 'TAP' || (roundAck && type === 'ROUND_ACK');
+  if (!hasFields(message, roundMessage ? tapFields : baseFields)) return { error: 'INVALID_MESSAGE' };
+  if (roundMessage && (!isId(message.matchId) || !isId(message.roundId) || !isCounter(message.epoch))) {
+    return { error: 'INVALID_MESSAGE' };
+  }
   let valid;
   switch (type) {
     case 'READY':
       valid = hasFields(payload, []);
       break;
     case 'TAP':
-      valid = isId(message.matchId) && isId(message.roundId) && isCounter(message.epoch) &&
-        hasFields(payload, ['poemId']) && isId(payload.poemId);
+      valid = hasFields(payload, ['poemId']) && isId(payload.poemId);
+      break;
+    case 'ROUND_ACK':
+      if (!roundAck) return { error: 'UNSUPPORTED_MESSAGE' };
+      valid = hasFields(payload, []);
       break;
     case 'SYNC_REQUEST':
       valid = hasFields(payload, ['lastRevision']) && isCounter(payload.lastRevision);

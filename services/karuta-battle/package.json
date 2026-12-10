@@ -1,0 +1,13 @@
+{
+  "name": "karuta-battle-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8797",
+    "test:local": "node --test local/*.integration.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1",
+    "ws": "8.23.1"
+  }
+}
