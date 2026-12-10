@@ -352,16 +352,21 @@ export class AdmissionDO extends DurableObject {
     return this.#serial(async () => {
       const now = this.now();
       this.#sweep(now);
-      if (this.#mode() === 'emergency') return this.#shutdown();
-      for (const row of this.#rooms()) {
-        const idleAt = row.created_at + LOBBY_MS;
-        try {
-          if (idleAt <= now) await this.#inspect(row, now);
-          if (this.#roomById(row.id)) await this.#arm(idleAt > now ? idleAt : row.expires_at);
-        } catch {
-          await this.#arm(now + 5_000);
+      if (this.#mode() === 'emergency') {
+        await this.#shutdown();
+      } else {
+        for (const row of this.#rooms()) {
+          const idleAt = row.created_at + LOBBY_MS;
+          try {
+            if (idleAt <= now) await this.#inspect(row, now);
+            if (this.#roomById(row.id)) await this.#arm(idleAt > now ? idleAt : row.expires_at);
+          } catch {
+            await this.#arm(now + 5_000);
+          }
         }
       }
+
+      // Stopping admission does not stop expiry of request IDs or UTC counters.
       const { due } = this.sql.exec('SELECT min(expires_at) AS due FROM creation').one();
       if (due !== null) await this.#arm(due);
       const { day } = this.sql.exec('SELECT min(day) AS day FROM daily').one();
