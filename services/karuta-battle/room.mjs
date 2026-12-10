@@ -75,6 +75,12 @@ export function tickRoom(state, now) {
   return { ...state, observedAt: now, game };
 }
 
+export function forceCloseRoom(state, now) {
+  const observedAt = Math.max(state.observedAt, Math.min(state.expiresAt, now));
+  const game = update(state.game, { phase: 'CLOSED', until: null }, observedAt - state.createdAt);
+  return { ...state, observedAt, game };
+}
+
 export function unbindSeat(state, connection, now) {
   return disconnect(tickRoom(state, now), connection);
 }

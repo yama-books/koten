@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8797",
-    "test:local": "node --test local/*.integration.mjs"
+    "dev:gateway": "wrangler dev --config wrangler.gateway.jsonc --local --ip 127.0.0.1 --port 8798",
+    "test:local": "node --test --test-concurrency=1 local/*.integration.mjs"
   },
   "devDependencies": {
     "wrangler": "4.172.1",

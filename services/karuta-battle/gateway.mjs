@@ -1,0 +1,113 @@
+import { AdmissionDO } from './admission-do.mjs';
+import { RoomDO } from './room-do.mjs';
+import { capability, longCapability, DATASET } from './admission-policy.mjs';
+import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
+
+export { AdmissionDO, RoomDO };
+
+const actions = new Map([
+  ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
+  ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
+]);
+const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
+
+function validate(action, body) {
+  if (action === 'create' || action === 'join') {
+    const common = ['protocolVersion', 'datasetVersion', 'requestProof'];
+    if (action === 'create') {
+      if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||
+          !strict(body.settings, ['capacity']) || ![2, 3, 4].includes(body.settings.capacity)) return 'INVALID_REQUEST';
+    } else {
+      const lookup = Object.hasOwn(body ?? {}, 'code') ? 'code' : 'invitation';
+      if (!strict(body, [...common, 'joinRequestId', lookup]) || !capability(body.joinRequestId) ||
+          (lookup === 'code' ? typeof body.code !== 'string' || !/^\d{6}$/.test(body.code) :
+            !longCapability(body.invitation))) return 'INVALID_REQUEST';
+    }
+    if (!longCapability(body.requestProof)) return 'INVALID_REQUEST';
+    if (body.protocolVersion !== PROTOCOL_VERSION || body.datasetVersion !== DATASET) return 'VERSION_MISMATCH';
+    return null;
+  }
+  const fields = ['roomId', 'resumeSecret'];
+  if (action === 'approve') fields.push('pendingId');
+  if (!strict(body, fields) || !capability(body.roomId) || !longCapability(body.resumeSecret) ||
+      (action === 'approve' && !capability(body.pendingId))) return 'INVALID_REQUEST';
+  return null;
+}
+
+async function smallJson(request) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') ?? '') || !request.body) {
+    return { error: 'INVALID_REQUEST' };
+  }
+  if (Number(request.headers.get('Content-Length')) > MAX_INPUT_BYTES) return { error: 'MESSAGE_TOO_LARGE' };
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(MAX_INPUT_BYTES);
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (length + value.length > bytes.length) {
+        void reader.cancel().catch(() => {});
+        return { error: 'MESSAGE_TOO_LARGE' };
+      }
+      bytes.set(value, length);
+      length += value.length;
+    }
+    return { body: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length))) };
+  } catch {
+    return { error: 'INVALID_REQUEST' };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function response(status, body, origin, extra) {
+  return Response.json(body, { status, headers: {
+    'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Vary: 'Origin',
+    ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}), ...extra,
+  } });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const action = actions.get(url.pathname);
+    if (url.hostname !== '127.0.0.1' || !action || url.search) {
+      return response(404, { code: 'NOT_FOUND' });
+    }
+    const origin = request.headers.get('Origin');
+    if (!origin || ![url.origin, env.LOCAL_CLIENT_ORIGIN].includes(origin)) {
+      return response(403, { code: 'INVALID_ORIGIN' });
+    }
+    if (request.method === 'OPTIONS' && action !== 'upgrade') {
+      return new Response(null, { status: 204, headers: {
+        'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
+        'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin', 'Cache-Control': 'no-store',
+      } });
+    }
+    try {
+      const admission = env.ADMISSION.getByName('admission-v1');
+      if (action === 'upgrade') {
+        const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
+        if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {
+          return response(400, { code: 'INVALID_REQUEST' }, origin);
+        }
+        // Rebuild the internal request. No caller-supplied path, headers, or query reach a RoomDO.
+        const result = await admission.fetch(new Request('http://admission.internal/upgrade', {
+          headers: { Upgrade: 'websocket', 'X-Ticket': match[1], 'X-Origin': origin },
+        }));
+        if (result.status === 101) return result;
+        return response(result.status, await result.json(), origin);
+      }
+      if (request.method !== 'POST') return response(405, { code: 'INVALID_REQUEST' }, origin);
+      const parsed = await smallJson(request);
+      const code = parsed.error ?? validate(action, parsed.body);
+      if (code) return response(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
+      const { status, body } = await admission.dispatch(action, parsed.body, origin);
+      return response(status, body, origin);
+    } catch {
+      return response(503, { code: 'SERVICE_UNAVAILABLE' }, origin);
+    }
+  },
+};
