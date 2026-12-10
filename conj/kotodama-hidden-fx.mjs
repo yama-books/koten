@@ -3,6 +3,10 @@
 // Effects only replay information that is already printed on the card. They never grant cards or change records.
 
 const CHARGE_MS=1600, TAP_GLOW_MS=900, DECAY_MS=300, WHITE_MS=1000;
+// Reading pace for text that must be read, in ms per character: 180 ms is about 330 characters a
+// minute, slower than ordinary silent reading of modern prose (roughly 400 to 600 a minute) because
+// this is classical kana verse read vertically while the picture moves.
+const READ_MS=180;
 
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
@@ -146,7 +150,17 @@ function world(host,cardId){
   const anims=[];
   const run=(el,frames,opt)=>{const a=el.animate(frames,{fill:"both",...opt});anims.push(a);return a};
   const soft="cubic-bezier(.45,0,.55,1)";
-  const T={open:1100,beat:2700,poem:4000,fly:1050,swirl:2900,bang:2800,close:1000};
+  // The poem is paced for reading: each column writes in at READ_MS per character, then the
+  // signature at the same pace, then a pause to take in the whole poem before it fades.
+  const plan={cols:[],key:0,sig:0,sigDur:0,end:0};
+  if(cfg.poem){
+    let w=300;
+    for(const ku of cfg.poem.ku){const d=ku.length*READ_MS;plan.cols.push([w,d]);w+=d+220}
+    plan.key=w;
+    plan.sig=w+400;plan.sigDur=(cfg.poem.author+cfg.poem.ref).replace(/\s/g,"").length*READ_MS;
+    plan.end=plan.sig+plan.sigDur+1800+800;
+  }
+  const T={open:1100,beat:2700,poem:plan.end,fly:1050,swirl:4600,bang:2800,close:1000};
   const tPast=T.open-150, tPoem=tPast+beats.length*T.beat, tDragon=tPoem+(cfg.poem?T.poem:0),
     tSwirl=tDragon+T.fly-150, tBang=tSwirl+(cfg.chain?T.swirl:0), end=tBang+T.bang;
   const total=end;
@@ -235,13 +249,15 @@ function world(host,cardId){
         key=mk("kd-world-key",col);key.textContent=cfg.poem.key;
         col.append(ku.slice(at+cfg.poem.key.length));
       }else col.textContent=ku;
-      run(col,[{clipPath:"inset(0 0 100% 0)",opacity:.2},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:900,delay:tPoem+250+i*520,easing:"cubic-bezier(.3,.1,.3,1)"});
+      const [w,d]=plan.cols[i];
+      run(col,[{clipPath:"inset(0 0 100% 0)",opacity:.35},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:d,delay:tPoem+w,easing:"linear"});
     });
-    const sig=mk("kd-world-sig",poemBox);sig.textContent=cfg.poem.author+"　"+cfg.poem.ref;
-    run(sig,[{opacity:0},{opacity:1}],{duration:700,delay:tPoem+250+cfg.poem.ku.length*520});
-    run(poemBox,[{opacity:1,transform:"none"},{opacity:1,offset:.82},{opacity:0,transform:"scale(1.04)"}],{duration:T.poem+200,delay:tPoem,easing:soft});
+    // The signature is the last, lower column, written vertically like the poem.
+    const sig=mk("kd-world-sig",cols);sig.textContent=cfg.poem.author+"　"+cfg.poem.ref;
+    run(sig,[{clipPath:"inset(0 0 100% 0)",opacity:.35},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:plan.sigDur,delay:tPoem+plan.sig,easing:"linear"});
+    run(poemBox,[{opacity:1,transform:"none"},{opacity:1,offset:(T.poem-800)/T.poem},{opacity:0,transform:"scale(1.04)"}],{duration:T.poem,delay:tPoem,easing:soft});
     if(key)run(key,[{color:"#2f2117",textShadow:"0 0 14px #fffaf0, 0 0 4px #fffaf0"},{color:"#b8501a",textShadow:"0 0 14px #ffc25a, 0 0 4px #fff2c0",offset:.5},
-      {color:"#a8400f",textShadow:"0 0 24px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1100,delay:tPoem+250+cfg.poem.ku.length*520,easing:soft});
+      {color:"#a8400f",textShadow:"0 0 24px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1100,delay:tPoem+plan.key,easing:soft});
   }
 
   // The word lifts out of the poem and darts through the layers, fast, then dives into the
@@ -270,7 +286,7 @@ function world(host,cardId){
   if(key)run(key,[{opacity:1},{opacity:0}],{duration:250,delay:tDragon});
 
   if(cfg.chain){
-    const N=15, step=(T.swirl-1500)/(N-1);
+    const N=13, step=(T.swirl-2600)/(N-1);
     for(let i=0;i<N;i++){
       const [pre,k,gl]=cfg.chain[i%cfg.chain.length];
       const c=mk("kd-world-chain",dragonLayer);
@@ -280,17 +296,21 @@ function world(host,cardId){
       const g=mk("kd-world-chain-gloss",c);g.textContent=gl.replace(/^かな　/,"");
       if(gl.startsWith("かな"))line.append("かな");
       // Depth 0 is far (small, blurred, faint); 1 is near (large, sharp).
-      const depth=rand(0,1);
+      // Every third phrase comes near and stays long enough to read (phrase and gloss at READ_MS);
+      // the others pass far off, quickly, as the crowd behind.
+      const nearby=i%3===0, depth=nearby?rand(.75,1):rand(0,.55);
       const vert=i%3===1, x0=vert?rand(12,88):rand(30,70), y0=vert?rand(26,70):rand(12,86), dx=rand(-18,18), dy=rand(-12,10);
       c.style.left=x0+"%";c.style.top=y0+"%";
       c.style.fontSize=Math.round(vmin*(.075+.1*depth))+"px";
       const blur=((1-depth)*3.2).toFixed(1)+"px", peak=(.45+.5*depth).toFixed(2);
       const s0=(.7+.2*depth).toFixed(2), s1=(1.05+.45*depth).toFixed(2);
-      const dur=rand(1300,1750), at=tSwirl+i*step+rand(-60,60);
+      const readable=(pre+k+gl).replace(/[\s〜]/g,"").length*READ_MS;
+      const dur=nearby?Math.round(readable/.67):rand(1400,1800), at=tSwirl+i*step+rand(-60,60);
+      const p1=nearby?.15:.25, p2=nearby?.82:.7;
       run(c,[
         {opacity:0,transform:`translate(-50%,-50%) scale(${s0})`,filter:`blur(${blur}) blur(6px)`},
-        {opacity:peak,offset:.25,filter:`blur(${blur})`},
-        {opacity:peak,offset:.7,filter:`blur(${blur})`},
+        {opacity:peak,offset:p1,filter:`blur(${blur})`},
+        {opacity:peak,offset:p2,filter:`blur(${blur})`},
         {opacity:0,transform:`translate(calc(-50% + ${dx}vw),calc(-50% + ${dy}vh)) scale(${s1})`,filter:`blur(${blur}) blur(4px)`}
       ],{duration:dur,delay:at,easing:"cubic-bezier(.3,.1,.5,1)"});
     }
@@ -434,6 +454,9 @@ export function createHiddenFx(){
       raf=requestAnimationFrame(tick);
     };
     raf=requestAnimationFrame(tick);
+    // If frames stall, the light still fills on time.
+    const mine=press;
+    setTimeout(()=>{if(press===mine&&!fired)fire()},CHARGE_MS+40);
   }
 
   function decay(){
@@ -505,7 +528,10 @@ export function createHiddenFx(){
     setCharge(0);
     const play=EFFECTS[effect];
     running=play?play(host,cardId):null;
-    running?.done.then(()=>{running?.cleanup();running=null;host?.classList.remove("kd-fx-fired")});
+    // Once it has played, the card can be charged and played again, as often as wanted.
+    const mine=running;
+    const again=()=>{if(running!==mine)return;mine?.cleanup();running=null;fired=false;host?.classList.remove("kd-fx-fired")};
+    if(mine)mine.done.then(again);else setTimeout(again,1300);
   }
 
   // Released before the light is full: let it fade. A finished effect stays still.

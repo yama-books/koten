@@ -1111,7 +1111,7 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-world-ku { display: block; margin-inline-end: 0; margin-block-end: min(3.2vmin, 22px); }
 .kd-world-ku:nth-child(n+4) { padding-top: 2.2em; }
 .kd-world-key { color: inherit; }
-.kd-world-sig { margin-top: 2.2vh; font-size: min(3.6vmin, 20px); color: #5b3b23; letter-spacing: .2em; text-shadow: 0 0 10px #fffaf0; }
+.kd-world-sig { display: block; padding-top: 9em; margin-inline-start: .6em; font-size: min(3.8vmin, 22px); line-height: 1.4; color: #5b3b23; letter-spacing: .2em; text-shadow: 0 0 10px #fffaf0, 0 0 3px #fffaf0; }
 @media (prefers-reduced-motion: reduce) {
   .kd-front-content[data-family]::before { background: none; }
   /* Light stays; nothing grows, turns or fires. */
