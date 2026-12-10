@@ -207,11 +207,26 @@ test('short codes require host approval and make misses and unapproved joins ind
   await waitFor(h, ({ payload }) => payload.phase === 'COUNTDOWN');
   await checked(http, '/v1/join', joinBody({ invitation: host.invitation }), 404);
   assert.deepEqual(await checked(http, '/v1/join', joinBody({ code: host.code }), 202), fake);
-  for (let i = 0; i < 15; i++) {
-    const result = await http('/v1/join', joinBody({ code: wrong }));
-    if (result.status === 429) return;
+});
+
+test('short codes exhaust and refill the join bucket on the controlled clock', { timeout: 60_000 }, async (t) => {
+  const { http, control } = await runtime(t, true);
+  const start = Date.now();
+  await control('time', start);
+  // The disposable database has no rooms, and no earlier request has used this code.
+  const guess = (status) => checked(http, '/v1/join', joinBody({ code: '000000' }), status);
+  const pending = { status: 'PENDING_APPROVAL' };
+  const limited = { code: 'RATE_LIMIT' };
+  for (let i = 0; i < 12; i++) {
+    assert.deepEqual(await guess(202), pending);
   }
-  assert.fail('Expected short-code throttling');
+  assert.deepEqual(await guess(429), limited);
+
+  await control('time', start + 499);
+  assert.deepEqual(await guess(429), limited);
+  await control('time', start + 500);
+  assert.deepEqual(await guess(202), pending);
+  assert.deepEqual(await guess(429), limited);
 });
 
 test('SQLite reserves the final room and seats atomically, collects TTL, and enforces UTC daily budget', { timeout: 90_000 }, async (t) => {
