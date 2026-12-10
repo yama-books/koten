@@ -51,3 +51,23 @@ The browser test opens four independent Chromium contexts on the normal loopback
 The load test runs two waves of ten fixture rooms. Each wave opens 40 real loopback WebSockets, plays one 20-card game per room using the wide fictional deck, and advances each room to TTL to verify SQLite cleanup. The fixture clock advances round deadlines without wall-clock sleeps. Each wave uses fresh room objects. The admission cap is exercised by the separate Gateway integration tests.
 
 Diagnostics report client application frames and received payload bytes, loopback reply time and receipt spread, tracked SQLite rows, allocated SQLite bytes and Node runner RSS. These are local measurements. The fixture omits account metering, rematch protocol, external network conditions and device rendering.
+
+## Same-room rematch
+
+After the first four-seat match reaches `RESULTS`, each seat can send
+`{ "v": 1, "type": "REMATCH_READY", "requestId": "...", "matchId": "...", "payload": {} }`
+using the finished match ID. The results snapshot exposes `rematchReadySeats`.
+A disconnect or live socket replacement clears the current votes. The fourth
+consent starts the second match with a new match ID, reshuffled round order
+and cleared scores. The reservation and original expiry still apply. The
+server refuses a rematch when the remaining time cannot fit the scheduled
+rounds or the room has already played two matches.
+
+Run the single-room integration from the repository root:
+
+```sh
+node --test services/karuta-battle/local/rematch.integration.mjs
+```
+
+The integration uses the regular Gateway and RoomDO with a separate local
+fixture for the 20-card deck, test clock and storage observations.

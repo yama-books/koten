@@ -37,13 +37,22 @@ test('rejects malformed types, unknown fields and all self-reported TAP authorit
 
 test('known deferred messages and unknown types are rejected explicitly', () => {
   const base = { v: 1, requestId: 'req', payload: {} };
-  for (const type of ['SET_SETTINGS', 'UNREADY', 'BOARD_ACK', 'ROUND_ACK', 'PAUSE_NOTICE', 'LEAVE', 'KICK', 'REMATCH_READY']) {
+  for (const type of ['SET_SETTINGS', 'UNREADY', 'BOARD_ACK', 'ROUND_ACK', 'PAUSE_NOTICE', 'LEAVE', 'KICK']) {
     assert.deepEqual(parse({ ...base, type }), { error: 'UNSUPPORTED_MESSAGE' });
   }
   assert.deepEqual(parse({ ...base, type: 'JOIN' }), { error: 'UNKNOWN_MESSAGE' });
   assert.deepEqual(parse({ ...base, type: 'READY', matchId: 'm' }), { error: 'INVALID_MESSAGE' });
   assert.deepEqual(parse({ ...base, type: 'SYNC_REQUEST', payload: { lastRevision: -1 } }), { error: 'INVALID_MESSAGE' });
   assert.deepEqual(parse({ ...base, type: 'CLOCK_PING', payload: { seq: 0, clientStamp: -1 } }), { error: 'INVALID_MESSAGE' });
+});
+
+test('rematch consent requires the result match ID and an empty payload', () => {
+  const request = { v: 1, requestId: 'consent', type: 'REMATCH_READY', matchId: 'finished', payload: {} };
+  assert.deepEqual(parse(request), { message: request });
+  for (const change of [{ matchId: '' }, { matchId: undefined }, { roundId: '1' }, { epoch: 1 },
+    { payload: { seat: 4 } }]) {
+    assert.deepEqual(parse({ ...request, ...change }), { error: 'INVALID_MESSAGE' });
+  }
 });
 
 test('maximum fixture board fits the public snapshot byte budget', () => {

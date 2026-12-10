@@ -3,26 +3,31 @@ import { encodeRoomState, restoreRoomState } from './room.mjs';
 
 export const LOCAL_RECEIPTS_PER_SEAT = 96;
 
-function compactReply({ type, revision, serverNow, roundId, epoch, payload }) {
-  return { serverNow, body: JSON.stringify([type, revision, roundId, epoch, payload.code ?? payload.outcome]) };
+function compactReply({ type, revision, serverNow, roundId, epoch, payload, matchId }, firstMatchId) {
+  const fields = [type, revision, roundId, epoch, payload.code ?? payload.outcome];
+  if (matchId !== firstMatchId) fields.push(matchId);
+  return { serverNow, body: JSON.stringify(fields) };
 }
 
 function inflateReply(row, matchId, requestId) {
-  const [type, revision, roundId, epoch, value] = JSON.parse(row.body);
+  const [type, revision, roundId, epoch, value, replyMatchId = matchId] = JSON.parse(row.body);
   const payload = {
     ERROR: { code: value }, TAP_RESULT: { outcome: value },
     PLAYER_STATE: { ready: true }, PHASE: { acknowledged: true },
   }[type];
   if (!payload) throw new TypeError('Unknown stored reply');
-  return { v: PROTOCOL_VERSION, type, revision, serverNow: row.received_at, matchId,
+  return { v: PROTOCOL_VERSION, type, revision, serverNow: row.received_at, matchId: replyMatchId,
     ...(roundId === null ? {} : { roundId, epoch }), requestId, payload };
 }
 
 function splitDeck({ game, ...room }) {
   const { slots, order, ...progress } = game;
+  // The deck stays immutable. A rematch stores its private order as compact slot indexes.
+  const orderIndexes = room.lifecycle?.previousMatchId
+    ? order.map((id) => slots.findIndex((slot) => slot.id === id)) : undefined;
   return {
     deck: { order, cards: slots.map(({ id, label, prompt }) => ({ id, label, prompt })) },
-    progress: { ...room, game: { ...progress, slots: slots.map(({ owner, missed }) => [owner, missed]) } },
+    progress: { ...room, game: { ...progress, orderIndexes, slots: slots.map(({ owner, missed }) => [owner, missed]) } },
   };
 }
 
@@ -49,11 +54,13 @@ export class RoomStore {
     if (row.body === null) return null;
     const { order, cards } = JSON.parse(this.sql.exec('SELECT body FROM room_deck WHERE id = 1').one().body);
     const progress = JSON.parse(row.body);
+    const { orderIndexes, ...game } = progress.game;
     const slots = cards.map((card, index) => {
-      const [owner, missed] = progress.game.slots[index];
+      const [owner, missed] = game.slots[index];
       return { ...card, owner, missed };
     });
-    const state = restoreRoomState(JSON.stringify({ ...progress, game: { ...progress.game, order, slots } }));
+    const restoredOrder = orderIndexes === undefined ? order : orderIndexes.map((index) => cards[index].id);
+    const state = restoreRoomState(JSON.stringify({ ...progress, game: { ...game, order: restoredOrder, slots } }));
     const { latest } = this.sql.exec('SELECT max(received_at) AS latest FROM receipt').one();
     return { ...state, observedAt: Math.max(state.observedAt, latest ?? 0) };
   }
@@ -63,7 +70,7 @@ export class RoomStore {
       find: (seat, requestId) => {
         const [row] = this.sql.exec('SELECT command, body, received_at FROM receipt WHERE seat = ? AND member = ? AND request_id = ?',
           seat, state.connections[seat - 1].member, requestId).toArray();
-        return row && { command: row.command, reply: inflateReply(row, state.game.matchId, requestId) };
+        return row && { command: row.command, reply: inflateReply(row, state.lifecycle?.previousMatchId ?? state.game.matchId, requestId) };
       },
       full: (seat) => this.sql.exec('SELECT count(*) AS count FROM receipt WHERE seat = ?', seat).one().count >= LOCAL_RECEIPTS_PER_SEAT,
     };
@@ -92,7 +99,7 @@ export class RoomStore {
       }
       if (receipt) {
         const { seat, id, command, reply } = receipt;
-        const { body, serverNow } = compactReply(reply);
+        const { body, serverNow } = compactReply(reply, state.lifecycle?.previousMatchId ?? state.game.matchId);
         this.sql.exec(`INSERT INTO receipt (seat, member, request_id, command, body, received_at)
           VALUES (?, ?, ?, ?, ?, ?)`, seat, state.connections[seat - 1].member, id, command, body, serverNow);
       }

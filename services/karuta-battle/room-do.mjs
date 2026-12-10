@@ -61,6 +61,11 @@ export class RoomDO extends RoomRuntime {
     return false;
   }
 
+  initialRoom({ roomId, createdAt, capacity }) {
+    return createRoomState({ roomId, datasetVersion: DATASET, createdAt, capacity, cards,
+      order: cards.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
+  }
+
   fetch(request) {
     return this.enqueue(async () => {
       const url = new URL(request.url);
@@ -80,8 +85,7 @@ export class RoomDO extends RoomRuntime {
       if (this.room === null || now < createdAt || (!this.room && now >= createdAt + LOBBY_MS)) {
         return Response.json({ code: 'ROOM_EXPIRED' }, { status: 410 });
       }
-      const before = this.room ?? createRoomState({ roomId, datasetVersion: DATASET, createdAt, capacity,
-        cards, order: cards.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
+      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity });
       return this.connect(before, before, seat, now, member);
     });
   }

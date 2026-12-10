@@ -1,6 +1,6 @@
-import { createRoom, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update } from '../../tools/karuta-battle/room.mjs';
+import { createRoom, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
-import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause } from './lifecycle.mjs';
+import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
 
 const STORAGE_VERSION = 1;
 const MAX_CARDS = 20;
@@ -111,7 +111,8 @@ export function bindSeat(state, seat, now) {
   if (state.game.phase === 'CLOSED' || (entry.generation === 0 && state.game.phase !== 'LOBBY')) {
     throw new RangeError('Seat unavailable');
   }
-  if (state.lifecycle && entry.connected && (timedPhases.has(state.game.phase) || state.game.phase === 'PAUSED')) {
+  const replacesVote = state.game.phase === 'RESULTS' && state.lifecycle?.rematchReady?.length;
+  if (state.lifecycle && entry.connected && (timedPhases.has(state.game.phase) || state.game.phase === 'PAUSED' || replacesVote)) {
     state = disconnect(state, { roomId: state.roomId, seat, generation: entry.generation });
     if (state.game.phase === 'CLOSED') throw new RangeError('Seat unavailable');
   }
@@ -155,6 +156,7 @@ export function publicSnapshot(state, requestId) {
     nextDeadlineAt: nextDeadline(state), expiresAt: state.expiresAt, datasetVersion: state.datasetVersion,
     ...(state.lifecycle ? {
       connectedSeats: state.connections.flatMap((entry, index) => entry.connected ? [index + 1] : []),
+      ...(phase === 'RESULTS' && capacity === 4 ? { rematchReadySeats: state.lifecycle.rematchReady ?? [] } : {}),
       ackBy: Number.isFinite(ackDeadline(state)) ? state.createdAt + ackDeadline(state) : null,
     } : {}),
   }, requestId);
@@ -186,6 +188,17 @@ function applyAction(state, message, seat) {
   const { type, requestId, payload } = message;
   const player = game.players.find((entry) => entry.seat === seat);
   const fail = (code) => ({ state, reply: envelope(state, 'ERROR', { code }, requestId) });
+  if (type === 'REMATCH_READY') {
+    if (message.matchId !== game.matchId) return fail('STALE_MATCH');
+    if (!state.lifecycle || game.capacity !== 4 || game.phase !== 'RESULTS') return fail('INVALID_PHASE');
+    if (state.lifecycle.previousMatchId) return fail('REMATCH_LIMIT');
+    if (state.observedAt + worstCaseMatchDuration(game.order.length) >= state.expiresAt) return fail('NOT_ENOUGH_TIME');
+    if (game.players.length !== game.capacity || !state.connections.every(({ connected }) => connected)) {
+      return fail('NOT_READY');
+    }
+    state = readyForRematch(state, seat);
+    return { state, reply: envelope(state, 'PLAYER_STATE', { ready: true }, requestId) };
+  }
   if (type === 'ROUND_ACK') {
     if (game.phase !== 'COUNTDOWN' || !matchesRound(state, message)) return fail('STALE_ROUND');
     if (!state.lifecycle.acks.includes(seat)) {
@@ -223,7 +236,7 @@ function handleAction(state, message, seat, entry, receipts) {
   const receipt = { id: requestId, command, reply: structuredClone(result.reply) };
   if (receipts) return { ...result, receipt: { seat, ...receipt } };
   const requests = [...entry.requests, receipt];
-  return { state: replaceConnection(result.state, seat, { ...entry, requests }), reply: result.reply };
+  return { state: replaceConnection(result.state, seat, { ...result.state.connections[seat - 1], requests }), reply: result.reply };
 }
 
 export function handleMessage(state, connection, text, receivedAt, receipts) {

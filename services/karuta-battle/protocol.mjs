@@ -4,10 +4,11 @@ export const MAX_SNAPSHOT_BYTES = 16 * 1024;
 
 const encoder = new TextEncoder();
 const baseFields = ['v', 'type', 'requestId', 'payload'];
+const matchFields = [...baseFields, 'matchId'];
 const tapFields = [...baseFields, 'matchId', 'roundId', 'epoch'];
 const unsupported = new Set([
   'SET_SETTINGS', 'UNREADY', 'BOARD_ACK', 'ROUND_ACK', 'PAUSE_NOTICE',
-  'LEAVE', 'KICK', 'REMATCH_READY',
+  'LEAVE', 'KICK',
 ]);
 
 export const byteLength = (text) => encoder.encode(text).byteLength;
@@ -41,13 +42,18 @@ export function parseClientMessage(text, { roundAck = false } = {}) {
 
   const { type, payload } = message;
   const roundMessage = type === 'TAP' || (roundAck && type === 'ROUND_ACK');
-  if (!hasFields(message, roundMessage ? tapFields : baseFields)) return { error: 'INVALID_MESSAGE' };
-  if (roundMessage && (!isId(message.matchId) || !isId(message.roundId) || !isCounter(message.epoch))) {
+  const matchMessage = type === 'REMATCH_READY';
+  const fields = roundMessage ? tapFields : matchMessage ? matchFields : baseFields;
+  if (!hasFields(message, fields) || ((roundMessage || matchMessage) && !isId(message.matchId))) {
+    return { error: 'INVALID_MESSAGE' };
+  }
+  if (roundMessage && (!isId(message.roundId) || !isCounter(message.epoch))) {
     return { error: 'INVALID_MESSAGE' };
   }
   let valid;
   switch (type) {
     case 'READY':
+    case 'REMATCH_READY':
       valid = hasFields(payload, []);
       break;
     case 'TAP':

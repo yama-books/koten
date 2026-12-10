@@ -4,6 +4,10 @@ const NEXT_COUNTDOWN = 1_000;
 export const ROUND_DURATION = 10_000;
 const REVIEW_DURATION = 1_000;
 
+export function worstCaseMatchDuration(cardCount) {
+  return FIRST_COUNTDOWN + (cardCount - 1) * NEXT_COUNTDOWN + cardCount * (ROUND_DURATION + REVIEW_DURATION);
+}
+
 function isId(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 128;
 }

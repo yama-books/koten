@@ -77,7 +77,9 @@ export function disconnect(state, connection) {
   const attached = connections.slice();
   attached[index] = { ...entry, connected: false, resumeUntil: Math.min(observedAt + RECONNECT_WINDOW, expiresAt) };
   state = { ...state, connections: attached };
-  if (game.phase === 'RESULTS') return { ...state, game: update(game, {}, at) };
+  if (game.phase === 'RESULTS') {
+    return { ...state, lifecycle: { ...lifecycle, rematchReady: [] }, game: update(game, {}, at) };
+  }
   const players = clearReady(game);
   if (game.phase === 'LOBBY' || game.phase === 'PAUSED') return { ...state, game: update(game, { players }, at) };
   if (lifecycle.interruptions === MAX_INTERRUPTS) return close(state, at);
@@ -104,4 +106,44 @@ export function readyAfterPause(state, seat) {
     next = startCountdown(game, players, at);
   }
   return { ...state, game: next, lifecycle: { ...lifecycle, pausedFrom: null } };
+}
+
+function reshuffle(order) {
+  const shuffled = [...order];
+  // 16-bit draws are rejected above the last complete range.
+  const draw = new Uint16Array(1);
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const size = i + 1;
+    const limit = 65_536 - 65_536 % size;
+    do crypto.getRandomValues(draw);
+    while (draw[0] >= limit);
+    const j = draw[0] % size;
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  if (shuffled.length > 1 && shuffled.every((id, index) => id === order[index])) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+  return shuffled;
+}
+
+export function readyForRematch(state, seat) {
+  const { game, lifecycle, observedAt, createdAt } = state;
+  const ready = lifecycle.rematchReady ?? [];
+  if (ready.includes(seat)) return state;
+  const at = observedAt - createdAt;
+  const rematchReady = [...ready, seat];
+  if (rematchReady.length < game.capacity) {
+    return { ...state, lifecycle: { ...lifecycle, rematchReady }, game: update(game, {}, at) };
+  }
+  const players = game.players.map((player) => ({
+    ...player, ready: false, score: 0, attempted: false, requestIds: [],
+  }));
+  const next = {
+    ...game, matchId: crypto.randomUUID(), order: reshuffle(game.order), roundIndex: -1,
+    slots: game.slots.map((slot) => ({ ...slot, owner: null, missed: false })),
+  };
+  return {
+    ...state, game: startCountdown(next, players, at),
+    lifecycle: { ...initialLifecycle(), previousMatchId: game.matchId },
+  };
 }
