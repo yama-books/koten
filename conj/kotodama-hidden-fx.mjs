@@ -7,6 +7,9 @@ const CHARGE_MS=1600, TAP_GLOW_MS=900, DECAY_MS=300, WHITE_MS=1000;
 // minute, slower than ordinary silent reading of modern prose (roughly 400 to 600 a minute) because
 // this is classical kana verse read vertically while the picture moves.
 const READ_MS=180;
+// The poem is not just read but taken in: it writes in at about half the reading pace, with a
+// breath between its five phrases, and rests on screen before it fades.
+const POEM_MS=330, POEM_GAP=550, POEM_REST=3000;
 
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
@@ -101,7 +104,7 @@ const WORLDS={
       {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
     ],
     // Set phrases built on keri that swirl behind the word before it lands; each with a school gloss.
-    chain:[["に","けり","〜てしまった"],["たり","けり","〜ていた"],["ざり","けり","〜なかった"],["なり","けり","〜であったよ"],["あり","けり","〜あった"],["","ける","かな　〜だなあ"]],
+    chain:[["に","けり","〜てしまった"],["たり","けり","〜ていた"],["ざり","けり","〜なかった"],["なり","けり","〜であることよ"],["あり","けり","あった・いた"],["","ける","かな　〜だなあ"]],
     poem:{ku:["花の色は","うつりにけりな","いたづらに","わが身世にふる","ながめせしまに"],key:"けり",author:"小野小町",ref:"百人一首 九"},
     // Where the near layer (the flowers) sits in the picture, as a CSS mask position.
     near:"72% 80%"
@@ -155,10 +158,13 @@ function world(host,cardId){
   const plan={cols:[],key:0,sig:0,sigDur:0,end:0};
   if(cfg.poem){
     let w=300;
-    for(const ku of cfg.poem.ku){const d=ku.length*READ_MS;plan.cols.push([w,d]);w+=d+220}
-    plan.key=w;
-    plan.sig=w+400;plan.sigDur=(cfg.poem.author+cfg.poem.ref).replace(/\s/g,"").length*READ_MS;
-    plan.end=plan.sig+plan.sigDur+1800+800;
+    cfg.poem.ku.forEach(ku=>{
+      const d=ku.length*POEM_MS, k=ku.indexOf(cfg.poem.key);
+      if(k>=0&&!plan.key)plan.key=w+k*POEM_MS;
+      plan.cols.push([w,d]);w+=d+POEM_GAP;
+    });
+    plan.sig=w+200;plan.sigDur=(cfg.poem.author+cfg.poem.ref).replace(/\s/g,"").length*READ_MS;
+    plan.end=plan.sig+plan.sigDur+POEM_REST+1200;
   }
   const T={open:1100,beat:2700,poem:plan.end,fly:1050,swirl:4600,bang:2800,close:1000};
   const tPast=T.open-150, tPoem=tPast+beats.length*T.beat, tDragon=tPoem+(cfg.poem?T.poem:0),
@@ -250,14 +256,18 @@ function world(host,cardId){
         col.append(ku.slice(at+cfg.poem.key.length));
       }else col.textContent=ku;
       const [w,d]=plan.cols[i];
-      run(col,[{clipPath:"inset(0 0 100% 0)",opacity:.35},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:d,delay:tPoem+w,easing:"linear"});
+      run(col,[{clipPath:"inset(-20% -60% 100% -60%)",opacity:.35,filter:"blur(1.5px)"},{clipPath:"inset(-20% -60% -20% -60%)",opacity:1,filter:"blur(0px)"}],{duration:d,delay:tPoem+w,easing:"linear"});
     });
     // The signature is the last, lower column, written vertically like the poem.
     const sig=mk("kd-world-sig",cols);sig.textContent=cfg.poem.author+"　"+cfg.poem.ref;
     run(sig,[{clipPath:"inset(0 0 100% 0)",opacity:.35},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:plan.sigDur,delay:tPoem+plan.sig,easing:"linear"});
-    run(poemBox,[{opacity:1,transform:"none"},{opacity:1,offset:(T.poem-800)/T.poem},{opacity:0,transform:"scale(1.04)"}],{duration:T.poem,delay:tPoem,easing:soft});
-    if(key)run(key,[{color:"#2f2117",textShadow:"0 0 14px #fffaf0, 0 0 4px #fffaf0"},{color:"#b8501a",textShadow:"0 0 14px #ffc25a, 0 0 4px #fff2c0",offset:.5},
-      {color:"#a8400f",textShadow:"0 0 24px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1100,delay:tPoem+plan.key,easing:soft});
+    run(poemBox,[{opacity:1,transform:"none"},{opacity:1,offset:(T.poem-1200)/T.poem},{opacity:0,transform:"scale(1.04)"}],{duration:T.poem,delay:tPoem,easing:soft});
+    // The auxiliary is in its own colour from the start; as the brush reaches it, it swells and
+    // takes on a gold glow, and keeps the glow while the poem rests.
+    if(key)run(key,[
+      {transform:"scale(1)",textShadow:"0 0 14px #fffaf0, 0 0 4px #fffaf0",easing:"cubic-bezier(.2,.8,.3,1)"},
+      {transform:"scale(1.45)",textShadow:"0 0 30px #ffb43c, 0 0 12px #ffd98a, 0 0 2px #fff",offset:.3,easing:soft},
+      {transform:"scale(1.15)",textShadow:"0 0 22px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1400,delay:tPoem+plan.key});
   }
 
   // The word lifts out of the poem and darts through the layers, fast, then dives into the

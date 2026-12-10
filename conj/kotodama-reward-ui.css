@@ -1110,7 +1110,7 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-world-poem-cols { writing-mode: vertical-rl; font-size: min(6.4vmin, 40px); line-height: 1.25; color: #2f2117; letter-spacing: .12em; text-shadow: 0 0 14px #fffaf0, 0 0 4px #fffaf0; }
 .kd-world-ku { display: block; margin-inline-end: 0; margin-block-end: min(3.2vmin, 22px); }
 .kd-world-ku:nth-child(n+4) { padding-top: 2.2em; }
-.kd-world-key { color: inherit; }
+.kd-world-key { display: inline-block; color: #a8400f; font-weight: 700; transform-origin: 50% 50%; }
 .kd-world-sig { display: block; padding-top: 9em; margin-inline-start: .6em; font-size: min(3.8vmin, 22px); line-height: 1.4; color: #5b3b23; letter-spacing: .2em; text-shadow: 0 0 10px #fffaf0, 0 0 3px #fffaf0; }
 @media (prefers-reduced-motion: reduce) {
   .kd-front-content[data-family]::before { background: none; }
