@@ -2,7 +2,7 @@
 // A touch shows a faint light. Holding on a card that has an effect gathers the light until it fires once.
 // Effects only replay information that is already printed on the card. They never grant cards or change records.
 
-const CHARGE_MS=1450, TAP_GLOW_MS=420, DECAY_MS=300;
+const CHARGE_MS=1450, TAP_GLOW_MS=460, DECAY_MS=300;
 
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
@@ -83,17 +83,33 @@ function vanish(host){
 
 const EFFECTS={reveal,vanish};
 
+const rand=(a,b)=>a+Math.random()*(b-a);
+
+// The whole card takes on light: an inner veil over the face plus a halo around the frame.
+function aura(host,layer,strength,duration){
+  const doc=layer.ownerDocument, veil=node(doc,"kd-fx-veil");
+  layer.append(veil);
+  const a=veil.animate([{opacity:0},{opacity:strength,offset:.25},{opacity:0}],{duration,easing:"ease-out"});
+  a.finished.then(()=>veil.remove(),()=>veil.remove());
+  const halo=`0 0 ${Math.round(10+18*strength)}px ${Math.round(2+4*strength)}px rgb(255 206 110 / ${(.45+.4*strength).toFixed(2)})`;
+  const h=host.animate([{boxShadow:"0 0 0 0 rgb(255 206 110 / 0)"},{boxShadow:halo,offset:.25},{boxShadow:"0 0 0 0 rgb(255 206 110 / 0)"}],{duration,easing:"ease-out"});
+  return [a,h];
+}
+
 export function createHiddenFx(){
-  let host=null, layer=null, effect=null, raf=0, press=null, running=null, fired=false;
+  let host=null, layer=null, effect=null, raf=0, press=null, running=null, fired=false, glow=[];
   const enabled=new URLSearchParams(location.search).get("hiddenFx")!=="0";
 
   function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0}
-  function setCharge(level){
+  // --kd-charge drives everything that grows; --kd-flick is a slow uneven shimmer on top of it.
+  function setCharge(level,now=performance.now()){
     if(!host)return;
+    const s=now/1000, flick=level?(.5+.22*Math.sin(s*7.3)+.17*Math.sin(s*12.9+1.7)+.11*Math.sin(s*21.1+.4)):0;
     host.style.setProperty("--kd-charge",level.toFixed(3));
+    host.style.setProperty("--kd-flick",flick.toFixed(3));
     host.classList.toggle("kd-charging",level>0);
   }
-  function clearSpot(){layer?.querySelector(".kd-fx-core")?.remove()}
+  function clearSpot(){layer?.querySelector(".kd-fx-charge")?.remove()}
 
   function attach(tile,cardId){
     reset();
@@ -104,6 +120,7 @@ export function createHiddenFx(){
     tile.append(layer);
   }
 
+  // Any card: the touched spot glints and the whole card, frame included, briefly takes on light.
   // Reduced motion keeps the light but drops its growth: opacity only.
   function tapGlow(x,y){
     if(!layer)return;
@@ -114,6 +131,40 @@ export function createHiddenFx(){
     g.animate(still?[{opacity:0},{opacity:1,offset:.3},{opacity:0}]
       :[{opacity:0,transform:"translate(-50%,-50%) scale(.5)"},{opacity:1,offset:.3},{opacity:0,transform:"translate(-50%,-50%) scale(1.25)"}],
       {duration:TAP_GLOW_MS,easing:"ease-out"}).finished.then(()=>g.remove(),()=>g.remove());
+    glow.forEach(a=>a.cancel());
+    glow=aura(host,layer,.55,520);
+  }
+
+  // Uneven light gathering over the card: flares scattered across the face and streaks of unequal
+  // length and angle around the finger. Each flickers on its own clock.
+  function chargeLayer(x,y){
+    const doc=layer.ownerDocument, box=node(doc,"kd-fx-charge");
+    box.append(node(doc,"kd-fx-fill"));
+    const w=host.clientWidth||1, h=host.clientHeight||1;
+    for(let i=0;i<14;i++){
+      const f=node(doc,"kd-fx-flare");
+      f.style.left=rand(6,94)+"%";f.style.top=rand(5,95)+"%";
+      f.style.setProperty("--s",rand(10,30).toFixed(1));
+      f.style.setProperty("--d",rand(.45,1.25).toFixed(2)+"s");
+      f.style.animationDelay=(-rand(0,1.2)).toFixed(2)+"s";
+      box.append(f);
+    }
+    const core=node(doc,"kd-fx-core");
+    core.style.left=x+"px";core.style.top=y+"px";
+    let angle=rand(0,30);
+    for(let i=0;i<12;i++){
+      const r=node(doc,"kd-fx-streak");
+      angle+=rand(18,42);
+      r.style.setProperty("--a",angle.toFixed(1)+"deg");
+      r.style.setProperty("--l",rand(.35,1).toFixed(2));
+      r.style.setProperty("--t",rand(1,3.2).toFixed(1)+"px");
+      r.style.setProperty("--d",rand(.3,.9).toFixed(2)+"s");
+      r.style.animationDelay=(-rand(0,.9)).toFixed(2)+"s";
+      core.append(r);
+    }
+    core.style.setProperty("--reach",Math.hypot(w,h).toFixed(0)+"px");
+    box.append(core);
+    layer.append(box);
   }
 
   // x, y are pixel offsets inside the card face.
@@ -121,17 +172,14 @@ export function createHiddenFx(){
     if(!host)return;
     tapGlow(x,y);
     if(!effect||fired||running||reducedMotion())return;
-    const core=node(layer.ownerDocument,"kd-fx-core");
-    core.style.left=x+"px";core.style.top=y+"px";
-    core.append(node(layer.ownerDocument,"kd-fx-rays"));
-    layer.append(core);
-    press={t0:performance.now(),level:0};
+    chargeLayer(x,y);
+    press={t0:performance.now(),level:0,x,y};
     const tick=now=>{
       if(!press)return;
       // Ease in so a short tap stays a small glint.
       const t=Math.min(1,(now-press.t0)/CHARGE_MS);
       press.level=t*t*(1.6-.6*t);
-      setCharge(press.level);
+      setCharge(press.level,now);
       if(t>=1){fire();return}
       raf=requestAnimationFrame(tick);
     };
@@ -146,25 +194,52 @@ export function createHiddenFx(){
     const t0=performance.now();
     const tick=now=>{
       const t=Math.min(1,(now-t0)/DECAY_MS);
-      setCharge(from*(1-t));
+      setCharge(from*(1-t),now);
       if(t<1)raf=requestAnimationFrame(tick);else{raf=0;clearSpot()}
     };
     raf=requestAnimationFrame(tick);
   }
 
+  // The gathered light breaks out: a flash over the whole card, a wide halo, the streaks shoot
+  // past the edges and sparks spray from the finger.
+  function burstOut(x,y){
+    const doc=layer.ownerDocument, anims=[], parts=[];
+    const ring=node(doc,"kd-fx-burst");
+    ring.style.left=x+"px";ring.style.top=y+"px";
+    layer.append(ring);parts.push(ring);
+    anims.push(ring.animate([{opacity:.95,transform:"translate(-50%,-50%) scale(.3)"},{opacity:0,transform:"translate(-50%,-50%) scale(3.2)"}],
+      {duration:620,easing:"cubic-bezier(.1,.6,.3,1)"}));
+    anims.push(...aura(host,layer,1,900));
+    const reach=Math.hypot(host.clientWidth,host.clientHeight);
+    for(let i=0;i<26;i++){
+      const s=node(doc,"kd-fx-spark");
+      s.style.left=x+"px";s.style.top=y+"px";
+      layer.append(s);parts.push(s);
+      const a=rand(0,Math.PI*2), d=reach*rand(.25,.7), len=rand(6,18);
+      anims.push(s.animate([
+        {opacity:1,transform:`translate(-50%,-50%) rotate(${a}rad) translateX(0) scaleX(${len/4})`},
+        {opacity:0,transform:`translate(-50%,-50%) rotate(${a}rad) translateX(${d}px) scaleX(1)`}
+      ],{duration:rand(420,760),delay:rand(0,90),easing:"cubic-bezier(.15,.7,.3,1)",fill:"both"}));
+    }
+    layer.querySelectorAll(".kd-fx-streak").forEach(r=>{
+      const c=r.cloneNode();c.classList.add("kd-fx-shot");
+      ring.after(c);parts.push(c);
+      c.style.left=x+"px";c.style.top=y+"px";c.style.setProperty("--reach",reach.toFixed(0)+"px");
+      anims.push(c.animate([{opacity:1,transform:`rotate(${r.style.getPropertyValue("--a")}) scaleX(.6)`},
+        {opacity:0,transform:`rotate(${r.style.getPropertyValue("--a")}) scaleX(1.6)`}],{duration:480,easing:"ease-out",fill:"both"}));
+    });
+    Promise.all(anims.map(a=>a.finished)).catch(()=>{}).then(()=>parts.forEach(p=>p.remove()));
+  }
+
   function fire(){
     stopLoop();
+    const {x,y}=press||{x:host.clientWidth/2,y:host.clientHeight/2};
     press=null;
     fired=true;
-    const burst=node(layer.ownerDocument,"kd-fx-burst");
-    const core=layer.querySelector(".kd-fx-core");
-    if(core){burst.style.left=core.style.left;burst.style.top=core.style.top}
-    layer.append(burst);
+    burstOut(x,y);
     clearSpot();
     setCharge(0);
     host.classList.add("kd-fx-fired");
-    burst.animate([{opacity:.9,transform:"translate(-50%,-50%) scale(.3)"},{opacity:0,transform:"translate(-50%,-50%) scale(2.6)"}],
-      {duration:520,easing:"cubic-bezier(.1,.6,.3,1)"}).finished.then(()=>burst.remove(),()=>burst.remove());
     const play=EFFECTS[effect];
     running=play?play(host):null;
     running?.done.then(()=>{running?.cleanup();running=null;host?.classList.remove("kd-fx-fired")});
@@ -185,8 +260,10 @@ export function createHiddenFx(){
     cancel();
     running?.cancel();
     running=null;
+    glow.forEach(a=>a.cancel());glow=[];
     host?.classList.remove("kd-fx-fired","kd-charging");
     host?.style.removeProperty("--kd-charge");
+    host?.style.removeProperty("--kd-flick");
     layer?.remove();
     host=layer=effect=null;
     fired=false;
