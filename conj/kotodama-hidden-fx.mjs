@@ -2,7 +2,7 @@
 // A touch shows a faint light. Holding on a card that has an effect gathers the light until it fires once.
 // Effects only replay information that is already printed on the card. They never grant cards or change records.
 
-const CHARGE_MS=1600, TAP_GLOW_MS=900, DECAY_MS=300;
+const CHARGE_MS=1600, TAP_GLOW_MS=900, DECAY_MS=300, WHITE_MS=1000;
 
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
@@ -96,6 +96,8 @@ const WORLDS={
       {sense:"過去",gloss:"〜た",tone:"past"},
       {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
     ],
+    // Set phrases built on keri that swirl behind the word before it lands; each with a school gloss.
+    chain:[["に","けり","〜てしまった"],["たり","けり","〜ていた"],["ざり","けり","〜なかった"],["なり","けり","〜であったよ"],["あり","けり","〜あった"],["","ける","かな　〜だなあ"]],
     poem:{ku:["花の色は","うつりにけりな","いたづらに","わが身世にふる","ながめせしまに"],key:"けり",author:"小野小町",ref:"百人一首 九"},
     // Where the near layer (the flowers) sits in the picture, as a CSS mask position.
     near:"72% 80%"
@@ -144,16 +146,20 @@ function world(host,cardId){
   const anims=[];
   const run=(el,frames,opt)=>{const a=el.animate(frames,{fill:"both",...opt});anims.push(a);return a};
   const soft="cubic-bezier(.45,0,.55,1)";
-  const T={open:750,beat:2000,poem:2900,dragon:2300,close:750};
-  const tPast=T.open-150, tPoem=tPast+beats.length*T.beat, tDragon=tPoem+(cfg.poem?T.poem:0), end=tDragon+T.dragon;
+  const T={open:1100,beat:2700,poem:4000,fly:1050,swirl:2900,bang:2800,close:1000};
+  const tPast=T.open-150, tPoem=tPast+beats.length*T.beat, tDragon=tPoem+(cfg.poem?T.poem:0),
+    tSwirl=tDragon+T.fly-150, tBang=tSwirl+(cfg.chain?T.swirl:0), end=tBang+T.bang;
   const total=end;
 
   run(scene,[{clipPath:from},{clipPath:"inset(0px 0px 0px 0px round 0px)"}],{duration:T.open,easing:"cubic-bezier(.6,0,.2,1)"});
+  // The card was white with light when the scene began: the white spreads out with it and slowly clears.
+  const white=mk("kd-world-white",scene);
+  run(white,[{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:T.open+700,easing:soft});
 
   // Camera: [time 0..1, x %, y %, zoom, roll deg]. Each layer follows it scaled by its depth.
   const at=ms=>Math.min(1,Math.max(0,ms/total));
   const CAM=[[0,0,9,1.3,0],[at(T.open),0,7,1.26,0],[at(tPast+T.beat*.9),-3,4,1.2,-.6],[at(tPoem),1,-1,1.16,.3],
-    [at(tDragon),-5,-8,1.32,.8],[at(tDragon+T.dragon*.55),5,-4,1.5,-1.4],[1,0,-2,1.36,0]];
+    [at(tDragon),-5,-8,1.32,.8],[at(tSwirl),4,-3,1.42,-1],[at(tBang-200),-2,-6,1.62,1.2],[at(tBang+300),0,-3,1.4,0],[1,0,-2,1.36,0]];
   const follow=(el,d,extra="")=>run(el,CAM.map(([o,x,y,z,ro])=>({offset:o,easing:soft,
     transform:`translate(${(x*d).toFixed(2)}%,${(y*d).toFixed(2)}%) scale(${(1+(z-1)*d).toFixed(3)}) rotate(${(ro*d).toFixed(2)}deg)${extra}`})),{duration:total});
   follow(far,.45," scale(1.08)");follow(mistBack,.7);follow(mid,1);follow(near,1.75);follow(mistFront,2.3);
@@ -229,42 +235,81 @@ function world(host,cardId){
         key=mk("kd-world-key",col);key.textContent=cfg.poem.key;
         col.append(ku.slice(at+cfg.poem.key.length));
       }else col.textContent=ku;
-      run(col,[{clipPath:"inset(0 0 100% 0)",opacity:.2},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:620,delay:tPoem+200+i*330,easing:"cubic-bezier(.3,.1,.3,1)"});
+      run(col,[{clipPath:"inset(0 0 100% 0)",opacity:.2},{clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:900,delay:tPoem+250+i*520,easing:"cubic-bezier(.3,.1,.3,1)"});
     });
     const sig=mk("kd-world-sig",poemBox);sig.textContent=cfg.poem.author+"　"+cfg.poem.ref;
-    run(sig,[{opacity:0},{opacity:1}],{duration:500,delay:tPoem+200+cfg.poem.ku.length*330});
+    run(sig,[{opacity:0},{opacity:1}],{duration:700,delay:tPoem+250+cfg.poem.ku.length*520});
     run(poemBox,[{opacity:1,transform:"none"},{opacity:1,offset:.82},{opacity:0,transform:"scale(1.04)"}],{duration:T.poem+200,delay:tPoem,easing:soft});
     if(key)run(key,[{color:"#2f2117",textShadow:"0 0 14px #fffaf0, 0 0 4px #fffaf0"},{color:"#b8501a",textShadow:"0 0 14px #ffc25a, 0 0 4px #fff2c0",offset:.5},
-      {color:"#a8400f",textShadow:"0 0 24px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:900,delay:tPoem+200+cfg.poem.ku.length*330,easing:soft});
+      {color:"#a8400f",textShadow:"0 0 24px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1100,delay:tPoem+250+cfg.poem.ku.length*520,easing:soft});
   }
 
-  // The word flies: a head with a trail of fading echoes along a sweeping S through the layers,
-  // passing behind the near flowers, then turning to the viewer and landing with the connection.
+  // The word lifts out of the poem and darts through the layers, fast, then dives into the
+  // depth of the picture. Set phrases built on it swirl behind like a revolving lantern, crossing
+  // at different depths, and then the word bursts out toward the viewer.
   const start=key?.getBoundingClientRect();
-  const P=[[start?start.left+start.width/2:vw*.6,start?start.top+start.height/2:vh*.3],[vw*.12,vh*.55],[vw*.55,vh*.86],[vw*.92,vh*.55],[vw*.62,vh*.22],[vw*.3,vh*.38],[vw*.5,vh*.48]];
-  const path=trail(P,48), fly=T.dragon*.72;
+  const P=[[start?start.left+start.width/2:vw*.6,start?start.top+start.height/2:vh*.3],[vw*.14,vh*.56],[vw*.56,vh*.86],[vw*.9,vh*.52],[vw*.58,vh*.24],[vw*.5,vh*.46]];
+  const path=trail(P,40), fly=T.fly;
   const fs=Math.round(vmin*.3);
-  // Dusk falls over the picture while the word flies, so its light carries; the near flowers dim too.
-  run(dusk,[{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.7},{opacity:0}],{duration:T.dragon+300,delay:tDragon-150,easing:soft});
-  run(near,[{filter:"brightness(1)"},{filter:"brightness(.62) saturate(.8)",offset:.18},{filter:"brightness(.62) saturate(.8)",offset:.7},{filter:"brightness(1)"}],{duration:T.dragon+300,delay:tDragon-150,easing:soft});
-  const TAIL=11;
+  // Dusk falls while the word flies and the phrases swirl, so their light carries.
+  const dusky=tBang-tDragon+200;
+  run(dusk,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0}],{duration:dusky,delay:tDragon-150,easing:soft});
+  run(near,[{filter:"brightness(1)"},{filter:"brightness(.6) saturate(.8)",offset:.12},{filter:"brightness(.6) saturate(.8)",offset:.85},{filter:"brightness(1)"}],{duration:dusky,delay:tDragon-150,easing:soft});
+  const TAIL=10;
   for(let i=TAIL;i>=0;i--){
     const d=mk("kd-world-wyrm",dragonLayer);d.textContent=word;
     d.style.fontSize=fs+"px";
-    if(i){d.classList.add("kd-world-wyrm-tail");d.style.filter=`blur(${(i*.55).toFixed(1)}px)`}
-    const frames=path.map(([x,y,a],k)=>({offset:k/path.length,
-      transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(a*57.3*.35).toFixed(1)}deg) scale(${(.6+.8*k/path.length-.035*i).toFixed(3)})`}));
-    frames.push({offset:1,transform:`translate(${vw*.5}px,${vh*.48}px) translate(-50%,-50%) scale(1.3)`});
+    if(i){d.classList.add("kd-world-wyrm-tail");d.style.filter=`blur(${(i*.6).toFixed(1)}px)`}
+    const frames=path.map(([x,y,a],k)=>{const u=k/path.length;return {offset:u,
+      transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${(a*57.3*.35).toFixed(1)}deg) scale(${(.6+.9*Math.sin(Math.PI*Math.min(u*1.15,1))-.035*i).toFixed(3)})`}});
+    frames.push({offset:1,transform:`translate(${vw*.5}px,${vh*.46}px) translate(-50%,-50%) scale(.08)`});
     const o=i?(.75-.6*i/TAIL):1;
-    run(d,[{opacity:0,offset:0},{opacity:o,offset:.06},{opacity:o,offset:.9},{opacity:0,offset:1}],{duration:fly,delay:tDragon+i*42});
-    run(d,frames,{duration:fly,delay:tDragon+i*42,easing:"cubic-bezier(.4,0,.3,1)"});
+    run(d,[{opacity:0,offset:0},{opacity:o,offset:.05},{opacity:o,offset:.8},{opacity:0,offset:1}],{duration:fly,delay:tDragon+i*30});
+    run(d,frames,{duration:fly,delay:tDragon+i*30,easing:"cubic-bezier(.3,0,.6,1)"});
   }
   if(key)run(key,[{opacity:1},{opacity:0}],{duration:250,delay:tDragon});
-  const land=tDragon+fly-60;
+
+  if(cfg.chain){
+    const N=15, step=(T.swirl-1500)/(N-1);
+    for(let i=0;i<N;i++){
+      const [pre,k,gl]=cfg.chain[i%cfg.chain.length];
+      const c=mk("kd-world-chain",dragonLayer);
+      if(i%3===1)c.classList.add("kd-world-chain-v");
+      const line=mk("kd-world-chain-line",c);
+      line.append(pre);mk("kd-world-chain-key",line).textContent=k;
+      const g=mk("kd-world-chain-gloss",c);g.textContent=gl.replace(/^かな　/,"");
+      if(gl.startsWith("かな"))line.append("かな");
+      // Depth 0 is far (small, blurred, faint); 1 is near (large, sharp).
+      const depth=rand(0,1);
+      const vert=i%3===1, x0=vert?rand(12,88):rand(30,70), y0=vert?rand(26,70):rand(12,86), dx=rand(-18,18), dy=rand(-12,10);
+      c.style.left=x0+"%";c.style.top=y0+"%";
+      c.style.fontSize=Math.round(vmin*(.075+.1*depth))+"px";
+      const blur=((1-depth)*3.2).toFixed(1)+"px", peak=(.45+.5*depth).toFixed(2);
+      const s0=(.7+.2*depth).toFixed(2), s1=(1.05+.45*depth).toFixed(2);
+      const dur=rand(1300,1750), at=tSwirl+i*step+rand(-60,60);
+      run(c,[
+        {opacity:0,transform:`translate(-50%,-50%) scale(${s0})`,filter:`blur(${blur}) blur(6px)`},
+        {opacity:peak,offset:.25,filter:`blur(${blur})`},
+        {opacity:peak,offset:.7,filter:`blur(${blur})`},
+        {opacity:0,transform:`translate(calc(-50% + ${dx}vw),calc(-50% + ${dy}vh)) scale(${s1})`,filter:`blur(${blur}) blur(4px)`}
+      ],{duration:dur,delay:at,easing:"cubic-bezier(.3,.1,.5,1)"});
+    }
+  }
+
+  // The burst: gold light floods in, the word lands huge with a hard jolt, sparks fly out,
+  // then its connection settles above it.
   const flash=mk("kd-world-flash kd-world-flash-gold",scene);
-  run(flash,[{opacity:0},{opacity:.6,offset:.12},{opacity:0}],{duration:700,delay:land-80,easing:soft});
-  if(conn)slam(conn,"kd-world-conn",land-140,end-land+140,{ring:false,jolt:0});
-  slam("＋"+word,"kd-world-word",land,end-land,{jolt:1.6});
+  run(flash,[{opacity:0},{opacity:.85,offset:.1},{opacity:0}],{duration:1100,delay:tBang-120,easing:soft});
+  for(let i=0;i<30;i++){
+    const m=mk("kd-world-mote kd-world-spark",motes);
+    m.style.left="50%";m.style.top="50%";
+    const ang=rand(0,Math.PI*2), dist=vmin*rand(.3,.75);
+    run(m,[{opacity:0,transform:"translate(-50%,-50%) scale(1.2)"},{opacity:1,offset:.12},
+      {opacity:0,transform:`translate(calc(-50% + ${(Math.cos(ang)*dist).toFixed(0)}px),calc(-50% + ${(Math.sin(ang)*dist).toFixed(0)}px)) scale(.5)`}],
+      {duration:rand(900,1500),delay:tBang+rand(0,120),easing:"cubic-bezier(.15,.7,.3,1)"});
+  }
+  slam("＋"+word,"kd-world-word",tBang,end-tBang,{jolt:2.2});
+  if(conn)slam(conn,"kd-world-conn",tBang+500,end-tBang-500,{ring:false,jolt:0});
 
   let finish, closer=null;
   const done=new Promise(r=>finish=r);
@@ -373,9 +418,10 @@ export function createHiddenFx(){
 
   // x, y are pixel offsets inside the card face.
   function down(x,y){
-    if(!host)return;
+    // Only cards that hold something take on light at all.
+    if(!host||!effect)return;
     tapGlow(x,y);
-    if(!effect||fired||running||reducedMotion())return;
+    if(fired||running||reducedMotion())return;
     chargeLayer(x,y);
     press={t0:performance.now(),level:0,x,y};
     const tick=now=>{
@@ -429,15 +475,34 @@ export function createHiddenFx(){
     Promise.all(anims.map(a=>a.finished)).catch(()=>{}).then(()=>parts.forEach(p=>p.remove()));
   }
 
+  // Full: the card goes on filling until it is white, slowly, then the light breaks out.
+  let whiteTimer=0, whiteNode=null;
   function fire(){
     stopLoop();
     const {x,y}=press||{x:host.clientWidth/2,y:host.clientHeight/2};
     press=null;
     fired=true;
+    host.classList.add("kd-fx-fired");
+    const w=whiteNode=node(layer.ownerDocument,"kd-fx-white");
+    w.style.setProperty("--x",x+"px");w.style.setProperty("--y",y+"px");
+    layer.append(w);
+    w.animate([{opacity:0},{opacity:1}],{duration:WHITE_MS,easing:"cubic-bezier(.4,0,.7,.5)",fill:"forwards"});
+    host.animate([{boxShadow:"0 0 30px 8px rgb(255 214 140 / .7)"},{boxShadow:"0 0 70px 26px rgb(255 252 240 / .95)"}],{duration:WHITE_MS,easing:"ease-in",fill:"none"});
+    const breathe=now=>{setCharge(1,now);if(whiteTimer)raf=requestAnimationFrame(breathe)};
+    raf=requestAnimationFrame(breathe);
+    whiteTimer=setTimeout(()=>{whiteTimer=0;stopLoop();release(x,y)},WHITE_MS);
+  }
+  function clearWhite(){
+    if(whiteTimer){clearTimeout(whiteTimer);whiteTimer=0}
+    whiteNode?.remove();whiteNode=null;
+  }
+  function release(x,y){
+    if(!host)return;
+    const w=whiteNode;whiteNode=null;
+    w?.animate([{opacity:1},{opacity:0}],{duration:900,easing:"cubic-bezier(.3,0,.4,1)",fill:"forwards"}).finished.then(()=>w.remove(),()=>w.remove());
     burstOut(x,y);
     clearSpot();
     setCharge(0);
-    host.classList.add("kd-fx-fired");
     const play=EFFECTS[effect];
     running=play?play(host,cardId):null;
     running?.done.then(()=>{running?.cleanup();running=null;host?.classList.remove("kd-fx-fired")});
@@ -456,6 +521,7 @@ export function createHiddenFx(){
 
   function reset(){
     cancel();
+    clearWhite();
     running?.cancel();
     running=null;
     glow.forEach(a=>a.cancel());glow=[];
