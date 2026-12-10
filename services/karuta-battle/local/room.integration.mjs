@@ -187,6 +187,47 @@ test('missing ACK reschedules, duplicate wake does not advance, and disconnect d
     await Promise.all(peers.map((peer) => peer.close()));
   });
 
+test('loopback recovery requires fresh READY from every seat after a second disconnect or live replacement',
+  { timeout: 30_000 }, async () => {
+    const room = 'prepare-again';
+    const peers = await join(room);
+    const reserved = await ready(peers, 'ready');
+    await ack(peers, reserved, 'ack');
+    await fixtureRequest(room, 'step?ms=3100');
+    const round = await peers[0].wait(phase('ROUND_OPEN'));
+    assert.equal((await request(peers[0], tap('won', round))).payload.outcome, 'CORRECT');
+    await peers[3].close();
+    const firstPause = await peers[1].wait((view) => phase('PAUSED')(view) && !view.payload.connectedSeats.includes(4));
+    peers[3] = await connect(room, 4);
+    const originalReady = await request(peers[0], command('READY', 'partial-ready'));
+    assert.equal(originalReady.type, 'PLAYER_STATE');
+    await peers[0].close();
+    await peers[1].wait((view) => phase('PAUSED')(view) && view.revision > firstPause.revision &&
+      !view.payload.connectedSeats.includes(1));
+    peers[0] = await connect(room, 1);
+    for (const peer of peers.slice(1)) assert.equal((await request(peer, command('READY', 'only-other-seats'))).type, 'PLAYER_STATE');
+    const replay = await request(peers[0], command('READY', 'partial-ready'));
+    assert.deepEqual(replay, originalReady);
+    const sync = (id) => request(peers[0], command('SYNC_REQUEST', id, { lastRevision: 0 }));
+    const waiting = await sync('still-paused');
+    assert.equal(waiting.payload.phase, 'PAUSED');
+    assert.deepEqual(waiting.payload.players.map(({ ready }) => ready), [false, true, true, true]);
+    assert.equal(score(waiting), 1);
+
+    const replaced = peers[1];
+    peers[1] = await connect(room, 2);
+    await replaced.wait((message) => message.payload.code === 'RECONNECT_REQUIRED');
+    await replaced.close();
+    const reset = await sync('after-replacement');
+    assert.equal(reset.payload.phase, 'PAUSED');
+    assert.deepEqual(reset.payload.players.map(({ ready }) => ready), [false, false, false, false]);
+    assert.deepEqual(reset.payload.connectedSeats, [1, 2, 3, 4]);
+    const next = await ready(peers, 'all-fresh', (view) => view.roundId === '2');
+    assert.equal(next.epoch, round.epoch + 1);
+    assert.equal(score(next), 1);
+    await Promise.all(peers.map((peer) => peer.close()));
+  });
+
 test('pre-commit rollback and post-commit loss recover through SQLite across a local runtime restart',
   { timeout: 45_000 }, async () => {
     const room = 'durable-faults';

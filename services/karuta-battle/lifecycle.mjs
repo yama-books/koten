@@ -77,9 +77,9 @@ export function disconnect(state, connection) {
   const attached = connections.slice();
   attached[index] = { ...entry, connected: false, resumeUntil: Math.min(observedAt + RECONNECT_WINDOW, expiresAt) };
   state = { ...state, connections: attached };
-  if (game.phase === 'RESULTS' || game.phase === 'PAUSED') return { ...state, game: update(game, {}, at) };
+  if (game.phase === 'RESULTS') return { ...state, game: update(game, {}, at) };
   const players = clearReady(game);
-  if (game.phase === 'LOBBY') return { ...state, game: update(game, { players }, at) };
+  if (game.phase === 'LOBBY' || game.phase === 'PAUSED') return { ...state, game: update(game, { players }, at) };
   if (lifecycle.interruptions === MAX_INTERRUPTS) return close(state, at);
   const settled = game.phase === 'ROUND_OPEN' ? resolveRound(game, players, null, at) : game;
   return { ...state, game: update(settled, { phase: 'PAUSED', until: null, players }, at), lifecycle: {

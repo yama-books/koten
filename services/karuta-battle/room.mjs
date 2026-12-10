@@ -105,7 +105,7 @@ export function bindSeat(state, seat, now) {
   if (state.game.phase === 'CLOSED' || (entry.generation === 0 && state.game.phase !== 'LOBBY')) {
     throw new RangeError('Seat unavailable');
   }
-  if (state.lifecycle && entry.connected && timedPhases.has(state.game.phase)) {
+  if (state.lifecycle && entry.connected && (timedPhases.has(state.game.phase) || state.game.phase === 'PAUSED')) {
     state = disconnect(state, { roomId: state.roomId, seat, generation: entry.generation });
     if (state.game.phase === 'CLOSED') throw new RangeError('Seat unavailable');
   }

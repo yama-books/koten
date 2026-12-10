@@ -58,6 +58,38 @@ test('disconnect before display re-reserves the same round and rejects the old c
   assert.equal(tickRoom(paused, epochMs + 20_100).game.phase, 'CLOSED');
 });
 
+for (const replaceLive of [false, true]) {
+  const scenario = replaceLive ? 'live socket replacement' : 'second disconnect and reconnect';
+  test(`${scenario} invalidates READY during recovery across JSON restore`, () => {
+    const { state, a, b } = readyRoom();
+    const original = publicSnapshot(state);
+    const firstPause = unbindSeat(state, b, epochMs + 100);
+    const resumedB = bindSeat(firstPause, 2, epochMs + 200);
+    const earlierReady = send(resumedB.state, a, 'READY', 'previous-recovery', 300);
+    const recovering = replaceLive ? earlierReady.state : unbindSeat(earlierReady.state, a, epochMs + 400);
+    if (!replaceLive) assert.equal(nextDeadline(recovering), epochMs + 20_400);
+    const restored = restoreRoomState(encodeRoomState(recovering));
+    const resumedA = bindSeat(restored, 1, epochMs + 500);
+    const onlyB = send(resumedA.state, resumedB.connection, 'READY', 'second-recovery', 600);
+    assert.equal(onlyB.state.game.phase, 'PAUSED');
+    assert.deepEqual(onlyB.state.game.players.map(({ ready }) => ready), [false, true]);
+    const oldGeneration = send(onlyB.state, a, 'READY', 'from-old-generation', 600);
+    assert.equal(oldGeneration.reply.payload.code, 'RECONNECT_REQUIRED');
+    assert.strictEqual(oldGeneration.state, onlyB.state);
+    const replay = send(onlyB.state, resumedA.connection, 'READY', 'previous-recovery', 600);
+    assert.deepEqual(replay.reply, earlierReady.reply);
+    assert.strictEqual(replay.state, onlyB.state);
+    assert.equal(replay.publish, false);
+    const both = send(replay.state, resumedA.connection, 'READY', 'second-recovery', 700).state;
+    const reservation = publicSnapshot(both);
+    assert.equal(reservation.payload.phase, 'COUNTDOWN');
+    assert.equal(reservation.roundId, original.roundId);
+    assert.equal(reservation.epoch, original.epoch + 1);
+    assert.equal(both.lifecycle.interruptions, 1);
+    assert.equal(reservation.payload.prompt, null);
+  });
+}
+
 test('lobby seat expiry resets readiness, starts a new membership and rejects delayed disconnects', () => {
   const first = bindSeat(createRoomState(options), 1, epochMs);
   const second = bindSeat(first.state, 2, epochMs);
