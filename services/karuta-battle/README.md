@@ -34,4 +34,20 @@ A code join returns `202 PENDING_APPROVAL` until the host approves. Retry the sa
 
 Admission uses a private `setMode` binding operation. `drain` blocks new leases while keeping admission and recovery open for existing rooms. `emergency` blocks entry and closes existing sockets. The integration harness drives the private operation in its disposable database.
 
-The Gateway uses fictional cards and local provisional limits. The loopback rate limiter uses shared and per-operation buckets without storing IPs. Its buckets are in memory. Real browser, network, account quota and provider log retention checks are outside the local suite.
+The Gateway uses fictional cards and local provisional limits. The loopback rate limiter uses shared and per-operation buckets without storing IPs. Its buckets are in memory. External networks, account quotas and provider log retention are outside the local suite.
+
+## Local browser and load tests
+
+From the repository root, with the repository's Playwright Chromium headless shell and the service dependencies installed:
+
+```sh
+node --test services/karuta-battle/local/m2d-browser.test.mjs
+node --test services/karuta-battle/local/m2d-load.test.mjs
+npm --prefix services/karuta-battle run test:local
+```
+
+The browser test opens four independent Chromium contexts on the normal loopback Gateway, races four taps, reloads one context, and resumes its seat. It reports browser socket round-trip and receipt timing on the same host.
+
+The load test runs two waves of ten fixture rooms. Each wave opens 40 real loopback WebSockets, plays one 20-card game per room using the wide fictional deck, and advances each room to TTL to verify SQLite cleanup. The fixture clock advances round deadlines without wall-clock sleeps. Each wave uses fresh room objects. The admission cap is exercised by the separate Gateway integration tests.
+
+Diagnostics report client application frames and received payload bytes, loopback reply time and receipt spread, tracked SQLite rows, allocated SQLite bytes and Node runner RSS. These are local measurements. The fixture omits account metering, rematch protocol, external network conditions and device rendering.
