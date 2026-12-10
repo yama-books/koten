@@ -1063,9 +1063,30 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-fx-speck { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--kd-fam-deep, #6b311b); box-shadow: 0 0 6px #ffd88a; pointer-events: none; }
 .kd-fx-clone { position: absolute !important; z-index: 6; margin: 0; pointer-events: none; transform-origin: center; }
 .kd-front-content[data-rank="N"] .kd-fx-clone { text-shadow: 0 0 12px #fff, 0 0 4px #fff7df; }
+/* Immersive scene: the card's picture opens to the whole screen, plays the senses, then closes back. */
+.kd-world {
+  position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #f3ead8;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+}
+.kd-world-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 62%; transform-origin: 66% 72%; }
+.kd-world-past .kd-world-pic { filter: sepia(.85) saturate(.45) brightness(.98); }
+.kd-world-tint { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 42%, transparent 35%, rgb(70 48 26 / .55)); }
+.kd-world-water, .kd-world-motes, .kd-world-words { position: absolute; inset: 0; pointer-events: none; }
+.kd-world-ripple { position: absolute; width: 20vmin; aspect-ratio: 3 / 1; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .85); box-shadow: 0 0 6px rgb(255 255 255 / .5); }
+.kd-world-mote { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fffbe8, rgb(255 214 140 / .85) 45%, transparent 70%); }
+.kd-world-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 62% 72%, #fffdf2, rgb(255 236 190 / .75) 50%, rgb(255 230 180 / .35)); }
+.kd-world-sense, .kd-world-gloss, .kd-world-conn, .kd-world-word {
+  position: absolute; left: 50%; white-space: nowrap; color: #3a2416;
+  text-shadow: 0 0 22px #fffaf0, 0 0 8px #fffaf0, 0 0 2px #fff;
+}
+.kd-world-sense { top: 8%; translate: -50% 0; writing-mode: vertical-rl; font-size: min(24vmin, 160px); font-weight: 700; letter-spacing: .08em; }
+.kd-world-gloss { top: 12%; translate: calc(-50% - min(19vmin, 125px)) 0; writing-mode: vertical-rl; font-size: min(7vmin, 42px); color: #5b3b23; letter-spacing: .1em; }
+.kd-world-conn { top: 20%; translate: -50% 0; font-size: min(15vmin, 104px); font-weight: 700; }
+.kd-world-word { top: 40%; translate: -50% 0; font-size: min(22vmin, 150px); font-weight: 700; color: #7f2b18; }
 @media (prefers-reduced-motion: reduce) {
   .kd-front-content[data-family]::before { background: none; }
   /* Light stays; nothing grows, turns or fires. */
-  .kd-fx-charge, .kd-fx-burst, .kd-fx-spark, .kd-fx-shot, .kd-fx-speck, .kd-fx-clone { display: none; }
+  .kd-fx-charge, .kd-fx-burst, .kd-fx-spark, .kd-fx-shot, .kd-fx-speck, .kd-fx-clone, .kd-world { display: none; }
   .kd-tile.kd-charging { box-shadow: none; }
 }

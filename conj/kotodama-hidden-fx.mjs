@@ -7,7 +7,8 @@ const CHARGE_MS=1450, TAP_GLOW_MS=460, DECAY_MS=300;
 // Optional effect attribute per card. Cards without an entry only reflect light.
 export const HIDDEN_EFFECTS={
   "keri:N:0":"reveal",
-  "zu:N:0":"vanish"
+  "zu:N:0":"vanish",
+  "keri:R:2":"world"
 };
 
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -81,7 +82,120 @@ function vanish(host){
   };
 }
 
-const EFFECTS={reveal,vanish};
+// Immersive scenes for a few rare cards with a background picture. After the burst the picture
+// opens out of the card to fill the screen, the auxiliary's senses play out in it, and the
+// picture closes back into the card. A tap skips to the close. Nothing here changes records.
+// Senses come from the card itself; the gloss lines are the scene's own short school glosses.
+const WORLDS={
+  keri:{
+    beats:[
+      {sense:"過去",gloss:"〜た",tone:"past"},
+      {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
+    ]
+  }
+};
+
+function world(host,cardId){
+  const doc=host.ownerDocument, dialog=host.closest("dialog")||doc.body;
+  const cfg=WORLDS[cardId.split(":")[0]];
+  const img=host.querySelector("img.kd-bg");
+  if(!cfg||!img)return null;
+  const senses=(host.querySelector(".kc-meaning")?.textContent||"").split("・").map(s=>s.trim()).filter(Boolean);
+  const conn=host.querySelector(".kd-fc-conn")?.textContent.trim()||"";
+  const word=host.querySelector(".kc-word")?.textContent.trim()||"";
+  const beats=cfg.beats.filter(b=>senses.includes(b.sense));
+  const r=host.getBoundingClientRect(), vw=innerWidth, vh=innerHeight;
+  const from=`inset(${r.top}px ${vw-r.right}px ${vh-r.bottom}px ${r.left}px round 13px)`;
+  const scene=doc.createElement("div");
+  scene.className="kd-world";scene.setAttribute("aria-hidden","true");
+  const pic=doc.createElement("img");pic.className="kd-world-pic";pic.src=img.currentSrc||img.src;pic.alt="";
+  const tint=node(doc,"kd-world-tint"), water=node(doc,"kd-world-water"), motes=node(doc,"kd-world-motes"), words=node(doc,"kd-world-words");
+  scene.append(pic,tint,water,motes,words);
+  dialog.append(scene);
+  const anims=[];
+  const run=(el,frames,opt)=>{const a=el.animate(frames,{fill:"both",...opt});anims.push(a);return a};
+  const OPEN=650, BEAT=2100, CONN=1300, CLOSE=700;
+  let t=OPEN-150;
+  run(scene,[{clipPath:from},{clipPath:"inset(0px 0px 0px 0px round 0px)"}],{duration:OPEN,easing:"cubic-bezier(.6,0,.2,1)"});
+  const total=OPEN+beats.length*BEAT+CONN;
+  // A slow travel down the picture from the empty paper to the water.
+  run(pic,[{transform:"scale(1.32) translate(4%,12%)"},{transform:"scale(1.12) translate(-3%,-6%)"}],{duration:total,easing:"ease-in-out"});
+  const slam=(text,cls,at,hold)=>{
+    const w=node(doc,cls);w.textContent=text;words.append(w);
+    // Easing per step: a hard landing, a slow swell while it holds, a quick fade.
+    run(w,[
+      {opacity:0,transform:"scale(1.9)",filter:"blur(8px)",easing:"cubic-bezier(.2,.9,.25,1)"},
+      {opacity:1,transform:"scale(.96)",filter:"blur(0px)",offset:.1,easing:"ease-out"},
+      {opacity:1,transform:"scale(1)",filter:"blur(0px)",offset:.16,easing:"linear"},
+      {opacity:1,transform:"scale(1.03)",filter:"blur(0px)",offset:.88,easing:"ease-in"},
+      {opacity:0,transform:"scale(1.08)",filter:"blur(3px)"}
+    ],{duration:hold,delay:at});
+    return w;
+  };
+  for(const b of beats){
+    if(b.tone==="past"){
+      scene.classList.add("kd-world-past");
+      run(tint,[{opacity:0},{opacity:.55,offset:.2},{opacity:.55,offset:.85},{opacity:0}],{duration:BEAT,delay:t});
+      for(let i=0;i<4;i++){
+        const ring=node(doc,"kd-world-ripple");
+        ring.style.left=(18+i*19+Math.random()*8)+"%";ring.style.top=(76+Math.random()*12)+"%";
+        water.append(ring);
+        run(ring,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:.9,offset:.2},{opacity:0,transform:"translate(-50%,-50%) scale(3.4)"}],
+          {duration:1700,delay:t+200+i*380,easing:"ease-out"});
+      }
+    }else{
+      const flash=node(doc,"kd-world-flash");scene.append(flash);
+      run(flash,[{opacity:0},{opacity:.85,offset:.18},{opacity:0}],{duration:900,delay:t-120,easing:"ease-out"});
+      run(pic,[{filter:"sepia(.85) saturate(.45) brightness(.98)"},{filter:"sepia(0) saturate(1.25) brightness(1.08)",offset:.35},{filter:"sepia(0) saturate(1.1) brightness(1.03)"}],{duration:BEAT,delay:t});
+      for(let i=0;i<22;i++){
+        const m=node(doc,"kd-world-mote");
+        m.style.left=(40+Math.random()*58)+"%";m.style.top=(62+Math.random()*34)+"%";
+        motes.append(m);
+        run(m,[{opacity:0,transform:"translate(0,0) scale(.6)"},{opacity:1,offset:.25},{opacity:0,transform:`translate(${(Math.random()-.5)*60}px,${-(120+Math.random()*220)}px) scale(1.2)`}],
+          {duration:1600+Math.random()*900,delay:t+150+Math.random()*700,easing:"ease-out"});
+      }
+    }
+    slam(b.sense,"kd-world-sense",t,BEAT);
+    const g=node(doc,"kd-world-gloss");g.textContent=b.gloss;words.append(g);
+    run(g,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none",offset:.3},{opacity:1,offset:.85},{opacity:0}],{duration:BEAT-300,delay:t+300});
+    t+=BEAT;
+  }
+  // Connection: what the word attaches to, then the word itself lands with a jolt.
+  if(conn){
+    slam(conn,"kd-world-conn",t,CONN);
+    slam("＋"+word,"kd-world-word",t+260,CONN-260);
+    run(scene,[{transform:"none"},{transform:"translate(-6px,3px)",offset:.05},{transform:"translate(5px,-4px)",offset:.1},{transform:"translate(-3px,2px)",offset:.15},{transform:"none",offset:.22},{transform:"none"}],{duration:CONN,delay:t+260});
+    t+=CONN;
+  }
+  const end=t;
+  let finish, closer=null;
+  const done=new Promise(r=>finish=r);
+  const close=at=>{
+    closer?.cancel();
+    closer=scene.animate([{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1},{clipPath:from,opacity:1,offset:.85},{clipPath:from,opacity:0}],
+      {duration:CLOSE,delay:at,easing:"cubic-bezier(.6,0,.3,1)",fill:"both"});
+    const mine=closer;
+    mine.finished.then(()=>{if(closer===mine)finish()},()=>{});
+  };
+  // Tap to skip: drop the remaining beats and close now.
+  let skipped=false;
+  scene.addEventListener("pointerdown",event=>{
+    event.preventDefault();
+    if(skipped)return;
+    skipped=true;
+    anims.forEach(a=>{if(a.effect?.target!==scene)a.cancel()});
+    words.replaceChildren();
+    close(0);
+  });
+  close(end);
+  return {
+    done,
+    cancel(){anims.forEach(a=>a.cancel());closer?.cancel();scene.remove();finish()},
+    cleanup(){scene.remove()}
+  };
+}
+
+const EFFECTS={reveal,vanish,world};
 
 const rand=(a,b)=>a+Math.random()*(b-a);
 
@@ -111,10 +225,11 @@ export function createHiddenFx(){
   }
   function clearSpot(){layer?.querySelector(".kd-fx-charge")?.remove()}
 
-  function attach(tile,cardId){
+  let cardId="";
+  function attach(tile,id){
     reset();
-    host=tile;
-    effect=enabled?HIDDEN_EFFECTS[cardId]||null:null;
+    host=tile;cardId=id;
+    effect=enabled?HIDDEN_EFFECTS[id]||null:null;
     fired=false;
     layer=node(tile.ownerDocument,"kd-fx");
     tile.append(layer);
@@ -241,7 +356,7 @@ export function createHiddenFx(){
     setCharge(0);
     host.classList.add("kd-fx-fired");
     const play=EFFECTS[effect];
-    running=play?play(host):null;
+    running=play?play(host,cardId):null;
     running?.done.then(()=>{running?.cleanup();running=null;host?.classList.remove("kd-fx-fired")});
   }
 
