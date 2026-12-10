@@ -1,7 +1,7 @@
-const ROOM_TTL = 15 * 60_000;
+export const ROOM_TTL = 15 * 60_000;
 const FIRST_COUNTDOWN = 3_000;
 const NEXT_COUNTDOWN = 1_000;
-const ROUND_DURATION = 10_000;
+export const ROUND_DURATION = 10_000;
 const REVIEW_DURATION = 1_000;
 
 function isId(value) {
@@ -37,6 +37,7 @@ export function createRoom({ capacity, cards, order, matchId }) {
     slots,
     order: [...order],
     roundIndex: -1,
+    roundStartAt: null,
     until: null,
     lastChangeAt: 0,
   };
@@ -47,11 +48,13 @@ function update(state, changes, at) {
 }
 
 function startCountdown(state, players, at) {
+  const startAt = at + (state.roundIndex === -1 ? FIRST_COUNTDOWN : NEXT_COUNTDOWN);
   return update(state, {
     phase: 'COUNTDOWN',
     roundIndex: state.roundIndex + 1,
     players: players.map((player) => ({ ...player, attempted: false })),
-    until: at + (state.roundIndex === -1 ? FIRST_COUNTDOWN : NEXT_COUNTDOWN),
+    roundStartAt: startAt,
+    until: startAt,
   }, at);
 }
 
@@ -140,7 +143,7 @@ export function reduce(state, event, now) {
   return state;
 }
 
-function roundId(state) {
+export function roundId(state) {
   return state.roundIndex < 0 ? null : String(state.roundIndex + 1);
 }
 
