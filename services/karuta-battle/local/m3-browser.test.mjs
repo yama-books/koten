@@ -78,13 +78,38 @@ async function checksLayout(peers) {
 async function prepare(peer) {
   const { page } = peer;
   const ready = button(page, '準備できました');
+  const readyEnabled = ready.and(page.locator(':enabled'));
   const measure = button(page, '時計を合わせ直す');
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await ready.and(page.locator(':enabled')).or(measure).first().waitFor({ timeout: 12000 });
-    if (await ready.isEnabled()) { await ready.click(); return; }
-    await measure.click();
+  const checking = page.getByRole('status').filter({ hasText: '時計を合わせています' });
+  const maxRemeasurements = 3;
+  let remeasurements = 0;
+  try {
+    while (true) {
+      // After every click, including the last one, wait for a result.
+      await readyEnabled.or(measure).first().waitFor({ timeout: 12000 });
+      if (await readyEnabled.isVisible()) {
+        await ready.click();
+        return;
+      }
+      if (remeasurements === maxRemeasurements) break;
+      await measure.click();
+      remeasurements++;
+    }
+  } catch (cause) {
+    throw new Error('Clock preparation did not complete: ' + JSON.stringify(await status()), { cause });
   }
-  assert.fail('Clock remained unstable: ' + await page.getByRole('alert').allTextContents());
+  assert.fail('Clock remained unstable: ' + JSON.stringify(await status()));
+
+  async function status() {
+    return {
+      remeasurements,
+      clockChecking: await checking.isVisible(),
+      readyVisible: await ready.isVisible(),
+      readyEnabled: await readyEnabled.isVisible(),
+      remeasureVisible: await measure.isVisible(),
+      alerts: await page.getByRole('alert').allTextContents(),
+    };
+  }
 }
 
 async function readPractice(peer) {
