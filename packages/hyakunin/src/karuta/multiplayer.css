@@ -1,0 +1,34 @@
+.karuta-invite {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: .75rem clamp(.6rem, 3vw, 1.5rem) 2rem;
+  overflow-wrap: anywhere;
+}
+.karuta-invite section { margin-block: 1rem; }
+.karuta-invite button, .karuta-invite input { min-height: 44px; }
+.karuta-invite button:focus-visible, .karuta-invite input:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.karuta-invite input { display: block; max-width: 100%; width: 28rem; }
+.karuta-invite__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.karuta-invite__players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+}
+.karuta-invite__players li { border: 1px solid; border-radius: .55rem; padding: .45rem; }
+.karuta-invite__reading { min-height: 8rem; display: grid; place-items: center; }
+.karuta-invite__reading .karuta-reading { min-height: 0; margin: 0; }
+.karuta-invite__board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.karuta-invite__card {
+  min-width: 0;
+  min-height: 8rem !important;
+  padding: .3rem;
+  border-radius: .55rem;
+  display: grid;
+  place-items: center;
+}
+.karuta-invite__card[aria-disabled="true"] { cursor: default; }

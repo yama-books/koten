@@ -3,10 +3,14 @@ import { MAX_INPUT_BYTES, parseClientMessage } from './protocol.mjs';
 import { createRoomState, forceCloseRoom, isCurrentConnection } from './room.mjs';
 import { RoomRuntime } from './room-runtime.mjs';
 
+import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
+
 const RESULTS_MS = 120_000;
 const ROOM_MESSAGES = 2_000;
 const MESSAGE_BLOCK = 32;
 const cards = Array.from('abc', (id) => ({ id, label: id, prompt: `fiction-${id}` }));
+
+const hyakuninCards = LOCAL_POEM_IDS.map((id) => ({ id, label: id, prompt: id }));
 
 function idleAt(state) {
   const lastChange = state.createdAt + state.game.lastChangeAt;
@@ -62,8 +66,10 @@ export class RoomDO extends RoomRuntime {
   }
 
   initialRoom({ roomId, createdAt, capacity }) {
-    return createRoomState({ roomId, datasetVersion: DATASET, createdAt, capacity, cards,
-      order: cards.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
+    const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
+    const deck = hyakunin ? hyakuninCards : cards;
+    return createRoomState({ roomId, datasetVersion: hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
+      createdAt, capacity, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
   }
 
   fetch(request) {

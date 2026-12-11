@@ -3,6 +3,8 @@ import { RoomDO } from './room-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
+import { LOCAL_HYAKUNIN_VERSION } from './hyakunin-local.mjs';
+
 export { AdmissionDO, RoomDO };
 
 const actions = new Map([
@@ -12,7 +14,7 @@ const actions = new Map([
 const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
 
-function validate(action, body) {
+function validate(action, body, datasetVersion) {
   if (action === 'create' || action === 'join') {
     const common = ['protocolVersion', 'datasetVersion', 'requestProof'];
     if (action === 'create') {
@@ -25,7 +27,7 @@ function validate(action, body) {
             !longCapability(body.invitation))) return 'INVALID_REQUEST';
     }
     if (!longCapability(body.requestProof)) return 'INVALID_REQUEST';
-    if (body.protocolVersion !== PROTOCOL_VERSION || body.datasetVersion !== DATASET) return 'VERSION_MISMATCH';
+    if (body.protocolVersion !== PROTOCOL_VERSION || body.datasetVersion !== datasetVersion) return 'VERSION_MISMATCH';
     return null;
   }
   const fields = ['roomId', 'resumeSecret'];
@@ -102,7 +104,7 @@ export default {
       }
       if (request.method !== 'POST') return response(405, { code: 'INVALID_REQUEST' }, origin);
       const parsed = await smallJson(request);
-      const code = parsed.error ?? validate(action, parsed.body);
+      const code = parsed.error ?? validate(action, parsed.body, env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET);
       if (code) return response(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
       const { status, body } = await admission.dispatch(action, parsed.body, origin);
       return response(status, body, origin);

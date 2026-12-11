@@ -71,3 +71,32 @@ node --test services/karuta-battle/local/rematch.integration.mjs
 
 The integration uses the regular Gateway and RoomDO with a separate local
 fixture for the 20-card deck, test clock and storage observations.
+
+
+## Hyakunin invitation UI on loopback
+
+Start a separate local Gateway from this service folder with the installed
+Wrangler:
+
+```sh
+npm exec -- wrangler dev --config wrangler.hyakunin-local.jsonc --local --persist-to .wrangler/hyakunin-m3
+```
+
+From the repository root, start the Hyakunin app on `127.0.0.1:8077`
+with these environment values:
+
+- `VITE_HYAKUNIN_KARUTA_RELEASE=1`
+- `VITE_HYAKUNIN_MULTIPLAYER_ENABLED=1`
+- `VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT=http://127.0.0.1:8798`
+- `VITE_BASE_PATH=/`
+
+Run `npm run dev --workspace=@koten/hyakunin -- --host 127.0.0.1 --port 8077 --strictPort`.
+The optional invitation entry requires a loopback page and Gateway. This
+configuration uses three IDs from the generated Hyakunin readings. The
+application checks their reading hash before enabling play. The original
+Gateway configuration continues to use the fictional deck.
+
+From the repository root, run
+`node --test services/karuta-battle/local/m3-browser.test.mjs` for the
+Chromium integration. It uses port 8077 for the UI, an ephemeral Gateway
+port and disposable storage.

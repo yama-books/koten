@@ -81,6 +81,8 @@ type Props = {
   onSettings?: (settings: UserSettings) => void;
   syncedSettings?: UserSettings | null;
   onOpenSync?: () => void;
+  onOpenMultiplayer?: (poems: Poem[]) => void;
+  openBattleInvite?: boolean;
   onOpenKaruta?: (mode: 'practice' | 'kimariji' | 'tomofuda', poems: Poem[], range: { from: number; to: number }, startMission?: boolean, view?: 'free' | 'list' | 'flow' | 'album') => void;
   tomofudaPreview?: boolean;
   poems?: Poem[];
@@ -184,6 +186,8 @@ export function Home({
   syncedSettings,
   onOpenSync,
   onOpenKaruta,
+  onOpenMultiplayer,
+  openBattleInvite,
   tomofudaPreview,
   poems: suppliedPoems,
   questions: suppliedQuestions,
@@ -194,6 +198,9 @@ export function Home({
   const activePort = port ?? memoryPort;
   const initialRange = parseRange(window.location.search);
   const [poems, setPoems] = useState<Poem[] | null>(suppliedPoems ?? loadedData?.poems ?? null);
+  useEffect(() => {
+    if (openBattleInvite && poems?.length === 100) onOpenMultiplayer?.(poems);
+  }, [openBattleInvite, poems, onOpenMultiplayer]);
   const [questions, setQuestions] = useState<PublishedQuestion[]>(
     suppliedQuestions ?? loadedData?.questions ?? [],
   );
@@ -671,6 +678,9 @@ export function Home({
               {/* 累計の札は札一覧への入口（2026-12-04 利用者指示）。ボタンの中に入れ子にしないよう、隣に重ねる。 */}
               {tomofudaPreview && <Suspense fallback={null}><HomeKarutaCount onOpen={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} /></Suspense>}
             </div>
+            {onOpenMultiplayer && <button class="menu-icon-button" type="button" onClick={() => onOpenMultiplayer(poems)}>
+              <MenuIcon name="karuta" /><span class="home-menu-label">招待対戦</span>
+            </button>}
             <div class="home-mission">
               {/* ミッションの入口はここ 1 か所（v0.3a 入口の裁定 #9）。暗唱が主なので、暗唱の入口より下、かるた練習の下に置く（利用者・2026-12-01、12-02）。 */}
               {tomofudaPreview && <Suspense fallback={<section class="tomofuda-panel friend-feature home-mission-placeholder" aria-hidden="true" />}>
