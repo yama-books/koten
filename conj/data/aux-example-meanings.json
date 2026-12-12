@@ -18,6 +18,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-ru-007",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-008",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-009",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ru-002",
       "itemId": "ru_aux",
       "target": "れ",
@@ -30,6 +69,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ru-010",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-011",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-012",
+      "itemId": "ru_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ru-003",
@@ -46,6 +124,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ru-013",
+      "itemId": "ru_aux",
+      "target": "る",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-014",
+      "itemId": "ru_aux",
+      "target": "る",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ru-004",
       "itemId": "ru_aux",
       "target": "るる",
@@ -58,6 +162,58 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ru-015",
+      "itemId": "ru_aux",
+      "target": "るる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-016",
+      "itemId": "ru_aux",
+      "target": "るる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-017",
+      "itemId": "ru_aux",
+      "target": "るる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-018",
+      "itemId": "ru_aux",
+      "target": "るる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ru-005",
@@ -74,6 +230,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ru-019",
+      "itemId": "ru_aux",
+      "target": "るれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-020",
+      "itemId": "ru_aux",
+      "target": "るれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ru-006",
       "itemId": "ru_aux",
       "target": "れよ",
@@ -86,6 +268,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ru-021",
+      "itemId": "ru_aux",
+      "target": "れよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-022",
+      "itemId": "ru_aux",
+      "target": "れよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ru-023",
+      "itemId": "ru_aux",
+      "target": "れよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-raru-001",
@@ -102,6 +323,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-raru-007",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-008",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-009",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-raru-002",
       "itemId": "raru_aux",
       "target": "られ",
@@ -114,6 +374,45 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-raru-010",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-011",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-012",
+      "itemId": "raru_aux",
+      "target": "られ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-raru-003",
@@ -130,6 +429,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-raru-013",
+      "itemId": "raru_aux",
+      "target": "らる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-014",
+      "itemId": "raru_aux",
+      "target": "らる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-raru-004",
       "itemId": "raru_aux",
       "target": "らるる",
@@ -142,6 +467,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-raru-015",
+      "itemId": "raru_aux",
+      "target": "らるる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-017",
+      "itemId": "raru_aux",
+      "target": "らるる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "受身"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-018",
+      "itemId": "raru_aux",
+      "target": "らるる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-raru-005",
@@ -158,6 +522,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-raru-019",
+      "itemId": "raru_aux",
+      "target": "らるれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-020",
+      "itemId": "raru_aux",
+      "target": "らるれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-021",
+      "itemId": "raru_aux",
+      "target": "らるれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "自発"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-raru-006",
       "itemId": "raru_aux",
       "target": "られよ",
@@ -170,6 +573,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-raru-022",
+      "itemId": "raru_aux",
+      "target": "られよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-raru-023",
+      "itemId": "raru_aux",
+      "target": "られよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "尊敬"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-su-001",
@@ -186,6 +615,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-su-007",
+      "itemId": "su_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-008",
+      "itemId": "su_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-su-002",
       "itemId": "su_aux",
       "target": "せ",
@@ -198,6 +653,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-su-009",
+      "itemId": "su_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-010",
+      "itemId": "su_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-011",
+      "itemId": "su_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-su-003",
@@ -214,6 +708,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-su-012",
+      "itemId": "su_aux",
+      "target": "す",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-013",
+      "itemId": "su_aux",
+      "target": "す",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-014",
+      "itemId": "su_aux",
+      "target": "す",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-su-004",
       "itemId": "su_aux",
       "target": "する",
@@ -226,6 +759,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-su-015",
+      "itemId": "su_aux",
+      "target": "する",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-016",
+      "itemId": "su_aux",
+      "target": "する",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-su-005",
@@ -242,6 +801,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-su-017",
+      "itemId": "su_aux",
+      "target": "すれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-018",
+      "itemId": "su_aux",
+      "target": "すれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-su-006",
       "itemId": "su_aux",
       "target": "せよ",
@@ -254,6 +839,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-su-019",
+      "itemId": "su_aux",
+      "target": "せよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-su-020",
+      "itemId": "su_aux",
+      "target": "せよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-sasu-001",
@@ -270,6 +881,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-sasu-007",
+      "itemId": "sasu_aux",
+      "target": "させ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-008",
+      "itemId": "sasu_aux",
+      "target": "させ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-sasu-002",
       "itemId": "sasu_aux",
       "target": "させ",
@@ -282,6 +919,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-sasu-009",
+      "itemId": "sasu_aux",
+      "target": "させ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-010",
+      "itemId": "sasu_aux",
+      "target": "させ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-011",
+      "itemId": "sasu_aux",
+      "target": "させ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-sasu-003",
@@ -298,6 +974,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-sasu-012",
+      "itemId": "sasu_aux",
+      "target": "さす",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-013",
+      "itemId": "sasu_aux",
+      "target": "さす",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-sasu-004",
       "itemId": "sasu_aux",
       "target": "さする",
@@ -310,6 +1012,19 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-sasu-014",
+      "itemId": "sasu_aux",
+      "target": "さする",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-sasu-005",
@@ -326,6 +1041,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-sasu-015",
+      "itemId": "sasu_aux",
+      "target": "さすれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-016",
+      "itemId": "sasu_aux",
+      "target": "さすれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-sasu-006",
       "itemId": "sasu_aux",
       "target": "させよ",
@@ -338,6 +1079,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-sasu-017",
+      "itemId": "sasu_aux",
+      "target": "させよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-018",
+      "itemId": "sasu_aux",
+      "target": "させよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-sasu-019",
+      "itemId": "sasu_aux",
+      "target": "させよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-shimu-001",
@@ -354,6 +1134,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-shimu-007",
+      "itemId": "shimu_aux",
+      "target": "しめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-shimu-008",
+      "itemId": "shimu_aux",
+      "target": "しめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-shimu-002",
       "itemId": "shimu_aux",
       "target": "しめ",
@@ -366,6 +1172,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-shimu-009",
+      "itemId": "shimu_aux",
+      "target": "しめ",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-shimu-010",
+      "itemId": "shimu_aux",
+      "target": "しめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-shimu-003",
@@ -382,6 +1214,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-shimu-011",
+      "itemId": "shimu_aux",
+      "target": "しむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-shimu-012",
+      "itemId": "shimu_aux",
+      "target": "しむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-shimu-004",
       "itemId": "shimu_aux",
       "target": "しむる",
@@ -394,6 +1252,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-shimu-013",
+      "itemId": "shimu_aux",
+      "target": "しむる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-shimu-014",
+      "itemId": "shimu_aux",
+      "target": "しむる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "使役"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-shimu-005",
@@ -452,6 +1336,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-zu-023",
+      "itemId": "zu",
+      "target": "ざら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-024",
+      "itemId": "zu",
+      "target": "ざら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-025",
+      "itemId": "zu",
+      "target": "ざら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-zu-003",
       "itemId": "zu",
       "target": "ず",
@@ -464,6 +1387,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-zu-011",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-012",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-013",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-zu-004",
@@ -480,6 +1442,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-zu-026",
+      "itemId": "zu",
+      "target": "ざり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-027",
+      "itemId": "zu",
+      "target": "ざり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-028",
+      "itemId": "zu",
+      "target": "ざり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-zu-005",
       "itemId": "zu",
       "target": "ず",
@@ -492,6 +1493,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-zu-014",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-015",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-016",
+      "itemId": "zu",
+      "target": "ず",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-zu-006",
@@ -508,6 +1548,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-zu-017",
+      "itemId": "zu",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-018",
+      "itemId": "zu",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-019",
+      "itemId": "zu",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-zu-007",
       "itemId": "zu",
       "target": "ざる",
@@ -520,6 +1599,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-zu-029",
+      "itemId": "zu",
+      "target": "ざる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-030",
+      "itemId": "zu",
+      "target": "ざる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-031",
+      "itemId": "zu",
+      "target": "ざる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-zu-008",
@@ -536,6 +1654,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-zu-020",
+      "itemId": "zu",
+      "target": "ね",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-021",
+      "itemId": "zu",
+      "target": "ね",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-022",
+      "itemId": "zu",
+      "target": "ね",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-zu-009",
       "itemId": "zu",
       "target": "ざれ",
@@ -548,6 +1705,32 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-zu-032",
+      "itemId": "zu",
+      "target": "ざれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-zu-033",
+      "itemId": "zu",
+      "target": "ざれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-zu-010",
@@ -564,6 +1747,19 @@
       "decision": "approved"
     },
     {
+      "id": "aux-zu-034",
+      "itemId": "zu",
+      "target": "ざれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mu-001",
       "itemId": "mu_aux",
       "target": "む",
@@ -576,6 +1772,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mu-004",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "意志"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mu-005",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "意志"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mu-006",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "意志"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-mu-002",
@@ -593,6 +1828,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-mu-007",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mu-008",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "仮定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mu-009",
+      "itemId": "mu_aux",
+      "target": "む",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mu-003",
       "itemId": "mu_aux",
       "target": "め",
@@ -605,6 +1879,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mu-011",
+      "itemId": "mu_aux",
+      "target": "め",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mu-012",
+      "itemId": "mu_aux",
+      "target": "め",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-muzu-001",
@@ -663,6 +1963,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-ji-003",
+      "itemId": "ji_aux",
+      "target": "じ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ji-004",
+      "itemId": "ji_aux",
+      "target": "じ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消意志"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ji-005",
+      "itemId": "ji_aux",
+      "target": "じ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ji-002",
       "itemId": "ji_aux",
       "target": "じ",
@@ -675,6 +2014,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ji-006",
+      "itemId": "ji_aux",
+      "target": "じ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ji-007",
+      "itemId": "ji_aux",
+      "target": "じ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-mashi-001",
@@ -705,6 +2070,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-mashi-006",
+      "itemId": "mashi_aux",
+      "target": "ましか",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-007",
+      "itemId": "mashi_aux",
+      "target": "ましか",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-008",
+      "itemId": "mashi_aux",
+      "target": "ましか",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mashi-003",
       "itemId": "mashi_aux",
       "target": "まし",
@@ -719,6 +2123,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-mashi-009",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-010",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-011",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mashi-004",
       "itemId": "mashi_aux",
       "target": "まし",
@@ -731,6 +2174,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mashi-012",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-013",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mashi-014",
+      "itemId": "mashi_aux",
+      "target": "まし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "反実仮想"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-mashi-005",
@@ -775,6 +2257,19 @@
       "decision": "approved"
     },
     {
+      "id": "aux-mahoshi-020",
+      "itemId": "mahoshi_aux",
+      "target": "まほしから",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mahoshi-003",
       "itemId": "mahoshi_aux",
       "target": "まほしく",
@@ -787,6 +2282,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mahoshi-009",
+      "itemId": "mahoshi_aux",
+      "target": "まほしく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-010",
+      "itemId": "mahoshi_aux",
+      "target": "まほしく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-011",
+      "itemId": "mahoshi_aux",
+      "target": "まほしく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-mahoshi-004",
@@ -803,6 +2337,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-mahoshi-021",
+      "itemId": "mahoshi_aux",
+      "target": "まほしかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-022",
+      "itemId": "mahoshi_aux",
+      "target": "まほしかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mahoshi-005",
       "itemId": "mahoshi_aux",
       "target": "まほし",
@@ -815,6 +2375,32 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mahoshi-012",
+      "itemId": "mahoshi_aux",
+      "target": "まほし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-013",
+      "itemId": "mahoshi_aux",
+      "target": "まほし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-mahoshi-006",
@@ -831,6 +2417,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-mahoshi-014",
+      "itemId": "mahoshi_aux",
+      "target": "まほしき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-015",
+      "itemId": "mahoshi_aux",
+      "target": "まほしき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-016",
+      "itemId": "mahoshi_aux",
+      "target": "まほしき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-mahoshi-007",
       "itemId": "mahoshi_aux",
       "target": "まほしかる",
@@ -843,6 +2468,19 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-mahoshi-023",
+      "itemId": "mahoshi_aux",
+      "target": "まほしかる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-mahoshi-008",
@@ -859,6 +2497,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-mahoshi-017",
+      "itemId": "mahoshi_aux",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-018",
+      "itemId": "mahoshi_aux",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-mahoshi-019",
+      "itemId": "mahoshi_aux",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ki-001",
       "itemId": "ki_aux",
       "target": "せ",
@@ -871,6 +2548,19 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ki-005",
+      "itemId": "ki_aux",
+      "target": "せ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-ki-002",
@@ -887,6 +2577,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ki-006",
+      "itemId": "ki_aux",
+      "target": "き",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ki-007",
+      "itemId": "ki_aux",
+      "target": "き",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ki-008",
+      "itemId": "ki_aux",
+      "target": "き",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ki-003",
       "itemId": "ki_aux",
       "target": "し",
@@ -899,6 +2628,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-ki-009",
+      "itemId": "ki_aux",
+      "target": "し",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ki-010",
+      "itemId": "ki_aux",
+      "target": "し",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ki-011",
+      "itemId": "ki_aux",
+      "target": "し",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-ki-004",
@@ -915,6 +2683,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ki-012",
+      "itemId": "ki_aux",
+      "target": "しか",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ki-013",
+      "itemId": "ki_aux",
+      "target": "しか",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-keri-001",
       "itemId": "keri",
       "target": "けり",
@@ -927,6 +2721,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-keri-004",
+      "itemId": "keri",
+      "target": "けり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-keri-005",
+      "itemId": "keri",
+      "target": "けり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-keri-006",
+      "itemId": "keri",
+      "target": "けり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "詠嘆"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-keri-002",
@@ -943,6 +2776,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-keri-007",
+      "itemId": "keri",
+      "target": "ける",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "詠嘆"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-keri-008",
+      "itemId": "keri",
+      "target": "ける",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-keri-009",
+      "itemId": "keri",
+      "target": "ける",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-keri-003",
       "itemId": "keri",
       "target": "けれ",
@@ -955,6 +2827,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-keri-010",
+      "itemId": "keri",
+      "target": "けれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-keri-011",
+      "itemId": "keri",
+      "target": "けれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tsu-001",
@@ -971,6 +2869,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tsu-007",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-008",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-009",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tsu-002",
       "itemId": "tsu_aux",
       "target": "て",
@@ -983,6 +2920,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tsu-010",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-011",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-012",
+      "itemId": "tsu_aux",
+      "target": "て",
+      "occurrence": 2,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tsu-003",
@@ -999,6 +2975,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-tsu-013",
+      "itemId": "tsu_aux",
+      "target": "つ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-014",
+      "itemId": "tsu_aux",
+      "target": "つ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-015",
+      "itemId": "tsu_aux",
+      "target": "つ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tsu-004",
       "itemId": "tsu_aux",
       "target": "つる",
@@ -1011,6 +3026,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tsu-016",
+      "itemId": "tsu_aux",
+      "target": "つる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-017",
+      "itemId": "tsu_aux",
+      "target": "つる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-018",
+      "itemId": "tsu_aux",
+      "target": "つる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tsu-005",
@@ -1027,6 +3081,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tsu-019",
+      "itemId": "tsu_aux",
+      "target": "つれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-020",
+      "itemId": "tsu_aux",
+      "target": "つれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tsu-006",
       "itemId": "tsu_aux",
       "target": "てよ",
@@ -1039,6 +3119,32 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tsu-021",
+      "itemId": "tsu_aux",
+      "target": "てよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tsu-022",
+      "itemId": "tsu_aux",
+      "target": "てよ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nu-001",
@@ -1055,6 +3161,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nu-007",
+      "itemId": "nu_aux",
+      "target": "な",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-008",
+      "itemId": "nu_aux",
+      "target": "な",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nu-002",
       "itemId": "nu_aux",
       "target": "に",
@@ -1067,6 +3199,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-nu-009",
+      "itemId": "nu_aux",
+      "target": "に",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-010",
+      "itemId": "nu_aux",
+      "target": "に",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-011",
+      "itemId": "nu_aux",
+      "target": "に",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nu-003",
@@ -1083,6 +3254,58 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nu-012",
+      "itemId": "nu_aux",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-013",
+      "itemId": "nu_aux",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-014",
+      "itemId": "nu_aux",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "強意"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-015",
+      "itemId": "nu_aux",
+      "target": "ぬ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nu-004",
       "itemId": "nu_aux",
       "target": "ぬる",
@@ -1095,6 +3318,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-nu-016",
+      "itemId": "nu_aux",
+      "target": "ぬる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-017",
+      "itemId": "nu_aux",
+      "target": "ぬる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-018",
+      "itemId": "nu_aux",
+      "target": "ぬる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nu-005",
@@ -1111,6 +3373,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nu-019",
+      "itemId": "nu_aux",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-020",
+      "itemId": "nu_aux",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-021",
+      "itemId": "nu_aux",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nu-006",
       "itemId": "nu_aux",
       "target": "ね",
@@ -1123,6 +3424,32 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-nu-022",
+      "itemId": "nu_aux",
+      "target": "ね",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nu-023",
+      "itemId": "nu_aux",
+      "target": "ね",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tari-comp-001",
@@ -1139,6 +3466,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tari-comp-007",
+      "itemId": "tari_comp_aux",
+      "target": "たら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-008",
+      "itemId": "tari_comp_aux",
+      "target": "たら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-009",
+      "itemId": "tari_comp_aux",
+      "target": "たら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tari-comp-002",
       "itemId": "tari_comp_aux",
       "target": "たり",
@@ -1151,6 +3517,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tari-comp-010",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-011",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-012",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tari-comp-003",
@@ -1167,6 +3572,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tari-comp-013",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-014",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-015",
+      "itemId": "tari_comp_aux",
+      "target": "たり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tari-comp-004",
       "itemId": "tari_comp_aux",
       "target": "たる",
@@ -1179,6 +3623,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-tari-comp-016",
+      "itemId": "tari_comp_aux",
+      "target": "たる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-017",
+      "itemId": "tari_comp_aux",
+      "target": "たる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-018",
+      "itemId": "tari_comp_aux",
+      "target": "たる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tari-comp-005",
@@ -1195,6 +3678,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tari-comp-019",
+      "itemId": "tari_comp_aux",
+      "target": "たれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-020",
+      "itemId": "tari_comp_aux",
+      "target": "たれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tari-comp-021",
+      "itemId": "tari_comp_aux",
+      "target": "たれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tari-comp-006",
       "itemId": "tari_comp_aux",
       "target": "たれ",
@@ -1207,6 +3729,19 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tari-comp-022",
+      "itemId": "tari_comp_aux",
+      "target": "たれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ri-001",
@@ -1223,6 +3758,58 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-ri-007",
+      "itemId": "ri_aux",
+      "target": "ら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-008",
+      "itemId": "ri_aux",
+      "target": "ら",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-009",
+      "itemId": "ri_aux",
+      "target": "ら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-010",
+      "itemId": "ri_aux",
+      "target": "ら",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ri-002",
       "itemId": "ri_aux",
       "target": "り",
@@ -1235,6 +3822,19 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ri-011",
+      "itemId": "ri_aux",
+      "target": "り",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ri-003",
@@ -1251,6 +3851,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ri-013",
+      "itemId": "ri_aux",
+      "target": "り",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-014",
+      "itemId": "ri_aux",
+      "target": "り",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-015",
+      "itemId": "ri_aux",
+      "target": "り",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ri-004",
       "itemId": "ri_aux",
       "target": "る",
@@ -1265,6 +3904,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ri-016",
+      "itemId": "ri_aux",
+      "target": "る",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-017",
+      "itemId": "ri_aux",
+      "target": "る",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-018",
+      "itemId": "ri_aux",
+      "target": "る",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ri-005",
       "itemId": "ri_aux",
       "target": "れ",
@@ -1277,6 +3955,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ri-019",
+      "itemId": "ri_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-020",
+      "itemId": "ri_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "完了"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ri-021",
+      "itemId": "ri_aux",
+      "target": "れ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "存続"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ri-006",
@@ -1309,6 +4026,19 @@
       "decision": "changed"
     },
     {
+      "id": "aux-kemu-004",
+      "itemId": "kemu_aux",
+      "target": "けむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-kemu-002",
       "itemId": "kemu_aux",
       "target": "けむ",
@@ -1337,6 +4067,32 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-kemu-008",
+      "itemId": "kemu_aux",
+      "target": "けめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-kemu-009",
+      "itemId": "kemu_aux",
+      "target": "けめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "過去推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ramu-001",
       "itemId": "ramu_aux",
       "target": "らむ",
@@ -1349,6 +4105,19 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-ramu-004",
+      "itemId": "ramu_aux",
+      "target": "らむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "現在推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-ramu-002",
@@ -1365,6 +4134,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-ramu-005",
+      "itemId": "ramu_aux",
+      "target": "らむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ramu-006",
+      "itemId": "ramu_aux",
+      "target": "らむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ramu-007",
+      "itemId": "ramu_aux",
+      "target": "らむ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-ramu-003",
       "itemId": "ramu_aux",
       "target": "らめ",
@@ -1377,6 +4185,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-ramu-008",
+      "itemId": "ramu_aux",
+      "target": "らめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "現在推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ramu-009",
+      "itemId": "ramu_aux",
+      "target": "らめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "現在推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-ramu-010",
+      "itemId": "ramu_aux",
+      "target": "らめ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "現在推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-beshi-001",
@@ -1410,6 +4257,19 @@
       "decision": "changed"
     },
     {
+      "id": "aux-beshi-021",
+      "itemId": "beshi_aux",
+      "target": "べから",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-beshi-003",
       "itemId": "beshi_aux",
       "target": "べく",
@@ -1422,6 +4282,32 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-beshi-009",
+      "itemId": "beshi_aux",
+      "target": "べく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-beshi-010",
+      "itemId": "beshi_aux",
+      "target": "べく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "当然"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-beshi-004",
@@ -1452,6 +4338,19 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-beshi-013",
+      "itemId": "beshi_aux",
+      "target": "べし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "適当"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-beshi-006",
@@ -1502,6 +4401,45 @@
       "decision": "changed"
     },
     {
+      "id": "aux-beshi-017",
+      "itemId": "beshi_aux",
+      "target": "べけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-beshi-018",
+      "itemId": "beshi_aux",
+      "target": "べけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "適当"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-beshi-019",
+      "itemId": "beshi_aux",
+      "target": "べけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "適当"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-maji-001",
       "itemId": "maji_aux",
       "target": "まじく",
@@ -1535,6 +4473,32 @@
       "decision": "changed"
     },
     {
+      "id": "aux-maji-019",
+      "itemId": "maji_aux",
+      "target": "まじから",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-020",
+      "itemId": "maji_aux",
+      "target": "まじから",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-maji-003",
       "itemId": "maji_aux",
       "target": "まじく",
@@ -1550,6 +4514,32 @@
       "confidence": "中",
       "status": "audited",
       "decision": "changed"
+    },
+    {
+      "id": "aux-maji-009",
+      "itemId": "maji_aux",
+      "target": "まじく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-010",
+      "itemId": "maji_aux",
+      "target": "まじく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-maji-004",
@@ -1568,6 +4558,45 @@
       "decision": "changed"
     },
     {
+      "id": "aux-maji-021",
+      "itemId": "maji_aux",
+      "target": "まじかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-022",
+      "itemId": "maji_aux",
+      "target": "まじかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-023",
+      "itemId": "maji_aux",
+      "target": "まじかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-maji-005",
       "itemId": "maji_aux",
       "target": "まじ",
@@ -1580,6 +4609,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-maji-011",
+      "itemId": "maji_aux",
+      "target": "まじ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-012",
+      "itemId": "maji_aux",
+      "target": "まじ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-013",
+      "itemId": "maji_aux",
+      "target": "まじ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-maji-006",
@@ -1597,6 +4665,45 @@
       "confidence": "中",
       "status": "audited",
       "decision": "changed"
+    },
+    {
+      "id": "aux-maji-014",
+      "itemId": "maji_aux",
+      "target": "まじき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不適当"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-015",
+      "itemId": "maji_aux",
+      "target": "まじき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消当然"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-016",
+      "itemId": "maji_aux",
+      "target": "まじき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不適当"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-maji-007",
@@ -1629,6 +4736,32 @@
       "decision": "changed"
     },
     {
+      "id": "aux-maji-017",
+      "itemId": "maji_aux",
+      "target": "まじけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "不可能"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-maji-018",
+      "itemId": "maji_aux",
+      "target": "まじけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-rashi-001",
       "itemId": "rashi_aux",
       "target": "らし",
@@ -1641,6 +4774,45 @@
       "confidence": "—",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-rashi-004",
+      "itemId": "rashi_aux",
+      "target": "らし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-rashi-005",
+      "itemId": "rashi_aux",
+      "target": "らし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-rashi-006",
+      "itemId": "rashi_aux",
+      "target": "らし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-rashi-002",
@@ -1699,6 +4871,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-meri-005",
+      "itemId": "meri_aux",
+      "target": "めり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-meri-006",
+      "itemId": "meri_aux",
+      "target": "めり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-meri-007",
+      "itemId": "meri_aux",
+      "target": "めり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-meri-003",
       "itemId": "meri_aux",
       "target": "める",
@@ -1713,6 +4924,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-meri-008",
+      "itemId": "meri_aux",
+      "target": "める",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-meri-009",
+      "itemId": "meri_aux",
+      "target": "める",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-meri-010",
+      "itemId": "meri_aux",
+      "target": "める",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-meri-004",
       "itemId": "meri_aux",
       "target": "めれ",
@@ -1725,6 +4975,32 @@
       "confidence": "中",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-meri-011",
+      "itemId": "meri_aux",
+      "target": "めれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-meri-012",
+      "itemId": "meri_aux",
+      "target": "めれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "婉曲"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nari-hearsay-001",
@@ -1755,6 +5031,45 @@
       "decision": "audited-previously"
     },
     {
+      "id": "aux-nari-hearsay-005",
+      "itemId": "nari_hearsay_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-006",
+      "itemId": "nari_hearsay_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-007",
+      "itemId": "nari_hearsay_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nari-hearsay-003",
       "itemId": "nari_hearsay_aux",
       "target": "なる",
@@ -1767,6 +5082,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-nari-hearsay-008",
+      "itemId": "nari_hearsay_aux",
+      "target": "なる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-009",
+      "itemId": "nari_hearsay_aux",
+      "target": "なる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-010",
+      "itemId": "nari_hearsay_aux",
+      "target": "なる",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nari-hearsay-004",
@@ -1783,6 +5137,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nari-hearsay-011",
+      "itemId": "nari_hearsay_aux",
+      "target": "なれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-012",
+      "itemId": "nari_hearsay_aux",
+      "target": "なれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "推定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-hearsay-013",
+      "itemId": "nari_hearsay_aux",
+      "target": "なれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "伝聞"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nari-assert-001",
       "itemId": "nari_assert_aux",
       "target": "なら",
@@ -1797,6 +5190,19 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nari-assert-007",
+      "itemId": "nari_assert_aux",
+      "target": "なら",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nari-assert-002",
       "itemId": "nari_assert_aux",
       "target": "なり",
@@ -1809,6 +5215,32 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-nari-assert-008",
+      "itemId": "nari_assert_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-assert-009",
+      "itemId": "nari_assert_aux",
+      "target": "なり",
+      "occurrence": 1,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-nari-assert-003",
@@ -1839,6 +5271,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-nari-assert-010",
+      "itemId": "nari_assert_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-assert-011",
+      "itemId": "nari_assert_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-nari-assert-012",
+      "itemId": "nari_assert_aux",
+      "target": "なり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-nari-assert-005",
       "itemId": "nari_assert_aux",
       "target": "なる",
@@ -1865,6 +5336,19 @@
       "confidence": "高",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-nari-assert-013",
+      "itemId": "nari_assert_aux",
+      "target": "なれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "断定"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-tari-assert-001",
@@ -1965,6 +5449,19 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tashi-008",
+      "itemId": "tashi_aux",
+      "target": "たく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tashi-004",
       "itemId": "tashi_aux",
       "target": "たかり",
@@ -1977,6 +5474,32 @@
       "confidence": "—",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-tashi-014",
+      "itemId": "tashi_aux",
+      "target": "たかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tashi-015",
+      "itemId": "tashi_aux",
+      "target": "たかり",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-tashi-005",
@@ -2007,6 +5530,45 @@
       "decision": "approved"
     },
     {
+      "id": "aux-tashi-009",
+      "itemId": "tashi_aux",
+      "target": "たき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tashi-010",
+      "itemId": "tashi_aux",
+      "target": "たき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tashi-011",
+      "itemId": "tashi_aux",
+      "target": "たき",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
       "id": "aux-tashi-007",
       "itemId": "tashi_aux",
       "target": "たけれ",
@@ -2019,6 +5581,32 @@
       "confidence": "—",
       "status": "audited",
       "decision": "approved"
+    },
+    {
+      "id": "aux-tashi-012",
+      "itemId": "tashi_aux",
+      "target": "たけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-tashi-013",
+      "itemId": "tashi_aux",
+      "target": "たけれ",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "願望"
+      ],
+      "altMeanings": [],
+      "basis": "意味が1つの語",
+      "confidence": "—",
+      "status": "candidate"
     },
     {
       "id": "aux-gotoshi-001",
@@ -2035,6 +5623,32 @@
       "decision": "approved"
     },
     {
+      "id": "aux-gotoshi-004",
+      "itemId": "gotoshi_aux",
+      "target": "ごとく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "比況"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-gotoshi-005",
+      "itemId": "gotoshi_aux",
+      "target": "ごとく",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "比況"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
       "id": "aux-gotoshi-002",
       "itemId": "gotoshi_aux",
       "target": "ごとし",
@@ -2047,6 +5661,45 @@
       "confidence": "高",
       "status": "audited",
       "decision": "audited-previously"
+    },
+    {
+      "id": "aux-gotoshi-006",
+      "itemId": "gotoshi_aux",
+      "target": "ごとし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "比況"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-gotoshi-007",
+      "itemId": "gotoshi_aux",
+      "target": "ごとし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "比況"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
+    },
+    {
+      "id": "aux-gotoshi-008",
+      "itemId": "gotoshi_aux",
+      "target": "ごとし",
+      "occurrence": 0,
+      "exampleMeanings": [
+        "比況"
+      ],
+      "altMeanings": [],
+      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "confidence": "中",
+      "status": "candidate"
     },
     {
       "id": "aux-gotoshi-003",

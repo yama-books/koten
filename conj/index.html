@@ -3556,7 +3556,7 @@ body.review-modal-open{overflow:hidden}
   </section>
 </div>
 
-<script src="./adjv-runtime-adapter.js?v=20260928-aux-examples"></script>
+<script src="./adjv-runtime-adapter.js?v=20261212-word-examples"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
 <script src="./record-transfer.js?v=app007-1"></script>
 <script src="./conj-quiz-ui.js?v=20261015-example-bubble-01"></script>
@@ -5860,7 +5860,8 @@ function renderSourceCredits(publicRecords,chj){
   const quote=w=>`『${w}』`;
 
   // 助動詞の用例は出題のたびに入れ替わるので、組み込みの問題データではなく aux-examples.json の全用例から数える。
-  const staticItems=items.filter(i=>i.example && !i.sourceExampleIds && i.pos!=="aux");
+  // 動詞・形容詞は表示中の用例が入れ替わるので、組み込みの用例（builtinExample）で数える。CHJ の用例は下の CHJ の欄に入る。
+  const staticItems=items.filter(i=>i.example && !i.sourceExampleIds && i.pos!=="aux").map(i=>i.builtinExample||i);
   if(staticItems.some(i=>i.poem) || aux.some(r=>r.poem)){
     addGroup(["『小倉百人一首』"],[["和歌の用例（歌番号と作者は各用例に表示）"]]);
   }
@@ -5872,7 +5873,7 @@ function renderSourceCredits(publicRecords,chj){
 
   // 活用判別の代表用例（conjugation-quiz-examples.json）も CHJ の引用。conj-quiz-ui.js が読み込み後に描き直す。
   const quizChj=typeof quizRecords!=="undefined" ? quizRecords.map(r=>r.source).filter(Boolean) : [];
-  const chjWorks=[...new Set([...[...chj.map.values()].map(r=>r.work),...aux.filter(r=>r.origin==="chj").map(r=>r.work),...quizChj])];
+  const chjWorks=[...new Set([...[...chj.map.values()].map(r=>r.work),...aux.filter(r=>r.origin==="chj").map(r=>r.work),...wordExampleData.records.map(r=>r.work),...quizChj])];
   const chjSource=chj.source||(chjWorks.length ? auxExampleData.sources.chj || CHJ_SOURCE : null);
   if(chjSource){
     addGroup([creditLink(chjSource.name,chjSource.url)],chjWorks.length?[[chjWorks.map(quote).join("")]]:[]);
@@ -6139,7 +6140,7 @@ function renderReviewTable(item){
 }
 function openReviewModal(item){
   if(!item) return;
-  if(item.pos==="aux" && !item.exampleId) assignAuxExample(item);
+  if(rotatesExamples(item) && !item.exampleId) assignAuxExample(item);
   const modal=document.getElementById("reviewModal");
   renderReviewExample(item);
   renderReviewTable(item);
@@ -6364,7 +6365,7 @@ function nextQuestion(){
   }
   let q=p.filter(x=>!current||x.id!==current.id); if(!q.length)q=p;
   current=pickWeightedQuestion(q);
-  if(current.pos==="aux") assignAuxExample(current);
+  if(rotatesExamples(current)) assignAuxExample(current);
   chooseBlankSlots();
   answered=false; answers={}; selected=null;
   render();
@@ -6785,6 +6786,44 @@ async function loadAuxExamples(){
   window.__conjAuxExampleStatus=status;
   return status;
 }
+// 動詞・形容詞の用例（word-examples.json、2026-12）。組み込みの用例（百人一首など）を先頭に残し、
+// 活用形ごとの CHJ の実例を加えて、助動詞と同じく出題のたびに1つ選ぶ。組み込みの用例は builtinExample に残す
+// （判別モードの百人一首の問題と出典一覧は、表示中の用例ではなくこちらを使う）。
+let wordExampleData={records:[],sources:{}};
+async function loadWordExamples(){
+  const status={loaded:false,examples:0,items:0,error:null};
+  try{
+    const data=await window.ConjAdjvRuntime.loadWordExamples({base:"./data/"});
+    const byId=new Map(items.filter(x=>x.pos==="verb"||x.pos==="adj").map(x=>[x.id,x]));
+    const accepted=[];
+    for(const example of data.records){
+      const item=byId.get(example.itemId);
+      const problem=auxExampleCellProblem(example,item);
+      if(problem){ console.warn("conj: word example "+example.id+" ignored: "+problem); continue; }
+      if(!item.auxExamples){
+        item.builtinExample={example:item.example,target:item.target,occurrence:Number.isInteger(item.occurrence)?item.occurrence:0,poem:item.poem||null,source:item.source||null};
+        item.auxExamples=item.example ? [{id:"builtin:"+item.id,example:item.example,target:item.target,
+          occurrence:item.builtinExample.occurrence,poem:item.poem||null,work:item.source||"",source:item.source||null,
+          origin:"builtin",exampleMeanings:null,pattern:null}] : [];
+      }
+      item.auxExamples.push({...example,exampleMeanings:null});
+      accepted.push(example);
+    }
+    wordExampleData={records:accepted,sources:data.sources||{}};
+    status.examples=accepted.length;
+    status.items=new Set(accepted.map(r=>r.itemId)).size;
+    status.loaded=true;
+  }catch(error){
+    status.error=String(error&&error.message?error.message:error);
+    console.warn("動詞・形容詞の用例を読み込めませんでした。組み込みの用例で出題します。",error);
+  }
+  window.__conjWordExampleStatus=status;
+  return status;
+}
+// 用例を出題のたびに選び直す語か（助動詞と、用例を読み込んだ動詞・形容詞）。
+function rotatesExamples(item){
+  return !!item && (item.pos==="aux" || (Array.isArray(item.auxExamples) && item.auxExamples.length>0 && !!item.builtinExample));
+}
 // 出題のたびに用例を1つ選ぶ。このセッションで見せた回数の少ない用例ほど選ばれやすく、直前と同じ用例は避ける。
 const auxExampleShown=new Map();
 function assignAuxExample(item){
@@ -6940,7 +6979,7 @@ async function bootConj(){
   nextQuestion();
   initInstallGuide();
   loadStampMask();
-  await Promise.all([loadAdjvRuntimeItems(),loadAuxExamples()]);
+  await Promise.all([loadAdjvRuntimeItems(),loadAuxExamples(),loadWordExamples()]);
   refreshSourceCredits();
   await initQuizUI();
   if(!current)nextQuestion();
@@ -6949,7 +6988,7 @@ async function bootConj(){
     window.ConjRecordReady=true;
     window.dispatchEvent(new Event('koten:conj-ready'));
   }catch{setSettingsRecordStatus('記録を読み込めません。既存データを保全して停止しています。','danger');}
-  if(current && current.pos==="aux" && !answered && !isIdentificationMode()){
+  if(current && rotatesExamples(current) && !answered && !isIdentificationMode()){
     assignAuxExample(current);
     render();
   }

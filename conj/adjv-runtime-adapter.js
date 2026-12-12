@@ -353,9 +353,19 @@
     return {records:validation.records,cells:Array.isArray(data.cells)?data.cells:[],sources:data.sources||{},validation};
   }
 
+  // 動詞・形容詞の用例（word-examples.json、2026-12）。記録の形は助動詞の用例と同じで、同じ検査を通す。
+  async function loadWordExamples(options={}){
+    const base=options.base||DEFAULT_BASE;
+    const data=await fetchJson(base+"word-examples.json");
+    const validation=validateAuxExamples(data);
+    if(!validation.ok) console.warn("conj: word examples skipped: "+validation.errors.join("; "));
+    return {records:validation.records,sources:data.sources||{},validation};
+  }
+
   global.ConjAdjvRuntime={
     load,
     loadAuxExamples,
+    loadWordExamples,
     validateAuxExamples,
     loadPublicExamples,
     loadChjQuotations,

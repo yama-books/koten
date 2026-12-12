@@ -150,13 +150,16 @@ test('gloss §8-10: 百人一首 itadura shows only the basic gloss and いた[�
 (auxExamplesExpected() ? test : test.skip)('gloss §8-11: aux example meanings are keyed by example id and match each example; the 28 audited records carry over', () => {
   const data = read('aux-example-meanings.json');
   const recs = data.records as { id: string; itemId: string; target: string; occurrence: number; exampleMeanings: string[]; altMeanings: string[]; status: string }[];
-  const examples = new Map((read('aux-examples.json').records as { id: string; itemId: string; target: string; occurrence: number; origin: string }[])
+  const examples = new Map((read('aux-examples.json').records as { id: string; itemId: string; target: string; occurrence: number; origin: string; provenance: { expansion?: string } }[])
     .map((r) => [r.id, r]));
   const auxMeaning = new Map<string, string>();
   for (const m of html.matchAll(/\{id:"([^"]+)",pos:"aux"[\s\S]*?meaning:"([^"]*)"/g)) auxMeaning.set(m[1], m[2]);
   assert.equal(auxMeaning.size, 28);
-  assert.equal(recs.length, examples.size);
-  assert.deepEqual(new Set(recs.map((r) => r.id)), new Set(examples.keys()));
+  // 2026-12 の増補には意味を決めていない用例がある（意味の一覧だけを表示する）。それ以外はすべて意味を持つ。
+  const withoutMeaning = [...examples.values()].filter((r) => !recs.some((m) => m.id === r.id));
+  assert.ok(withoutMeaning.every((r) => r.provenance.expansion === '2026-12'), withoutMeaning.map((r) => r.id).join(', '));
+  assert.ok(recs.every((r) => examples.has(r.id)));
+  assert.equal(new Set(recs.map((r) => r.id)).size, recs.length);
   for (const r of recs) {
     const ex = examples.get(r.id)!;
     assert.ok(!('exampleMeaning' in r), `${r.id}: use the exampleMeanings array`);
@@ -181,11 +184,13 @@ test('gloss §8-10: 百人一首 itadura shows only the basic gloss and いた[�
   assert.deepEqual(byItem.mu_aux, ['推量', '意志']);
   assert.deepEqual(byItem.ramu_aux, ['現在推量']);
   assert.deepEqual(byItem.tashi_aux, ['願望']);
-  // user audit 2026-09-28 of the 117 new examples: every record audited, with primary / alternative meanings
-  assert.ok(recs.every((r) => r.status === 'audited'));
+  // user audit 2026-09-28 of the 117 new examples: every record audited, with primary / alternative meanings.
+  // 2026-12 の増補分は Claude 案（candidate）で、ユーザー監査の前（画面では強調しない）。
+  const expanded = (r: { id: string }) => examples.get(r.id)!.provenance.expansion === '2026-12';
+  assert.ok(recs.every((r) => r.status === (expanded(r) ? 'candidate' : 'audited')));
   const audit = new Map((JSON.parse(readFileSync(new URL('../../conj/audit/aux_examples/audit-2026-09-28.json', import.meta.url), 'utf8')).records as
     { id: string; decision: string; primary: string[]; secondary: string[] }[]).map((r) => [r.id, r]));
-  for (const r of recs) {
+  for (const r of recs.filter((x) => !expanded(x))) {
     const a = audit.get(r.id)!;
     assert.ok(a && a.decision !== 'withdrawn', r.id);
     assert.deepEqual(r.exampleMeanings, a.primary, r.id);

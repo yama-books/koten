@@ -58,7 +58,10 @@ export function buildMasterPractice(items,{publicAdjvRecords=[],auxExampleRecord
     if(Number.isInteger(formIndex) && formIndex>=0 && formIndex<6 && tableValue)
       result.form.push({...base,exampleId:'master:form:'+record.id,form:FORMS[formIndex],tableValue});
   };
-  for(const item of items){
+  for(const entry of items){
+    // Verbs and adjectives that rotate their drill example keep the built-in
+    // 百人一首 example in builtinExample; the shown example may be a CHJ one.
+    const item=entry?.builtinExample ? {...entry,...entry.builtinExample} : entry;
     if(!validItem(item) || !Number.isInteger(item.poem) || item.poem<1 || item.poem>100)continue;
     // Existing 百人一首 headings have no audited formIndex. Only a suffix
     // belonging to exactly one row can support a form question.
