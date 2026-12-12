@@ -31,6 +31,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM  # noqa: E402
+_adopt_path = pathlib.Path(__file__).with_name("adopted.json")
+ADOPTED = ({r["id"]: r for r in json.loads(_adopt_path.read_text(encoding="utf-8"))["adopt"]}
+           if _adopt_path.exists() else {})
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "conj" / "data"
@@ -283,8 +286,20 @@ for rec in ALL:
             hold_form.append("語形が " + "・".join(cands) + " に当たり、直後の語からも決まらない")
     if type_ambiguous(rec, stem, key):
         hold_type.append("別の活用の種類にも同じ語形がある")
-    form_ok = not both and not hold_form
-    type_ok = not both and not hold_type
+    # 利用者が保留の一覧（確認ページ）で採用したものは、その問いの保留を解く（adopted.json）。
+    picked = ADOPTED.get(rec["id"], {})
+    adopted = []
+    if at is not None:
+        if picked.get("form") and (both or hold_form):
+            adopted.append("form")
+        if picked.get("type") and (both or hold_type):
+            adopted.append("type")
+    form_ok = "form" in adopted or (not both and not hold_form)
+    type_ok = "type" in adopted or (not both and not hold_type)
+    kept = [] if adopted else None
+    if adopted:
+        kept = ([] if ("form" in adopted and "type" in adopted) else both) \
+            + ([] if "form" in adopted else hold_form) + ([] if "type" in adopted else hold_type)
     public = form_ok or type_ok
     gate = "approved" if public else "pending"
     attention = bool(rec["attentionNote"])
@@ -295,12 +310,13 @@ for rec in ALL:
         "classification": "attention" if attention else "standard",
         "difficulty": "attention" if attention else "standard",
         "formQuizEligible": form_ok, "typeQuizEligible": type_ok,
-        "reviewStatus": "rule-screened", "humanApprovalStatus": "approved" if public else "pending",
+        "reviewStatus": "user-adopted" if adopted else "rule-screened", "humanApprovalStatus": "approved" if public else "pending",
         "publicEnabled": public,
         "positionStrategy": "unique" if positions == 1 else "occurrence",
         "targetOccurrence": None if positions == 1 else (occ if ex is not None else None),
         "hasAttentionNote": attention,
-        "holdReasons": both + hold_form + hold_type,
+        "holdReasons": kept if adopted else both + hold_form + hold_type,
+        **({"adoptedOver": both + hold_form + hold_type, "adoptedFor": adopted} if adopted else {}),
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
     new_meta.append(meta)

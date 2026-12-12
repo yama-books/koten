@@ -213,9 +213,18 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
   assert.ok(c.publicEnabled > 600, 'most collected examples are asked');
   for (const r of batch) {
     const id = String(r.exampleId);
-    assert.equal(r.reviewStatus, 'rule-screened', id);
     assert.ok(Array.isArray(r.holdReasons), id);
     const reasons = r.holdReasons as string[];
+    // 利用者が確認ページで採用したもの（adopted.json）は、採用した問いだけ保留を解く。
+    if (r.reviewStatus === 'user-adopted') {
+      const over = r.adoptedOver as string[];
+      const kinds = r.adoptedFor as string[];
+      assert.ok(over.length > 0 && kinds.length > 0, id);
+      for (const k of kinds) assert.equal(r[k === 'form' ? 'formQuizEligible' : 'typeQuizEligible'], true, `${id}: ${k}`);
+      assert.equal(r.publicEnabled, true, id);
+      continue;
+    }
+    assert.equal(r.reviewStatus, 'rule-screened', id);
     // Held for one kind only when the reason names that kind; held for both otherwise.
     assert.equal(r.publicEnabled, r.formQuizEligible === true || r.typeQuizEligible === true, id);
     assert.equal(reasons.length === 0, r.formQuizEligible === true && r.typeQuizEligible === true, id);
@@ -227,15 +236,23 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     // Headings are classical: no modern-kana endings such as 〜わし／〜える.
     assert.doesNotMatch(String(r.lemma), /(える|れる|ちる|びる|ずる|わし|ずかし)$/u, id);
   }
-  const byId = new Map(batch.map((r) => [String(r.exampleId), r]));
+  // 規則で決めた保留の例。利用者が採用したもの（user-adopted）は対象から外す。
+  const byId = new Map(batch.filter((r) => r.reviewStatus === 'rule-screened').map((r) => [String(r.exampleId), r]));
+  const ruled = (id: string) => byId.has(id);
   // 「たつ」は四段の連体形とも下二段の終止形とも読めるので、種類は問わない（「しのぶ」と同じ扱い）。
-  assert.equal(byId.get('verb-197')?.typeQuizEligible, false);
-  assert.equal(byId.get('verb-197')?.formQuizEligible, true);
+  if (ruled('verb-197')) {
+    assert.equal(byId.get('verb-197')?.typeQuizEligible, false);
+    assert.equal(byId.get('verb-197')?.formQuizEligible, true);
+  }
   // 「わするれ」は下二段にしかない語形なので、種類の問いを止めない。
-  assert.ok(!(byId.get('verb-278')?.holdReasons as string[]).some((x) => x.includes('別の活用の種類')));
+  if (ruled('verb-278')) {
+    assert.ok(!(byId.get('verb-278')?.holdReasons as string[]).some((x) => x.includes('別の活用の種類')));
+  }
   // 未然形と連用形が同じ語形で、直後からも決まらないもの（「見ぬ」）は活用形を問わない。
-  assert.equal(byId.get('verb-001')?.formQuizEligible, false);
-  assert.equal(byId.get('verb-001')?.typeQuizEligible, true);
+  if (ruled('verb-001')) {
+    assert.equal(byId.get('verb-001')?.formQuizEligible, false);
+    assert.equal(byId.get('verb-001')?.typeQuizEligible, true);
+  }
 });
 
 test('conj identification bank: collected waka are shown with restored dakuten only', () => {
