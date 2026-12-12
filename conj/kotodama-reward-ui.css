@@ -1117,6 +1117,11 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-world-word { top: 40%; translate: -50% 0; font-size: min(26vmin, 170px); font-weight: 700; color: #6e2212; text-shadow: 0 0 30px #fff3cf, 0 0 12px #ffd27a, 0 0 2px #fff; }
 .kd-world-ring { position: absolute; left: 50%; width: 70vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 40%, rgb(255 236 186 / .75) 52%, transparent 66%); }
 .kd-world-sense-ring { top: 27%; }
+.kd-world-phrase, .kd-world-meaning { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font-weight: 700; text-shadow: 0 0 22px #fffaf0, 0 0 8px #fffaf0, 0 0 2px #fff; }
+.kd-world-phrase { top: 26%; font-size: min(19vmin, 128px); color: #3a2416; letter-spacing: .04em; }
+.kd-world-phrase-key { color: #a8400f; text-shadow: 0 0 26px #fff3cf, 0 0 12px #ffd27a, 0 0 2px #fff; }
+.kd-world-meaning { top: 52%; font-size: min(10vmin, 64px); color: #5b3b23; letter-spacing: .06em; }
+.kd-world-phrase-ring { top: 36%; }
 .kd-world-word-ring { top: 52%; }
 .kd-world-poem { display: flex; flex-direction: column; align-items: center; padding-top: 9vh; }
 .kd-world-poem-cols { writing-mode: vertical-rl; font-size: min(6.4vmin, 40px); line-height: 1.25; color: #2f2117; letter-spacing: .12em; text-shadow: 0 0 14px #fffaf0, 0 0 4px #fffaf0; }

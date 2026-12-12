@@ -3156,7 +3156,7 @@ body.review-modal-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-design-20261220">
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-design-20261221">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -7132,7 +7132,7 @@ window.addEventListener('storage',event=>{if(event.key===RECORD_STORAGE_KEY){sta
 <script>
 (async()=>{
   if(new URLSearchParams(location.search).get("kotodama")==="1"){
-    try{await import("./kotodama-reward-ui.js?v=card-design-20261220")}
+    try{await import("./kotodama-reward-ui.js?v=card-design-20261221")}
     catch(error){console.warn("Card trial unavailable",error)}
   }
   await bootConj();

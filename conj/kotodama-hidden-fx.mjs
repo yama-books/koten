@@ -103,6 +103,23 @@ const KERI_BEATS=[
   {sense:"過去",gloss:"〜た",tone:"past"},
   {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
 ];
+// keri built onto other auxiliaries, with their meanings. Checked in Seisen-ban Nihon Kokugo
+// Daijiten (JapanKnowledge, 2026-12-12): にけり・たりけり・ざりけり・なりけり have entries of their
+// own and the glosses are theirs. ありけり and けるかな have none: ありけり is glossed from the
+// examples under けり (「貴くありけり」「むかし、をとこ有りけり」), and けるかな joins the けり gloss
+// 「…たのだな」 to the exclamation of かな.
+const KERI_PHRASES=[["に","けり","〜てしまったことよ"],["たり","けり","〜たのだった"],["ざり","けり","〜なかった"],
+  ["なり","けり","〜であったのだなあ"],["あり","けり","あった・いた"],["","ける","かな　〜たのだなあ"]];
+// How the phrases come in: "swirl" sends them flying all at once; "seq" brings them one at a
+// time, the phrase landing large and then its meaning. Each hold picks one, swirl more often, so
+// the same card now and then plays differently. ?kdVariant=seq|swirl fixes it for checking.
+const pickVariant=doc=>{
+  const forced=new URLSearchParams(doc.defaultView?.location.search||"").get("kdVariant");
+  if(forced==="seq"||forced==="swirl")return forced;
+  return Math.random()<.35?"seq":"swirl";
+};
+const SEQ_COUNT=4, SEQ_LEAD=900, SEQ_REST=1500, SEQ_GAP=300;
+
 // One scene per card. style picks how the picture moves: "depth" travels into layers cut from
 // the picture, "kaleido" turns rings of the pattern like a kaleidoscope, "wind" pans across an
 // autumn field with the grasses swaying and leaves blown through. Poem texts are the confirmed
@@ -112,7 +129,7 @@ const WORLDS={
   // Lotus pond: Hyakunin Isshu 9; the phrases are keri built onto other auxiliaries.
   "keri:R:2":{
     style:"depth",water:true,beats:KERI_BEATS,
-    chain:[["に","けり","〜てしまったことよ"],["たり","けり","〜たのだった"],["ざり","けり","〜なかった"],["なり","けり","〜であったのだなあ"],["あり","けり","あった・いた"],["","ける","かな　〜だなあ"]],
+    chain:KERI_PHRASES,
     poem:{ku:["花の色は","うつりにけりな","いたづらに","わが身世にふる","ながめせしまに"],key:"けり",author:"小野小町",ref:"百人一首 九"},
     // Where the near layer (the flowers) sits in the picture, as a CSS mask position.
     near:"72% 80%"
@@ -196,7 +213,20 @@ function world(host,cardId){
     plan.sig=w+200;plan.sigDur=(cfg.poem.author+cfg.poem.ref).replace(/\s/g,"").length*READ_MS;
     plan.end=plan.sig+plan.sigDur+POEM_REST+1200;
   }
-  const T={open:1100,beat:2700,poem:plan.end,fly:1050,swirl:4600,bang:2800,close:1000};
+  const variant=cfg.chain?pickVariant(doc):"swirl";
+  scene.dataset.variant=variant;
+  // seq: a few phrases drawn at random, each held for the phrase, its meaning and a rest.
+  const seq=[];
+  if(variant==="seq"){
+    const pool=[...KERI_PHRASES].sort(()=>Math.random()-.5).slice(0,SEQ_COUNT);
+    let w=0;
+    for(const [pre,k,gl] of pool){
+      const meaning=gl.replace(/^かな　/,""), dur=SEQ_LEAD+(pre+k).length*READ_MS+meaning.length*READ_MS+SEQ_REST;
+      seq.push({pre,k,kana:gl.startsWith("かな"),meaning,at:w,dur});w+=dur+SEQ_GAP;
+    }
+    seq.span=w+600;
+  }
+  const T={open:1100,beat:2700,poem:plan.end,fly:1050,swirl:variant==="seq"?seq.span:4600,bang:2800,close:1000};
   const tPast=T.open-150, tPoem=tPast+beats.length*T.beat, tDragon=tPoem+(cfg.poem?T.poem:0),
     tSwirl=tDragon+T.fly-150, tBang=tSwirl+(cfg.chain?T.swirl:0), end=tBang+T.bang;
   const total=end;
@@ -380,7 +410,26 @@ function world(host,cardId){
   }
   if(key)run(key,[{opacity:1},{opacity:0}],{duration:250,delay:tDragon});
 
-  if(cfg.chain){
+  if(variant==="seq"){
+    for(const it of seq){
+      const t0=tSwirl+it.at;
+      const ph=mk("kd-world-phrase",words);
+      ph.append(it.pre);mk("kd-world-phrase-key",ph).textContent=it.k;if(it.kana)ph.append("かな");
+      const me=mk("kd-world-meaning",words);me.textContent=it.meaning;
+      const land=hold=>[
+        {opacity:0,transform:"scale(2.4)",filter:"blur(10px)",easing:"cubic-bezier(.2,.9,.25,1)"},
+        {opacity:1,transform:"scale(.95)",filter:"blur(0px)",offset:Math.min(.2,380/hold),easing:"ease-out"},
+        {opacity:1,transform:"scale(1)",filter:"blur(0px)",offset:Math.min(.3,600/hold),easing:"linear"},
+        {opacity:1,transform:"scale(1.04)",filter:"blur(0px)",offset:.9,easing:"ease-in"},
+        {opacity:0,transform:"scale(1.1)",filter:"blur(4px)"}];
+      run(ph,land(it.dur),{duration:it.dur,delay:t0});
+      run(me,land(it.dur-SEQ_LEAD),{duration:it.dur-SEQ_LEAD,delay:t0+SEQ_LEAD});
+      const h=mk("kd-world-ring kd-world-phrase-ring",words);
+      run(h,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:.9,offset:.25},{opacity:0,transform:"translate(-50%,-50%) scale(2.4)"}],
+        {duration:900,delay:t0+40,easing:"cubic-bezier(.2,.7,.3,1)"});
+      shake(t0+120,1.2);
+    }
+  }else if(cfg.chain){
     const N=13, step=(T.swirl-2600)/(N-1);
     for(let i=0;i<N;i++){
       const [pre,k,gl]=cfg.chain[i%cfg.chain.length];
