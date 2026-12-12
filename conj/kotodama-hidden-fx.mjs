@@ -434,7 +434,7 @@ function world(host,cardId){
     for(let i=0;i<N;i++){
       const [pre,k,gl]=cfg.chain[i%cfg.chain.length];
       const c=mk("kd-world-chain",dragonLayer);
-      if(i%3===1)c.classList.add("kd-world-chain-v");
+      c.classList.add("kd-world-chain-v");
       const line=mk("kd-world-chain-line",c);
       line.append(pre);mk("kd-world-chain-key",line).textContent=k;
       const g=mk("kd-world-chain-gloss",c);g.textContent=gl.replace(/^かな　/,"");
@@ -443,21 +443,23 @@ function world(host,cardId){
       // Every third phrase comes near and stays long enough to read (phrase and gloss at READ_MS);
       // the others pass far off, quickly, as the crowd behind.
       const nearby=i%3===0, depth=nearby?rand(.75,1):rand(0,.55);
-      const vert=i%3===1, x0=vert?rand(12,88):rand(30,70), y0=vert?rand(26,70):rand(12,86), dx=rand(-18,18), dy=rand(-12,10);
+      // All phrases are written vertically. Near phrases take turns in four columns across the
+      // screen so two never sit on each other.
+      const bandX=[.26,-.12,.1,-.28][(i/3|0)%4];
+      const x0=nearby?50+bandX*100:rand(12,88), y0=nearby?rand(40,52):rand(26,70), dx=rand(-14,14), dy=rand(-10,10);
       c.style.left=x0+"%";c.style.top=y0+"%";
       // Where each phrase travels while it shows: a drift (depth), an arc round the centre
       // (kaleido) or across the field with the wind (wind). Coordinates are viewport units.
       let path;
-      // Near phrases take turns in four bands down the screen so two never sit on each other.
-      const band=[-.28,.12,-.08,.3][(i/3|0)%4]*vh;
+      const band=bandX*vw;
       if(style==="kaleido"){
         // Far phrases ride big rings round the centre; near ones turn on a small arc in their band.
         const r=nearby?vmin*.08:Math.max(vw,vh)*rand(.32,.5), a0=rand(0,Math.PI*2), da=(i%2?1:-1)*(nearby?rand(.8,1.2):rand(.5,.9));
-        const cy=nearby?band:0;
+        const cx=nearby?band:0;
         c.style.left="50%";c.style.top="46%";
-        path=[0,.25,.5,.75,1].map(u=>[Math.cos(a0+da*u)*r,cy+Math.sin(a0+da*u)*r]);
+        path=[0,.25,.5,.75,1].map(u=>[cx+Math.cos(a0+da*u)*r,Math.sin(a0+da*u)*r]);
       }else if(style==="wind"){
-        const y=nearby?band:rand(-36,32)*vh/100, x1=nearby?vw*.1:vw*.62, x2=nearby?-vw*.1:-vw*.62;
+        const y=nearby?rand(-4,4)*vh/100:rand(-30,26)*vh/100, x1=nearby?band+vw*.07:vw*.62, x2=nearby?band-vw*.07:-vw*.62;
         c.style.left="50%";c.style.top="46%";
         path=[0,.25,.5,.75,1].map(u=>[x1+(x2-x1)*u,y+Math.sin(u*Math.PI*2)*vh*.03]);
       }

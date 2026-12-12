@@ -3,7 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261221";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261222";
 
 (function(){
 "use strict";

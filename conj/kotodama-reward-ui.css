@@ -1085,7 +1085,7 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-world-chain { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.1; text-align: center; color: #f4e8cf; font-weight: 600; letter-spacing: .06em; text-shadow: 0 0 14px rgb(255 190 90 / .55), 0 0 3px rgb(40 30 20 / .5); }
 .kd-world-chain-v { writing-mode: vertical-rl; }
 .kd-world-chain-key { color: #ffd57a; text-shadow: 0 0 18px #ffab35, 0 0 6px #ffd98a; }
-.kd-world-chain-gloss { display: block; font-size: .38em; font-weight: 500; letter-spacing: .12em; color: #efe2c8; margin-top: .3em; }
+.kd-world-chain-gloss { display: block; font-size: .42em; font-weight: 500; letter-spacing: .12em; color: #efe2c8; margin-top: .3em; }
 .kd-world-chain-v .kd-world-chain-gloss { margin-top: 0; margin-inline-start: .4em; display: inline-block; }
 .kd-world-spark { width: 10px; height: 10px; }
 .kd-world-flat .kd-world-mid { -webkit-mask: none; mask: none; }
@@ -1113,16 +1113,16 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 }
 .kd-world-sense { top: 7%; translate: -50% 0; writing-mode: vertical-rl; font-size: min(27vmin, 180px); font-weight: 700; letter-spacing: .08em; }
 .kd-world-gloss { top: 12%; translate: calc(-50% - min(21vmin, 140px)) 0; writing-mode: vertical-rl; font-size: min(7vmin, 42px); color: #5b3b23; letter-spacing: .1em; }
-.kd-world-conn { top: 22%; translate: -50% 0; font-size: min(14vmin, 96px); font-weight: 700; }
-.kd-world-word { top: 40%; translate: -50% 0; font-size: min(26vmin, 170px); font-weight: 700; color: #6e2212; text-shadow: 0 0 30px #fff3cf, 0 0 12px #ffd27a, 0 0 2px #fff; }
+.kd-world-conn { top: 16%; translate: calc(-50% - min(17vmin, 112px)) 0; writing-mode: vertical-rl; font-size: min(11vmin, 72px); font-weight: 700; letter-spacing: .06em; }
+.kd-world-word { top: 10%; translate: calc(-50% + min(8vmin, 52px)) 0; writing-mode: vertical-rl; letter-spacing: .04em; font-size: min(26vmin, 170px); font-weight: 700; color: #6e2212; text-shadow: 0 0 30px #fff3cf, 0 0 12px #ffd27a, 0 0 2px #fff; }
 .kd-world-ring { position: absolute; left: 50%; width: 70vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 40%, rgb(255 236 186 / .75) 52%, transparent 66%); }
 .kd-world-sense-ring { top: 27%; }
-.kd-world-phrase, .kd-world-meaning { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font-weight: 700; text-shadow: 0 0 22px #fffaf0, 0 0 8px #fffaf0, 0 0 2px #fff; }
-.kd-world-phrase { top: 26%; font-size: min(19vmin, 128px); color: #3a2416; letter-spacing: .04em; }
+.kd-world-phrase, .kd-world-meaning { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font-weight: 700; writing-mode: vertical-rl; text-shadow: 0 0 22px #fffaf0, 0 0 8px #fffaf0, 0 0 2px #fff; }
+.kd-world-phrase { top: 9%; translate: calc(-50% + min(9vmin, 60px)) 0; font-size: min(19vmin, 128px); color: #3a2416; letter-spacing: .04em; }
 .kd-world-phrase-key { color: #a8400f; text-shadow: 0 0 26px #fff3cf, 0 0 12px #ffd27a, 0 0 2px #fff; }
-.kd-world-meaning { top: 52%; font-size: min(10vmin, 64px); color: #5b3b23; letter-spacing: .06em; }
-.kd-world-phrase-ring { top: 36%; }
-.kd-world-word-ring { top: 52%; }
+.kd-world-meaning { top: 15%; translate: calc(-50% - min(13vmin, 88px)) 0; font-size: min(9vmin, 60px); color: #5b3b23; letter-spacing: .08em; }
+.kd-world-phrase-ring { top: 34%; }
+.kd-world-word-ring { top: 36%; }
 .kd-world-poem { display: flex; flex-direction: column; align-items: center; padding-top: 9vh; }
 .kd-world-poem-cols { writing-mode: vertical-rl; font-size: min(6.4vmin, 40px); line-height: 1.25; color: #2f2117; letter-spacing: .12em; text-shadow: 0 0 14px #fffaf0, 0 0 4px #fffaf0; }
 .kd-world-ku { display: block; margin-inline-end: 0; margin-block-end: min(3.2vmin, 22px); }
