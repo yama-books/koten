@@ -103,8 +103,9 @@ const WORLDS={
       {sense:"過去",gloss:"〜た",tone:"past"},
       {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
     ],
-    // Set phrases built on keri that swirl behind the word before it lands; each with a school gloss.
-    chain:[["に","けり","〜てしまった"],["たり","けり","〜ていた"],["ざり","けり","〜なかった"],["なり","けり","〜であることよ"],["あり","けり","あった・いた"],["","ける","かな　〜だなあ"]],
+    // Set phrases built on keri that swirl behind the word before it lands. Glosses follow
+    // Seisen-ban Nihon Kokugo Daijiten where it has the phrase (nikeri, tarikeri, zarikeri, narikeri).
+    chain:[["に","けり","〜てしまったことよ"],["たり","けり","〜たのだった"],["ざり","けり","〜なかった"],["なり","けり","〜であったのだなあ"],["あり","けり","あった・いた"],["","ける","かな　〜だなあ"]],
     poem:{ku:["花の色は","うつりにけりな","いたづらに","わが身世にふる","ながめせしまに"],key:"けり",author:"小野小町",ref:"百人一首 九"},
     // Where the near layer (the flowers) sits in the picture, as a CSS mask position.
     near:"72% 80%"
