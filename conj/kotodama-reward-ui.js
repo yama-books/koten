@@ -3,7 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261223";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261227";
 
 (function(){
 "use strict";
@@ -161,8 +161,8 @@ function composeFront(content,model,v,x){
   const foot=el("span","kd-fc-foot");
   if(form)foot.append(form);
   foot.append(meaning,connection);
-  const ribbon=v.kind==="complete"?el("span","kd-fc-ribbon","完成"):null;
-  content.replaceChildren(...[head,no,ribbon,center,latin,foot,title,rank].filter(Boolean));
+  // Completion shows as the gold SR frame; the old 完成 ribbon collided with the heading.
+  content.replaceChildren(...[head,no,center,latin,foot,title,rank].filter(Boolean));
 }
 
 function card(v){
@@ -179,7 +179,8 @@ function card(v){
     frame.append(image);
   }
   frame.append(el("span","kd-word",title),el("span","kd-rank",v.rank==="N"?"★ N":v.rank==="SR"?"★★★ SR":"★★ R"));
-  if(kindLabel(v))frame.append(el("span","kd-kind",kindLabel(v)));
+  // On the face, name only the form. Kind names (完成札・知識札) stay in labels and notices.
+  if(v.kind==="form"&&v.form)frame.append(el("span","kd-kind",v.form));
   return frame;
 }
 

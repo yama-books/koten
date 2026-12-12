@@ -1140,3 +1140,40 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
   .kd-fx-charge, .kd-fx-burst, .kd-fx-spark, .kd-fx-speck, .kd-fx-clone, .kd-fx-white, .kd-world { display: none; }
   .kd-tile.kd-charging { box-shadow: none; }
 }
+
+/* 2026-12-12 Gallery tiles are the detail front at small scale: same ring centre, ring size,
+   word size and plane height, measured in card widths (cqw). Small labels may stay simplified. */
+.kd-tile:not(.kd-locked-face) {
+  --kd-ring-r: 30.8cqw;
+  --kd-ring-w: max(1px, .8cqw);
+}
+/* The ring sits on ::after: cqw on the tile itself would measure an outer container. */
+.kd-tile.kd-first[data-family] {
+  background:
+    linear-gradient(to top, var(--kd-fam-plane) 0 31%, transparent 31%),
+    linear-gradient(150deg, #fffdf7, #f1eadc);
+}
+.kd-tile.kd-first[data-family]:not(.kd-locked-face)::after {
+  display: block;
+  background: radial-gradient(circle at 50% 41%, transparent calc(var(--kd-ring-r) - var(--kd-ring-w)), color-mix(in srgb, var(--kd-fam) 70%, transparent) calc(var(--kd-ring-r) - var(--kd-ring-w)) var(--kd-ring-r), transparent var(--kd-ring-r));
+}
+.kd-group-cover .kd-tile.kd-first[data-family]::after { display: none; }
+.kd-tile.kd-R:not(.kd-locked-face)::after, .kd-tile.kd-SR:not(.kd-locked-face)::after, .kd-tile.kd-complete:not(.kd-locked-face)::after {
+  background:
+    radial-gradient(circle at 50% 41%, transparent calc(var(--kd-ring-r) - var(--kd-ring-w)), #fffaf0c7 calc(var(--kd-ring-r) - var(--kd-ring-w)) var(--kd-ring-r), transparent var(--kd-ring-r)),
+    linear-gradient(to top, #0b1220d9 0, #0b122099 30%, #0b122000 52%), linear-gradient(#0b122055, #0b122000 22%);
+}
+.kd-tile:not(.kd-locked-face) > .kd-word {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  transform: translate(-50%, -50%);
+  line-height: 1.08;
+  font-size: min(22cqw, calc(54cqw / var(--kd-glyphs, 1)));
+}
+.kd-tile.kd-first:not(.kd-locked-face) > .kd-word { color: var(--kd-fam-deep); }
+.kd-group-cover .kd-tile:not(.kd-locked-face) > .kd-word { top: 50%; font-size: min(30cqw, calc(80cqw / var(--kd-glyphs, 1))); }
+.kd-group-cover .kd-tile.kd-first[data-family] { background: linear-gradient(150deg, #fffdf7, #f1eadc); }
+/* Keep corner badges inside the gold double inlay of SR tiles. */
+.kd-tile:is(.kd-SR,.kd-complete) .kd-rank { left: 9px; bottom: 9px; }
+.kd-tile:is(.kd-SR,.kd-complete) .kd-kind { inset: 10px 10px auto auto; }
