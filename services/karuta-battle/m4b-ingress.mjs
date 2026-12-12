@@ -1,0 +1,48 @@
+import { battleAction, battleResponse, dispatchBattle } from './gateway.mjs';
+
+export { AdmissionDO, RoomDO } from './gateway.mjs';
+
+function decode(part) {
+  return Uint8Array.from(atob(part.replaceAll('-', '+').replaceAll('_', '/')), (byte) => byte.charCodeAt(0));
+}
+
+function readJson(part) {
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(decode(part)));
+}
+
+async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_B_ACCESS_AUDIENCE: audience, M4_B_ACCESS_JWKS: jwks }) {
+  if (!issuer || !audience || !Array.isArray(jwks?.keys) || !assertion || assertion.length > 8192 ||
+      !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(assertion)) return false;
+  try {
+    const [headerPart, claimsPart, signature] = assertion.split('.');
+    const { alg, kid } = readJson(headerPart);
+    if (alg !== 'RS256' || typeof kid !== 'string' || !kid) return false;
+    const jwk = jwks.keys.find((key) => key?.kid === kid);
+    if (jwk?.kty !== 'RSA') return false;
+    const { iss, aud, exp, nbf } = readJson(claimsPart);
+    const now = Math.floor(Date.now() / 1000);
+    if (iss !== issuer || !(aud === audience || (Array.isArray(aud) && aud.includes(audience))) ||
+        !Number.isSafeInteger(exp) || exp <= now || (nbf !== undefined && (!Number.isSafeInteger(nbf) || nbf > now))) return false;
+    // Only keys pinned by the operator are trusted. JWT headers cannot supply a key or URL.
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, decode(signature),
+      new TextEncoder().encode(headerPart + '.' + claimsPart));
+  } catch {
+    return false;
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const action = battleAction(url);
+    if (!action || url.protocol !== 'https:' || url.origin !== env.M4_B_ORIGIN ||
+        request.headers.get('Host') !== url.host) return battleResponse(404, { code: 'NOT_FOUND' });
+    const origin = request.headers.get('Origin');
+    if (origin !== url.origin) return battleResponse(403, { code: 'INVALID_ORIGIN' });
+    if (!await accessAllowed(request.headers.get('Cf-Access-Jwt-Assertion'), env)) {
+      return battleResponse(401, { code: 'ACCESS_REQUIRED' }, origin);
+    }
+    return dispatchBattle(request, env, action, origin);
+  },
+};

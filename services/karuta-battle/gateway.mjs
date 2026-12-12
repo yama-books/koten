@@ -64,52 +64,60 @@ async function smallJson(request) {
   }
 }
 
-function response(status, body, origin, extra) {
+export function battleResponse(status, body, origin, extra) {
   return Response.json(body, { status, headers: {
     'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Vary: 'Origin',
     ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}), ...extra,
   } });
 }
 
+export function battleAction(url) {
+  return url.search ? undefined : actions.get(url.pathname);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const action = actions.get(url.pathname);
-    if (url.hostname !== '127.0.0.1' || !action || url.search) {
-      return response(404, { code: 'NOT_FOUND' });
+    const action = battleAction(url);
+    if (url.hostname !== '127.0.0.1' || !action) {
+      return battleResponse(404, { code: 'NOT_FOUND' });
     }
     const origin = request.headers.get('Origin');
     if (!origin || ![url.origin, env.LOCAL_CLIENT_ORIGIN].includes(origin)) {
-      return response(403, { code: 'INVALID_ORIGIN' });
+      return battleResponse(403, { code: 'INVALID_ORIGIN' });
     }
-    if (request.method === 'OPTIONS' && action !== 'upgrade') {
-      return new Response(null, { status: 204, headers: {
-        'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
-        'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin', 'Cache-Control': 'no-store',
-      } });
-    }
-    try {
-      const admission = env.ADMISSION.getByName('admission-v1');
-      if (action === 'upgrade') {
-        const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
-        if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {
-          return response(400, { code: 'INVALID_REQUEST' }, origin);
-        }
-        // Rebuild the internal request. No caller-supplied path, headers, or query reach a RoomDO.
-        const result = await admission.fetch(new Request('http://admission.internal/upgrade', {
-          headers: { Upgrade: 'websocket', 'X-Ticket': match[1], 'X-Origin': origin },
-        }));
-        if (result.status === 101) return result;
-        return response(result.status, await result.json(), origin);
-      }
-      if (request.method !== 'POST') return response(405, { code: 'INVALID_REQUEST' }, origin);
-      const parsed = await smallJson(request);
-      const code = parsed.error ?? validate(action, parsed.body, env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET);
-      if (code) return response(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
-      const { status, body } = await admission.dispatch(action, parsed.body, origin);
-      return response(status, body, origin);
-    } catch {
-      return response(503, { code: 'SERVICE_UNAVAILABLE' }, origin);
-    }
+    return dispatchBattle(request, env, action, origin);
   },
 };
+
+export async function dispatchBattle(request, env, action, origin) {
+  if (request.method === 'OPTIONS' && action !== 'upgrade') {
+    return new Response(null, { status: 204, headers: {
+      'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
+      'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin', 'Cache-Control': 'no-store',
+    } });
+  }
+  try {
+    const admission = env.ADMISSION.getByName('admission-v1');
+    if (action === 'upgrade') {
+      const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
+      if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {
+        return battleResponse(400, { code: 'INVALID_REQUEST' }, origin);
+      }
+      // Rebuild the internal request. No caller-supplied path, headers, or query reach a RoomDO.
+      const result = await admission.fetch(new Request('http://admission.internal/upgrade', {
+        headers: { Upgrade: 'websocket', 'X-Ticket': match[1], 'X-Origin': origin },
+      }));
+      if (result.status === 101) return result;
+      return battleResponse(result.status, await result.json(), origin);
+    }
+    if (request.method !== 'POST') return battleResponse(405, { code: 'INVALID_REQUEST' }, origin);
+    const parsed = await smallJson(request);
+    const code = parsed.error ?? validate(action, parsed.body, env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET);
+    if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
+    const { status, body } = await admission.dispatch(action, parsed.body, origin);
+    return battleResponse(status, body, origin);
+  } catch {
+    return battleResponse(503, { code: 'SERVICE_UNAVAILABLE' }, origin);
+  }
+}
