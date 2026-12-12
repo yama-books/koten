@@ -1177,3 +1177,36 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 /* Keep corner badges inside the gold double inlay of SR tiles. */
 .kd-tile:is(.kd-SR,.kd-complete) .kd-rank { left: 9px; bottom: 9px; }
 .kd-tile:is(.kd-SR,.kd-complete) .kd-kind { inset: 10px 10px auto auto; }
+
+/* 2026-12-12 The opened auxiliary's cards sit in a tray of its family colour,
+   joined to its cover by a notch, so they do not read as more auxiliaries. */
+.kd-variants[data-family] {
+  position: relative;
+  margin: 8px 0 6px;
+  padding: 10px 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--kd-fam) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--kd-fam-plane) 75%, #fffdf7);
+  box-shadow: inset 0 1px 6px color-mix(in srgb, var(--kd-fam) 14%, transparent);
+}
+.kd-variants[data-family]::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--kd-notch, 50%);
+  width: 14px;
+  height: 14px;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-top: inherit;
+  border-left: inherit;
+  border-top-left-radius: 3px;
+  background: inherit;
+  box-shadow: none;
+}
+.kd-variants[data-family] .kd-series-title { color: var(--kd-fam-deep); }
+.kd-variants[data-family] .kd-series-progress { color: color-mix(in srgb, var(--kd-fam-deep) 70%, transparent); }
+button.kd-group[aria-expanded="true"][data-family] {
+  background: color-mix(in srgb, var(--kd-fam-plane) 75%, #fffdf7);
+  border-color: color-mix(in srgb, var(--kd-fam) 55%, transparent);
+}

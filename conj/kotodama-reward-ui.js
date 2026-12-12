@@ -3,7 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261227";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261228";
 
 (function(){
 "use strict";
@@ -68,7 +68,8 @@ const sampleCards=preview?["keri","zu"].flatMap((id,index)=>{
 const trialCatalog=[...seriesCards,...approvedTips,...sampleCards].map(model=>{
   const old=catalog.find(card=>card.id===model.cardId);
   const paper=core.IDS.indexOf(model.grammarId)%4;
-  const active=model.kind!=="example"&&!model.previewOnly;
+  // Old N colour variants (N:1, N:2) stay for holders but are no longer drawn.
+  const active=model.kind!=="example"&&!model.previewOnly&&!(model.legacy&&model.rank==="N");
   return {...(old||{bg:backgrounds[paper],paper}),...model,id:model.cardId,
     rank:model.rank||"N",eligible:active,backTemplate:model.legacy?"table":model.backTemplate};
 });
@@ -193,16 +194,18 @@ function lockedCard(word,kind){
   if(kind)locked.append(el("span","kd-kind",kind));
   return locked;
 }
-function variants(group){
+function variants(group,column=0,columns=1){
   const panel=el("section","kd-variants");
   panel.id="kdVariants";
+  // A tinted tray in the family colour, with a notch under the opened auxiliary.
+  panel.dataset.family=family(group);
+  panel.style.setProperty("--kd-notch",((column+.5)/columns*100).toFixed(2)+"%");
   panel.setAttribute("aria-label",label(item(group)));
   const grid=el("div","kd-variant-grid");
   const series=trialCatalog.filter(v=>v.grammarId===group&&(v.eligible||v.previewOnly||owned(v.id))
     &&(!v.legacy||v.rank==="R"||owned(v.id)));
-  const forms=series.filter(v=>v.kind==="form");
   panel.append(el("h4","kd-series-title",label(item(group))+"のカード"),
-    el("p","kd-series-progress","活用札 "+forms.filter(v=>owned(v.id)).length+"/"+forms.length+"種"));
+    el("p","kd-series-progress",series.filter(v=>owned(v.id)).length+" / "+series.length+"枚"));
   const view=series.filter(canOpen);
   for(const v of series){
     const total=owned(v.id);
@@ -273,6 +276,7 @@ function render(animate=false){
     const entry=el("button","kd-group"+(owned?"":" kd-locked"));
     entry.id="kd-group-"+id;
     entry.dataset.grammar=id;
+    entry.dataset.family=family(id);
     entry.type="button";
     entry.setAttribute("aria-expanded",String(open));
     if(open)entry.setAttribute("aria-controls","kdVariants");
@@ -293,7 +297,7 @@ function render(animate=false){
     if(/^(nari_|tari_)/.test(id))entry.append(el("span","kd-group-meaning",x.meaning));
     entry.append(el("span",owned?"kd-group-count":"kd-sr",owned?cards.reduce((sum,v)=>sum+state.inventory[v.id].total,0)+"枚":"未獲得"));
     fragment.append(entry);
-    if(index===panelAfter)fragment.append(variants(expanded));
+    if(index===panelAfter)fragment.append(variants(expanded,expandedIndex%columns,columns));
   }
   if(!fragment.childNodes.length)fragment.append(el("p","kd-empty",filter==="owned"?"獲得済みのカードはありません。":"すべての助動詞のカードを獲得しました。"));
   gallery.replaceChildren(fragment);
