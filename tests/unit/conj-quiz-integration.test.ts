@@ -117,12 +117,15 @@ test('quiz: row errors do not turn a correct verb type into a type error; input 
   for(const selectedRow of ['カ','か','ｶ','カ行']) assert.equal(engine.evaluateAnswer({quizMode:'type',example:ex,selectedType:ex.conjugationType,selectedRow,rowMode:'input'}).correct,true);
   assert.equal(engine.evaluateAnswer({quizMode:'type',example:ex,selectedType:'カ行上二段活用',selectedRow:'カ',rowMode:'select'}).rowCorrect,true);
 });
-test('quiz: all publication gates must be explicit; the 125 audited records resolve and 未確認 stays held',async()=>{
+test('quiz: all publication gates must be explicit; every published record resolves and 未確認 stays held',async()=>{
   const bank=data('conjugation-quiz-bank-127.meta.json');
   const quotations=data('conjugation-quiz-examples.json');
-  assert.equal(bank.records.length,127);
-  const eligible=bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},'form'));
-  assert.equal(eligible.length,125);
+  assert.equal(bank.records.length,910);
+  const eligibleIn=(mode:string)=>bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},mode));
+  const eligible=bank.records.filter((record:any)=>record.publicEnabled===true);
+  assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,125);
+  assert.equal(eligible.length,bank.counts.publicEnabled);
+  assert.equal(new Set([...eligibleIn('form'),...eligibleIn('type')]).size,eligible.length);
   for(const id of ['aux-289','aux-290']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);
   for(const key of Object.keys(gates)) assert.equal(engine.isPublicQuizEligible({...ex,[key]:undefined},'form'),false,key);
   assert.equal(engine.isPublicQuizEligible({...ex,bucket:'hold'},'type'),false);

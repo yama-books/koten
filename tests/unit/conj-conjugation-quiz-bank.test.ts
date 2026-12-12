@@ -6,19 +6,24 @@ import { buildTypeChoices, formChoices, shuffleChoices } from '../../conj/conjug
 const readJson = (name: string) => JSON.parse(readFileSync(new URL(`../../conj/data/${name}`, import.meta.url), 'utf8'));
 const bank = readJson('conjugation-quiz-bank-127.meta.json');
 const config = readJson('conjugation-quiz-config.json');
-const records = bank.records as Array<Record<string, unknown>>;
+const all = bank.records as Array<Record<string, unknown>>;
+// The representative 127 come first; the 2026-12 collected batch (batch) has its own rules below.
+const records = all.filter((r) => !r.batch);
+const batch = all.filter((r) => r.batch === '2026-12-collected');
 
 test('conj identification bank: representative 127 metadata is complete and source-balanced', () => {
   assert.equal(bank.schemaVersion, '1.0');
   assert.equal(bank.status, 'public-quiz-metadata');
   assert.equal(records.length, 127);
-  assert.deepEqual(bank.counts.partOfSpeech, {
+  const tally = (key: string) => Object.fromEntries([...new Set(records.map((r) => String(r[key])))].sort().map((k) => [k, records.filter((r) => String(r[key]) === k).length]));
+  assert.deepEqual(tally('partOfSpeech'), {
     adjectivalVerb: 18,
     adjective: 21,
     auxiliary: 29,
     verb: 59,
   });
-  assert.deepEqual(bank.counts.classification, { standard: 89, attention: 38 });
+  assert.deepEqual(tally('classification'), { attention: 38, standard: 89 });
+  assert.equal(bank.counts.representative, 127);
   assert.equal(new Set(records.map((r) => r.exampleId)).size, 127);
 });
 
@@ -26,7 +31,7 @@ test('conj identification bank: answer keys and gates are explicit and quotation
   const forms = new Set(formChoices());
   const heldIds = new Set(bank.publicationBoundary.heldIds as string[]);
   assert.deepEqual([...heldIds], ['aux-289','aux-290']);
-  assert.equal(bank.counts.publicEnabled, 125);
+  assert.equal(records.filter((r) => r.publicEnabled === true).length, 125);
   assert.deepEqual([...forms], ['未然形','連用形','終止形','連体形','已然形','命令形']);
   for (const r of records) {
     assert.ok(['verb','adjective','adjectivalVerb','auxiliary'].includes(String(r.partOfSpeech)), String(r.exampleId));
@@ -77,9 +82,10 @@ test('conj identification bank: AI primary-source audit stays separate from appr
 test('conj identification bank: the quotation payload holds exactly the published records', () => {
   const examples = readJson('conjugation-quiz-examples.json');
   const payload = examples.records as Array<Record<string, unknown>>;
-  const published = records.filter((r) => r.publicEnabled === true).map((r) => r.exampleId);
+  const published = all.filter((r) => r.publicEnabled === true).map((r) => r.exampleId);
   assert.deepEqual(payload.map((r) => r.exampleId), published);
-  assert.equal(payload.length, 125);
+  assert.equal(payload.length, bank.counts.publicEnabled);
+  assert.equal(payload.filter((r) => records.some((b) => b.exampleId === r.exampleId)).length, 125);
   for (const id of ['aux-289','aux-290']) assert.ok(!payload.some((r) => r.exampleId === id), id);
   for (const r of payload) {
     const excerpt = String(r.quotationExcerpt), target = String(r.originalTarget);
@@ -93,7 +99,8 @@ test('conj identification bank: the quotation payload holds exactly the publishe
 });
 
 test('conj identification bank: revised display orthography differs from CHJ only in reviewed ways', () => {
-  const payload = readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>;
+  const repIds = new Set(records.map((r) => r.exampleId));
+  const payload = (readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>).filter((r) => repIds.has(r.exampleId));
   // Beyond dakuten and expanded odoriji, only these display→CHJ substitutions are allowed.
   const substitutions: Record<string, Array<[string, string]>> = {
     'verb-026': [['折', 'お']], 'verb-035': [['折', 'お']], 'verb-046': [['折', 'お']],
@@ -153,7 +160,7 @@ test('conj identification bank: current GitHub auxiliary kinds are the type-quiz
 });
 
 test('conj identification choices: every eligible record gets the required unique choice count', () => {
-  for (const r of records) {
+  for (const r of all.filter((x) => x.typeQuizEligible === true)) {
     const choices=buildTypeChoices(r,config);
     const expected=r.partOfSpeech==='adjective'||r.partOfSpeech==='adjectivalVerb' ? 2 : 4;
     assert.equal(choices.length, expected, String(r.exampleId));
@@ -189,4 +196,63 @@ test('conj identification choices: render-time shuffle preserves the candidate s
   const shuffled=shuffleChoices(source,()=>seq[i++] ?? 0);
   assert.deepEqual(new Set(shuffled),new Set(source));
   assert.notDeepEqual(shuffled,source);
+});
+
+test('conj identification bank: the 2026-12 collected batch follows the user ruling and holds what needs judgment', () => {
+  const ids = new Set(all.map((r) => r.exampleId));
+  assert.equal(ids.size, all.length);
+  assert.equal(batch.length, 783);
+  assert.equal(all.length, 910);
+  const ruling = bank.publicationBoundary.collectedApproval;
+  assert.equal(ruling.decidedBy, 'user');
+  assert.equal(ruling.batch, '2026-12-collected');
+  const c = bank.counts.collected2026_12;
+  assert.equal(c.total, 783);
+  assert.equal(c.publicEnabled + c.held, 783);
+  assert.equal(c.publicEnabled, batch.filter((r) => r.publicEnabled).length);
+  assert.ok(c.publicEnabled > 600, 'most collected examples are asked');
+  for (const r of batch) {
+    const id = String(r.exampleId);
+    assert.equal(r.reviewStatus, 'rule-screened', id);
+    assert.ok(Array.isArray(r.holdReasons), id);
+    const reasons = r.holdReasons as string[];
+    // Held for one kind only when the reason names that kind; held for both otherwise.
+    assert.equal(r.publicEnabled, r.formQuizEligible === true || r.typeQuizEligible === true, id);
+    assert.equal(reasons.length === 0, r.formQuizEligible === true && r.typeQuizEligible === true, id);
+    if (r.formQuizEligible !== true && r.typeQuizEligible === true) assert.ok(reasons.every((x) => x.startsWith('語形が')), id);
+    if (r.typeQuizEligible !== true && r.formQuizEligible === true) assert.ok(reasons.every((x) => x.includes('別の活用の種類')), id);
+    assert.equal(r.humanApprovalStatus, r.publicEnabled ? 'approved' : 'pending', id);
+    for (const gate of ['quotationStatus','finalComplianceStatus','releaseQaStatus']) assert.equal(r[gate], r.publicEnabled ? 'approved' : 'pending', `${id}: ${gate}`);
+    for (const held of ['quotationExcerpt','originalTarget','anchor','attentionNote']) assert.ok(!(held in r), `${id}: held field leaked: ${held}`);
+    // Headings are classical: no modern-kana endings such as 〜わし／〜える.
+    assert.doesNotMatch(String(r.lemma), /(える|れる|ちる|びる|ずる|わし|ずかし)$/u, id);
+  }
+  const byId = new Map(batch.map((r) => [String(r.exampleId), r]));
+  // 「たつ」は四段の連体形とも下二段の終止形とも読めるので、種類は問わない（「しのぶ」と同じ扱い）。
+  assert.equal(byId.get('verb-197')?.typeQuizEligible, false);
+  assert.equal(byId.get('verb-197')?.formQuizEligible, true);
+  // 「わするれ」は下二段にしかない語形なので、種類の問いを止めない。
+  assert.ok(!(byId.get('verb-278')?.holdReasons as string[]).some((x) => x.includes('別の活用の種類')));
+  // 未然形と連用形が同じ語形で、直後からも決まらないもの（「見ぬ」）は活用形を問わない。
+  assert.equal(byId.get('verb-001')?.formQuizEligible, false);
+  assert.equal(byId.get('verb-001')?.typeQuizEligible, true);
+});
+
+test('conj identification bank: collected waka are shown with restored dakuten only', () => {
+  const payload = readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>;
+  const batchIds = new Set(batch.map((r) => r.exampleId));
+  const stripDakuten = (s: string) => s.normalize('NFD').replace(/[゙゚]/g, '').normalize('NFC');
+  // 仮名遣いの直し（を／お、ゐ／い、ゑ／へ、ひ／い・ふ／う・は／わ・ほ／を）と踊り字の展開だけを許す。
+  const fold = (s: string) => stripDakuten(s).replace(/[をお]/g, 'お').replace(/[ゐい]/g, 'い').replace(/[ゑへえ]/g, 'え').replace(/[ひ]/g, 'い').replace(/[ふう]/g, 'う').replace(/[はわ]/g, 'わ').replace(/[ほ]/g, 'お');
+  const expand = (s: string) => s.replace(/(.)ゝ/gu, '$1$1');
+  let revised = 0;
+  for (const r of payload.filter((x) => batchIds.has(x.exampleId) && x.display)) {
+    revised++;
+    const id = String(r.exampleId);
+    assert.ok(String(r.display.orthography).includes('校訂表記'), id);
+    assert.ok(r.display.excerpt.includes(r.display.target), id);
+    // 〳〵 の展開は字数が一定しないので、それを含まない用例で本文が同じことを確かめる。
+    if (!/[〳〵]/u.test(String(r.quotationExcerpt))) assert.equal(fold(r.display.excerpt), fold(expand(String(r.quotationExcerpt))), id);
+  }
+  assert.ok(revised > 100, 'the 八代集 waka carry a learner display');
 });

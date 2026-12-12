@@ -27,6 +27,8 @@ if(privatePreview){
   assert.ok(privatePath,'CONJ_PRIVATE_BANK_PATH is required for private preview');
   assert.ok(!path.resolve(privatePath).startsWith(root+path.sep),'private preview corpus must stay outside the repository');
   const bank=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-bank-127.meta.json'),'utf8'));
+  // The private 127-row corpus covers the representative records only, not the 2026-12 collected batch.
+  bank.records=bank.records.filter((record:any)=>!record.batch);
   const held=JSON.parse(readFileSync(privatePath,'utf8'));
   assert.equal(bank.records?.length,127);assert.equal(held.records?.length,127);
   const localOnly={publicEnabled:true,quotationStatus:'approved',finalComplianceStatus:'approved',releaseQaStatus:'approved'};
@@ -66,6 +68,8 @@ if(process.argv.includes('--internal-127-qa')){
   assert.ok(privatePath,'CONJ_PRIVATE_BANK_PATH is required for internal quotation QA');
   const held=JSON.parse(readFileSync(privatePath,'utf8'));
   const bank=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-bank-127.meta.json'),'utf8'));
+  // The private 127-row corpus covers the representative records only, not the 2026-12 collected batch.
+  bank.records=bank.records.filter((record:any)=>!record.batch);
   const page=await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/conj/`);
   await page.waitForFunction("!document.getElementById('quizMode').disabled");
@@ -189,12 +193,13 @@ try{
     await studentContext.close();await context.close();
     console.log('teacher range: code, URL, QR, restore, four modes, layout and reduced motion '+width+'px PASS');
   }
-  // The 125 published representative examples: every one links to the renderer, highlights its
+  // Every published example (the 125 representative ones and the 2026-12 collected batch): each links to the renderer, highlights its
   // reviewed occurrence, and their CHJ works join the single source list.
   const real=await browser.newPage({viewport:{width:375,height:812}});await real.goto(`http://127.0.0.1:${port}/conj/`);
   await real.waitForFunction("!document.getElementById('quizMode').disabled");
   const published=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-examples.json'),'utf8')).records;
-  assert.equal(published.length,125);
+  const publishedBank=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-bank-127.meta.json'),'utf8'));
+  assert.equal(published.length,publishedBank.counts.publicEnabled);
   const readingAudit=await real.evaluate(()=>{
     const entries=[...quizMasterPractice.lemma,...quizRecords];
     return [...new Map(entries.map(entry=>{
@@ -204,7 +209,7 @@ try{
           expectedLemma:written,historicalKana:kana,kanjiAllowed:!lemmaKanjiOnly(item)}).correct}];
     })).values()];
   });
-  assert.equal(readingAudit.length,246,'audit every distinct master and published lemma');
+  assert.equal(readingAudit.length,485,'audit every distinct master and published lemma');
   for(const row of readingAudit){assert.match(row.kana,/^[ぁ-ゖ]+$/u,row.lemma+' must have historical hiragana');assert.equal(row.correct,true,row.lemma+' kana is accepted');}
   assert.equal(readingAudit.find(row=>row.lemma==='御覧ず')?.kana,'ごらんず');
   assert.equal(readingAudit.find(row=>row.lemma==='神妙')?.kana,'しんめうなり');
@@ -482,7 +487,8 @@ try{
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const keys:Record<string,string>={'動詞':'verb','形容詞':'adj','形容動詞':'adjv','助動詞':'aux'};
         const all=quizRecords;
-        for(const record of all){
+        // A record held for one question kind (holdReasons) is only asked in the other.
+        for(const record of all.filter((r:any)=>mode==='form'?r.formQuizEligible===true:r.typeQuizEligible===true)){
           // Narrow the pool to one record so the real picker and renderer show it.
           quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=keys[record.partOfSpeech];
           nextQuestion();await frames();
@@ -509,7 +515,7 @@ try{
         return out;
       },mode);
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
-      realCases+=125;
+      realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length;
     }
     assert.deepEqual(realErrors,[],`page errors with published examples ${viewport.width}`);
     await realContext.close();
@@ -740,6 +746,6 @@ try{
     console.log(`checked ${viewport.width}x${viewport.height}: ${cases} cases`);
   }
 }finally{await browser.close();await new Promise<void>(resolve=>server.close(()=>resolve()));}
-console.log(`check:conj-quiz: ${realCases}/${selectedViewports.length*2*125} published-example screens; ${cases}/${expectedCases} approved-fixture cases; ${masterCases}/${selectedViewports.length*themes.length*2} held-bank master cases; hints, row modes, 4 scopes, record roundtrip/reload`);
+console.log(`check:conj-quiz: ${realCases} published-example screens; ${cases}/${expectedCases} approved-fixture cases; ${masterCases}/${selectedViewports.length*themes.length*2} held-bank master cases; hints, row modes, 4 scopes, record roundtrip/reload`);
 if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
 assert.equal(cases,expectedCases);
