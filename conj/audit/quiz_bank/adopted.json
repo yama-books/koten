@@ -1,0 +1,14 @@
+{
+  "note": "保留の確認ページで利用者が採用したもの（2026-12-13）。form は活用形の問い、type は活用の種類の問い。",
+  "decidedBy": "user",
+  "decidedOn": "2026-12-13",
+  "batch": "2026-12-collected",
+  "adopt": [
+    {"id": "verb-001", "form": true, "type": false},
+    {"id": "verb-006", "form": true, "type": false},
+    {"id": "verb-024", "form": false, "type": true},
+    {"id": "verb-033", "form": true, "type": true},
+    {"id": "verb-043", "form": true, "type": true},
+    {"id": "verb-050", "form": true, "type": false}
+  ]
+}

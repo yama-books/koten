@@ -46,14 +46,14 @@
       "attention": 38,
       "standard": 872
     },
-    "publicEnabled": 813,
+    "publicEnabled": 815,
     "representative": 127,
     "collected2026_12": {
       "total": 783,
-      "publicEnabled": 688,
-      "formQuizEligible": 612,
-      "typeQuizEligible": 684,
-      "held": 95
+      "publicEnabled": 690,
+      "formQuizEligible": 617,
+      "typeQuizEligible": 687,
+      "held": 93
     }
   },
   "primarySourceAudit": {
@@ -3543,16 +3543,20 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
-      "reviewStatus": "rule-screened",
+      "reviewStatus": "user-adopted",
       "humanApprovalStatus": "approved",
       "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+      ],
+      "adoptedFor": [
+        "form"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -3660,16 +3664,20 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
-      "reviewStatus": "rule-screened",
+      "reviewStatus": "user-adopted",
       "humanApprovalStatus": "approved",
       "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+      ],
+      "adoptedFor": [
+        "form"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -4008,15 +4016,19 @@
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": true,
-      "typeQuizEligible": false,
-      "reviewStatus": "rule-screened",
+      "typeQuizEligible": true,
+      "reviewStatus": "user-adopted",
       "humanApprovalStatus": "approved",
       "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "別の活用の種類にも同じ語形がある"
+      ],
+      "adoptedFor": [
+        "type"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -4147,20 +4159,25 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
-      "typeQuizEligible": false,
-      "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "pending",
-      "publicEnabled": false,
+      "formQuizEligible": true,
+      "typeQuizEligible": true,
+      "reviewStatus": "user-adopted",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "難しい語・複合語: まれな語"
       ],
-      "quotationStatus": "pending",
-      "finalComplianceStatus": "pending",
-      "releaseQaStatus": "pending"
+      "adoptedFor": [
+        "form",
+        "type"
+      ],
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
     },
     {
       "exampleId": "verb-034",
@@ -4287,20 +4304,25 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
-      "typeQuizEligible": false,
-      "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "pending",
-      "publicEnabled": false,
+      "formQuizEligible": true,
+      "typeQuizEligible": true,
+      "reviewStatus": "user-adopted",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "難しい語・複合語: まれな語"
       ],
-      "quotationStatus": "pending",
-      "finalComplianceStatus": "pending",
-      "releaseQaStatus": "pending"
+      "adoptedFor": [
+        "form",
+        "type"
+      ],
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
     },
     {
       "exampleId": "verb-045",
@@ -4404,16 +4426,20 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
-      "reviewStatus": "rule-screened",
+      "reviewStatus": "user-adopted",
       "humanApprovalStatus": "approved",
       "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
+      "holdReasons": [],
+      "adoptedOver": [
         "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+      ],
+      "adoptedFor": [
+        "form"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",

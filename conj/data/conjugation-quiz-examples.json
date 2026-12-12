@@ -1767,6 +1767,17 @@
       "releaseQaStatus": "approved"
     },
     {
+      "exampleId": "verb-033",
+      "quotationExcerpt": "家はこぼたれて淀河に浮び、地は目のまへに畠となる。",
+      "originalTarget": "こぼた",
+      "source": "方丈記",
+      "sampleId": "30-方丈1212_00004",
+      "start": 3060,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
       "exampleId": "verb-034",
       "quotationExcerpt": "ひるはきてよるは別るる山鳥のかげ見る時ぞねはなかれける",
       "originalTarget": "なか",
@@ -1817,6 +1828,17 @@
       "source": "伊勢物語",
       "sampleId": "20-伊勢0920_00001",
       "start": 135590,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "verb-043",
+      "quotationExcerpt": "今はいかで、この若き人々おとなびさせむと思ふよりほかのことなきに、かへる年の四月に上り来て、夏秋",
+      "originalTarget": "おとなび",
+      "source": "更級日記",
+      "sampleId": "20-更級1059_00005",
+      "start": 6740,
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

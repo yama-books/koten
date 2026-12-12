@@ -209,7 +209,7 @@ try{
           expectedLemma:written,historicalKana:kana,kanjiAllowed:!lemmaKanjiOnly(item)}).correct}];
     })).values()];
   });
-  assert.equal(readingAudit.length,485,'audit every distinct master and published lemma');
+  assert.equal(readingAudit.length,487,'audit every distinct master and published lemma');
   for(const row of readingAudit){assert.match(row.kana,/^[ぁ-ゖ]+$/u,row.lemma+' must have historical hiragana');assert.equal(row.correct,true,row.lemma+' kana is accepted');}
   assert.equal(readingAudit.find(row=>row.lemma==='御覧ず')?.kana,'ごらんず');
   assert.equal(readingAudit.find(row=>row.lemma==='神妙')?.kana,'しんめうなり');
