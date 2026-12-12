@@ -1,3 +1,4 @@
+import { validTrialStop } from './m4b-stop.mjs';
 import { DurableObject } from 'cloudflare:workers';
 import {
   ADMISSION_LIMITS, Buckets, capacityError, DAY_MS, digest, LOBBY_MS, PENDING_MS,
@@ -320,16 +321,26 @@ export class AdmissionDO extends DurableObject {
   // Private binding RPC. The Gateway exposes no operator route.
   setMode(mode) {
     if (!modes.includes(mode)) throw new RangeError('Invalid admission mode');
+    return this.#serial(() => this.#applyMode(mode));
+  }
+
+  stopTrial(command) {
     return this.#serial(async () => {
-      const previous = this.#mode();
-      if (mode !== 'emergency' && previous === 'emergency' && this.#rooms().length) {
-        throw new Error('Emergency shutdown is pending');
-      }
-      if (mode === 'emergency') await this.#arm(this.now() + 1_000);
-      this.sql.exec('INSERT INTO mode VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value', mode);
-      await this.storage.sync();
-      if (mode === 'emergency') await this.#shutdown();
+      if (!validTrialStop(command, this.env.M4_B_TRIAL_ID, this.now())) return null;
+      const mode = this.#mode() === 'emergency' ? 'emergency' : command.mode;
+      if (mode !== this.#mode() || command.mode === 'emergency') await this.#applyMode(mode);
+      return { mode, pendingRooms: mode === 'emergency' ? this.#rooms().length : 0 };
     });
+  }
+
+  async #applyMode(mode) {
+    const previous = this.#mode();
+    if (mode !== 'emergency' && previous === 'emergency' &&
+        (this.env.M4_B_TRIAL_ID || this.#rooms().length)) throw new Error('Emergency shutdown cannot be reopened');
+    if (mode === 'emergency') await this.#arm(this.now() + 1_000);
+    this.sql.exec('INSERT INTO mode VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value', mode);
+    await this.storage.sync();
+    if (mode === 'emergency') await this.#shutdown();
   }
 
   async #shutdown() {

@@ -50,10 +50,11 @@ function Countdown({ starts, offset }: { starts: number; offset: number }) {
   return seconds ? <span aria-hidden="true"> {seconds}</span> : null;
 }
 
-export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice }: {
-  endpoint: string; poems: Poem[]; initialInvite: string; onBack: () => void; onPractice: (ids: string[]) => void;
+export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck }: {
+  endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
 }) {
-  const battle = useBattle(endpoint);
+  const battle = useBattle(endpoint, deck?.version);
+  const ids = deck?.ids ?? LOCAL_POEM_IDS;
   const [invite, setInvite] = useState(initialInvite);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
@@ -64,18 +65,20 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   useEffect(() => {
     let active = true;
     async function prepare() {
-      const deck = LOCAL_POEM_IDS.map((id: string) => cards.get(id));
-      if (deck.some((card) => !card)) throw new Error('Missing preview card');
-      const available = deck.filter((card) => card !== undefined);
-      const rows = available.map(({ poem }) => [poem.poemId, poem.reading.modern.ku, poem.reading.historical.ku]);
-      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rows)));
-      const hash = Array.from(new Uint8Array(bytes), (value) => value.toString(16).padStart(2, '0')).join('');
-      if (hash !== LOCAL_READING_HASH) throw new Error('Preview readings changed');
+      const selected = ids.map((id: string) => cards.get(id));
+      if (selected.some((card) => !card)) throw new Error('Missing preview card');
+      const available = selected.filter((card) => card !== undefined);
+      if (!deck) {
+        const rows = available.map(({ poem }) => [poem.poemId, poem.reading.modern.ku, poem.reading.historical.ku]);
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rows)));
+        const hash = Array.from(new Uint8Array(bytes), (value) => value.toString(16).padStart(2, '0')).join('');
+        if (hash !== LOCAL_READING_HASH) throw new Error('Preview readings changed');
+      }
       await prepareCardSet(available, false);
     }
     void prepare().then(() => { if (active) setDeckState('ready'); }, () => { if (active) setDeckState('failed'); });
     return () => { active = false; };
-  }, [cards]);
+  }, [cards, deck, ids]);
 
   const view = battle.snapshot;
   const phase = view?.payload.phase;
@@ -84,9 +87,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const seat = battle.seat?.seat;
   const me = view?.payload.players.find((player) => player.seat === seat);
   const ready = connected && battle.clock !== null && deckState === 'ready';
-  const validBoard = !!view && view.payload.slots.length === LOCAL_POEM_IDS.length &&
-    new Set(view.payload.slots.map(({ id }) => id)).size === LOCAL_POEM_IDS.length &&
-    view.payload.slots.every(({ id }) => LOCAL_POEM_IDS.includes(id) && cards.has(id));
+  const validBoard = !!view && view.payload.slots.length === ids.length &&
+    new Set(view.payload.slots.map(({ id }) => id)).size === ids.length &&
+    view.payload.slots.every(({ id }) => ids.includes(id) && cards.has(id));
   useEffect(() => {
     if (!connected) acknowledged.current = '';
     if (view && phase === 'COUNTDOWN' && ready && validBoard && acknowledged.current !== round) {
@@ -99,8 +102,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
 
   function leave(ids?: string[]) {
     battle.leave();
-    if (ids) onPractice(ids);
-    else onBack();
+    if (ids && onPractice) onPractice(ids);
+    else onBack?.();
   }
 
   function tap(poemId: string) {
@@ -111,7 +114,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     }
   }
 
-  const prompt = view?.payload.prompt ? cards.get(view.payload.prompt) : undefined;
+  const promptId = view?.payload.prompt;
+  const prompt = promptId ? cards.get(deck?.cardIdForPrompt(promptId) ?? promptId) : undefined;
   const canTap = phase === 'ROUND_OPEN' && validBoard && connected && !!prompt && !me?.attempted && pendingTap !== round;
   const review = phase === 'RESULTS' && validBoard && view ?
     view.payload.slots.filter(({ owner }) => owner !== seat).map(({ id }) => id) : [];
@@ -124,7 +128,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
   return <main class="karuta-screen karuta-invite">
-    <NavigationHeaderV03 title="招待対戦" onBack={() => leave()} />
+    <NavigationHeaderV03 title="招待対戦" onBack={onBack && (() => leave())} />
     {deckState === 'loading' && <p role="status">札を準備しています</p>}
     {(deckState === 'failed' || (view && !validBoard)) && <p role="alert">教材を確認できません。通常の練習へ進んでください。</p>}
     {socketNotice && <p role="status">{socketNotice}</p>}
@@ -203,10 +207,10 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <button type="button" disabled={!ready || view.payload.connectedSeats.length !== 4 ||
             view.payload.rematchReadySeats?.includes(seat ?? 0)}
             onClick={() => battle.send('REMATCH_READY', {}, view)}>再戦する</button>
-          <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>
+          {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
         </div>
       </section>}
     </section>}
-    <p><button type="button" onClick={() => leave([])}>通常の練習へ</button></p>
+    {onPractice && <p><button type="button" onClick={() => leave([])}>通常の練習へ</button></p>}
   </main>;
 }

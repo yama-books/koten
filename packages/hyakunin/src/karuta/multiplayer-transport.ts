@@ -15,9 +15,9 @@ type Seat = { roomId: string; seat: number; resumeSecret: string; expiresAt: num
 type Grant = Seat & { ticket?: string; invitation?: string; code?: string };
 type Pending = { id: string; expiresAt: number };
 type Sample = { c0: number; c1: number; s0: number; s1: number };
-const storageKey = 'hyakunin-karuta-local-seat-v1';
+const localStorageKey = 'hyakunin-karuta-local-seat-v1';
 
-function savedSeat(): Seat | null {
+function savedSeat(storageKey: string): Seat | null {
   try {
     const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
     if (stored && /^[0-9a-f]{32}$/.test(stored.roomId) && /^[0-9a-f]{64}$/.test(stored.resumeSecret) &&
@@ -35,8 +35,10 @@ export function roundKey(snapshot: Snapshot): string {
   return [snapshot.matchId, snapshot.roundId, snapshot.epoch].join(':');
 }
 
-export function useBattle(endpoint: string) {
-  const [seat, setSeat] = useState<Seat | null>(savedSeat);
+export function useBattle(endpoint: string, trialVersion?: string) {
+  const datasetVersion = trialVersion ?? LOCAL_HYAKUNIN_VERSION;
+  const storageKey = trialVersion ? 'hyakunin-karuta-trial-seat-v1' : localStorageKey;
+  const [seat, setSeat] = useState<Seat | null>(() => savedSeat(storageKey));
   const [host, setHost] = useState<{ code: string; invitation: string } | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -71,7 +73,7 @@ export function useBattle(endpoint: string) {
   async function post<T>(route: string, body: object): Promise<T> {
     const response = await fetch(endpoint + '/v1/' + route, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6500),
+      credentials: trialVersion ? 'same-origin' : 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6500),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(typeof result.code === 'string' ? result.code : 'SERVICE_UNAVAILABLE');
@@ -139,7 +141,7 @@ export function useBattle(endpoint: string) {
       if (!message || message.v !== 1) return;
       if (message.type === 'SNAPSHOT' && Number.isSafeInteger(message.revision) && message.revision >= version.current) {
         const payload = message.payload;
-        if (!payload || payload.datasetVersion !== LOCAL_HYAKUNIN_VERSION || !Array.isArray(payload.slots) ||
+        if (!payload || payload.datasetVersion !== datasetVersion || !Array.isArray(payload.slots) ||
             !Array.isArray(payload.players) || !Array.isArray(payload.connectedSeats)) {
           setError('VERSION_MISMATCH');
           offline();
@@ -192,7 +194,7 @@ export function useBattle(endpoint: string) {
 
   function identity(input: string) {
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
-    return { protocolVersion: 1, datasetVersion: LOCAL_HYAKUNIN_VERSION, requestProof: attempt.current.proof, id: attempt.current.id };
+    return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
   const create = () => run(async () => {
     const { id, ...input } = identity('create');

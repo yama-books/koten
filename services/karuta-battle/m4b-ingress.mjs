@@ -1,3 +1,4 @@
+import { consumeTrialStop } from './m4b-stop.mjs';
 import { battleAction, battleResponse, dispatchBattle } from './gateway.mjs';
 
 export { AdmissionDO, RoomDO } from './gateway.mjs';
@@ -33,16 +34,24 @@ async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_B_ACCES
 }
 
 export default {
+  queue: consumeTrialStop,
   async fetch(request, env) {
     const url = new URL(request.url);
     const action = battleAction(url);
-    if (!action || url.protocol !== 'https:' || url.origin !== env.M4_B_ORIGIN ||
+    const asset = env.ASSETS && ['GET', 'HEAD'].includes(request.method) && !url.search &&
+      (url.pathname === '/' || /^\/assets\/[A-Za-z0-9_.-]+$/.test(url.pathname));
+    if ((!action && !asset) || url.protocol !== 'https:' || url.origin !== env.M4_B_ORIGIN ||
         request.headers.get('Host') !== url.host) return battleResponse(404, { code: 'NOT_FOUND' });
     const origin = request.headers.get('Origin');
-    if (origin !== url.origin) return battleResponse(403, { code: 'INVALID_ORIGIN' });
+    if (action && origin !== url.origin) return battleResponse(403, { code: 'INVALID_ORIGIN' });
     if (!await accessAllowed(request.headers.get('Cf-Access-Jwt-Assertion'), env)) {
       return battleResponse(401, { code: 'ACCESS_REQUIRED' }, origin);
     }
-    return dispatchBattle(request, env, action, origin);
+    if (action) return dispatchBattle(request, env, action, origin);
+    const response = await env.ASSETS.fetch(request);
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', 'no-store');
+    headers.set('Referrer-Policy', 'no-referrer');
+    return new Response(response.body, { status: response.status, headers });
   },
 };
