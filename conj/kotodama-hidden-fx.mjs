@@ -497,8 +497,23 @@ function world(host,cardId){
       {opacity:0,transform:`translate(calc(-50% + ${(Math.cos(ang)*dist).toFixed(0)}px),calc(-50% + ${(Math.sin(ang)*dist).toFixed(0)}px)) scale(.5)`}],
       {duration:rand(900,1500),delay:tBang+rand(0,120),easing:"cubic-bezier(.15,.7,.3,1)"});
   }
-  slam("＋"+word,"kd-world-word",tBang,end-tBang,{jolt:2.2});
-  if(conn)slam(conn,"kd-world-conn",tBang+500,end-tBang-500,{ring:false,jolt:0});
+  // The connection and the word are stamped down one character at a time in a single column:
+  // 連 用 形 ＋ け り. The word's own characters land larger and harder.
+  const stamp=mk("kd-world-stamp",words);
+  const chars=[...[...conn].map(ch=>[ch,"conn"]),["＋","plus"],...[...word].map(ch=>[ch,"word"])];
+  const STAMP_GAP=260;
+  chars.forEach(([ch,kind],i)=>{
+    const sp=mk("kd-world-stamp-ch kd-world-stamp-"+kind,stamp);sp.textContent=ch;
+    const at=tBang+i*STAMP_GAP+(kind==="word"?180:0), hold=end-at;
+    run(sp,[
+      {opacity:0,transform:"scale(2.8)",filter:"blur(8px)",easing:"cubic-bezier(.2,.9,.25,1)"},
+      {opacity:1,transform:"scale(.92)",filter:"blur(0px)",offset:Math.min(.12,160/hold),easing:"ease-out"},
+      {opacity:1,transform:"scale(1)",filter:"blur(0px)",offset:Math.min(.2,320/hold),easing:"linear"},
+      {opacity:1,transform:"scale(1.03)",filter:"blur(0px)",offset:.86,easing:"ease-in"},
+      {opacity:0,transform:"scale(1.08)",filter:"blur(4px)"}
+    ],{duration:hold,delay:at});
+    shake(at+40,kind==="word"?1.8:.7);
+  });
 
   let finish, closer=null;
   const done=new Promise(r=>finish=r);
