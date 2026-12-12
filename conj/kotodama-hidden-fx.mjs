@@ -15,6 +15,8 @@ const POEM_MS=330, POEM_GAP=550, POEM_REST=3000;
 export const HIDDEN_EFFECTS={
   "keri:N:0":"reveal",
   "zu:N:0":"vanish",
+  "keri:R:0":"world",
+  "keri:R:1":"world",
   "keri:R:2":"world"
 };
 
@@ -97,18 +99,39 @@ function vanish(host){
 // back into the card. A tap skips to the close. Nothing here changes records.
 // Senses come from the card; the gloss lines are the scene's own short school glosses; the poem
 // text is the confirmed Hyakunin Isshu text from this repository.
+const KERI_BEATS=[
+  {sense:"過去",gloss:"〜た",tone:"past"},
+  {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
+];
+// One scene per card. style picks how the picture moves: "depth" travels into layers cut from
+// the picture, "kaleido" turns rings of the pattern like a kaleidoscope, "wind" pans across an
+// autumn field with the grasses swaying and leaves blown through. Poem texts are the confirmed
+// Hyakunin Isshu texts in packages/hyakunin; phrase glosses follow Seisen-ban Nihon Kokugo
+// Daijiten where it has the phrase.
 const WORLDS={
-  keri:{
-    beats:[
-      {sense:"過去",gloss:"〜た",tone:"past"},
-      {sense:"詠嘆",gloss:"〜だなあ",tone:"bloom"}
-    ],
-    // Set phrases built on keri that swirl behind the word before it lands. Glosses follow
-    // Seisen-ban Nihon Kokugo Daijiten where it has the phrase (nikeri, tarikeri, zarikeri, narikeri).
+  // Lotus pond: Hyakunin Isshu 9; the phrases are keri built onto other auxiliaries.
+  "keri:R:2":{
+    style:"depth",water:true,beats:KERI_BEATS,
     chain:[["に","けり","〜てしまったことよ"],["たり","けり","〜たのだった"],["ざり","けり","〜なかった"],["なり","けり","〜であったのだなあ"],["あり","けり","あった・いた"],["","ける","かな　〜だなあ"]],
     poem:{ku:["花の色は","うつりにけりな","いたづらに","わが身世にふる","ながめせしまに"],key:"けり",author:"小野小町",ref:"百人一首 九"},
     // Where the near layer (the flowers) sits in the picture, as a CSS mask position.
     near:"72% 80%"
+  },
+  // Shippo pattern: Hyakunin Isshu 37, scattered jewels of dew; the phrases are kakari-musubi
+  // closing in keri (ぞ・なむ・や・か close in the attributive ける, こそ in the realis けれ).
+  "keri:R:0":{
+    style:"kaleido",beats:KERI_BEATS,
+    chain:[["ぞ…","ける","連体形で結ぶ"],["なむ…","ける","連体形で結ぶ"],["や…","ける","連体形で結ぶ"],["か…","ける","連体形で結ぶ"],["こそ…","けれ","已然形で結ぶ"]],
+    poem:{ku:["白露に","風の吹きしく","秋の野は","つらぬきとめぬ","玉ぞ散りける"],key:"ける",author:"文屋朝康",ref:"百人一首 三七"},
+    near:null
+  },
+  // Crab and water grasses: Hyakunin Isshu 47, autumn come to an overgrown house; the phrases
+  // are "...ni keri" as they occur in other Hyakunin Isshu poems.
+  "keri:R:1":{
+    style:"wind",water:true,beats:KERI_BEATS,
+    chain:[["咲きに","けり","百人一首 七三"],["来に","けり","百人一首 四七"],["立ちに","けり","百人一首 四一"],["いでに","けり","百人一首 四〇"],["ふけに","ける","百人一首 六"],["うつりに","けり","百人一首 九"]],
+    poem:{ku:["八重むぐら","しげれる宿の","さびしきに","人こそ見えね","秋は来にけり"],key:"けり",author:"恵慶法師",ref:"百人一首 四七"},
+    near:"84% 76%"
   }
 };
 
@@ -127,7 +150,7 @@ function trail(points,n){
 
 function world(host,cardId){
   const doc=host.ownerDocument, dialog=host.closest("dialog")||doc.body;
-  const cfg=WORLDS[cardId.split(":")[0]];
+  const cfg=WORLDS[cardId];
   const img=host.querySelector("img.kd-bg");
   if(!cfg||!img)return null;
   const senses=(host.querySelector(".kc-meaning")?.textContent||"").split("・").map(s=>s.trim()).filter(Boolean);
@@ -143,10 +166,16 @@ function world(host,cardId){
   const scene=doc.createElement("div");
   scene.className="kd-world";scene.setAttribute("aria-hidden","true");
   scene.style.setProperty("--near",cfg.near||"70% 78%");
+  if(!cfg.near)scene.classList.add("kd-world-flat");
+  const style=cfg.style||"depth";
   const cam=mk("kd-world-cam",scene);
   const far=pic("kd-world-far"), mid=pic("kd-world-mid"), near=pic("kd-world-near");
   const mistBack=mk("kd-world-mist kd-world-mist-back"), dusk=mk("kd-world-dusk"), dragonLayer=mk("kd-world-dragon"), mistFront=mk("kd-world-mist kd-world-mist-front");
   cam.append(far,mistBack,mid,dusk,dragonLayer,near,mistFront);
+  if(!cfg.near)near.remove();
+  // Kaleidoscope: two lattices of shippo rings turn against each other over the picture.
+  const rings=style==="kaleido"?[mk("kd-world-shippo kd-world-shippo-back"),mk("kd-world-shippo kd-world-shippo-front")]:[];
+  [...rings].reverse().forEach(r=>mid.after(r));
   const tint=mk("kd-world-tint",scene), water=mk("kd-world-water",scene), motes=mk("kd-world-motes",scene),
     bokeh=mk("kd-world-bokeh",scene), poemBox=mk("kd-world-poem",scene), words=mk("kd-world-words",scene);
   dialog.append(scene);
@@ -179,13 +208,47 @@ function world(host,cardId){
 
   // Camera: [time 0..1, x %, y %, zoom, roll deg]. Each layer follows it scaled by its depth.
   const at=ms=>Math.min(1,Math.max(0,ms/total));
-  const CAM=[[0,0,9,1.3,0],[at(T.open),0,7,1.26,0],[at(tPast+T.beat*.9),-3,4,1.2,-.6],[at(tPoem),1,-1,1.16,.3],
-    [at(tDragon),-5,-8,1.32,.8],[at(tSwirl),4,-3,1.42,-1],[at(tBang-200),-2,-6,1.62,1.2],[at(tBang+300),0,-3,1.4,0],[1,0,-2,1.36,0]];
+  const CAMS={
+    depth:[[0,0,9,1.3,0],[at(T.open),0,7,1.26,0],[at(tPast+T.beat*.9),-3,4,1.2,-.6],[at(tPoem),1,-1,1.16,.3],
+      [at(tDragon),-5,-8,1.32,.8],[at(tSwirl),4,-3,1.42,-1],[at(tBang-200),-2,-6,1.62,1.2],[at(tBang+300),0,-3,1.4,0],[1,0,-2,1.36,0]],
+    // Turns about the centre, never travels.
+    kaleido:[[0,0,0,1.18,0],[at(T.open),0,0,1.15,-3],[at(tPoem),0,0,1.12,4],[at(tDragon),0,0,1.2,-6],
+      [at(tSwirl),0,0,1.3,7],[at(tBang-200),0,0,1.48,-5],[at(tBang+300),0,0,1.26,0],[1,0,0,1.22,0]],
+    // A slow pan from right to left across the field, as if unrolling a scroll.
+    wind:[[0,8,2,1.26,0],[at(T.open),7,2,1.25,0],[at(tPoem),2,0,1.2,0],[at(tDragon),-2,-2,1.26,.4],
+      [at(tSwirl),-5,-3,1.32,-.4],[at(tBang-200),-7,-4,1.44,.6],[at(tBang+300),-4,-2,1.3,0],[1,-3,-1,1.28,0]]
+  };
+  const CAM=CAMS[style]||CAMS.depth;
   const follow=(el,d,extra="")=>run(el,CAM.map(([o,x,y,z,ro])=>({offset:o,easing:soft,
     transform:`translate(${(x*d).toFixed(2)}%,${(y*d).toFixed(2)}%) scale(${(1+(z-1)*d).toFixed(3)}) rotate(${(ro*d).toFixed(2)}deg)${extra}`})),{duration:total});
   follow(far,.45," scale(1.08)");follow(mistBack,.7);follow(mid,1);follow(near,1.75);follow(mistFront,2.3);
   run(mistBack,[{translate:"-12% 0"},{translate:"10% 0"}],{duration:total,easing:"linear"});
   run(mistFront,[{translate:"14% 2%"},{translate:"-16% -2%"}],{duration:total,easing:"linear"});
+  if(rings.length){
+    run(rings[0],[{rotate:"0deg",opacity:0},{opacity:.4,offset:.08},{opacity:.3,offset:.5},{opacity:.45,offset:at(tBang)},{rotate:"38deg",opacity:.3}],{duration:total,easing:"linear"});
+    run(rings[1],[{rotate:"0deg",scale:"1",opacity:0},{opacity:.38,offset:.1},{scale:"1.08",opacity:.28,offset:.5},{scale:"1.2",opacity:.42,offset:at(tBang)},{rotate:"-62deg",scale:"1.1",opacity:.3}],{duration:total,easing:"linear"});
+  }
+  if(style==="wind"){
+    // The grasses sway from their roots; gusts and leaves cross the field right to left.
+    near.style.transformOrigin="84% 100%";
+    run(near,[{rotate:"-.4deg"},{rotate:"1.1deg"}],{duration:2300,iterations:Infinity,direction:"alternate",easing:soft});
+    const gusts=mk("kd-world-gusts",scene);
+    for(let i=0;i<9;i++){
+      const g=mk("kd-world-gust",gusts);
+      g.style.top=rand(8,92)+"%";g.style.width=rand(18,40)+"vw";
+      run(g,[{transform:"translateX(110vw)",opacity:0},{opacity:.7,offset:.2},{opacity:.7,offset:.7},{transform:"translateX(-50vw)",opacity:0}],
+        {duration:rand(1600,2600),delay:rand(0,2500),iterations:Infinity,easing:"cubic-bezier(.4,0,.6,1)"});
+    }
+    for(let i=0;i<14;i++){
+      const l=mk("kd-world-leaf",gusts);
+      l.style.top=rand(5,85)+"%";l.style.setProperty("--s",rand(1.4,3.2).toFixed(1)+"vmin");
+      if(i%3===0)l.classList.add("kd-world-leaf-red");
+      const lift=rand(-14,6), spin=rand(360,900)*(i%2?1:-1);
+      run(l,[{transform:"translate(108vw,0) rotate(0deg)"},{transform:`translate(60vw,${lift*.6}vh) rotate(${spin*.4}deg)`,offset:.35},
+        {transform:`translate(25vw,${lift}vh) rotate(${spin*.7}deg)`,offset:.65},{transform:`translate(-12vw,${lift*.4}vh) rotate(${spin}deg)`}],
+        {duration:rand(3200,5200),delay:rand(0,4000),iterations:Infinity,easing:"linear"});
+    }
+  }
   for(let i=0;i<7;i++){
     const b=mk("kd-world-bokeh-dot",bokeh);
     b.style.left=(Math.random()*100)+"%";b.style.top=(Math.random()*100)+"%";
@@ -221,7 +284,7 @@ function world(host,cardId){
   for(const b of beats){
     if(b.tone==="past"){
       run(tint,[{opacity:0},{opacity:.5,offset:.2},{opacity:.5,offset:.85},{opacity:0}],{duration:T.beat,delay:t});
-      for(let i=0;i<4;i++){
+      for(let i=0;i<(cfg.water?4:0);i++){
         const ring=mk("kd-world-ripple",water);
         ring.style.left=(16+i*20+Math.random()*8)+"%";ring.style.top=(78+Math.random()*12)+"%";
         run(ring,[{opacity:0,transform:"translate(-50%,-50%) scale(.2)"},{opacity:.85,offset:.2},{opacity:0,transform:"translate(-50%,-50%) scale(3.4)"}],
@@ -271,11 +334,32 @@ function world(host,cardId){
       {transform:"scale(1.15)",textShadow:"0 0 22px #ffb43c, 0 0 8px #ffd98a, 0 0 2px #fff"}],{duration:1400,delay:tPoem+plan.key});
   }
 
+  // Kaleido: as 散りける is written, a string of dew beads appears under the poem and breaks.
+  const dew=(when,y,count)=>{
+    for(let i=0;i<count;i++){
+      const d=mk("kd-world-dew",motes);
+      const x=8+84*i/(count-1), sag=Math.sin(Math.PI*i/(count-1))*4;
+      d.style.left=x+"%";d.style.top=(y+sag)+"%";d.style.setProperty("--s",rand(1.2,2.4).toFixed(1)+"vmin");
+      run(d,[{opacity:0,transform:"translate(-50%,-50%) scale(.3)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.08},
+        {opacity:1,transform:"translate(-50%,-50%) scale(1)",offset:.4},
+        {opacity:0,transform:`translate(calc(-50% + ${rand(-40,40).toFixed(0)}px),calc(-50% + ${(vh*rand(.25,.5)).toFixed(0)}px)) scale(.8)`,easing:"cubic-bezier(.5,0,.9,.6)"}],
+        {duration:2600+rand(0,500),delay:when+i*45});
+    }
+  };
+  if(style==="kaleido"&&cfg.poem)dew(tPoem+plan.key,62,19);
+
   // The word lifts out of the poem and darts through the layers, fast, then dives into the
   // depth of the picture. Set phrases built on it swirl behind like a revolving lantern, crossing
   // at different depths, and then the word bursts out toward the viewer.
   const start=key?.getBoundingClientRect();
-  const P=[[start?start.left+start.width/2:vw*.6,start?start.top+start.height/2:vh*.3],[vw*.14,vh*.56],[vw*.56,vh*.86],[vw*.9,vh*.52],[vw*.58,vh*.24],[vw*.5,vh*.46]];
+  const P0=[start?start.left+start.width/2:vw*.6,start?start.top+start.height/2:vh*.3];
+  const P=style==="kaleido"
+    // A tightening spiral round the centre of the rings.
+    ?[P0,...[0,1,2,3,4].map(j=>{const a=-.6+j*1.9, r=vmin*.44*(1-j/5.5);return [vw*.5+Math.cos(a)*r,vh*.46+Math.sin(a)*r]}),[vw*.5,vh*.46]]
+    :style==="wind"
+    // Blown back and forth across the field.
+    ?[P0,[vw*.9,vh*.62],[vw*.1,vh*.46],[vw*.9,vh*.3],[vw*.3,vh*.5],[vw*.5,vh*.46]]
+    :[P0,[vw*.14,vh*.56],[vw*.56,vh*.86],[vw*.9,vh*.52],[vw*.58,vh*.24],[vw*.5,vh*.46]];
   const path=trail(P,40), fly=T.fly;
   const fs=Math.round(vmin*.3);
   // Dusk falls while the word flies and the phrases swirl, so their light carries.
@@ -312,13 +396,35 @@ function world(host,cardId){
       const nearby=i%3===0, depth=nearby?rand(.75,1):rand(0,.55);
       const vert=i%3===1, x0=vert?rand(12,88):rand(30,70), y0=vert?rand(26,70):rand(12,86), dx=rand(-18,18), dy=rand(-12,10);
       c.style.left=x0+"%";c.style.top=y0+"%";
-      c.style.fontSize=Math.round(vmin*(.075+.1*depth))+"px";
+      // Where each phrase travels while it shows: a drift (depth), an arc round the centre
+      // (kaleido) or across the field with the wind (wind). Coordinates are viewport units.
+      let path;
+      // Near phrases take turns in four bands down the screen so two never sit on each other.
+      const band=[-.28,.12,-.08,.3][(i/3|0)%4]*vh;
+      if(style==="kaleido"){
+        // Far phrases ride big rings round the centre; near ones turn on a small arc in their band.
+        const r=nearby?vmin*.08:Math.max(vw,vh)*rand(.32,.5), a0=rand(0,Math.PI*2), da=(i%2?1:-1)*(nearby?rand(.8,1.2):rand(.5,.9));
+        const cy=nearby?band:0;
+        c.style.left="50%";c.style.top="46%";
+        path=[0,.25,.5,.75,1].map(u=>[Math.cos(a0+da*u)*r,cy+Math.sin(a0+da*u)*r]);
+      }else if(style==="wind"){
+        const y=nearby?band:rand(-36,32)*vh/100, x1=nearby?vw*.1:vw*.62, x2=nearby?-vw*.1:-vw*.62;
+        c.style.left="50%";c.style.top="46%";
+        path=[0,.25,.5,.75,1].map(u=>[x1+(x2-x1)*u,y+Math.sin(u*Math.PI*2)*vh*.03]);
+      }
+      c.style.fontSize=Math.round(vmin*(style==="depth"?.075+.1*depth:.06+.07*depth))+"px";
       const blur=((1-depth)*3.2).toFixed(1)+"px", peak=(.45+.5*depth).toFixed(2);
       const s0=(.7+.2*depth).toFixed(2), s1=(1.05+.45*depth).toFixed(2);
       const readable=(pre+k+gl).replace(/[\s〜]/g,"").length*READ_MS;
       const dur=nearby?Math.round(readable/.67):rand(1400,1800), at=tSwirl+i*step+rand(-60,60);
       const p1=nearby?.15:.25, p2=nearby?.82:.7;
-      run(c,[
+      if(path){
+        run(c,[{opacity:0,filter:`blur(${blur}) blur(6px)`},{opacity:peak,offset:p1,filter:`blur(${blur})`},
+          {opacity:peak,offset:p2,filter:`blur(${blur})`},{opacity:0,filter:`blur(${blur}) blur(4px)`}],{duration:dur,delay:at,easing:"linear"});
+        run(c,path.map(([x,y],k)=>({offset:k/(path.length-1),
+          transform:`translate(calc(-50% + ${x.toFixed(0)}px),calc(-50% + ${y.toFixed(0)}px)) scale(${(+s0+(s1-s0)*k/(path.length-1)).toFixed(3)})`})),
+          {duration:dur,delay:at,easing:"linear"});
+      }else run(c,[
         {opacity:0,transform:`translate(-50%,-50%) scale(${s0})`,filter:`blur(${blur}) blur(6px)`},
         {opacity:peak,offset:p1,filter:`blur(${blur})`},
         {opacity:peak,offset:p2,filter:`blur(${blur})`},
@@ -332,7 +438,8 @@ function world(host,cardId){
   const flash=mk("kd-world-flash kd-world-flash-gold",scene);
   run(flash,[{opacity:0},{opacity:.85,offset:.1},{opacity:0}],{duration:1100,delay:tBang-120,easing:soft});
   for(let i=0;i<30;i++){
-    const m=mk("kd-world-mote kd-world-spark",motes);
+    const m=mk(style==="kaleido"?"kd-world-dew kd-world-spark":"kd-world-mote kd-world-spark",motes);
+    if(style==="kaleido")m.style.setProperty("--s",rand(1,2.2).toFixed(1)+"vmin");
     m.style.left="50%";m.style.top="50%";
     const ang=rand(0,Math.PI*2), dist=vmin*rand(.3,.75);
     run(m,[{opacity:0,transform:"translate(-50%,-50%) scale(1.2)"},{opacity:1,offset:.12},

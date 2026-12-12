@@ -1088,6 +1088,18 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 .kd-world-chain-gloss { display: block; font-size: .38em; font-weight: 500; letter-spacing: .12em; color: #efe2c8; margin-top: .3em; }
 .kd-world-chain-v .kd-world-chain-gloss { margin-top: 0; margin-inline-start: .4em; display: inline-block; }
 .kd-world-spark { width: 10px; height: 10px; }
+.kd-world-flat .kd-world-mid { -webkit-mask: none; mask: none; }
+.kd-world-shippo { position: absolute; inset: -60%; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.6' opacity='1'%3E%3Ccircle cx='50' cy='50' r='70.7'/%3E%3Ccircle cx='-50' cy='50' r='70.7'/%3E%3Ccircle cx='150' cy='50' r='70.7'/%3E%3Ccircle cx='50' cy='-50' r='70.7'/%3E%3Ccircle cx='50' cy='150' r='70.7'/%3E%3Ccircle cx='0' cy='0' r='70.7'/%3E%3Ccircle cx='100' cy='0' r='70.7'/%3E%3Ccircle cx='0' cy='100' r='70.7'/%3E%3Ccircle cx='100' cy='100' r='70.7'/%3E%3C/g%3E%3C/svg%3E"); background-position: center;
+  -webkit-mask: radial-gradient(circle at 50% 46%, rgb(0 0 0 / .25) 12vmin, #000 44vmin); mask: radial-gradient(circle at 50% 46%, rgb(0 0 0 / .25) 12vmin, #000 44vmin); }
+.kd-world-shippo-back { background-size: 30vmin 30vmin; filter: blur(2px) drop-shadow(0 0 6px rgb(255 255 240 / .6)); }
+.kd-world-shippo-front { background-size: 18vmin 18vmin; filter: drop-shadow(0 0 4px rgb(255 250 220 / .8)); }
+.kd-world-dew { position: absolute; width: var(--s, 2vmin); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 34% 30%, #fff 0, #f4fbf6 22%, rgb(200 228 212 / .75) 58%, rgb(150 190 170 / .25) 72%, transparent 74%);
+  box-shadow: 0 0 6px rgb(255 255 255 / .7); }
+.kd-world-gusts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.kd-world-gust { position: absolute; left: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent); filter: blur(.6px); }
+.kd-world-leaf { position: absolute; left: 0; width: var(--s); height: calc(var(--s) * .55); border-radius: 0 100% 0 100%; background: rgb(96 86 66 / .7); }
+.kd-world-leaf-red { background: rgb(176 82 44 / .75); }
 .kd-world-tint { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 42%, transparent 35%, rgb(70 48 26 / .55)); }
 .kd-world-water, .kd-world-motes, .kd-world-bokeh, .kd-world-words, .kd-world-poem { position: absolute; inset: 0; pointer-events: none; }
 .kd-world-ripple { position: absolute; width: 20vmin; aspect-ratio: 3 / 1; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .85); box-shadow: 0 0 6px rgb(255 255 255 / .5); }
