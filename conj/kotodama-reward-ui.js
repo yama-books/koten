@@ -3,7 +3,7 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261228";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261230";
 
 (function(){
 "use strict";
@@ -68,8 +68,8 @@ const sampleCards=preview?["keri","zu"].flatMap((id,index)=>{
 const trialCatalog=[...seriesCards,...approvedTips,...sampleCards].map(model=>{
   const old=catalog.find(card=>card.id===model.cardId);
   const paper=core.IDS.indexOf(model.grammarId)%4;
-  // Old N colour variants (N:1, N:2) stay for holders but are no longer drawn.
-  const active=model.kind!=="example"&&!model.previewOnly&&!(model.legacy&&model.rank==="N");
+  // Old N colour variants (N:1, N:2) and completion cards stay for holders but are no longer drawn.
+  const active=!["example","complete"].includes(model.kind)&&!model.previewOnly&&!(model.legacy&&model.rank==="N");
   return {...(old||{bg:backgrounds[paper],paper}),...model,id:model.cardId,
     rank:model.rank||"N",eligible:active,backTemplate:model.legacy?"table":model.backTemplate};
 });
@@ -168,7 +168,7 @@ function composeFront(content,model,v,x){
 
 function card(v){
   const plain=v.rank==="N";
-  const frame=el("span","kd-tile kd-"+v.rank+(plain?" kd-first kd-paper-"+v.paper:"")+(v.kind==="complete"?" kd-complete":""));
+  const frame=el("span","kd-tile kd-"+v.rank+(plain?" kd-first kd-paper-"+v.paper:"")+(v.kind==="complete"?" kd-complete":"")+(v.kind==="basic"?" kd-basic":""));
   frame.dataset.family=family(v.grammarId);
   const title=word(v);
   frame.style.setProperty("--kd-glyphs",String([...title].length));

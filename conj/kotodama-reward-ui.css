@@ -1210,3 +1210,13 @@ button.kd-group[aria-expanded="true"][data-family] {
   background: color-mix(in srgb, var(--kd-fam-plane) 75%, #fffdf7);
   border-color: color-mix(in srgb, var(--kd-fam) 55%, transparent);
 }
+
+/* 2026-12-13 N roles by ground colour: the basic card is dyed in its family colour,
+   form cards stay on cream paper with only the lower plane tinted. */
+.kd-tile.kd-first.kd-basic[data-family],
+.kd-front-button .kd-tile.kd-first.kd-basic[data-family] {
+  background:
+    radial-gradient(circle closest-side at 50% 41%, color-mix(in srgb, var(--kd-fam-plane) 35%, #fffef9) 0 72%, transparent 96%),
+    linear-gradient(to top, color-mix(in srgb, var(--kd-fam) 40%, var(--kd-fam-plane)) 0 31%, transparent 31%),
+    linear-gradient(150deg, color-mix(in srgb, var(--kd-fam) 16%, var(--kd-fam-plane)), color-mix(in srgb, var(--kd-fam) 30%, var(--kd-fam-plane)));
+}
