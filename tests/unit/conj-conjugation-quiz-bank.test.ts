@@ -228,7 +228,7 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     // Held for one kind only when the reason names that kind; held for both otherwise.
     assert.equal(r.publicEnabled, r.formQuizEligible === true || r.typeQuizEligible === true, id);
     assert.equal(reasons.length === 0, r.formQuizEligible === true && r.typeQuizEligible === true, id);
-    if (r.formQuizEligible !== true && r.typeQuizEligible === true) assert.ok(reasons.every((x) => x.startsWith('語形が')), id);
+    if (r.formQuizEligible !== true && r.typeQuizEligible === true) assert.ok(reasons.every((x) => x.startsWith('語形が') || x.startsWith('引用の中に疑問語・係助詞')), id);
     if (r.typeQuizEligible !== true && r.formQuizEligible === true) assert.ok(reasons.every((x) => x.includes('別の活用の種類')), id);
     assert.equal(r.humanApprovalStatus, r.publicEnabled ? 'approved' : 'pending', id);
     for (const gate of ['quotationStatus','finalComplianceStatus','releaseQaStatus']) assert.equal(r[gate], r.publicEnabled ? 'approved' : 'pending', `${id}: ${gate}`);
@@ -253,6 +253,19 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     assert.equal(byId.get('verb-001')?.formQuizEligible, false);
     assert.equal(byId.get('verb-001')?.typeQuizEligible, true);
   }
+  // 引用の中の疑問語の結び（いかなる・いづこ・いかばかり）は、学校で教える係り結びと異なるので活用形を問わない。
+  // 用例としては残す（種類の問いには出す）。2026-12-13 ユーザー判断。
+  for (const id of ['aux-254', 'aux-263', 'aux-267']) {
+    const r = all.find((x) => x.exampleId === id);
+    assert.equal(r?.formQuizEligible, false, id);
+    assert.equal(r?.publicEnabled, true, id);
+    assert.ok((r?.holdReasons as string[]).some((x) => x.startsWith('引用の中に疑問語・係助詞')), id);
+  }
+  // 「身を棄ててや往にけむと」は係助詞「や」の結びなので、原資料の終止形を連体形に直して問う。
+  const yaKetsubi = all.find((x) => x.exampleId === 'aux-249');
+  assert.equal(yaKetsubi?.form, '連体形');
+  assert.equal(yaKetsubi?.formCorrectedFrom, '終止形');
+  assert.equal(yaKetsubi?.formQuizEligible, true);
 });
 
 test('conj identification bank: collected waka are shown with restored dakuten only', () => {

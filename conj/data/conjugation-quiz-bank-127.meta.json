@@ -51,7 +51,7 @@
     "collected2026_12": {
       "total": 783,
       "publicEnabled": 690,
-      "formQuizEligible": 617,
+      "formQuizEligible": 614,
       "typeQuizEligible": 687,
       "held": 93
     }
@@ -21061,18 +21061,26 @@
       "lemma": "けむ",
       "conjugationType": "四段型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": true,
       "typeQuizEligible": true,
-      "reviewStatus": "rule-screened",
+      "reviewStatus": "user-adopted",
       "humanApprovalStatus": "approved",
       "publicEnabled": true,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [],
+      "adoptedOver": [
+        "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+      ],
+      "adoptedFor": [
+        "form"
+      ],
+      "formCorrectedFrom": "終止形",
+      "formCorrectionReason": "係助詞「や」の結び（身を棄ててや往にけむと）",
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21185,7 +21193,7 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21193,7 +21201,9 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
+      "holdReasons": [
+        "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21404,7 +21414,7 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21412,7 +21422,9 @@
       "positionStrategy": "occurrence",
       "targetOccurrence": 1,
       "hasAttentionNote": false,
-      "holdReasons": [],
+      "holdReasons": [
+        "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21498,7 +21510,7 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21506,7 +21518,9 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
+      "holdReasons": [
+        "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

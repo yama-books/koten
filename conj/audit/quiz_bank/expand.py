@@ -32,8 +32,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
-ADOPTED = ({r["id"]: r for r in json.loads(_adopt_path.read_text(encoding="utf-8"))["adopt"]}
-           if _adopt_path.exists() else {})
+_adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
+ADOPTED = {r["id"]: r for r in _adopt.get("adopt", [])}
+# 利用者の判断で原資料の活用形を直したもの（id → {form, reason}）。
+CORRECTED = {r["id"]: r for r in _adopt.get("correct", [])}
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "conj" / "data"
@@ -140,6 +142,11 @@ def compact(s):
     return re.sub(r"[　 ]+", "", s)
 
 
+# 引用の「と」の前で、疑問語や係助詞「や」「か」の結びになっていそうなもの。
+# 学校で教える係り結び（ぞ・なむ・や・か・こそ）と食い違う例があるため、活用形の問いでは保留にする。
+QUOTE_KAKARI = re.compile(r"(いか|いづ|いく|なに|なん[ぞで]|など|なぞ|たれ|誰|何)|[てにをはも][やか]")
+
+
 def decided_by_context(form, cands, before, after):
     """直後の語（と係り結び）で、cands の中から form だと決まるか。"""
     others = [g for g in cands if g != form]
@@ -161,6 +168,8 @@ def decided_by_context(form, cands, before, after):
         return False
     if form == "連体形" and set(others) <= {"終止形"} and re.match(r"[一-龥々]", after):
         return True
+    if form == "終止形" and "連体形" in others and after[:1] == "と" and QUOTE_KAKARI.search(sentence):
+        return False
     return hit(form) and not any(hit(g) for g in others)
 
 
@@ -254,6 +263,9 @@ new_meta, new_texts, report = [], [], []
 for rec in ALL:
     if rec["id"] in base_ids:
         continue
+    fix = CORRECTED.get(rec["id"])
+    if fix:
+        rec = {**rec, "form": fix["form"]}
     pos = rec["partOfSpeech"]
     if pos == "verb":
         table, kind = verb_table(rec["conjugationType"]), rec["conjugationType"]
@@ -282,7 +294,10 @@ for rec in ALL:
         both.append("語形が表の行に当たらない")
     if at is not None and len(cands) > 1:
         before, after = c[:at], c[at + len(t):]
-        if not decided_by_context(rec["form"], cands, before, after):
+        if (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
+                and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
+            hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
+        elif not decided_by_context(rec["form"], cands, before, after):
             hold_form.append("語形が " + "・".join(cands) + " に当たり、直後の語からも決まらない")
     if type_ambiguous(rec, stem, key):
         hold_type.append("別の活用の種類にも同じ語形がある")
@@ -317,6 +332,7 @@ for rec in ALL:
         "hasAttentionNote": attention,
         "holdReasons": kept if adopted else both + hold_form + hold_type,
         **({"adoptedOver": both + hold_form + hold_type, "adoptedFor": adopted} if adopted else {}),
+        **({"formCorrectedFrom": fix["from"], "formCorrectionReason": fix["reason"]} if fix else {}),
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
     new_meta.append(meta)
