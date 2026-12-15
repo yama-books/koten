@@ -1,0 +1,1279 @@
+{
+ "note": "八代集（CHJ では濁点のない本文）の用例を、学習者に見せる表記に直したもの。濁点を補い、踊り字を展開し、仮名遣いを歴史的仮名遣いに揃える。漢字・語の区切りは変えない。一次案は Claude（Sonnet）、見直しは Claude Code（2026-12-13）。confident=false のものは出題しない。",
+ "records": [
+  {
+   "id": "verb-003",
+   "excerpt": "今日来ずは明日は雪とぞ降りなまし消えずはありとも花と見ましや",
+   "target": "来",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-004",
+   "excerpt": "ちはやぶる神代もきかず立田川から紅に水くくるとは",
+   "target": "きか",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-005",
+   "excerpt": "絶えずゆく明日香の河の淀みなば心あるとや人の思はむ",
+   "target": "絶え",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-020",
+   "excerpt": "萩の露玉にぬかんととればけぬよしみむ人は枝ながら…",
+   "target": "み",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-024",
+   "excerpt": "よしのがはよしや人こそつらからめはやくいひてしことは忘れじ",
+   "target": "忘れ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-025",
+   "excerpt": "我が恋はよむともつきじありそ海の浜のまさごはよみつくすとも、",
+   "target": "つき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-028",
+   "excerpt": "もみぢばのながれざりせば立田川水の秋をばたれかしらまし",
+   "target": "しら",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-030",
+   "excerpt": "うれしさもあはれもいかにこたへまし故郷人にとはれましかば",
+   "target": "こたへ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-034",
+   "excerpt": "ひるはきてよるは別るる山鳥のかげ見る時ぞねはなかれける",
+   "target": "なか",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-047",
+   "excerpt": "君にけさあしたの霜のおきていなば恋しきごとにきえやわたらん、",
+   "target": "いな",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-048",
+   "excerpt": "たねしあれば岩にも松はおひにけり恋をしこひばあはざらめやは",
+   "target": "こひ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-049",
+   "excerpt": "こちふかばにほひおこせよ梅の花あるじなしとて春をわするな",
+   "target": "ふか",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-061",
+   "excerpt": "せうとの神のかたちをかたににうつりてかがやくをよめるえびすうた成べし、",
+   "target": "うつり",
+   "confident": false,
+   "note": "「かたにゝ」の踊り字が不明瞭、展開は機械的"
+  },
+  {
+   "id": "verb-062",
+   "excerpt": "春きては花とも見よとかた岡の松のうは葉にあは雪ぞふる",
+   "target": "き",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-063",
+   "excerpt": "…まいりの女の侍りけるが、月日ひさしくへて、む月のついたちころにま…",
+   "target": "へ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-076",
+   "excerpt": "人の世となりてすさのをのみことよりぞみそもじあまりひともじはよみける、",
+   "target": "よみ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-077",
+   "excerpt": "いでていにし跡だにいまだかはらぬに誰かよひぢと今は成らん",
+   "target": "いに",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-078",
+   "excerpt": "花のもとにて、かれこれ、ほどもなくちることなど申けるついでに",
+   "target": "申",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-080",
+   "excerpt": "昨日こそ年はくれしか春かすみかすがの山にはや立にけり",
+   "target": "くれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-092",
+   "excerpt": "みよし野は山もかすみて白雪のふりにし里に春はきにけり",
+   "target": "ふり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-093",
+   "excerpt": "吹風や春立きぬとつげつらんえだにこもれる花咲にけり",
+   "target": "つげ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-095",
+   "excerpt": "五月雨はちかくなるらしよど川のあやめの草もみぐさおひにけり",
+   "target": "おひ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-106",
+   "excerpt": "契りけん心ぞつらき七夕の年に一たび逢はあふかは",
+   "target": "契り",
+   "confident": false,
+   "note": "「逢はあふかは」は本文に疑問(逢ふは逢ふかは?)、そのまま"
+  },
+  {
+   "id": "verb-107",
+   "excerpt": "神代には有もやしけん桜花けふのかざ…",
+   "target": "し",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-109",
+   "excerpt": "わが心あやしくあだに春くれば花につぐみといかでなりけん",
+   "target": "なり",
+   "confident": false,
+   "note": "「つくみ」は鶫(つぐみ)か否か不明"
+  },
+  {
+   "id": "verb-122",
+   "excerpt": "千代ふべきかめにさせれど桜花とまらむ事は常にやはあらぬ",
+   "target": "ふ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-123",
+   "excerpt": "かりにとてくべかりけりや秋の野の花みるほどに日も…",
+   "target": "く",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-136",
+   "excerpt": "なにはがた塩みちくらしあま衣たみのの島にたづ鳴わたる",
+   "target": "みちく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-137",
+   "excerpt": "氷こそいまはすらしもみよしのの山のたきつせ声も聞え…",
+   "target": "す",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-138",
+   "excerpt": "いにしへはちるをや人のをしみけむ花こそいまはむかしこふらし",
+   "target": "こふ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-139",
+   "excerpt": "春風の吹にもまさるなみだかな我みなかみも氷とくらし",
+   "target": "とく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-151",
+   "excerpt": "浪の花おきからさきてちりくめり水の春とは風や成らん",
+   "target": "ちりく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-152",
+   "excerpt": "さざら浪まなく立めるうらをこそよにあさしともみつつ忘れば",
+   "target": "立",
+   "confident": false,
+   "note": "「忘れは」の清濁(忘れば/忘れは)不明"
+  },
+  {
+   "id": "verb-153",
+   "excerpt": "都人ねてまつらめやほととぎすいまぞ山へになきていづなる",
+   "target": "いづ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-154",
+   "excerpt": "何とかや壁におふなる草の名よそれにもたぐふ我身成けり",
+   "target": "おふ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-166",
+   "excerpt": "のべちかくいへゐしをれば鶯のなくなる声は朝な朝なきく",
+   "target": "きく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-167",
+   "excerpt": "さよなかと夜はふけぬらし雁がねのきこゆる空に月わたるみゆ",
+   "target": "みゆ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-168",
+   "excerpt": "人にあはん月のなきには思をきてむねはしりびに心やけをり",
+   "target": "やけをり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-170",
+   "excerpt": "いづことも春のひかりはわかなくにまだ三吉野の山は雪ふる",
+   "target": "ふる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-171",
+   "excerpt": "をりつればたぶさにけがるたてながらみよの仏に花たてまつる",
+   "target": "たてまつる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-172",
+   "excerpt": "一ふしに恨なはてそふえ竹のこゑのうちにも思ふこころあり",
+   "target": "あり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-173",
+   "excerpt": "あかつきのねざめのちどりたがためかさほのかはらにをちかへりなく",
+   "target": "をちかへりなく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-174",
+   "excerpt": "空の海に雲の浪たち月の舟ほしのはやしにこぎかへるみゆ",
+   "target": "みゆ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-175",
+   "excerpt": "わたつみも雪げの水はまさりけりをちのしまじまみえず成行",
+   "target": "成行",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-176",
+   "excerpt": "ほのぼのと春こそ空にきにけらしあまのかぐ山霞たなびく",
+   "target": "たなびく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-177",
+   "excerpt": "うちなびき春はきにけり青柳の陰ふむ道に人のやすらふ",
+   "target": "やすらふ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-178",
+   "excerpt": "十市には夕立すらし久かたのあまのかぐ山雲がくれゆく",
+   "target": "雲がくれゆく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-179",
+   "excerpt": "我もいつぞあらましかばとみし人を忍ぶとすればいとどそひ行",
+   "target": "そひ行",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-182",
+   "excerpt": "しぬる命いきもやすると心みに玉のをばかりあはんといはなん",
+   "target": "しぬる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-185",
+   "excerpt": "しら雲のうへしるけふぞ春雨のふるにかひある身とはしりぬる",
+   "target": "ある",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-201",
+   "excerpt": "むまれよりひつじつくれば山にさるひとりいぬるに人ゐていませ",
+   "target": "いぬる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-205",
+   "excerpt": "しかるを、今かれこれえらべるところ三十首にあまれり、",
+   "target": "しかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-226",
+   "excerpt": "花のかを風のたよりにたぐへてぞ鶯さそふしるべにはやる鶯の谷より出る声なくば春くることをたれかしらまし",
+   "target": "やる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-227",
+   "excerpt": "いとせめて恋しき時はむば玉のよるの衣を返してぞきる秋風の身にさむければつれもなき人をぞ頼むくるる夜ごとに",
+   "target": "きる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-231",
+   "excerpt": "かきくらし雪はふりつつしかすがに我家のそのに鶯ぞ鳴谷さむみいまだすだたぬ鶯のなくこゑわがみ人のすさめぬ",
+   "target": "鳴",
+   "confident": false,
+   "note": "「わかみ」の語が不明、他は機械的に補った"
+  },
+  {
+   "id": "verb-233",
+   "excerpt": "山がつと人はいへどもほととぎすまづはつ声はわれのみぞきく天暦御時の歌合に",
+   "target": "きく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-236",
+   "excerpt": "…夜はいかでか人のいをやすくぬる郭公鳴つつ出るあしひきのやまとなでし…",
+   "target": "ぬる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-237",
+   "excerpt": "身のうさに月やあらぬとながむれば昔ながらのかげぞもりくる世をそむきなんと思ひたちけるころ月をみてよめる",
+   "target": "もりくる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-248",
+   "excerpt": "日くるればまつ人もきぬからいともよるをばあふといふばかりなり",
+   "target": "くるれ",
+   "confident": false,
+   "note": "「よるをは」の清濁と歌全体の本文が不明"
+  },
+  {
+   "id": "verb-249",
+   "excerpt": "夕さればねに行をしのひとりして妻こひすなる声のかなしさ",
+   "target": "され",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-250",
+   "excerpt": "あぶくまにきりたちくもり明ぬとも君をばやらじまてばすべなし",
+   "target": "まて",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-258",
+   "excerpt": "朝日さす嶺のつづきはめぐめどもまだ霜ふかし谷のかげ草",
+   "target": "めぐめ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-265",
+   "excerpt": "年ふれどいかなる人かとこふりてあひおもふ人にわかれざるらん",
+   "target": "ふれ",
+   "confident": false,
+   "note": "「わかれさる」は別れざる/別れ去るか不明"
+  },
+  {
+   "id": "verb-266",
+   "excerpt": "たきつせのうづまきごとにとめぐれど猶たづねくるよのうきめ哉",
+   "target": "とめぐれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-275",
+   "excerpt": "しのぶれど恋しき時は足引の山より月の出てこそくれ恋々て稀にこよひぞ逢坂の夕つけ鳥はなかずもあら南",
+   "target": "くれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-277",
+   "excerpt": "神かぜや玉ぐしのはをとりかざし内外の宮に君をこそいのれ五十首歌たてまつりし時",
+   "target": "いのれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-278",
+   "excerpt": "なにとかやくきのすがたはおもほえてあやしく花の名こそわするれつぐみ",
+   "target": "わするれ",
+   "confident": false,
+   "note": "末尾「つくみ」(物名)の清濁が不明"
+  },
+  {
+   "id": "verb-279",
+   "excerpt": "別行道の雲ゐになりゆけばとまる心も空にこそなれむねゆきの朝臣のむすめ、みちのくにへくだりけるに",
+   "target": "なれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-280",
+   "excerpt": "津のくにのなにはたたまくをしみこそすくもたくひの下にこがるれ人のもとにまかりて、いれざりければすのこにふしあかして、かへ",
+   "target": "こがるれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-281",
+   "excerpt": "あまを舟とまふきかへすうら風に独あかしの月をこそみれ眺望のこころを",
+   "target": "みれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-282",
+   "excerpt": "身にかへてあやなく花ををしむかないけらば後の春もこそあれ題しらず",
+   "target": "あれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-283",
+   "excerpt": "新しき年の始にかくしこそ千年をかねてたのしきをつめ日本紀ニハつかへまつらめよろづ代までに",
+   "target": "つめ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-284",
+   "excerpt": "御狩するかた野のみのに降霰あなかままだき鳥もこそたて内大臣に侍ける時、家歌合に",
+   "target": "たて",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-285",
+   "excerpt": "うき世にはある身もうしと歎つつ涙のみこそふるここちすれうみたてまつりたりけるみこのなくなりて、又の年、郭公をききて",
+   "target": "すれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-300",
+   "excerpt": "あまざかるひなのながちをこぎくればあかしのとよりやまとしまみゆ",
+   "target": "こぎくれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-301",
+   "excerpt": "今さらに山へかへるな郭公声のかぎりは我宿になけやよやまて山時鳥ことづてん我世中にすみわびぬとよ",
+   "target": "なけ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-303",
+   "excerpt": "まちわびて恋しくならばたづぬべくあとなき水の上ならでゆけだいしらず",
+   "target": "ゆけ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-304",
+   "excerpt": "かた山にはたやくをのこがのみゆるみ山さくらはよきてはたやけ石山のたふのまへに侍けるさくらの木にかきつけ侍ける",
+   "target": "やけ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-306",
+   "excerpt": "しひてゆく人をとどめん桜花いづれを道とまどふまでちれしがの山ごえにて、いし井のもとにて物いひける人の、わかれける",
+   "target": "ちれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-307",
+   "excerpt": "むまれよりひつじつくれば山にさるひとりいぬるに人ゐていませ四十九日",
+   "target": "いませ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-308",
+   "excerpt": "萩の露玉にぬかんととればけぬよしみむ人は枝ながらみよある人のいはく、この歌はならのみかどの御うた也と",
+   "target": "みよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-309",
+   "excerpt": "山里の草はの露はしげからんみのしろ衣ぬはずともきよ土左よりまかりのぼりける舟のうちにて見侍けるに、山のはならで",
+   "target": "きよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-310",
+   "excerpt": "相坂の関しまさしき物ならばあかずわかるる君をとどめよ題しらず",
+   "target": "とどめよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-311",
+   "excerpt": "我恋をしらんと思はばたごのうらにたつらんなみの数をかぞへよいひかはしける女のもとより、なほざりにいふにこそあめれ、とい",
+   "target": "かぞへよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-312",
+   "excerpt": "わたつ海のふかきにしづむいさりせでたもつかひ有法を求よ不偸盗戒",
+   "target": "求よ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-313",
+   "excerpt": "わが齢君がやちよにとりそへてとどめおきては思ひでにせよ仁和の御時、僧正遍昭に七十の賀給ける時の御歌",
+   "target": "せよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-325",
+   "excerpt": "はす侍りける女のもとに、しぬべしといへりければ、返事に、はやしねかしといへりければ、又つかはしける",
+   "target": "しね",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-330",
+   "excerpt": "…のさけたうべけるに、めして郭公まつ歌よめとありければ…",
+   "target": "よめ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-331",
+   "excerpt": "いろふかく匂ひし事は藤なみの立もかへらで君とまれとか",
+   "target": "とまれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-343",
+   "excerpt": "秋の田のいねてふことをかけしかば思ひ出るがうれしげもなし",
+   "target": "いね",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-347",
+   "excerpt": "こよろぎのいそたちならしいそなつむめざしぬらすなおきにをれ浪",
+   "target": "をれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-348",
+   "excerpt": "たらちめはかかれとてしもむば玉のわが黒髪をなでずやありけん",
+   "target": "かかれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-350",
+   "excerpt": "花ちらす風のやどりはたれかしる我にをしへよ行て恨みん",
+   "target": "をしへよ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "verb-360",
+   "excerpt": "事しげき世をのがれにしみ山辺に嵐の風も心してふけ",
+   "target": "ふけ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-002",
+   "excerpt": "かくてぞ花をめでとりをうらやみかすみをあはれびつゆをかなしぶ心こと葉おほくさまざまになりにける、",
+   "target": "おほく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-007",
+   "excerpt": "ちかくてぞ色もまされるあをやぎの糸はよりてぞみるべかりける",
+   "target": "ちかく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-019",
+   "excerpt": "世中にある人ことわざしげきものなれば、心に思ふ事を見るものきく物につけていひいだせるな",
+   "target": "しげき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-022",
+   "excerpt": "なほざりにをりつる物を梅の花こきかに我やころもそめてん",
+   "target": "こき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-024",
+   "excerpt": "春はなほわれにてしりぬ花さかり心のどけき人はあらじな",
+   "target": "心のどけき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-028",
+   "excerpt": "く、こころとどむべきふしもありがたきゆゑに、かへりていづれとわきがたければ、もりのくち葉かずつもり、みぎはのもくづかきすてずなりぬる",
+   "target": "わきがたけれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-038",
+   "excerpt": "我をこそとふにうからめ春霞花につけても立よらぬかな",
+   "target": "うから",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-040",
+   "excerpt": "水鳥のしたやすからぬおもひにはあたりの水もこほらざりけり",
+   "target": "やすから",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-044",
+   "excerpt": "あさからず契ける人の、行わかれ侍けるに",
+   "target": "あさから",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-052",
+   "excerpt": "ひとりぬるとこは草葉にあらねども秋くるよひは露けかりけり",
+   "target": "露けかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-054",
+   "excerpt": "る女の、ことしばかりをだにまちくらせといひけるが、又のとしもつれなかりければ",
+   "target": "つれなかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-056",
+   "excerpt": "ちりぬべき花みる時はすがのねのながき春日もみじかかりけり",
+   "target": "みじかかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-063",
+   "excerpt": "はるたてど花も匂はぬ山さとは物うかるねに鶯ぞなく",
+   "target": "物うかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-064",
+   "excerpt": "よひながらひるにもあらなむ夏なれば待くらすまの程なかるべく",
+   "target": "程なかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-069",
+   "excerpt": "大はらや小塩の山のこ松はらはや木高かれ千世のかげみん",
+   "target": "木高かれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-078",
+   "excerpt": "侍けるに、人の郭公なかなんと申けるあけぼの、かたをかの木ずゑをかしくみえ侍ければ",
+   "target": "をかしく",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-086",
+   "excerpt": "春雨はいたくなふりそ桜花まだ見ぬ人にちらまくもをし花の香に衣はふかく成にけり木の下かげの風のまにまに",
+   "target": "をし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-090",
+   "excerpt": "大伴のくろぬしはそのさまいやし、",
+   "target": "いやし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-094",
+   "excerpt": "みれどあかぬ花のさかりにかへる雁猶ふる郷の花やこひしきふる郷の霞とびわけゆくかりはたびの空にや春をくらさむ",
+   "target": "こひしき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-098",
+   "excerpt": "一すぢならず、夕の雲の思ひさだめがたきゆゑに、みどりのほら花かうばしきあした、玉のみぎり風涼しきゆふべ、なにはづのながれをくみてす",
+   "target": "かうばしき",
+   "confident": false,
+   "note": "「みとりのほら」の語が不明"
+  },
+  {
+   "id": "adj-104",
+   "excerpt": "山里は秋こそことにわびしけれしかのなくねにめをさましつつ",
+   "target": "わびしけれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-107",
+   "excerpt": "わりなしといふこそかつはうれしけれおろかならずとみえぬと思へば",
+   "target": "うれしけれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-112",
+   "excerpt": "袖の浦浪の吹かへす秋風に雲のうへまですずしからなむ",
+   "target": "すずしから",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-119",
+   "excerpt": "時に、くにのつかさことおろそかなりとてまうけなどしたりけれどすさまじかりければ、うねめなりける女のかはらけとりてよめるなり、",
+   "target": "すさまじかり",
+   "confident": false,
+   "note": "「つかさこと」の区切り(つかさ事/つかさごと)が不明"
+  },
+  {
+   "id": "adj-120",
+   "excerpt": "女郎花匂ふさかりをみる時ぞわがおいらくはくやしかりける",
+   "target": "くやしかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-124",
+   "excerpt": "みても又々も見まくのほしかりし花のさかりは過やしぬらん",
+   "target": "ほしかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-129",
+   "excerpt": "声たかくみかさの山ぞよばふなるあめのしたこそたのしかるらし",
+   "target": "たのしかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adj-137",
+   "excerpt": "宮つくるひたのたくみのておのをとほとほとしかるめをもみし哉",
+   "target": "ほとほとしかる",
+   "confident": false,
+   "note": "「をと」の仮名遣い(おと)と本文が不明、未変更"
+  },
+  {
+   "id": "adj-138",
+   "excerpt": "ひさしかれあだにちるなと桜花かめにさせれどうつろひにけり",
+   "target": "ひさしかれ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-001",
+   "excerpt": "いかばかり人のつらさをうらみましうき身のとがと思ひなさずは",
+   "target": "ず",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-032",
+   "excerpt": "白雲と峰の桜は見ゆれども月のひかりは隔ざりけり",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-033",
+   "excerpt": "夏衣花のたもとにぬきかへて春のかた見もとまらざりけり",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-034",
+   "excerpt": "山寺にこもりて侍けるに、時鳥のなかざりければ、よめる",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-035",
+   "excerpt": "時鳥又もや鳴とまたれつつきくよしもこそねられざりけれ",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-036",
+   "excerpt": "草も木も秋の末はは見え行に月こそ色はかはらざりけれ",
+   "target": "ざり",
+   "confident": false,
+   "note": "「末はは」の読みが不明、そのまま"
+  },
+  {
+   "id": "aux-037",
+   "excerpt": "かぎりあらむ道こそあらめ此世にて別るべしとは思はざりしを",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-038",
+   "excerpt": "もろともに行人もなき別路に涙ばかりぞとまらざりける",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-039",
+   "excerpt": "らずのぼりなむ、までといひけるが、冬になるまでのぼりまうでこざりければ、つかはしける",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-040",
+   "excerpt": "浪の上に在明の月を見ましやは須磨の関やにやどらざりせば",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-041",
+   "excerpt": "霰もる不破の関やに旅ねして夢をもえこそとほさざりけれ",
+   "target": "ざり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-042",
+   "excerpt": "春の色のいたりいたらぬ里はあらじさけるさかざる花のみゆらん",
+   "target": "ざる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-043",
+   "excerpt": "かくばかりあふひのまれになる人をいかがつらしと思はざるべき",
+   "target": "ざる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-044",
+   "excerpt": "人を思ふ心は我にあらねばや身のまどふだにしられざるらん",
+   "target": "ざる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-045",
+   "excerpt": "玉かづら今はたゆとや吹風の音にも人の聞えざるらん",
+   "target": "ざる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-101",
+   "excerpt": "あらたまの年のはじめにふりしけばはつ雪とこそいふべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-102",
+   "excerpt": "むめの花匂ふあたりはよきてこそいそぐ道をばゆくべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-103",
+   "excerpt": "藤なみは君が千年を松にこそかけて久しくみるべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-104",
+   "excerpt": "日影にはなき名立けりをみ衣きてみよとこそいふべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-106",
+   "excerpt": "はく人もなきふるさとの庭の面は花ちりてこそみるべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-107",
+   "excerpt": "秋は猶木の下かげもくらかりき月は冬こそみるべかりけれ",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-108",
+   "excerpt": "しのぶれど涙ぞしるき紅に物おもふそではそむべかりけり",
+   "target": "べかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-111",
+   "excerpt": "朝戸あけて春のこずゑの雪みれば初花ともやいふべかるらん",
+   "target": "べかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-112",
+   "excerpt": "なきくよりかねてもうつる心哉いかにしてかはあふべかるらん",
+   "target": "べかる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-125",
+   "excerpt": "おほよそむくさにわかれんことはえあるまじき事になん、",
+   "target": "まじき",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-139",
+   "excerpt": "あだあだしくもあるまじかりける女を、いとしのびていはせ侍けるに、よにちりてわづらはしき",
+   "target": "まじかり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-184",
+   "excerpt": "いづれをか花とはわかむ故郷のかすがの原にまだきえぬ雪",
+   "target": "む",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-185",
+   "excerpt": "萩の露玉にぬかんととればけぬよしみむ人は枝ながらみよ",
+   "target": "む",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-189",
+   "excerpt": "よしのがはよしや人こそつらからめはやくいひてしことは忘れじ",
+   "target": "じ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-190",
+   "excerpt": "我が恋はよむともつきじありそ海の浜のまさごはよみつくすとも、",
+   "target": "じ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-191",
+   "excerpt": "いなをらじ露にたもとのぬれたらば物おもひけりと人もこそみれ",
+   "target": "じ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-193",
+   "excerpt": "もみぢばのながれざりせば立田川水の秋をばたれかしらまし",
+   "target": "まし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-195",
+   "excerpt": "うれしさもあはれもいかにこたへまし故郷人にとはれましかば",
+   "target": "まし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-199",
+   "excerpt": "ひるはきてよるは別るる山鳥のかげ見る時ぞねはなかれける",
+   "target": "れ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-200",
+   "excerpt": "春ごとにながるる川を花とみてをられぬ水に袖やぬれなむ",
+   "target": "れ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-202",
+   "excerpt": "我ながらこころのはてをしらぬかなすてられぬ世の又いとはしき",
+   "target": "られ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-211",
+   "excerpt": "人の世となりてすさのをのみことよりぞみそもじあまりひともじはよみける、",
+   "target": "ける",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-212",
+   "excerpt": "いでていにし跡だにいまだかはらぬに誰かよひぢと今は成らん",
+   "target": "し",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-213",
+   "excerpt": "花のもとにて、かれこれ、ほどもなくちることなど申けるついでに",
+   "target": "ける",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-215",
+   "excerpt": "昨日こそ年はくれしか春かすみかすがの山にはや立にけり",
+   "target": "しか",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-226",
+   "excerpt": "ことははたくみにてそのさま身におはず、いはばあき人のよききぬきたらんがごとし、",
+   "target": "たら",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-227",
+   "excerpt": "みよし野は山もかすみて白雪のふりにし里に春はきにけり",
+   "target": "に",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-228",
+   "excerpt": "吹風や春立きぬとつげつらんえたにこもれる花咲にけり",
+   "target": "つ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-230",
+   "excerpt": "五月雨はちかくなるらしよど川のあやめの草もみぐさおひにけり",
+   "target": "に",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-241",
+   "excerpt": "契りけん心ぞつらき七夕の年に一たび逢はあふかは",
+   "target": "けん",
+   "confident": false,
+   "note": "「逢はあふかは」は本文に疑問、そのまま"
+  },
+  {
+   "id": "aux-242",
+   "excerpt": "神代には有もやしけん桜花けふのかざしにをれるためしは",
+   "target": "けん",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-243",
+   "excerpt": "いその神ふるの山への桜花うゑけむ時をしる人ぞなき",
+   "target": "けむ",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-244",
+   "excerpt": "わが心あやしくあだに春くれば花につぐみといかでなりけん",
+   "target": "けん",
+   "confident": false,
+   "note": "「つくみ」は鶫(つぐみ)か否か不明"
+  },
+  {
+   "id": "aux-256",
+   "excerpt": "なにはがた塩みちくらしあま衣たみのの島にたづ鳴わたる",
+   "target": "らし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-257",
+   "excerpt": "氷こそいまはすらしもみよしのの山のたきつせ声も聞えず",
+   "target": "らし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-258",
+   "excerpt": "いにしへはちるをや人のをしみけむ花こそいまはむかしこふらし",
+   "target": "らし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-259",
+   "excerpt": "春風の吹にもまさるなみだかな我みなかみも氷とくらし",
+   "target": "らし",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-271",
+   "excerpt": "浪の花おきからさきてちりくめり水の春とは風や成らん",
+   "target": "めり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-272",
+   "excerpt": "さざら浪まなく立めるうらをこそよにあさしともみつつ忘れば",
+   "target": "める",
+   "confident": false,
+   "note": "「忘れは」の清濁が不明"
+  },
+  {
+   "id": "aux-273",
+   "excerpt": "都人ねてまつらめやほととぎすいまぞ山べになきていづなる",
+   "target": "なる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "aux-274",
+   "excerpt": "何とかや壁におふなる草の名よそれにもたぐふ我身成けり",
+   "target": "なる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adjv-052",
+   "excerpt": "…き闇にたどれる心々を見たまひて、賢し愚かなりとしろしめしけむ。しかあるのみにあら…",
+   "target": "愚かなり",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adjv-062",
+   "excerpt": "我は今朝うひにぞ見つる花の色をあだなる物といふべかりけり",
+   "target": "あだなる",
+   "confident": true,
+   "note": ""
+  },
+  {
+   "id": "adjv-080",
+   "excerpt": "…なにもなりまさるかな文屋康秀は、詞はたくみにて、そのさま身におはず。いはば、商人…",
+   "target": "たくみに",
+   "confident": true,
+   "note": ""
+  }
+ ]
+}

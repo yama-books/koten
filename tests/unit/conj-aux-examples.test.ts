@@ -104,8 +104,11 @@ dataTest('aux examples: 校訂表記 (2026-09-28 audit) only adds dakuten/commas
     return out.join('');
   };
   const corrected = records.filter((r) => (r as Example & { orthography?: string }).orthography);
-  assert.deepEqual(corrected.map((r) => r.id).sort(),
+  const expansion = (r: Example) => r.provenance.expansion === '2026-12';
+  assert.deepEqual(corrected.filter((r) => !expansion(r)).map((r) => r.id).sort(),
     ['aux-ki-004', 'aux-mashi-004', 'aux-rashi-002', 'aux-rashi-003', 'aux-tari-assert-001', 'aux-tari-comp-001', 'aux-zu-001', 'aux-zu-004']);
+  // 2026-12 増補：無濁点の和歌集本文（拾遺・古今・新古今）に濁点を補ったもの
+  assert.deepEqual(corrected.filter(expansion).map((r) => r.work).sort(), ['古今和歌集', '拾遺和歌集', '新古今和歌集', '新古今和歌集']);
   for (const r of corrected) {
     const src = r.provenance.sourceOrthography as { example: string; target: string };
     assert.ok(src, r.id);
@@ -200,10 +203,11 @@ dataTest('aux examples: the adapter rejects malformed records and the app checks
 dataTest('aux examples: each question shows one example, favouring unseen ones and never repeating the previous one', () => {
   const assign = fn<(item: any) => void>('assignAuxExample', [], 'const auxExampleShown=new Map();');
   const item: any = { id: 'ru_aux', auxExamples: records.filter((r) => r.itemId === 'ru_aux').map((r) => ({ ...r, exampleMeanings: null })) };
-  assert.equal(item.auxExamples.length, 6);
+  const n = item.auxExamples.length;
+  assert.ok(n >= 6, 'ru_aux has at least one example per form');
   const seen = new Set<string>();
   let prev = '';
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 40 * n; i++) {
     assign(item);
     assert.notEqual(item.exampleId, prev);
     prev = item.exampleId;
@@ -214,19 +218,23 @@ dataTest('aux examples: each question shows one example, favouring unseen ones a
     assert.equal(item.occurrence, r.occurrence);
     assert.equal(item.exampleAvailable, true);
   }
-  assert.equal(seen.size, 6);
+  assert.equal(seen.size, n, 'every example is shown sooner or later');
   const none: any = { id: 'x' };
   assign(none);
   assert.equal(none.exampleAvailable, false);
   assert.equal(none.source, '活用表ドリル');
   // wiring: chosen on every question and before opening a review of an item not yet shown
-  assert.match(html, /current=pickWeightedQuestion\(q\);\s*if\(current\.pos==="aux"\) assignAuxExample\(current\);/);
-  assert.match(html, /if\(item\.pos==="aux" && !item\.exampleId\) assignAuxExample\(item\);/);
-  assert.match(html, /await Promise\.all\(\[loadAdjvRuntimeItems\(\),loadAuxExamples\(\)\]\);/);
+  // （2026-12 から動詞・形容詞も用例を読み込めば同じく選び直す: rotatesExamples）
+  assert.match(html, /current=pickWeightedQuestion\(q\);\s*if\(rotatesExamples\(current\)\) assignAuxExample\(current\);/);
+  assert.match(html, /if\(rotatesExamples\(item\) && !item\.exampleId\) assignAuxExample\(item\);/);
+  assert.match(html, /await Promise\.all\(\[loadAdjvRuntimeItems\(\),loadAuxExamples\(\),loadWordExamples\(\)\]\);/);
+  const rotates = fn<(item: unknown) => boolean>('rotatesExamples');
+  assert.equal(rotates({ pos: 'aux' }), true);
+  assert.equal(rotates({ pos: 'verb' }), false);
 });
 
 dataTest('aux examples: sources are listed once in the credits popup, including the aux works', () => {
-  assert.match(html, /const staticItems=items\.filter\(i=>i\.example && !i\.sourceExampleIds && i\.pos!=="aux"\);/);
+  assert.match(html, /const staticItems=items\.filter\(i=>i\.example && !i\.sourceExampleIds && i\.pos!=="aux"\)\.map\(i=>i\.builtinExample\|\|i\);/);
   assert.match(html, /aux\.filter\(r=>r\.origin==="chj"\)\.map\(r=>r\.work\)/);
   assert.match(html, /aux\.filter\(r=>r\.publicSource\)\.map\(r=>r\.publicSource\)/);
   assert.ok(data.sources.chj.name && data.sources.chj.url);
@@ -250,7 +258,7 @@ dataTest('aux examples: 備考 (pattern) notes from the audit are attached to th
   assert.match(raru.example, /局の前を過ぎられけるを/);
 });
 
-dataTest('aux examples: the app itself accepts all 145 records with their audited meanings (no record is dropped at load time)', () => {
+dataTest('aux examples: the app itself accepts every record with its meaning (no record is dropped at load time)', () => {
   // index.html の読み込み時の検査（表のセル・意味と用例の照合）に、実データをそのまま通す。
   const cellProblem = fn<(e: unknown, item: unknown) => string>('auxExampleCellProblem');
   const meaningProblem = fn<(record: unknown, item: unknown) => string>('auxExampleMeaningProblem');
@@ -263,13 +271,18 @@ dataTest('aux examples: the app itself accepts all 145 records with their audite
     const item = auxById.get(r.itemId)!;
     assert.equal(cellProblem(r, item), '', r.id);
     const m = meanings.get(r.id)!;
+    // 2026-12 の増補には、意味を決めていない用例がある（意味の一覧だけを表示する）
+    if (r.provenance.expansion === '2026-12' && !m) continue;
     assert.ok(m && m.itemId === r.itemId, r.id);
+    // 監査済みは2026-09 の145例だけ。増補分は Claude 案（candidate）で、画面では強調しない
+    assert.equal(m.status, r.provenance.expansion === '2026-12' ? 'candidate' : 'audited', r.id);
     assert.equal(meaningProblem(m, { ...r, meaning: item.meaning }), '', r.id);
     // 画面での強調：意味が2つ以上の語だけ主を強調し、別解は主と重ならない
     const shown = { meaning: item.meaning, exampleMeanings: { meanings: m.exampleMeanings, alt: m.altMeanings, status: m.status } };
     const list = item.meaning!.split('・');
-    assert.deepEqual(emphasized(shown), list.length >= 2 ? m.exampleMeanings : [], r.id);
-    assert.deepEqual(alt(shown), list.length >= 2 ? m.altMeanings : [], r.id);
+    const audited = m.status === 'audited';
+    assert.deepEqual(emphasized(shown), audited && list.length >= 2 ? m.exampleMeanings : [], r.id);
+    assert.deepEqual(alt(shown), audited && list.length >= 2 ? m.altMeanings : [], r.id);
     if (m.altMeanings.length) withAlt++;
   }
   assert.equal(withAlt, 11);
