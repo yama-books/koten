@@ -559,10 +559,10 @@ test('conj: work4 settings screen hosts the theme picker plus record export/impo
   // the theme picker lives inside the settings dialog, not as a standalone toolbar control
   assert.match(dialog, /<div class="theme-picker" id="themePicker" role="group" aria-label="配色テーマ">/);
 
-  assert.match(dialog, /<button class="ghost" id="exportRecord" type="button">記録を書き出す<\/button>/);
-  assert.match(dialog, /<button class="ghost" id="importRecordTrigger" type="button">記録を読み込む<\/button>/);
+  assert.match(dialog, /<button class="ghost" id="exportRecord" type="button">書き出す<\/button>/);
+  assert.match(dialog, /<button class="ghost" id="importRecordTrigger" type="button">読み込む<\/button>/);
   assert.match(dialog, /<input type="file" id="importRecordFile" accept="application\/json,\.json" hidden>/);
-  assert.match(dialog, /<button class="ghost settings-danger" id="eraseRecord" type="button">記録を消去する<\/button>/);
+  assert.match(dialog, /<button class="ghost settings-danger" id="eraseRecord" type="button">消去する<\/button>/);
 
   // erasing shows an explicit, unmistakable confirmation before touching storage - never a single click, never a native confirm()
   assert.match(dialog, /<div class="settings-erase-confirm" id="eraseConfirm" hidden>/);
@@ -814,7 +814,8 @@ test('conj: source credits keep the close button visible while the list scrolls'
 });
 
 test('conj: record screen entrance motion follows the final prototype without changing the recorded values', () => {
-  const script = html.match(/<script>(?![\s\S]*<script>)([\s\S]*)<\/script>/)?.[1] ?? html;
+  // The app's main script defines bootConj; the card loader after it is a separate script.
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes('async function bootConj')) ?? html;
   // Cards glide in from far right with transform/opacity only; horizontal overflow is clipped.
   assert.match(html, /\.record-screen\{overflow-x:hidden;--record-glide-x:78vw\}/);
   assert.match(html, /@keyframes record-glide\{\s*0%\{opacity:\.04;transform:translate3d\(var\(--record-glide-x\),0,0\) scale\(\.988\)\}/);
@@ -842,7 +843,7 @@ test('conj: settings are tabbed and stage UI is added without replacing the curr
   assert.match(dialog, /data-settings-tab="range"[^>]*>範囲<\/button>/);
   assert.match(dialog, /data-settings-tab="difficulty"[^>]*>難しさ<\/button>/);
   assert.match(dialog, /data-settings-tab="display"[^>]*>表示<\/button>/);
-  assert.match(dialog, /data-settings-tab="record"[^>]*>記録<\/button>/);
+  assert.match(dialog, /data-settings-tab="record"[^>]*>データ<\/button>/);
   assert.match(dialog, /data-settings-panel="range"/);
   assert.match(dialog, /data-settings-panel="difficulty"/);
   assert.match(dialog, /data-settings-panel="display"/);

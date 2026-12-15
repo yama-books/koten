@@ -4501,7 +4501,9 @@ function openEditor(td,row,i){
     if(isImeKey(e))return;
     if(e.key==="Enter"){
       e.preventDefault();
-      e.stopPropagation();
+      // Only the last cell's Enter goes on to the document handler, which grades the table.
+      const order=editableOrder();
+      if(order[order.length-1]!==td)e.stopPropagation();
       commitEditor(true);
     }
     if(e.key==="Escape"){e.preventDefault();closeEditor(false)}
@@ -4555,7 +4557,7 @@ function focusNext(afterTd){
   const order=editableOrder();
   const next=order[order.indexOf(afterTd)+1];
   if(next) openEditor(next, next.dataset.row, Number(next.dataset.i));
-  // 最後のマスでは編集を閉じる。次の Enter または採点ボタンで採点する。
+  // 最後のマスでは編集を閉じる。確定の Enter はそのまま document の「Enter で採点」に届き、採点される。
 }
 function editableCell(row,i, klass=""){
   const td=document.createElement("td");
