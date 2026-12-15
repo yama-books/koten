@@ -89,6 +89,13 @@ conj/data/adjectival-noun-lexical-annotations.json
 conj/data/adjectival-noun-glosses.json
 conj/data/adjectival-noun-public-examples.json
 conj/data/aux-example-meanings.json
+# 言霊カード（2026-12-15）。カタログは用例 ID と百人一首の歌番号だけを持ち、CHJ の本文は含まない。
+# conj/kotodama-bg/**（背景画像 8 点）は出所の記録を確かめるまで載せない（Pages にはアプリの一部として置く）。
+conj/kotodama-reward-core.js
+conj/kotodama-reward-ui.js
+conj/kotodama-reward-ui.css
+conj/kotodama-hidden-fx.mjs
+conj/kotodama-release/**
 
 [build-extensions]
 # build-artifact extensions

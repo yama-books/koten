@@ -1,4 +1,5 @@
-// Private pure-policy candidate. Do not deploy before adapter/atomic persistence/migration review.
+// Card reward policy (pure). The reward is saved in the same locked write as its answer
+// (record-transfer.js; tests/unit/conj-record-transfer.test.ts and tests/unit/conj-kotodama.test.ts).
 const POLICY=Object.freeze({"version":"release-candidate-1","interval":5,"start":5,"step":0.15,"base":0.25,"guarantee":10,"repeatLimit":3,"discovery":0.2,"formBias":0.75,"early":30,"earlyInterval":3,"earlyStart":3,"rarePity":3});
 function initialRewardState(legacySeen=[]){
  return {version:POLICY.version,graded:0,lastGrant:null,credits:{},repeat:null,seen:Object.fromEntries(legacySeen.map(id=>["e:"+id,true]))};

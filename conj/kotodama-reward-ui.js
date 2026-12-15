@@ -3,11 +3,11 @@ import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
 import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
-import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-design-20261230";
+import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-release-20261215";
 
 (function(){
 "use strict";
-if(new URLSearchParams(location.search).get("kotodama")!=="1")return;
+if(new URLSearchParams(location.search).get("kotodama")==="0")return;
 const core=window.KotodamaCore, backgrounds=[{"id":"BG-089","title":"蟹と水草","file":"bg-089-crab-water-grasses.webp"},{"id":"BG-090","title":"蓮の花と葉","file":"bg-090-lotus-pond.webp"},{"id":"BG-091","title":"蔦の葉","file":"bg-091-ivy-vines.webp"},{"id":"BG-093","title":"春はあけぼの","file":"bg-093-pillow-book-spring-dawn.webp"},{"id":"BG-094","title":"夏は夜","file":"bg-094-pillow-book-summer-night.webp"},{"id":"BG-095","title":"秋は夕暮れ","file":"bg-095-pillow-book-autumn-dusk.webp"},{"id":"BG-096","title":"冬はつとめて","file":"bg-096-pillow-book-winter-morning.webp"},{"id":"BG-097","title":"七宝文様風","file":"bg-097-shippo-pattern.webp"}];
 function storageAdapter(core,storage,locks,records,catalog){
  const KEY="koten:conj:kotodama:trial:v1",LEGACY=KEY+":pending:";
@@ -52,7 +52,9 @@ function storageAdapter(core,storage,locks,records,catalog){
  return {KEY,read,reconcile};
 }
 let ctx=null,store=null;
-const preview=new URLSearchParams(location.search).get("cardPreview")==="1";
+// The all-cards preview is for local design work only, never on the public site.
+const localHost=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+const preview=localHost&&new URLSearchParams(location.search).get("cardPreview")==="1";
 const catalog=core.IDS.flatMap((grammarId,i)=>["N","R"].flatMap((rank,j)=>[0,1,2].map(k=>({id:grammarId+":"+rank+":"+k,grammarId,rank,fixed:k===0,pool:true,noteIndex:j*3+k,paper:i%4,bg:backgrounds[(i+j*3+k)%backgrounds.length]}))));
 const {cards:seriesCards}=buildSeries();
 const samples=buildPreview(SLOTS,GRAMMAR);
@@ -578,7 +580,7 @@ function mount(context){
       <button id="kdClose" type="button" autofocus>学習に戻る</button>
     </header>
     <div class="kd-collection-scroll" id="kdCollectionScroll">
-      <p class="kd-muted">非公開試用版。カード記録は端末内に保存され、既存のQRでは移行できません。</p>
+      <p class="kd-muted">カードの記録はこの端末だけに保存されます。学習記録の書き出しや QR での移行には含まれません。</p>
       <p class="kd-muted" id="kdPackCount" hidden></p>
       <label class="kd-notice-setting"><input type="checkbox" id="kdCompactNotice"> カード通知を簡略化</label>
       <p id="kdStatus" role="status"></p>

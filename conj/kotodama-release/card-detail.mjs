@@ -1,4 +1,4 @@
-// Private integration candidate. No product runtime wiring or source duplication.
+// Card detail view. Reads the shared grammar and example data; holds no copy of it.
 function splitPassage(example){
  if(typeof example?.example!=="string"||typeof example.target!=="string"||!example.target||!Number.isSafeInteger(example.occurrence)||example.occurrence<0)return null;
  let p=-1;

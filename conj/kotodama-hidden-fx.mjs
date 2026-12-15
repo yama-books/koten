@@ -1,4 +1,4 @@
-// Hidden card effects for the private Kotodama trial.
+// Hidden card effects. They are not announced in the UI.
 // A touch shows a faint light. Holding on a card that has an effect gathers the light until it fires once.
 // Effects only replay information that is already printed on the card. They never grant cards or change records.
 

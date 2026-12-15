@@ -1,4 +1,4 @@
-// Private prototype; no product runtime wiring. All slot IDs are proposals until integration.
+// Knowledge-card slots. A slot has no text and is never awarded until its text is reviewed and approved.
 const GRAMMAR = [
   {
     "id": "ru_aux",

@@ -1,4 +1,4 @@
-// Selected design D. Private integration prototype; not wired to product.
+// Card gallery entry icon (design D).
 // 22px SVG inside existing 44px button. No fixed palette or image assets.
 const NS = "http://www.w3.org/2000/svg";
 export function createCardEntryIcon(doc = document) {

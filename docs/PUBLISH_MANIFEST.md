@@ -184,6 +184,9 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 | `conj/data/conjugation-quiz-examples.json` | **条件つき（内部扱い）** | 活用判別モードの用例。代表用例 125 例（2026-10-01 ユーザー公開判断）と、収集済みの原資料の残りから規則で選んだ 688 例と、保留の確認で採用した 2 例（2026-12-12・13 ユーザー指示「収集語彙は承認」。判断が要るもの 93 例は保留）。**CHJ 本文の引用**と **CHJ 由来の書誌データ**（サンプル ID・文字位置）。公開の可否は `conjugation-quiz-bank-127.meta.json` のゲートが決める（未確認の aux-289・aux-290 は含めない）。`aux-examples.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと判別モードは活用表由来の問題だけで出題される |
 | `conj/data/word-examples.json` | **条件つき（内部扱い）** | 動詞・形容詞の用例 584 例（2026-12）。**CHJ 本文の引用**と **CHJ 由来の書誌データ**（サンプル ID・文字位置）。活用表ドリルで組み込みの用例（百人一首など）に加えて出題のたびに1つ選ぶ。`aux-examples.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと動詞・形容詞は組み込みの用例だけで出題される |
 | `conj/data/adjectival-noun-chj-quotations.json` | **条件つき** | CHJ 本文の抜粋 56 件。**アプリへの掲載は引用として裁定済み**（`conj/PUBLIC_TEXT_SOURCE_POLICY.md` 2026-09-23）だが、**ソースファイルとしての再配布は未確認。§5 のブロックに載せない。** GitHub Pages には配信する（§6.2） |
+| `conj/kotodama-reward-core.js` / `conj/kotodama-reward-ui.js` / `conj/kotodama-reward-ui.css` / `conj/kotodama-hidden-fx.mjs` | 現存 | 言霊カード（2026-12-15 公開判断）。自作。`?kotodama=0` で外せる。全カードの確認表示（`cardPreview=1`）は localhost でだけ開く |
+| `conj/kotodama-release/**` | 現存 | カードの一覧・獲得規則・詳細表示。自作。用例は ID と百人一首の歌番号だけを持ち、CHJ の本文は含まない |
+| `conj/kotodama-bg/**` | **条件つき** | カードの背景画像 8 点。**出所の記録を確かめるまで §5 のブロックに載せない。** アプリが読むので GitHub Pages には配信する（§6.2） |
 
 > **公開ツリーでの試験。** 内部扱いの 2 本が無いので、それを前提にする試験は公開ツリーでだけ外れる：
 > CHJ の引用を読む試験（`tests/unit/conj-*.test.ts` の一部）と、`check:conj-layout` の形容動詞 3 問・はなまるの全問走査・

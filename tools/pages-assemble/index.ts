@@ -69,9 +69,6 @@ export function pagesFiles(app: StaticApp, repositoryRoot = root): string[] {
 }
 
 export function assemble(outDir: string, apps: readonly StaticApp[] = staticApps, repositoryRoot = root): Record<string, number> {
-  if (existsSync(path.join(repositoryRoot, 'conj', 'kotodama-reward-ui.js'))) {
-    throw new Error('Pages assembly blocked in the private Kotodama trial checkout.');
-  }
   const counts: Record<string, number> = {};
   for (const app of apps) {
     const files = pagesFiles(app, repositoryRoot);

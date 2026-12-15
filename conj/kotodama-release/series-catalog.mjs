@@ -1,4 +1,4 @@
-// Private generated reference-only catalog candidate. Existing grammar/example source remains canonical.
+// Generated card catalog. The existing grammar and example sources remain canonical.
 const SOURCE={
   "product": "b530d2e69a75d5e66e803495b8370d6f5e0dd393",
   "index": "8211b64ceb2be0c8e436455cbc49f1bf21daedfb",

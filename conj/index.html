@@ -3156,7 +3156,7 @@ body.review-modal-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-design-20261230">
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261215">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -7115,7 +7115,7 @@ async function bootConj(){
     stats=normalizeStats(await ConjRecordTransfer.initialize(localStorage,stats));
     window.ConjRecordReady=true;
     window.dispatchEvent(new Event('koten:conj-ready'));
-    try{window.Kotodama?.mount({items,allowed:()=>items.filter(x=>x.pos==='aux'&&rangeAllowsItem(x)).map(x=>x.id),teacher:()=>!!teacherRangeCode,quiz:()=>quizState,renderTable:renderReviewTableInto,syncTable:syncPairedTrackHeads});}catch(error){console.warn('Kotodama trial initialization failed',error);}
+    try{window.Kotodama?.mount({items,allowed:()=>items.filter(x=>x.pos==='aux'&&rangeAllowsItem(x)).map(x=>x.id),teacher:()=>!!teacherRangeCode,quiz:()=>quizState,renderTable:renderReviewTableInto,syncTable:syncPairedTrackHeads});}catch(error){console.warn('Card initialization failed',error);}
   }catch{setSettingsRecordStatus('記録を読み込めません。既存データを保全して停止しています。','danger');}
   if(current && rotatesExamples(current) && !answered && !isIdentificationMode()){
     assignAuxExample(current);
@@ -7129,13 +7129,14 @@ window.addEventListener('storage',event=>{if(event.key===RECORD_STORAGE_KEY){sta
 </script>
 <script src="./sync.bundle.js?v=app007-8"></script>
 <!-- The bundle also loads a record API for points projection. Initialize after
-     the trial's API is in place so the local reward inbox is available. -->
+     the card API is in place so the local reward inbox is available. -->
 <script src="./record-transfer.js?v=keri-v2-20261203"></script>
 <script>
 (async()=>{
-  if(new URLSearchParams(location.search).get("kotodama")==="1"){
-    try{await import("./kotodama-reward-ui.js?v=card-design-20261230")}
-    catch(error){console.warn("Card trial unavailable",error)}
+  // Cards are on for everyone; ?kotodama=0 turns them off for this page.
+  if(new URLSearchParams(location.search).get("kotodama")!=="0"){
+    try{await import("./kotodama-reward-ui.js?v=card-release-20261215")}
+    catch(error){console.warn("Cards unavailable",error)}
   }
   await bootConj();
 })();
