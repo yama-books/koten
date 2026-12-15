@@ -91,8 +91,38 @@
     delete baseline.recordLedger;validateStats(baseline);
     return {version:1,baselineId:uid(),baseline,events:[],backups:[]};
   }
-  // Device-only reward work sits beside the ledger. Export and sync project
-  // the ledger itself, so this metadata and card IDs never enter them.
+  // Rewards still being drawn sit beside the ledger and stay on this device.
+  // Owned cards travel with export and sync as a set of card IDs: a card is
+  // never taken away, so merging is a union and replays are harmless.
+  const CARD_KEY='koten:conj:kotodama:trial:v1', CARD_LIMIT=5000;
+  // Same shape as KotodamaCore.initialState(), which may not be loaded here.
+  const emptyCards=()=>({version:1,policyVersion:'policy-v1',counts:{},total:0,seen:{},milestones:{},inventory:{},packs:{}});
+  function readCards(storage){
+    const state=JSON.parse(storage.getItem(CARD_KEY)||'null');
+    if(!object(state?.inventory))return [];
+    return Object.keys(state.inventory).filter(id=>validCard(id)&&state.inventory[id]?.total>0).sort();
+  }
+  function validCard(id){return validId(id)&&!['__proto__','constructor','prototype'].includes(id);}
+  function validateCards(ids){
+    if(!Array.isArray(ids)||ids.length>CARD_LIMIT||ids.some(id=>!validCard(id)))throw Error('カードの記録が不正です。');
+    return [...new Set(ids)].sort();
+  }
+  function cardLock(fn){return root.navigator?.locks?root.navigator.locks.request(CARD_KEY,fn):Promise.resolve().then(fn);}
+  async function mergeCards(storage,ids){
+    ids=validateCards(ids);
+    if(!ids.length)return 0;
+    const added=await cardLock(()=>{
+      const state=JSON.parse(storage.getItem(CARD_KEY)||'null')||emptyCards();
+      if(!object(state.inventory))throw Error('カードの記録が不正です。');
+      const fresh=ids.filter(id=>!(state.inventory[id]?.total>0));
+      if(Object.keys(state.inventory).length+fresh.length>CARD_LIMIT)throw Error('カードの記録が上限を超えます。');
+      for(const id of fresh)state.inventory[id]={total:1,earned:0,pack:0};
+      if(fresh.length)storage.setItem(CARD_KEY,JSON.stringify(state));
+      return fresh.length;
+    });
+    if(added)root.dispatchEvent?.(new Event('koten:cards-merged'));
+    return added;
+  }
   function readRewardInbox(storage){
     return JSON.parse(storage.getItem(KEY)||'null')?.kotodamaInbox||[];
   }
@@ -161,19 +191,24 @@
     if(typeof text!=='string'||new TextEncoder().encode(text).length>LIMIT)throw Error('ファイルが大きすぎます。');
     const data=JSON.parse(text);
     if(data?.app===APP){
-      if(data.exportVersion===2)return validateLedger(data.ledger);
+      if(data.exportVersion===2)return {ledger:validateLedger(data.ledger),cards:data.cards===undefined?[]:validateCards(data.cards)};
       if(data.exportVersion!==1)throw Error('この記録ファイルの版には対応していません。');
     }else if(data?.app||data?.exportVersion||data?.schemaVersion)throw Error('活用表の記録ファイルではありません。');
     const stats=copy(validateStats(data?.stats&&object(data.stats)?data.stats:data));delete stats.recordLedger;
-    return {version:1,baselineId:await fingerprint(stats),baseline:stats,events:[],backups:[]};
+    return {ledger:{version:1,baselineId:await fingerprint(stats),baseline:stats,events:[],backups:[]},cards:[]};
   }
-  function exportRecord(storage){const ledger=read(storage);return JSON.stringify({app:APP,exportVersion:2,exportedAt:new Date().toISOString(),stats:project(ledger),ledger},null,2);}
+  // Older versions read only the ledger of an exportVersion 2 file and ignore cards.
+  function exportRecord(storage){const ledger=read(storage),cards=readCards(storage);return JSON.stringify({app:APP,exportVersion:2,exportedAt:new Date().toISOString(),stats:project(ledger),ledger,...(cards.length?{cards}:{})},null,2);}
   async function previewImport(storage,text){
-    const incoming=await decode(text),before=read(storage),after=merge(before,incoming);
-    return {incoming,added:after.events.length-before.events.length,backups:after.backups.length-before.backups.length,total:incoming.events.length,baselineAnswers:(incoming.baseline.gradedCells||0)+(incoming.baseline.quiz?.totals?.total||0),baselinePoints:incoming.baseline.points||0};
+    const {ledger:incoming,cards}=await decode(text),before=read(storage),after=merge(before,incoming);
+    const owned=new Set(readCards(storage));
+    return {incoming,cards,newCards:cards.filter(id=>!owned.has(id)).length,added:after.events.length-before.events.length,backups:after.backups.length-before.backups.length,total:incoming.events.length,baselineAnswers:(incoming.baseline.gradedCells||0)+(incoming.baseline.quiz?.totals?.total||0),baselinePoints:incoming.baseline.points||0};
   }
   async function commitImport(storage,plan,active=()=>true){
-    return locked(()=>active()?write(storage,merge(read(storage),plan.incoming)):null);
+    const stats=await locked(()=>active()?write(storage,merge(read(storage),plan.incoming)):null);
+    // Cards follow only a ledger write that went through.
+    if(stats&&plan.cards?.length)await mergeCards(storage,plan.cards);
+    return stats;
   }
-  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger,readRewardInbox,acknowledgeRewards});
+  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger,readRewardInbox,acknowledgeRewards,CARD_KEY,readCards,mergeCards});
 })(typeof window==='undefined'?globalThis:window);

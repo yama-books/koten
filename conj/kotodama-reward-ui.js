@@ -580,7 +580,7 @@ function mount(context){
       <button id="kdClose" type="button" autofocus>学習に戻る</button>
     </header>
     <div class="kd-collection-scroll" id="kdCollectionScroll">
-      <p class="kd-muted">カードの記録はこの端末だけに保存されます。学習記録の書き出しや QR での移行には含まれません。</p>
+      <p class="kd-muted">カードの記録は、学習記録の書き出しと QR での同期にも含まれます。</p>
       <p class="kd-muted" id="kdPackCount" hidden></p>
       <label class="kd-notice-setting"><input type="checkbox" id="kdCompactNotice"> カード通知を簡略化</label>
       <p id="kdStatus" role="status"></p>
@@ -701,6 +701,7 @@ function mount(context){
     return;
   }
   refresh();
+  window.addEventListener("koten:cards-merged",()=>refresh());
   window.addEventListener("storage",e=>{if(e.key===store.KEY||e.key===ConjRecordTransfer.KEY)refresh();else if(e.key===store.KEY+":seen-card-total"&&e.newValue!==null){const count=Number(e.newValue);if(Number.isSafeInteger(count)&&count>=0){seenCards=count;refresh()}}});
 }
 

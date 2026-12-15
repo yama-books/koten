@@ -140,8 +140,14 @@ try{
     const a=await pageFor(app);await a.page.getByRole('button',{name:'新しい同期グループを作る',exact:true}).click();await waitConnected(a.page,app);
     const code=await selected(a.page,app);const b=await pageFor(app);await join(b.page,app,code);
     await Promise.all([a.context.setOffline(true),b.context.setOffline(true)]);
-    if(app==='conj')await Promise.all([conjAnswer(a.page),conjAnswer(b.page)]);
-    else await Promise.all([vintageAnswer(a.page,'a'),vintageAnswer(b.page,'b')]);
+    if(app==='conj'){
+      await Promise.all([conjAnswer(a.page),conjAnswer(b.page)]);
+      // Each device owns a different synthetic card; sync must leave both with both.
+      await Promise.all([[a,'keri:N:0'],[b,'zu:R:1']].map(([device,id])=>device.page.evaluate(id=>{
+        const key=ConjRecordTransfer.CARD_KEY,state=JSON.parse(localStorage.getItem(key)||'null')||{version:1,policyVersion:'policy-v1',counts:{},total:0,seen:{},milestones:{},inventory:{},packs:{}};
+        state.inventory[id]={total:1,earned:1,pack:0};localStorage.setItem(key,JSON.stringify(state));
+      },id)));
+    }else await Promise.all([vintageAnswer(a.page,'a'),vintageAnswer(b.page,'b')]);
     await Promise.all([a.context.setOffline(false),b.context.setOffline(false)]);
     for(let i=0;i<4;i++){
       for(const device of [a,b]){await device.page.getByRole('button',{name:'今すぐ同期する',exact:true}).click();await waitConnected(device.page,app);}
@@ -149,6 +155,7 @@ try{
     for(const device of [a,b]){
       const n=await device.page.evaluate(app=>app==='conj'?ConjRecordTransfer.read(localStorage).events.length:JSON.parse(VintageKanaRecordTransfer.exportRecord(localStorage)).learningEvents.length,app);
       assert.equal(n,2,'both independent answer IDs retained exactly once');checks++;
+      if(app==='conj'){assert.equal(await device.page.evaluate(()=>ConjRecordTransfer.readCards(localStorage).join()),'keri:N:0,zu:R:1','owned cards merge as a union');checks++;}
       // Repeated JSON imports keep the same totals and IDs.
       await device.page.evaluate(async app=>{
         const api=app==='conj'?ConjRecordTransfer:VintageKanaRecordTransfer;

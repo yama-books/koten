@@ -70,7 +70,7 @@ async function setupWithCards(seed=empty()){
   const api=(context as any).ConjRecordTransfer;
   await api.initialize(storage,seed);return {api,storage,values,completed};
 }
-test('conj: a card reward is saved with its answer in one write and stays out of exports',async()=>{
+test('conj: a card reward is saved with its answer in one write, and the pending reward stays out of exports',async()=>{
   const {api,storage,values,completed}=await setupWithCards();
   const before=api.project(api.read(storage));
   await api.recordAnswer(storage,before,answer(before),{grammarId:'keri',correct:true});
@@ -102,4 +102,43 @@ test('conj: importing a record keeps the pending card rewards on this device',as
   await a.api.recordAnswer(a.storage,before,answer(before),{grammarId:'keri',correct:true});
   await a.api.commitImport(a.storage,await a.api.previewImport(a.storage,b.api.exportRecord(b.storage)));
   assert.equal(a.api.readRewardInbox(a.storage).length,1);
+});
+const CARDS='koten:conj:kotodama:trial:v1';
+const cardState=(inventory:Record<string,any>)=>JSON.stringify({version:1,policyVersion:'policy-v1',counts:{},total:0,seen:{},milestones:{},inventory,packs:{}});
+test('conj: owned cards go into the export and merge as a union on import',async()=>{
+  const a=await setup(),b=await setup();
+  a.storage.setItem(CARDS,cardState({'keri:N:0':{total:1,earned:1,pack:0},'zu:R:1':{total:2,earned:1,pack:1},'mu_aux:N:0':{total:0,earned:0,pack:0}}));
+  b.storage.setItem(CARDS,cardState({'zu:R:1':{total:1,earned:1,pack:0},'ki_aux:N:0':{total:1,earned:1,pack:0}}));
+  const file=JSON.parse(a.api.exportRecord(a.storage));
+  assert.equal(file.cards.join(),'keri:N:0,zu:R:1');
+  const plan=await b.api.previewImport(b.storage,a.api.exportRecord(a.storage));
+  assert.equal(plan.newCards,1);
+  await b.api.commitImport(b.storage,plan);
+  const merged=JSON.parse(b.storage.getItem(CARDS)!);
+  assert.equal(Object.keys(merged.inventory).sort().join(),'keri:N:0,ki_aux:N:0,zu:R:1');
+  assert.equal(merged.inventory['zu:R:1'].earned,1);
+  const again=b.storage.getItem(CARDS);
+  await b.api.commitImport(b.storage,await b.api.previewImport(b.storage,a.api.exportRecord(a.storage)));
+  assert.equal(b.storage.getItem(CARDS),again);
+});
+test('conj: cards arrive on a device that has none, and a file without cards adds none',async()=>{
+  const a=await setup(),b=await setup(),c=await setup();
+  a.storage.setItem(CARDS,cardState({'keri:N:0':{total:1,earned:1,pack:0}}));
+  await b.api.commitImport(b.storage,await b.api.previewImport(b.storage,a.api.exportRecord(a.storage)));
+  assert.equal(b.api.readCards(b.storage).join(),'keri:N:0');
+  assert.ok(!('cards' in JSON.parse(c.api.exportRecord(c.storage))));
+  await c.api.commitImport(c.storage,await c.api.previewImport(c.storage,c.api.exportRecord(c.storage)));
+  assert.equal(c.storage.getItem(CARDS),null);
+});
+test('conj: invalid card IDs reject the file without writes, and a cancelled import adds no cards',async()=>{
+  const a=await setup(),b=await setup();
+  const records=b.storage.getItem(KEY);
+  for(const cards of [['__proto__'],['bad id'],'keri:N:0']){
+    const file=JSON.parse(a.api.exportRecord(a.storage));file.cards=cards;
+    await assert.rejects(b.api.previewImport(b.storage,JSON.stringify(file)));
+  }
+  a.storage.setItem(CARDS,cardState({'keri:N:0':{total:1,earned:1,pack:0}}));
+  await b.api.commitImport(b.storage,await b.api.previewImport(b.storage,a.api.exportRecord(a.storage)),()=>false);
+  assert.equal(b.storage.getItem(CARDS),null);
+  assert.equal(b.storage.getItem(KEY),records);
 });

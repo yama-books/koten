@@ -6074,7 +6074,7 @@ function exportRecord(){
 }
 async function importRecordFromText(text){
   const plan=await ConjRecordTransfer.previewImport(localStorage,text);
-  if(!window.confirm(`活用表の解答記録 ${plan.total}件のうち、新規 ${plan.added}件を追加します。ファイルの移行前累計は解答 ${plan.baselineAnswers}件・${plan.baselinePoints}ポイントです。別系統の旧累計 ${plan.backups}件はバックアップとして保持し、加算しません。よろしいですか？`))return;
+  if(!window.confirm(`活用表の解答記録 ${plan.total}件のうち、新規 ${plan.added}件を追加します。ファイルの移行前累計は解答 ${plan.baselineAnswers}件・${plan.baselinePoints}ポイントです。別系統の旧累計 ${plan.backups}件はバックアップとして保持し、加算しません。${plan.cards?.length?`カード ${plan.cards.length}種のうち、新規 ${plan.newCards}種も加えます。`:""}よろしいですか？`))return;
   stats=normalizeStats(await ConjRecordTransfer.commitImport(localStorage,plan));
   refreshAfterRecordChange();
   window.dispatchEvent(new Event('koten:record-saved'));
@@ -7127,10 +7127,10 @@ async function bootConj(){
 window.addEventListener('koten:remote-records',()=>{stats=loadStats();refreshAfterRecordChange();});
 window.addEventListener('storage',event=>{if(event.key===RECORD_STORAGE_KEY){stats=loadStats();refreshAfterRecordChange();}});
 </script>
-<script src="./sync.bundle.js?v=app007-8"></script>
+<script src="./sync.bundle.js?v=card-release-20261215"></script>
 <!-- The bundle also loads a record API for points projection. Initialize after
      the card API is in place so the local reward inbox is available. -->
-<script src="./record-transfer.js?v=keri-v2-20261203"></script>
+<script src="./record-transfer.js?v=card-release-20261215"></script>
 <script>
 (async()=>{
   // Cards are on for everyone; ?kotodama=0 turns them off for this page.

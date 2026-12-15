@@ -8,6 +8,7 @@ import { openDatabase } from '../storage/db.ts';
 import { getSettings } from '../storage/repo/settings.ts';
 import { mountPoints } from './points-view.ts';
 import { appPoints } from './points-projection.ts';
+import { conjAdapter } from './conj-adapter.js';
 
 function element(tag,text,parent){const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e;}
 async function discover(){
@@ -17,23 +18,7 @@ async function discover(){
   return [...codes];
 }
 function adapterFor(app){
-  if(app==='conj'){
-    const api=window.ConjRecordTransfer;
-    return {
-      async read(){const l=api.read(localStorage);return [{id:l.baselineId,type:'baseline',value:l.baseline},...l.backups.map(b=>({id:b.id,type:'baseline',value:b.stats})),...l.events.map(e=>({id:e.id,type:'answer',value:e}))];},
-      async merge(records,active=()=>true){
-        const run=()=>{
-          let l=api.read(localStorage);
-          for(const r of records.filter(r=>r.type==='baseline').sort((a,b)=>a.id.localeCompare(b.id)))l=api.merge(l,{version:1,baselineId:r.id,baseline:r.value,events:[],backups:[]});
-          const events=records.filter(r=>r.type==='answer').map(r=>{if(r.value?.id!==r.id)throw Error('解答IDが一致しません。');return r.value;});
-          if(records.some(r=>!['baseline','answer'].includes(r.type)))throw Error('活用表以外の記録です。');
-          return api.commitImport(localStorage,{incoming:{...l,events,backups:[]}},active);
-        };
-        // commitImport re-reads the canonical ledger under the same writer lock.
-        await run();window.dispatchEvent(new Event('koten:remote-records'));
-      },
-    };
-  }
+  if(app==='conj')return conjAdapter(window.ConjRecordTransfer,localStorage,()=>window.dispatchEvent(new Event('koten:remote-records')));
   const api=window.VintageKanaRecordTransfer;
   return {
     async read(){const v=JSON.parse(api.exportRecord(localStorage));return [...v.learningEvents.map(e=>({id:e.id,type:'learning',value:e})),...v.decipherHistory.map(e=>({id:e.id,type:'decipher',value:e}))];},
