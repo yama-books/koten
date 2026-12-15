@@ -59,6 +59,12 @@
   .wrap > header:has(.kd-entry) h1 { font-size: clamp(.8rem,4vw,1rem); white-space: nowrap; }
 }
 
+/* Short phones: the study table and its buttons need the height, as without cards. */
+@media (max-width: 420px) and (max-height: 700px) {
+  .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings,.score) { min-height: 36px; }
+  .header-record:has(.kd-entry) :is(.kd-entry,#openSettings) { width: 40px; min-width: 40px; }
+}
+
 @media (max-width: 350px) {
   .wrap > header:has(.kd-entry) { flex-wrap: wrap; column-gap: 4px; }
   .wrap > header:has(.kd-entry) h1 { font-size: .75rem; letter-spacing: 0; }
