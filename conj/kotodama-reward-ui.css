@@ -53,7 +53,10 @@
 
 
 @media (max-width: 420px) {
-  .wrap > header:has(.kd-entry) h1 { font-size: clamp(.8rem,4.35vw,1rem); white-space: nowrap; }
+  /* The title keeps one line; the buttons move to a second row only when they do not fit. */
+  .wrap > header:has(.kd-entry) { flex-wrap: wrap; column-gap: 4px; row-gap: 4px; }
+  .header-record:has(.kd-entry) { gap: 2px; }
+  .wrap > header:has(.kd-entry) h1 { font-size: clamp(.8rem,4vw,1rem); white-space: nowrap; }
 }
 
 @media (max-width: 350px) {

@@ -3156,7 +3156,7 @@ body.review-modal-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261215">
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -7135,7 +7135,7 @@ window.addEventListener('storage',event=>{if(event.key===RECORD_STORAGE_KEY){sta
 (async()=>{
   // Cards are on for everyone; ?kotodama=0 turns them off for this page.
   if(new URLSearchParams(location.search).get("kotodama")!=="0"){
-    try{await import("./kotodama-reward-ui.js?v=card-release-20261215")}
+    try{await import("./kotodama-reward-ui.js?v=card-release-20261216")}
     catch(error){console.warn("Cards unavailable",error)}
   }
   await bootConj();
