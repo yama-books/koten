@@ -5,6 +5,8 @@ import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION } from './hyakunin-local.mjs';
+import { admissionName, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
+export { admissionName };
 
 export { AdmissionDO, RoomDO };
 
@@ -72,6 +74,10 @@ export function battleResponse(status, body, origin, extra) {
   } });
 }
 
+export function datasetFor(env) {
+  return env.HYAKUNIN_DECK === 'full' ? HYAKUNIN_VERSION : env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET;
+}
+
 export function battleAction(url) {
   return url.search ? undefined : actions.get(url.pathname);
 }
@@ -99,7 +105,7 @@ export async function dispatchBattle(request, env, action, origin) {
     } });
   }
   try {
-    const admission = trialObjectStub(env, 'ADMISSION', 'admission-v1');
+    const admission = trialObjectStub(env, 'ADMISSION', admissionName(env));
     if (action === 'upgrade') {
       const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
       if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {
@@ -114,7 +120,7 @@ export async function dispatchBattle(request, env, action, origin) {
     }
     if (request.method !== 'POST') return battleResponse(405, { code: 'INVALID_REQUEST' }, origin);
     const parsed = await smallJson(request);
-    const code = parsed.error ?? validate(action, parsed.body, env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET);
+    const code = parsed.error ?? validate(action, parsed.body, datasetFor(env));
     if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
     const { status, body } = await admission.dispatch(action, parsed.body, origin);
     return battleResponse(status, body, origin);

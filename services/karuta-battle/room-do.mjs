@@ -6,6 +6,7 @@ import { createRoomState, forceCloseRoom, isCurrentConnection } from './room.mjs
 import { RoomRuntime } from './room-runtime.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
+import { admissionName, drawHyakuninDeck, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
 
 const RESULTS_MS = 120_000;
 const ROOM_MESSAGES = 2_000;
@@ -62,7 +63,7 @@ export class RoomDO extends RoomRuntime {
   }
 
   #admission() {
-    return trialObjectStub(this.env, 'ADMISSION', 'admission-v1');
+    return trialObjectStub(this.env, 'ADMISSION', admissionName(this.env));
   }
 
   async persist(state, receipt, beforeCommit) {
@@ -160,9 +161,10 @@ export class RoomDO extends RoomRuntime {
   }
 
   initialRoom({ roomId, createdAt, capacity }) {
+    const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
-    const deck = hyakunin ? hyakuninCards : cards;
-    return createRoomState({ roomId, datasetVersion: hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
+    const deck = full ? drawHyakuninDeck().map((id) => ({ id, label: id, prompt: id })) : hyakunin ? hyakuninCards : cards;
+    return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
       createdAt, capacity, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
   }
 

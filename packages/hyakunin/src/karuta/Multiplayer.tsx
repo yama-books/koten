@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
+import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards } from './engine.ts';
 import { prepareCardSet } from './cards.ts';
 import { ReadingLines } from './ReadingLines.tsx';
@@ -50,11 +51,12 @@ function Countdown({ starts, offset }: { starts: number; offset: number }) {
   return seconds ? <span aria-hidden="true"> {seconds}</span> : null;
 }
 
-export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck, roomCapacity = 4 }: {
-  endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; roomCapacity?: 2 | 4; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
+export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck, fullDeck = false, roomCapacity = 4 }: {
+  endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; roomCapacity?: 2 | 4; fullDeck?: boolean; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
 }) {
-  const battle = useBattle(endpoint, deck?.version, roomCapacity);
-  const ids = deck?.ids ?? LOCAL_POEM_IDS;
+  const battle = useBattle(endpoint, fullDeck ? HYAKUNIN_VERSION : deck?.version, roomCapacity);
+  // The full deck lists every poem a room may draw; a room's board holds a subset of it.
+  const ids = fullDeck ? HYAKUNIN_POEM_IDS : deck?.ids ?? LOCAL_POEM_IDS;
   const [invite, setInvite] = useState(initialInvite);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
@@ -72,13 +74,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         const rows = available.map(({ poem }) => [poem.poemId, poem.reading.modern.ku, poem.reading.historical.ku]);
         const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rows)));
         const hash = Array.from(new Uint8Array(bytes), (value) => value.toString(16).padStart(2, '0')).join('');
-        if (hash !== LOCAL_READING_HASH) throw new Error('Preview readings changed');
+        if (hash !== (fullDeck ? HYAKUNIN_READING_HASH : LOCAL_READING_HASH)) throw new Error('Preview readings changed');
       }
       await prepareCardSet(available, false);
     }
     void prepare().then(() => { if (active) setDeckState('ready'); }, () => { if (active) setDeckState('failed'); });
     return () => { active = false; };
-  }, [cards, deck, ids]);
+  }, [cards, deck, ids, fullDeck]);
 
   const view = battle.snapshot;
   const phase = view?.payload.phase;
@@ -88,8 +90,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const seat = battle.seat?.seat;
   const me = view?.payload.players.find((player) => player.seat === seat);
   const ready = connected && battle.clock !== null && deckState === 'ready';
-  const validBoard = !!view && view.payload.slots.length === ids.length &&
-    new Set(view.payload.slots.map(({ id }) => id)).size === ids.length &&
+  const boardSize = view?.payload.slots.length ?? 0;
+  const validBoard = !!view && (fullDeck ? boardSize >= 1 && boardSize <= HYAKUNIN_DECK_SIZE : boardSize === ids.length) &&
+    new Set(view.payload.slots.map(({ id }) => id)).size === boardSize &&
     view.payload.slots.every(({ id }) => ids.includes(id) && cards.has(id));
   useEffect(() => {
     if (!connected) acknowledged.current = '';

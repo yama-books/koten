@@ -8,6 +8,14 @@ export function localBattleEndpoint(enabled: string | undefined, endpoint: strin
   } catch { return null; }
 }
 
+/**
+ * The private build is served by the battle Worker itself behind Cloudflare Access, so the API is
+ * same-origin. Any other page (such as the public Pages site) gets no endpoint.
+ */
+export function privateBattleEndpoint(enabled: string | undefined, page: URL): string | null {
+  return enabled === 'private' && page.protocol === 'https:' && !page.username && !page.password ? page.origin : null;
+}
+
 export function takeBattleInvite(): string {
   const match = /^#karuta-invite=([0-9a-f]{64})$/.exec(location.hash);
   if (!match) return '';

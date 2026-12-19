@@ -457,6 +457,19 @@ export class AdmissionDO extends DurableObject {
         'SELECT attempts FROM stop_retry WHERE room_id = ? AND next_at IS NULL', id).toArray().length > 0).length } : {}) };
   }
 
+  // Private binding RPC for the private service's operator. Counts only; no room IDs or codes.
+  operatorStatus() {
+    if (this.env.M4_B_DIRECT_STOP || this.env.M4_B_TRIAL_ID) throw new Error('Not available in a trial');
+    return this.#serial(() => {
+      const now = this.now();
+      this.#sweep(now);
+      const rooms = this.#rooms();
+      const today = this.sql.exec('SELECT rooms FROM daily WHERE day = ?', Math.floor(now / DAY_MS)).toArray()[0]?.rooms ?? 0;
+      return { mode: this.#mode(), activeRooms: rooms.length, activeSeats: rooms.reduce((sum, row) => sum + row.capacity, 0),
+        roomsToday: today, limits: { rooms: ADMISSION_LIMITS.rooms, seats: ADMISSION_LIMITS.seats, dailyRooms: ADMISSION_LIMITS.dailyRooms } };
+    });
+  }
+
   async #persistEmergency(schedule = true) {
     if (this.#mode() !== 'emergency') {
       this.storage.transactionSync(() => {
