@@ -12,7 +12,7 @@ import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import {
   advance, createGame, currentCard, isLevel, levelSettings, lowerDelay, options,
   promptLength, remainingCards, reveal, score, showsCardClue, startDealing,
-  type Action, type Attempt, type Card, type Game, type Level, type Orientation, type Settings,
+  type Action, type Attempt, type Card, type Game, type Level, type Settings,
 } from './engine.ts';
 import { loadSettings, readRecords, saveSettings, writeRecord, type PracticeRecord } from './records.ts';
 import { difficultyAccess, latestLevel, promotionProgress } from './promotion.ts';
