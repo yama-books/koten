@@ -1,3 +1,4 @@
+import type { Orientation } from './engine.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { estimateClock } from '../../../../services/karuta-battle/clock.mjs';
 import { LOCAL_HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-local.mjs';
@@ -8,7 +9,7 @@ type Phase = 'LOBBY' | 'COUNTDOWN' | 'ROUND_OPEN' | 'ROUND_REVIEW' | 'PAUSED' | 
 export type Snapshot = {
   type: 'SNAPSHOT'; matchId: string; roundId?: string; epoch?: number; revision: number;
   payload: { phase: Phase; capacity: number; players: Player[]; slots: Slot[]; connectedSeats: number[];
-    rematchReadySeats?: number[]; prompt: string | null; startAt: number | null; deadlineAt: number | null;
+    rematchReadySeats?: number[]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
 type Seat = { roomId: string; seat: number; resumeSecret: string; expiresAt: number };
@@ -196,9 +197,9 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
     return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
-  const create = () => run(async () => {
+  const create = (orientation: Orientation | 'random' = 'upright') => run(async () => {
     const { id, ...input } = identity('create');
-    const grant = await post<Grant>('rooms', { ...input, createRequestId: id, settings: { capacity: roomCapacity } });
+    const grant = await post<Grant>('rooms', { ...input, createRequestId: id, settings: { capacity: roomCapacity, orientation } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });

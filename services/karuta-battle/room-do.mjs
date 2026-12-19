@@ -1,4 +1,5 @@
 import { HEAD_TO_HEAD_PROFILE, trialObjectStub } from './trial-do-stub.mjs';
+import { createLayout, resolveOrientation, ROOM_ORIENTATIONS } from './layout.mjs';
 import { Buckets, DATASET, LOBBY_MS, capability, randomId } from './admission-policy.mjs';
 import { TRIAL_LEASE_MS, withTrialRpcDeadline } from './admission-do.mjs';
 import { MAX_INPUT_BYTES, parseClientMessage } from './protocol.mjs';
@@ -160,12 +161,13 @@ export class RoomDO extends RoomRuntime {
     return false;
   }
 
-  initialRoom({ roomId, createdAt, capacity }) {
+  initialRoom({ roomId, createdAt, capacity, orientation }) {
     const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
     const deck = full ? drawHyakuninDeck().map((id) => ({ id, label: id, prompt: id })) : hyakunin ? hyakuninCards : cards;
     return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
-      createdAt, capacity, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true });
+      createdAt, capacity, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
+      layout: createLayout(resolveOrientation(orientation), deck.map(({ id }) => id)) });
   }
 
   async fetch(request) {
@@ -175,10 +177,12 @@ export class RoomDO extends RoomRuntime {
     const seat = Number(request.headers.get('X-Seat'));
     const capacity = Number(request.headers.get('X-Capacity'));
     const createdAt = Number(request.headers.get('X-Created'));
+    const orientation = request.headers.get('X-Orientation') ?? 'upright';
     if (url.origin !== 'http://room.internal' || url.pathname !== '/connect' || url.search ||
         request.headers.get('Upgrade') !== 'websocket' || !capability(roomId) || !capability(member) ||
         ![2, 3, 4].includes(capacity) || !Number.isInteger(seat) || seat < 1 || seat > capacity ||
-        !request.headers.has('X-Created') || !Number.isSafeInteger(createdAt) || createdAt < 0) {
+        !request.headers.has('X-Created') || !Number.isSafeInteger(createdAt) || createdAt < 0 ||
+        !ROOM_ORIENTATIONS.includes(orientation)) {
       return Response.json({ code: 'NOT_FOUND' }, { status: 404 });
     }
     const grant = this.env.M4_B_DIRECT_STOP ? await this.#readGrant() : null;
@@ -195,7 +199,7 @@ export class RoomDO extends RoomRuntime {
           return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 });
         }
       }
-      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity });
+      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation });
       return this.connect(before, before, seat, now, member);
     });
   }

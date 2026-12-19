@@ -45,9 +45,24 @@
   inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%;
   background: var(--color-wisteria-soft); color: var(--color-focus); font-size: var(--text-sm); font-weight: 700;
 }
-.karuta-battle-join { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs); }
-.karuta-battle-join label { display: grid; gap: var(--space-2xs); flex: 1 1 12rem; font-size: var(--text-sm); }
-.karuta-battle-code { inline-size: 100%; font-size: 1.35rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; text-align: center; }
+.karuta-battle-join { display: grid; gap: var(--space-xs); }
+.karuta-battle-join label { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+/* Each panel ends in one full-width button, as on the practice setup screen. */
+.karuta-screen .karuta-battle-panel > .primary,
+.karuta-screen .karuta-battle-step > .primary,
+.karuta-screen .karuta-battle-join > button {
+  inline-size: 100%; min-inline-size: 0; min-block-size: 56px; margin: 0;
+  padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); font-size: 1.125rem; letter-spacing: .04em;
+}
+.karuta-screen .karuta-battle-panel > .primary { min-block-size: 64px; }
+.karuta-battle-panel > .primary + .karuta-level-note { margin-block-start: calc(var(--space-xs) * -1); text-align: center; }
+/* Picture choices share the row evenly instead of leaving a gap at the end. */
+.karuta-battle-panel .karuta-choices--illustrated { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.karuta-battle-step .karuta-setting { padding: 0; border: 0; }
+.karuta-battle-step .karuta-setting legend { padding: 0; font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-battle-step > p + .karuta-setting { margin-block-start: var(--space-2xs); }
+.karuta-battle-step > .karuta-setting + .primary { margin-block-start: var(--space-xs); }
+.karuta-battle-code { box-sizing: border-box; inline-size: 100%; font-size: 1.35rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; text-align: center; }
 .karuta-invite__passphrase {
   display: grid; justify-items: center; gap: var(--space-2xs);
   padding: var(--space-sm); border-radius: var(--radius-md);
@@ -90,3 +105,10 @@
 @media (prefers-reduced-motion: reduce) {
   .karuta-battle-panel, .karuta-battle-count, .karuta-battle-verdict, .karuta-battle-taken, .karuta-invite__passphrase, .karuta-battle-panel .karuta-level-badge { animation: none; }
 }
+
+/* Game and result buttons: one fills the row, two or three share it evenly. */
+.karuta-invite .karuta-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-xs);
+}
+.karuta-invite .karuta-actions > button { inline-size: 100%; min-inline-size: 0; min-block-size: 52px; margin: 0; border-radius: var(--radius-md); }
+.karuta-battle-taken { white-space: normal; padding: 4px; box-sizing: border-box; word-break: keep-all; line-height: 1.3; overflow-wrap: anywhere; }

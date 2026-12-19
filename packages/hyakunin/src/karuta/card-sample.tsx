@@ -2,10 +2,13 @@ import type { Card, Orientation } from './engine.ts';
 import { cardImage } from './cards.ts';
 
 export const orientationLabels: Record<Orientation, string> = { upright: '正位置', opposite: '上下', quarter: '四方向', free: 'バラバラ' };
+export const roomOrientationLabels: Record<Orientation | 'random', string> = { ...orientationLabels, random: 'ランダム' };
 
 export const sampleAngles: Record<Orientation, number[]> = {
   upright: [0, 0, 0], opposite: [0, 180, 0], quarter: [0, 90, 180], free: [-29, 51, 147],
 };
+/** The picture for 'random' mixes the other four. */
+export const randomSampleAngles = [180, -29, 90];
 
 /** A few small cards, turned or stacked, used as the picture of a setting. */
 export function CardSample({ cards, images, angles, stack = false }: {

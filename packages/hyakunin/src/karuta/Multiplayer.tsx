@@ -7,11 +7,11 @@ import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle } from './CpuBattle.tsx';
 import { Choices, SpeedSlider } from './controls.tsx';
-import { CardSample, orientationLabels, sampleAngles } from './card-sample.tsx';
+import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { boardAngles, countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
@@ -164,7 +164,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
   const sampleCards = useMemo(() => ids.slice(0, 4).map((id: string) => cards.get(id)).filter((card): card is NonNullable<typeof card> => !!card), [ids, cards]);
-  const angles = useMemo(() => boardAngles(boardKey ? boardKey.split(',') : [], settings.orientation), [boardKey, settings.orientation]);
+  // The room settles the angles, so every screen shows the same board.
+  const layout = view?.payload.layout;
+  const angleOf = (id: string) => layout?.angles[id] ?? 0;
   const inRoom = !!battle.seat;
   // Deal the cards once when a board first appears on this screen, as practice does.
   useLayoutEffect(() => {
@@ -175,6 +177,10 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     <CardSample cards={sampleCards} images={imageCardsEnabled} angles={sampleAngles[value]} />
     <span class="karuta-choice-caption">{orientationLabels[value]}</span>
   </>} onChange={(value) => configure('orientation', value)} />;
+  const roomOrientationChoice = <Choices label="札の向き" value={settings.roomOrientation} values={roomOrientations} illustrated format={(value) => <>
+    <CardSample cards={sampleCards} images={imageCardsEnabled} angles={value === 'random' ? randomSampleAngles : sampleAngles[value]} />
+    <span class="karuta-choice-caption">{roomOrientationLabels[value]}</span>
+  </>} onChange={(value) => configure('roomOrientation', value)} />;
   const mine = (owner: number | null) => owner !== null && owner === seat;
   const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
   const decided = phase === 'ROUND_REVIEW' && prompt ? view?.payload.slots.find(({ id }) => id === prompt.poem.poemId) : undefined;
@@ -214,8 +220,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         </div> : <div class="karuta-battle-panel" key="friend">
           <section class="karuta-battle-step" aria-label="部屋を作る">
             <h2><span class="karuta-battle-step-mark" aria-hidden="true">1</span>部屋を作る</h2>
-            <p>合言葉（6桁の数字）が出ます。相手に伝えてください。</p>
-            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
+            <p>札の向きを選んでから作ります。合言葉（6桁の数字）が出るので、相手に伝えてください。</p>
+            {roomOrientationChoice}
+            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={() => battle.create(settings.roomOrientation)}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
           </section>
           <section class="karuta-battle-step" aria-label="部屋に入る">
             <h2><span class="karuta-battle-step-mark" aria-hidden="true">2</span>合言葉で入る</h2>
@@ -236,8 +243,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
             </form>
           </section>
-          <div class="karuta-setting-panel">{orientationChoice}</div>
-          <p class="karuta-level-note">札の向きは自分の画面だけに効きます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。</p>
+          <p class="karuta-level-note">札は二人とも同じ向きで並びます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。</p>
         </div>}
         {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
@@ -272,7 +278,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           {phase === 'COUNTDOWN' && view.payload.startAt !== null && battle.clock !== null &&
             <Countdown starts={view.payload.startAt} offset={battle.clock} />}
         </span>
-        <span>残り {view.payload.slots.filter(({ owner, missed }) => owner === null && !missed).length}枚</span>
+        <span>{layout && <>札の向き {orientationLabels[layout.orientation]}・</>}残り {view.payload.slots.filter(({ owner, missed }) => owner === null && !missed).length}枚</span>
       </div>
       <div class="karuta-play">
         <div class="karuta-reader">
@@ -293,15 +299,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               : decided.owner !== null ? (opponentSeat ? '相手が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
           </div>
         </div>
-        <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={settings.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
+        <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={layout && layout.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
           {view.payload.slots.map(({ id, owner, missed }, slot) => {
             const card = cards.get(id)!;
             const taken = owner !== null || missed;
             const state = mine(owner) ? 'taken' : taken ? 'answer' : undefined;
             const label = owner === null ? '未取得' : mine(owner) ? 'あなたが取得' : opponentSeat ? '相手が取得' : name(owner) + ' が取得';
             return <div class="karuta-slot" data-outcome={state} key={id} style={{ '--delay': `${slot * 40}ms` }}>
-              {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}>{label}</span>
-                : <button type="button" class="karuta-card" data-poem-id={id} aria-disabled={!canTap} style={{ '--angle': `${angles.get(id) ?? 0}deg` }}
+              {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}>{label.replace(/取得$/, '')}<wbr />{label.endsWith('取得') ? '取得' : ''}</span>
+                : <button type="button" class="karuta-card" data-poem-id={id} aria-disabled={!canTap} style={{ '--angle': `${angleOf(id)}deg` }}
                   aria-label={card.fudaLines.join('')} onClick={() => tap(id)}>
                   <span class="karuta-card-face">
                     {imageCardsEnabled ? <img class="karuta-card-image" src={cardImage(card)} alt="" draggable={false} />

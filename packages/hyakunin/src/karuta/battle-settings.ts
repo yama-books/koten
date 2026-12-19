@@ -3,8 +3,12 @@ import { angleFor, defaults, options, speedLimits, type Card, type Orientation }
 // Settings for the battle screen, kept on this device only.
 export type CpuLevel = 'easy' | 'normal' | 'strong' | 'master';
 export type Opponent = 'cpu' | 'friend';
+/** The host's choice for a friend room; 'random' is settled once by the room. */
+export type RoomOrientation = Orientation | 'random';
+export const roomOrientations: readonly RoomOrientation[] = [...options.orientation, 'random'];
 export type BattleSettings = {
   opponent: Opponent; level: CpuLevel; count: number; orientation: Orientation; memorize: number; speed: number;
+  roomOrientation: RoomOrientation;
 };
 
 export const cpuLevels: Record<CpuLevel, { label: string; note: string; delayMs: number; missRate: number }> = {
@@ -19,6 +23,7 @@ export const memorizeChoices = [0, 15, 30, 60] as const;
 
 export const battleDefaults: BattleSettings = {
   opponent: 'cpu', level: 'normal', count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
+  roomOrientation: 'upright',
 };
 
 const KEY = 'hyakunin.karuta.battle.v1';
@@ -35,6 +40,7 @@ export function readBattleSettings(value: unknown): BattleSettings {
     orientation: pick(raw.orientation, options.orientation, battleDefaults.orientation),
     memorize: pick(raw.memorize, memorizeChoices, battleDefaults.memorize),
     speed,
+    roomOrientation: pick(raw.roomOrientation, roomOrientations, battleDefaults.roomOrientation),
   };
 }
 

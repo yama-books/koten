@@ -227,7 +227,8 @@ export class AdmissionDO extends DurableObject {
     const invitationHash = await digest('invite-check', invitation);
     const row = { id, code, capacity, expires_at: expires };
     const member = await this.#makeMember(row, 1, { key, proof: body.requestProof, locator: 'create', origin }, now);
-    const data = { host: member.id, inviteNonce, members: [member], pending: [], requests: [] };
+    const data = { host: member.id, inviteNonce, members: [member], pending: [], requests: [],
+      orientation: body.settings.orientation ?? 'upright' };
     await this.#arm(now + LOBBY_MS);
     // All reservation dimensions, the lease and the retry index commit together.
     const rejected = this.storage.transactionSync(() => {
@@ -387,7 +388,8 @@ export class AdmissionDO extends DurableObject {
       this.#save(located, state.data);
       await this.storage.sync();
       const headers = { Upgrade: 'websocket', 'X-Room': located.id, 'X-Member': member.id,
-        'X-Seat': String(member.seat), 'X-Created': String(located.created_at), 'X-Capacity': String(located.capacity) };
+        'X-Seat': String(member.seat), 'X-Created': String(located.created_at), 'X-Capacity': String(located.capacity),
+        'X-Orientation': JSON.parse(located.body).orientation ?? 'upright' };
       if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) {
         return Response.json(unavailable().body, { status: 503 });
       }

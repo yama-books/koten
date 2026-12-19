@@ -1,4 +1,5 @@
 import { trialObjectStub } from './trial-do-stub.mjs';
+import { ROOM_ORIENTATIONS } from './layout.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
@@ -14,6 +15,10 @@ const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
 ]);
+// The host may choose how the cards lie; older clients send the capacity alone.
+const validSettings = (settings) => (strict(settings, ['capacity']) ||
+  (strict(settings, ['capacity', 'orientation']) && ROOM_ORIENTATIONS.includes(settings.orientation))) &&
+  [2, 3, 4].includes(settings.capacity);
 const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
 
@@ -22,7 +27,7 @@ function validate(action, body, datasetVersion) {
     const common = ['protocolVersion', 'datasetVersion', 'requestProof'];
     if (action === 'create') {
       if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||
-          !strict(body.settings, ['capacity']) || ![2, 3, 4].includes(body.settings.capacity)) return 'INVALID_REQUEST';
+          !validSettings(body.settings)) return 'INVALID_REQUEST';
     } else {
       const lookup = Object.hasOwn(body ?? {}, 'code') ? 'code' : 'invitation';
       if (!strict(body, [...common, 'joinRequestId', lookup]) || !capability(body.joinRequestId) ||
