@@ -107,6 +107,8 @@ port and disposable storage.
 
 The entry refuses to serve (503) unless `HYAKUNIN_DECK=full`, the Access issuer, player AUD, operator AUD and operator subject are all set, and no trial or loopback switch is present. Admission uses its own Durable Object name (`admission-private-v1`), so the state of an earlier trial on the same Worker does not carry over. Limits are the shared `ADMISSION_LIMITS`: 10 rooms and 40 seats at once, 40 new rooms per UTC day, 15 minutes per room.
 
+Players join by passphrase. The host's screen shows the room's six-digit number; the friend opens 招待対戦, types it (full-width digits and spaces are accepted) and is seated at once, without the approval step the other profiles use. Wrong numbers across all rooms share a budget of 30 per 10 minutes (`PASSPHRASE_MISSES` in `hyakunin-deck.mjs`); once it is spent every passphrase join waits for it to refill.
+
 Operator controls are `POST` requests from the same origin, accepted only with the operator AUD and the pinned subject:
 
 - `/_trial/status`: mode, active rooms and seats, rooms created today (counts only)
