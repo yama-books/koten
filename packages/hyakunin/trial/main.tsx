@@ -22,6 +22,6 @@ const poems: Poem[] = lines.map((ku, index) => {
 });
 
 if (location.protocol === 'https:') {
-  render(<Multiplayer endpoint={location.origin} poems={poems} initialInvite={takeBattleInvite()}
+  render(<Multiplayer endpoint={location.origin} poems={poems} roomCapacity={2} initialInvite={takeBattleInvite()}
     deck={{ ids, version: DATASET, cardIdForPrompt: (prompt) => prompt.replace(/^fiction-/, '') }} />, document.getElementById('app')!);
 }

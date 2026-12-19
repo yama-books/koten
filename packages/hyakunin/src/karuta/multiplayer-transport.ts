@@ -7,7 +7,7 @@ export type Slot = { id: string; owner: number | null; missed: boolean };
 type Phase = 'LOBBY' | 'COUNTDOWN' | 'ROUND_OPEN' | 'ROUND_REVIEW' | 'PAUSED' | 'RESULTS' | 'CLOSED';
 export type Snapshot = {
   type: 'SNAPSHOT'; matchId: string; roundId?: string; epoch?: number; revision: number;
-  payload: { phase: Phase; players: Player[]; slots: Slot[]; connectedSeats: number[];
+  payload: { phase: Phase; capacity: number; players: Player[]; slots: Slot[]; connectedSeats: number[];
     rematchReadySeats?: number[]; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
@@ -35,7 +35,7 @@ export function roundKey(snapshot: Snapshot): string {
   return [snapshot.matchId, snapshot.roundId, snapshot.epoch].join(':');
 }
 
-export function useBattle(endpoint: string, trialVersion?: string) {
+export function useBattle(endpoint: string, trialVersion?: string, roomCapacity: 2 | 4 = 4) {
   const datasetVersion = trialVersion ?? LOCAL_HYAKUNIN_VERSION;
   const storageKey = trialVersion ? 'hyakunin-karuta-trial-seat-v1' : localStorageKey;
   const [seat, setSeat] = useState<Seat | null>(() => savedSeat(storageKey));
@@ -198,7 +198,7 @@ export function useBattle(endpoint: string, trialVersion?: string) {
   }
   const create = () => run(async () => {
     const { id, ...input } = identity('create');
-    const grant = await post<Grant>('rooms', { ...input, createRequestId: id, settings: { capacity: 4 } });
+    const grant = await post<Grant>('rooms', { ...input, createRequestId: id, settings: { capacity: roomCapacity } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });

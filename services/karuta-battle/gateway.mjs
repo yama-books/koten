@@ -1,3 +1,4 @@
+import { trialObjectStub } from './trial-do-stub.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
@@ -98,7 +99,7 @@ export async function dispatchBattle(request, env, action, origin) {
     } });
   }
   try {
-    const admission = env.ADMISSION.getByName('admission-v1');
+    const admission = trialObjectStub(env, 'ADMISSION', 'admission-v1');
     if (action === 'upgrade') {
       const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
       if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {

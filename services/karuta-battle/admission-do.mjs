@@ -1,3 +1,4 @@
+import { HEAD_TO_HEAD_PROFILE, trialObjectStub } from './trial-do-stub.mjs';
 import { validTrialStop } from './m4b-stop.mjs';
 import { DurableObject } from 'cloudflare:workers';
 import {
@@ -12,6 +13,22 @@ const waitingApproval = () => reply(202, { status: 'PENDING_APPROVAL' });
 const unavailable = () => fail(503, 'SERVICE_UNAVAILABLE');
 const denied = () => fail(403, 'RECONNECT_REQUIRED');
 const badProof = () => fail(409, 'REQUEST_CONFLICT');
+export const TRIAL_LEASE_MS = 24_000;
+export { HEAD_TO_HEAD_PROFILE };
+export const HEAD_TO_HEAD_WINDOW_MS = 180_000;
+// Retry offsets are measured after each attempt. The last attempt starts at least 25 seconds after stop.
+const STOP_RETRY_MS = [1_000, 3_000, 6_000, 15_000];
+const RPC_TIMEOUT_MS = 750;
+
+const NO_RPC_RESULT = Symbol('RPC timed out');
+
+export function withTrialRpcDeadline(promise) {
+  let timer;
+  return Promise.race([promise, new Promise((resolve) => {
+    timer = setTimeout(() => resolve(NO_RPC_RESULT), RPC_TIMEOUT_MS);
+  })]).finally(() => clearTimeout(timer));
+}
+
 const modes = ['open', 'drain', 'emergency'];
 
 export class AdmissionDO extends DurableObject {
@@ -20,6 +37,15 @@ export class AdmissionDO extends DurableObject {
     this.sql = ctx.storage.sql;
     this.storage = ctx.storage;
     this.queue = Promise.resolve();
+    this.headToHead = env.M4_B_TRIAL_PROFILE === HEAD_TO_HEAD_PROFILE;
+    this.alarmQueue = Promise.resolve();
+    this.sql.exec('CREATE TABLE IF NOT EXISTS operating_lease (id INTEGER PRIMARY KEY, until_ms INTEGER NOT NULL)');
+    if (this.headToHead) {
+      this.sql.exec('CREATE TABLE IF NOT EXISTS trial_horizon (id INTEGER PRIMARY KEY CHECK(id = 1), until_ms INTEGER NOT NULL)');
+    }
+    if (env.M4_B_DIRECT_STOP) {
+      this.sql.exec('CREATE TABLE IF NOT EXISTS stop_retry (room_id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, next_at INTEGER) WITHOUT ROWID');
+    }
     this.ingress = new Buckets(8);
     this.limits = new Map(['create', 'join', 'resume', 'pending', 'approve', 'upgrade']
       .map((action) => [action, new Buckets(512)]));
@@ -31,6 +57,10 @@ export class AdmissionDO extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS creation (
       request_id TEXT PRIMARY KEY, room_id TEXT NOT NULL, expires_at INTEGER NOT NULL
     ) WITHOUT ROWID`);
+    // Per isolated namespace. Only a count is retained, never participant or room identifiers.
+    if (env.M4_B_TRIAL_ID) {
+      this.sql.exec('CREATE TABLE IF NOT EXISTS trial_budget (id INTEGER PRIMARY KEY CHECK(id = 1), used INTEGER NOT NULL CHECK(used BETWEEN 0 AND 2))');
+    }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS mode (id INTEGER PRIMARY KEY CHECK(id = 1), value TEXT NOT NULL)`);
   }
 
@@ -55,31 +85,40 @@ export class AdmissionDO extends DurableObject {
   }
 
   #remove(id) {
-    this.sql.exec('DELETE FROM lease WHERE id = ?', id);
+    if (this.env.M4_B_DIRECT_STOP) {
+      this.storage.transactionSync(() => {
+        this.sql.exec('DELETE FROM lease WHERE id = ?', id);
+        this.sql.exec('DELETE FROM stop_retry WHERE room_id = ?', id);
+      });
+    } else this.sql.exec('DELETE FROM lease WHERE id = ?', id);
   }
 
   #rooms() {
     return this.sql.exec('SELECT * FROM lease').toArray();
   }
 
-  async #arm(deadline) {
-    const current = await this.storage.getAlarm();
-    if (current === null || current > deadline) await this.storage.setAlarm(deadline);
+  #arm(deadline) {
+    const scheduled = this.alarmQueue.then(async () => {
+      const current = await this.storage.getAlarm();
+      if (current === null || current > deadline) await this.storage.setAlarm(deadline);
+    });
+    this.alarmQueue = scheduled.catch(() => {});
+    return scheduled;
   }
 
   #sweep(now) {
     // Absolute expiry also applies in RoomDO, independently of this reservation.
-    this.sql.exec('DELETE FROM lease WHERE expires_at <= ?', now);
+    if (!this.env.M4_B_DIRECT_STOP) this.sql.exec('DELETE FROM lease WHERE expires_at <= ?', now);
     this.sql.exec('DELETE FROM creation WHERE expires_at <= ?', now);
     this.sql.exec('DELETE FROM daily WHERE day < ?', Math.floor(now / DAY_MS));
   }
 
-  #stub(id) { return this.env.ROOM.getByName(id); }
+  #stub(id) { return trialObjectStub(this.env, 'ROOM', id); }
 
   async #inspect(row, now) {
     const live = await this.#stub(row.id).admissionStatus();
     if (live?.phase === 'CLOSED' || (!live && now >= row.created_at + LOBBY_MS)) {
-      this.#remove(row.id);
+      if (!this.env.M4_B_DIRECT_STOP || (await this.#stub(row.id).shutdown())?.closed) this.#remove(row.id);
       return null;
     }
     const data = JSON.parse(row.body);
@@ -112,15 +151,17 @@ export class AdmissionDO extends DurableObject {
       const subject = body.code ?? body.invitation ?? body.roomId ?? body.createRequestId;
       if (!this.#allowed(action, subject, now)) return fail(429, 'RATE_LIMIT');
       this.#sweep(now);
-      if (this.#mode() === 'emergency') return unavailable();
+      if (!await this.#operating(now)) return unavailable();
+      let result;
       switch (action) {
-        case 'create': return this.#create(body, origin, now);
-        case 'join': return this.#join(body, origin, now);
-        case 'resume': return this.#resume(body, origin, now);
+        case 'create': result = await this.#create(body, origin, now); break;
+        case 'join': result = await this.#join(body, origin, now); break;
+        case 'resume': result = await this.#resume(body, origin, now); break;
         case 'pending':
-        case 'approve': return this.#host(action, body, origin, now);
+        case 'approve': result = await this.#host(action, body, origin, now); break;
         default: return fail(404, 'NOT_FOUND');
       }
+      return this.env.M4_B_DIRECT_STOP && !await this.#operating(this.now()) ? unavailable() : result;
     });
   }
 
@@ -148,6 +189,7 @@ export class AdmissionDO extends DurableObject {
     const key = await digest('create', body.createRequestId);
     const old = this.sql.exec('SELECT room_id FROM creation WHERE request_id = ?', key).toArray()[0];
     const capacity = body.settings.capacity;
+    if (this.headToHead && capacity !== 2) return fail(400, 'TRIAL_REQUIRES_TWO_SEATS');
     if (old) {
       const row = this.#roomById(old.room_id);
       if (!row) return invalidInvite();
@@ -175,11 +217,19 @@ export class AdmissionDO extends DurableObject {
     await this.#arm(now + LOBBY_MS);
     // All reservation dimensions, the lease and the retry index commit together.
     const rejected = this.storage.transactionSync(() => {
+      if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) return unavailable();
       const totals = this.sql.exec('SELECT count(*) AS rooms, coalesce(sum(capacity), 0) AS seats FROM lease').one();
+      if (this.env.M4_B_TRIAL_ID && totals.rooms >= 1) return fail(503, 'SERVICE_BUSY');
       const limit = capacityError(totals, capacity);
       if (limit) return fail(503, limit);
       if (days.some((day) => (this.sql.exec('SELECT rooms FROM daily WHERE day = ?', day).toArray()[0]?.rooms ?? 0) >=
         ADMISSION_LIMITS.dailyRooms)) return fail(429, 'DAILY_LIMIT');
+      // A UTC boundary, expiry, restart or retagging must not replenish this trial.
+      if (this.env.M4_B_TRIAL_ID) {
+        const used = this.sql.exec('SELECT used FROM trial_budget WHERE id = 1').toArray()[0]?.used ?? 0;
+        if (used >= (this.headToHead ? 1 : 2)) return fail(429, 'TRIAL_LIMIT');
+        this.sql.exec('INSERT INTO trial_budget VALUES (1, 1) ON CONFLICT(id) DO UPDATE SET used = used + 1');
+      }
       this.sql.exec('INSERT INTO lease VALUES (?, ?, ?, ?, ?, ?, ?)',
         id, code, invitationHash, now, expires, capacity, JSON.stringify(data));
       this.sql.exec('INSERT INTO creation VALUES (?, ?, ?)', key, id, expires);
@@ -291,7 +341,7 @@ export class AdmissionDO extends DurableObject {
     return this.#serial(async () => {
       const now = this.now();
       this.#sweep(now);
-      if (this.#mode() === 'emergency') return Response.json(unavailable().body, { status: 503 });
+      if (!await this.#operating(now)) return Response.json(unavailable().body, { status: 503 });
       const origin = request.headers.get('X-Origin');
       const ticketDigest = await digest('ticket-check', request.headers.get('X-Ticket'));
       const located = this.#rooms().find((row) => JSON.parse(row.body).members.some((entry) =>
@@ -308,7 +358,13 @@ export class AdmissionDO extends DurableObject {
       await this.storage.sync();
       const headers = { Upgrade: 'websocket', 'X-Room': located.id, 'X-Member': member.id,
         'X-Seat': String(member.seat), 'X-Created': String(located.created_at), 'X-Capacity': String(located.capacity) };
+      if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) {
+        return Response.json(unavailable().body, { status: 503 });
+      }
       const response = await this.#stub(located.id).fetch(new Request('http://room.internal/connect', { headers }));
+      if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) {
+        return Response.json(unavailable().body, { status: 503 });
+      }
       if (response.status === 101) {
         member.bound = true;
         this.#save(located, state.data);
@@ -318,13 +374,144 @@ export class AdmissionDO extends DurableObject {
     });
   }
 
-  // Private binding RPC. The Gateway exposes no operator route.
+  #operatingUntil() {
+    return this.sql.exec('SELECT until_ms FROM operating_lease WHERE id = 1').toArray()[0]?.until_ms;
+  }
+
+  #trialHorizon() {
+    return this.headToHead ? this.sql.exec('SELECT until_ms FROM trial_horizon WHERE id = 1').toArray()[0]?.until_ms : undefined;
+  }
+
+  #currentGrant() {
+    const until = this.#operatingUntil();
+    return this.env.M4_B_DIRECT_STOP && this.#mode() === 'open' && this.now() < until ? until : null;
+  }
+
+  async operatingGrant() {
+    await this.storage.sync();
+    return this.#currentGrant();
+  }
+
+  async #operating(now) {
+    if (this.#mode() === 'emergency') return false;
+    if (!this.env.M4_B_DIRECT_STOP) return true;
+    const expiry = this.#operatingUntil();
+    if (expiry === undefined) return false;
+    if (now < expiry) return true;
+    await this.#persistEmergency();
+    return false;
+  }
+
+  async armTrial() {
+    const now = this.now();
+    const previous = this.#operatingUntil();
+    if (!this.env.M4_B_DIRECT_STOP || this.#mode() !== 'open') return null;
+    if (previous !== undefined && now >= previous) {
+      await this.#persistEmergency();
+      return null;
+    }
+    const horizon = this.headToHead ? this.#trialHorizon() ?? now + HEAD_TO_HEAD_WINDOW_MS : undefined;
+    const until = Math.min(now + TRIAL_LEASE_MS, horizon ?? Infinity);
+    // Schedule before the grant; a failed alarm cannot leave a new grant behind.
+    try {
+      await this.#arm(until);
+    } catch {
+      await this.#persistEmergency();
+      return null;
+    }
+    if (this.#mode() !== 'open' || previous !== this.#operatingUntil() ||
+        (previous !== undefined && this.now() >= previous) || this.now() >= until) return null;
+    this.storage.transactionSync(() => {
+      if (horizon !== undefined) this.sql.exec('INSERT OR IGNORE INTO trial_horizon VALUES (1, ?)', horizon);
+      this.sql.exec('INSERT INTO operating_lease VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET until_ms = excluded.until_ms', until);
+    });
+    await this.storage.sync();
+    if (this.#currentGrant() !== until) return null;
+    // A room receives only a committed grant and rechecks it over the private binding.
+    const results = await Promise.all(this.#rooms().map(async ({ id }) => {
+      try {
+        const result = await withTrialRpcDeadline(this.#stub(id).renewOperatingLease(until));
+        return result === 'closed' && !this.#roomById(id) ? 'inactive' : result;
+      } catch {
+        return null;
+      }
+    }));
+    if (this.#currentGrant() !== until) return null;
+    if (results.some((result) => !['renewed', 'inactive'].includes(result))) {
+      await this.#persistEmergency();
+      return null;
+    }
+    return horizon === undefined ? { until } : { until, trialEndsAt: horizon };
+  }
+
+  async stopStatus() {
+    if (this.env.M4_B_DIRECT_STOP) {
+      const expiry = this.#operatingUntil();
+      if (expiry !== undefined && this.now() >= expiry) await this.#persistEmergency();
+    }
+    const mode = this.#mode();
+    const rooms = mode === 'emergency' ? this.#rooms() : [];
+    return { mode, until: this.#operatingUntil() ?? null, pendingRooms: mode === 'emergency' ? rooms.length : null,
+      ...(this.headToHead ? { trialEndsAt: this.#trialHorizon() ?? null } : {}),
+      ...(this.env.M4_B_DIRECT_STOP ? { unconfirmedRooms: rooms.filter(({ id }) => this.sql.exec(
+        'SELECT attempts FROM stop_retry WHERE room_id = ? AND next_at IS NULL', id).toArray().length > 0).length } : {}) };
+  }
+
+  async #persistEmergency(schedule = true) {
+    if (this.#mode() !== 'emergency') {
+      this.storage.transactionSync(() => {
+        this.sql.exec("INSERT INTO mode VALUES (1, 'emergency') ON CONFLICT(id) DO UPDATE SET value = 'emergency'");
+        for (const { id } of this.#rooms()) this.sql.exec('INSERT INTO stop_retry VALUES (?, 0, ?)', id, this.now());
+      });
+    }
+    await this.storage.sync();
+    // Arm the recovery loop even if the caller disconnects before the first delivery.
+    if (schedule) await withTrialRpcDeadline(this.#scheduleRetries()).catch(() => {});
+  }
+
+  async #scheduleRetries() {
+    const { next } = this.sql.exec('SELECT min(next_at) AS next FROM stop_retry').one();
+    if (next !== null) await this.#arm(next);
+  }
+
+  async #deliverStop() {
+    const now = this.now();
+    const due = this.sql.exec('SELECT * FROM stop_retry WHERE next_at <= ?', now).toArray();
+    for (const { room_id: id, attempts } of due) {
+      const interval = STOP_RETRY_MS[attempts];
+      // Spend an attempt durably before calling the room. Further stop requests cannot reset it.
+      this.sql.exec('UPDATE stop_retry SET attempts = ?, next_at = ? WHERE room_id = ?',
+        attempts + 1, interval === undefined ? null : now + interval, id);
+    }
+    await this.storage.sync();
+    await withTrialRpcDeadline(this.#scheduleRetries()).catch(() => {});
+    await Promise.all(due.map(async ({ room_id: id }) => {
+      try {
+        if ((await withTrialRpcDeadline(this.#stub(id).shutdown()))?.closed) this.#remove(id);
+      } catch {
+        // Recovery alarms or a positive room acknowledgement can settle this record.
+      }
+    }));
+  }
+
+  // Private binding RPC.
   setMode(mode) {
     if (!modes.includes(mode)) throw new RangeError('Invalid admission mode');
+    if (this.env.M4_B_DIRECT_STOP) {
+      if (mode !== 'emergency') throw new Error('Direct-stop trial cannot change admission mode');
+      return this.#persistEmergency().then(() => this.#deliverStop());
+    }
     return this.#serial(() => this.#applyMode(mode));
   }
 
-  stopTrial(command) {
+  async stopTrial(command) {
+    if (this.env.M4_B_DIRECT_STOP) {
+      if (!validTrialStop(command, this.env.M4_B_TRIAL_ID, this.now()) || command.mode !== 'emergency') return null;
+      await this.#persistEmergency();
+      await this.#deliverStop();
+      const { mode, pendingRooms } = await this.stopStatus();
+      return { mode, pendingRooms };
+    }
     return this.#serial(async () => {
       if (!validTrialStop(command, this.env.M4_B_TRIAL_ID, this.now())) return null;
       const mode = this.#mode() === 'emergency' ? 'emergency' : command.mode;
@@ -337,29 +524,76 @@ export class AdmissionDO extends DurableObject {
     const previous = this.#mode();
     if (mode !== 'emergency' && previous === 'emergency' &&
         (this.env.M4_B_TRIAL_ID || this.#rooms().length)) throw new Error('Emergency shutdown cannot be reopened');
-    if (mode === 'emergency') await this.#arm(this.now() + 1_000);
+    if (mode === 'emergency' && !this.env.M4_B_DIRECT_STOP) await this.#arm(this.now() + 1_000);
     this.sql.exec('INSERT INTO mode VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value', mode);
     await this.storage.sync();
-    if (mode === 'emergency') await this.#shutdown();
+    if (mode === 'emergency') {
+      await this.#shutdown();
+    }
   }
 
   async #shutdown() {
     // Keep failed rooms on the retry list until shutdown or absolute expiry.
     for (const row of this.#rooms()) {
       try {
-        await this.#stub(row.id).shutdown();
+        const result = await this.#stub(row.id).shutdown();
+        if (this.env.M4_B_DIRECT_STOP && !result?.closed) throw new Error('Room closure unconfirmed');
         this.#remove(row.id);
       } catch {
-        await this.#arm(this.now() + 1_000);
+        await this.#arm(this.now() + 1_000).catch(error => {
+          if (!this.env.M4_B_DIRECT_STOP) throw error;
+        });
       }
     }
   }
 
-  retire(id) {
+  retire(id, closureConfirmed) {
+    if (this.env.M4_B_DIRECT_STOP) {
+      // Only the private room binding can report a durable close and drained sockets.
+      if (closureConfirmed !== true) return false;
+      this.#remove(id);
+      return true;
+    }
     return this.#serial(() => this.#remove(id));
   }
 
+  async #directAlarm() {
+    const now = this.now();
+    this.#sweep(now);
+    const until = this.#operatingUntil();
+    if (until !== undefined && now >= until) await this.#persistEmergency(false);
+    if (this.#mode() === 'emergency') await this.#deliverStop();
+    else if (until !== undefined) await this.#arm(until);
+    if (this.#mode() !== 'emergency') {
+      // A reservation with no connected room has no RoomDO to notify us on closure.
+      for (const row of this.#rooms()) {
+        const lobbyEnds = row.created_at + LOBBY_MS;
+        const next = now < lobbyEnds ? lobbyEnds : row.expires_at;
+        if (now >= lobbyEnds) {
+          try {
+            const live = await withTrialRpcDeadline(this.#stub(row.id).admissionStatus());
+            if (!live || live.phase === 'CLOSED') {
+              if ((await withTrialRpcDeadline(this.#stub(row.id).shutdown()))?.closed) this.#remove(row.id);
+            }
+          } catch {
+            // The room can confirm closure itself. Keep the reservation meanwhile.
+          }
+        }
+        if (next > now && this.#roomById(row.id)) await this.#arm(next);
+      }
+    }
+    await this.#scheduleCleanup();
+  }
+
+  async #scheduleCleanup() {
+    const { due } = this.sql.exec('SELECT min(expires_at) AS due FROM creation').one();
+    if (due !== null) await this.#arm(due);
+    const { day } = this.sql.exec('SELECT min(day) AS day FROM daily').one();
+    if (day !== null) await this.#arm((day + 1) * DAY_MS);
+  }
+
   alarm() {
+    if (this.env.M4_B_DIRECT_STOP) return this.#directAlarm();
     return this.#serial(async () => {
       const now = this.now();
       this.#sweep(now);
@@ -377,11 +611,7 @@ export class AdmissionDO extends DurableObject {
         }
       }
 
-      // Stopping admission does not stop expiry of request IDs or UTC counters.
-      const { due } = this.sql.exec('SELECT min(expires_at) AS due FROM creation').one();
-      if (due !== null) await this.#arm(due);
-      const { day } = this.sql.exec('SELECT min(day) AS day FROM daily').one();
-      if (day !== null) await this.#arm((day + 1) * DAY_MS);
+      await this.#scheduleCleanup();
     });
   }
 }

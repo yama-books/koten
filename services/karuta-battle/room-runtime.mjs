@@ -23,7 +23,9 @@ export class RoomRuntime extends DurableObject {
   alarmTime(due) { return due; }
   onAlarmWrite() {}
   onClosed() {}
+  async afterSocketClose() {}
   allowMessage() { return true; }
+  async allowConnect() { return true; }
 
   async commitMessage(_before, result) {
     await this.persist(result.state, result.receipt);
@@ -56,6 +58,7 @@ export class RoomRuntime extends DurableObject {
     const tag = `seat-${seat}`;
     const replacedSockets = this.ctx.getWebSockets(tag);
     await this.persist(state);
+    if (!await this.allowConnect()) return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 });
     this.ctx.acceptWebSocket(server, [tag]);
     server.serializeAttachment(bound.connection);
     for (const ws of replacedSockets) {
@@ -103,7 +106,10 @@ export class RoomRuntime extends DurableObject {
       this.store.commit(previous, state, receipt, beforeCommit);
     }
     this.room = due === null ? null : state;
-    if (this.scheduled !== alarmAt) {
+    if (alarmAt === null && this.env.M4_B_DIRECT_STOP) {
+      // Keep the recovery alarm until RoomDO has checked the sockets and notified admission.
+      this.scheduled = await this.ctx.storage.getAlarm();
+    } else if (this.scheduled !== alarmAt) {
       if (alarmAt === null) await this.ctx.storage.deleteAlarm();
       else await this.ctx.storage.setAlarm(alarmAt);
       this.scheduled = alarmAt;
@@ -196,7 +202,10 @@ export class RoomRuntime extends DurableObject {
         else ws.close();
       }
       await this.recoverSockets(receivedAt);
-      if (!this.room) return;
+      if (!this.room) {
+        await this.afterSocketClose();
+        return;
+      }
       const before = this.room;
       const connection = ws.deserializeAttachment();
       if (!isCurrentConnection(before, connection)) return;
@@ -213,7 +222,7 @@ export class RoomRuntime extends DurableObject {
 
   alarm() {
     const receivedAt = this.now();
-    return this.enqueue(() => {
+    return this.enqueue(async () => {
       this.scheduled = undefined;
       return this.step(receivedAt);
     });

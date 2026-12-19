@@ -1,6 +1,6 @@
 {
-  "name": "app007-karuta-m4b-trial",
-  "main": "m4b-ingress.mjs",
+  "name": "app007-karuta-m4b-no-queue-local",
+  "main": "trial/m4b-ingress.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
@@ -11,8 +11,8 @@
   "routes": [],
   "vars": {
     "M4_B_ORIGIN": "https://app007-m4b.invalid",
-    "M4_B_TRIAL_ID": "app007-m4b-local-candidate",
-    "M4_B_STOP_QUEUE": "app007-karuta-m4b-stop"
+    "M4_B_TRIAL_ID": "app007-no-queue-local",
+    "M4_B_DIRECT_STOP": "1"
   },
   "durable_objects": {
     "bindings": [
@@ -39,16 +39,5 @@
     "directory": "../../packages/hyakunin/trial/dist",
     "binding": "ASSETS",
     "run_worker_first": true
-  },
-  "queues": {
-    "consumers": [
-      {
-        "queue": "app007-karuta-m4b-stop",
-        "max_batch_size": 1,
-        "max_batch_timeout": 0,
-        "max_concurrency": 1,
-        "max_retries": 2
-      }
-    ]
   }
 }

@@ -50,10 +50,10 @@ function Countdown({ starts, offset }: { starts: number; offset: number }) {
   return seconds ? <span aria-hidden="true"> {seconds}</span> : null;
 }
 
-export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck }: {
-  endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
+export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck, roomCapacity = 4 }: {
+  endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; roomCapacity?: 2 | 4; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
 }) {
-  const battle = useBattle(endpoint, deck?.version);
+  const battle = useBattle(endpoint, deck?.version, roomCapacity);
   const ids = deck?.ids ?? LOCAL_POEM_IDS;
   const [invite, setInvite] = useState(initialInvite);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -82,6 +82,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
 
   const view = battle.snapshot;
   const phase = view?.payload.phase;
+  const capacity = view?.payload.capacity ?? roomCapacity;
   const round = view ? roundKey(view) : '';
   const connected = battle.status === 'live';
   const seat = battle.seat?.seat;
@@ -134,7 +135,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {socketNotice && <p role="status">{socketNotice}</p>}
     {displayedError && <p role="alert">{displayedError}</p>}
     {!battle.seat && <section aria-label="部屋の作成と参加">
-      <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>4人の部屋を作る</button>
+      <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
       <form onSubmit={(event) => {
         event.preventDefault();
         const text = invite.trim();
@@ -167,7 +168,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <Countdown starts={view.payload.startAt} offset={battle.clock} />}
       </p>
       <p>あなたは {seat ? name(seat) : '—'} です。</p>
-      <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.map((label, i) => {
+      <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((label, i) => {
         const player = view.payload.players.find((item) => item.seat === i + 1);
         const live = view.payload.connectedSeats.includes(i + 1);
         const consent = view.payload.rematchReadySeats?.includes(i + 1);
@@ -180,7 +181,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         {connected && battle.clock === null && !battle.clockChecking &&
           <button type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
         {enter && <button type="button" disabled={!ready || !!me?.ready ||
-          (phase === 'PAUSED' && view.payload.connectedSeats.length !== 4)}
+          (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
           onClick={() => battle.send('READY')}>準備できました</button>}
       </div>
       <div class="karuta-invite__reading">
@@ -204,9 +205,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         <h2>対戦結果</h2>
         <p>{leaders.length === 1 ? name(leaders[0].seat) + ' の勝ち' : '引き分け'}</p>
         <div class="karuta-invite__actions">
-          <button type="button" disabled={!ready || view.payload.connectedSeats.length !== 4 ||
-            view.payload.rematchReadySeats?.includes(seat ?? 0)}
-            onClick={() => battle.send('REMATCH_READY', {}, view)}>再戦する</button>
+          {view.payload.rematchReadySeats && <button type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
+            view.payload.rematchReadySeats.includes(seat ?? 0)}
+            onClick={() => battle.send('REMATCH_READY', {}, view)}>再戦する</button>}
           {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
         </div>
       </section>}

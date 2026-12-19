@@ -11,7 +11,7 @@ function readJson(part) {
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(decode(part)));
 }
 
-async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_B_ACCESS_AUDIENCE: audience, M4_B_ACCESS_JWKS: jwks }) {
+export async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_B_ACCESS_AUDIENCE: audience, M4_B_ACCESS_JWKS: jwks }, subject) {
   if (!issuer || !audience || !Array.isArray(jwks?.keys) || !assertion || assertion.length > 8192 ||
       !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(assertion)) return false;
   try {
@@ -20,9 +20,10 @@ async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_B_ACCES
     if (alg !== 'RS256' || typeof kid !== 'string' || !kid) return false;
     const jwk = jwks.keys.find((key) => key?.kid === kid);
     if (jwk?.kty !== 'RSA') return false;
-    const { iss, aud, exp, nbf } = readJson(claimsPart);
+    const { iss, aud, exp, nbf, sub } = readJson(claimsPart);
+    if (subject !== undefined && sub !== subject) return false;
     const now = Math.floor(Date.now() / 1000);
-    if (iss !== issuer || !(aud === audience || (Array.isArray(aud) && aud.includes(audience))) ||
+    if (iss !== issuer || !(aud === audience || (Array.isArray(aud) && aud.length === 1 && aud[0] === audience)) ||
         !Number.isSafeInteger(exp) || exp <= now || (nbf !== undefined && (!Number.isSafeInteger(nbf) || nbf > now))) return false;
     // Only keys pinned by the operator are trusted. JWT headers cannot supply a key or URL.
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
