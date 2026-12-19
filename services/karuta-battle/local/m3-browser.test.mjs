@@ -203,7 +203,7 @@ test('local app connects four invitations, restores a seat, rematches and enters
     const first = await waitForFrame(a, phase('COUNTDOWN'));
     const matched = await playRound(peers, first.matchId, '1', 0);
     assert.equal(matched.payload.players.find(({ seat }) => seat === 1).score, 1);
-    await a.page.locator('.karuta-battle-taken').filter({ hasText: 'あなたが取得' }).waitFor();
+    await a.page.locator('.karuta-taken-row[data-mine] li[data-poem-id]').first().waitFor();
 
     const oldSeat = await c.page.locator('.karuta-invite__players li[data-me] strong').textContent();
     await c.page.reload();

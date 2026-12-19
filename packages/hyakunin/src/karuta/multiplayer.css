@@ -111,4 +111,24 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-xs);
 }
 .karuta-invite .karuta-actions > button { inline-size: 100%; min-inline-size: 0; min-block-size: 52px; margin: 0; border-radius: var(--radius-md); }
-.karuta-battle-taken { white-space: normal; padding: 4px; box-sizing: border-box; word-break: keep-all; line-height: 1.3; overflow-wrap: anywhere; }
+.karuta-battle-taken { inline-size: 100%; box-sizing: border-box; }
+
+/* Taken cards: lined up upright in the order they were taken, with the count. */
+.karuta-taken { display: grid; gap: var(--space-xs, .5rem); margin-block: var(--space-sm, .75rem); }
+.karuta-taken-row {
+  display: grid; gap: .4rem; padding: .6rem .75rem; border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md); background: var(--color-surface);
+}
+.karuta-taken-row[data-mine] { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); }
+.karuta-taken-heading { display: flex; align-items: baseline; gap: .2em; margin: 0; font-size: var(--text-sm, .875rem); font-weight: 700; }
+.karuta-taken-heading strong { margin-inline-start: auto; font-size: 1.25rem; line-height: 1; }
+.karuta-taken-row[data-mine] .karuta-taken-heading strong { color: var(--color-focus); }
+.karuta-taken-empty { margin: 0; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+.karuta-taken-cards { display: grid; grid-template-columns: repeat(auto-fill, 2.6rem); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.karuta-taken-cards li {
+  aspect-ratio: 195 / 265; overflow: hidden; border-radius: 3px; background: #fff;
+  box-shadow: 0 0 0 1px var(--color-rule); animation: karuta-fade-in .3s ease-out;
+}
+.karuta-taken-cards img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.karuta-taken-cards li > span { display: flex; flex-direction: row-reverse; justify-content: center; block-size: 100%; font-size: 6px; writing-mode: vertical-rl; }
+@media (prefers-reduced-motion: reduce) { .karuta-taken-cards li { animation: none; } }

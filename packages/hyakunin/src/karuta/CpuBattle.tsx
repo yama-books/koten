@@ -5,6 +5,7 @@ import { ReadingLines } from './ReadingLines.tsx';
 import { StudyCountdown } from './TimingDisplay.tsx';
 import { MemorizeControls } from './StudyCardDialog.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
+import { TakenPile } from './taken-pile.tsx';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { readingMotionMs } from './reading-motion.ts';
@@ -28,6 +29,7 @@ export function CpuBattle({ cards, settings, onSetup, onPractice }: {
   const order = useMemo(() => drawCards(board, board.length), [board]);
   const angles = useMemo(() => boardAngles(board.map((card) => card.poem.poemId), orientation), [board, orientation]);
   const [owners, setOwners] = useState<Record<string, Owner>>({});
+  const [takenIds, setTakenIds] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('dealing');
   const [shown, setShown] = useState(0);
@@ -53,7 +55,7 @@ export function CpuBattle({ cards, settings, onSetup, onPractice }: {
   // Deal the cards (pictures first), then memorize, then read.
   useEffect(() => {
     decided.current = -1;
-    setOwners({}); setIndex(0); setShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
+    setOwners({}); setTakenIds([]); setIndex(0); setShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
     setPhase('dealing');
     let active = true;
     setDue(performance.now() + DEAL_MS);
@@ -105,6 +107,7 @@ export function CpuBattle({ cards, settings, onSetup, onPractice }: {
     decided.current = index;
     if (owner === 'me') setTimes((all) => [...all, performance.now() - started.current]);
     setOwners((all) => ({ ...all, [current.poem.poemId]: owner }));
+    setTakenIds((all) => [...all, current.poem.poemId]);
     setShown(units);
     setPhase('review');
   }
@@ -196,6 +199,10 @@ export function CpuBattle({ cards, settings, onSetup, onPractice }: {
         })}
       </div>
     </div>
+    {!memorizing && phase !== 'dealing' && <TakenPile rows={(['me', 'cpu'] as const).map((who) => ({
+      key: who, mine: who === 'me', label: who === 'me' ? 'あなたが取った札' : 'CPU が取った札',
+      cards: takenIds.filter((id) => owners[id] === who).map((id) => board.find((card) => card.poem.poemId === id)!),
+    }))} />}
     {memorizing && <MemorizeControls onStart={begin} canExtend={extensions < MAX_EXTENSIONS} extensions={extensions}
       onExtend={() => { setExtensions((n) => n + 1); setDue((at) => (at ?? performance.now()) + 10_000); }} />}
     <div class="karuta-actions karuta-game-actions">

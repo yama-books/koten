@@ -9,6 +9,7 @@ import { BattleScore, CpuBattle } from './CpuBattle.tsx';
 import { Choices, SpeedSlider } from './controls.tsx';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
+import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
@@ -182,6 +183,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     <span class="karuta-choice-caption">{roomOrientationLabels[value]}</span>
   </>} onChange={(value) => configure('roomOrientation', value)} />;
   const mine = (owner: number | null) => owner !== null && owner === seat;
+  const takenRef = useRef<string[]>([]);
+  takenRef.current = takenOrder(takenRef.current, view?.payload.slots.filter(({ owner }) => owner !== null).map(({ id }) => id) ?? []);
+  const takenIds = takenRef.current;
   const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
   const decided = phase === 'ROUND_REVIEW' && prompt ? view?.payload.slots.find(({ id }) => id === prompt.poem.poemId) : undefined;
 
@@ -306,7 +310,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             const state = mine(owner) ? 'taken' : taken ? 'answer' : undefined;
             const label = owner === null ? '未取得' : mine(owner) ? 'あなたが取得' : opponentSeat ? '相手が取得' : name(owner) + ' が取得';
             return <div class="karuta-slot" data-outcome={state} key={id} style={{ '--delay': `${slot * 40}ms` }}>
-              {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}>{label.replace(/取得$/, '')}<wbr />{label.endsWith('取得') ? '取得' : ''}</span>
+              {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}><span class="sr-only">{label}</span></span>
                 : <button type="button" class="karuta-card" data-poem-id={id} aria-disabled={!canTap} style={{ '--angle': `${angleOf(id)}deg` }}
                   aria-label={card.fudaLines.join('')} onClick={() => tap(id)}>
                   <span class="karuta-card-face">
@@ -318,6 +322,11 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           })}
         </div>
       </div>
+      {phase !== 'LOBBY' && <TakenPile rows={(opponentSeat ? [seat!, opponentSeat] : names.slice(0, capacity).map((_, i) => i + 1)).map((who) => ({
+        key: String(who), mine: mine(who),
+        label: mine(who) ? 'あなたが取った札' : opponentSeat ? '相手が取った札' : name(who) + ' が取った札',
+        cards: takenIds.filter((id) => view.payload.slots.find((slot) => slot.id === id)?.owner === who).map((id) => cards.get(id)!),
+      }))} />}
       <div class="karuta-actions karuta-game-actions">
         {enter && <button class="primary" type="button" disabled={!ready || !!me?.ready ||
           (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
