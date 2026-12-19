@@ -21,6 +21,12 @@ const phaseText: Record<Snapshot['payload']['phase'], string> = {
   RESULTS: '対戦結果',
   CLOSED: 'この部屋の対戦は終了しました',
 };
+// The private service seats a player by the room's six-digit passphrase; no approval step.
+const passphraseErrors: Record<string, string> = {
+  BAD_INVITE: '6桁の合言葉を入れてください。',
+  ROOM_NOT_FOUND_OR_INVALID_INVITE: 'この合言葉の部屋が見つかりません。数字と、部屋が作られてから15分以内かを確かめてください。',
+  RATE_LIMIT: '合言葉の入力が続いたため、少し待ってからもう一度入れてください。',
+};
 const errors: Record<string, string> = {
   BAD_INVITE: '招待リンクか6桁の番号を入力してください。',
   PENDING_APPROVAL: 'ホストの承認を待っています。承認されたら、もう一度「参加する」を押してください。',
@@ -127,7 +133,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const leaders = view?.payload.players.filter(({ score }) => score === top) ?? [];
   const socketNotice = battle.status === 'connecting' ? '部屋につないでいます' :
     battle.status === 'offline' && phase !== 'CLOSED' ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
-  const displayedError = battle.error ? errors[battle.error] ?? '対戦サービスにつながりません。' : '';
+  const errorText = fullDeck ? { ...errors, ...passphraseErrors } : errors;
+  const displayedError = battle.error ? errorText[battle.error] ?? '対戦サービスにつながりません。' : '';
   const invitation = battle.host ? location.origin + location.pathname + '#karuta-invite=' + battle.host.invitation : '';
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
@@ -144,21 +151,28 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         const text = invite.trim();
         let token = '';
         try { token = new URL(text).hash.match(/^#karuta-invite=([0-9a-f]{64})$/)?.[1] ?? ''; } catch { /* A code or token can be entered directly. */ }
-        void battle.join(token || text);
+        const digits = text.normalize('NFKC').replace(/[\s-]/g, '');
+        void battle.join(token || (/^\d{6}$/.test(digits) ? digits : text));
       }}>
-        <label>招待リンクまたは6桁の番号
+        {fullDeck ? <label>合言葉（6桁の数字）
+          <input value={invite} maxLength={240} autoComplete="off" inputMode="numeric" enterKeyHint="go"
+            onInput={(event) => setInvite(event.currentTarget.value)} />
+        </label> : <label>招待リンクまたは6桁の番号
           <input value={invite} maxLength={240} autoComplete="off" onInput={(event) => setInvite(event.currentTarget.value)} />
-        </label>
+        </label>}
         <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
       </form>
     </section>}
     {battle.seat && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
       <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
-    {battle.host && phase === 'LOBBY' && <section aria-label="招待">
+    {battle.host && phase === 'LOBBY' && (fullDeck ? <section aria-label="合言葉" class="karuta-invite__passphrase">
+      <p>合言葉 <strong>{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong></p>
+      <p>相手にこの数字を伝えてください。相手は「招待対戦」を開いて合言葉を入れ、「参加する」を押します。合言葉は15分間使えます。</p>
+    </section> : <section aria-label="招待">
       <p>部屋番号 <strong>{battle.host.code}</strong></p>
       <label>招待リンク <input type="text" value={invitation} readOnly onFocus={(event) => event.currentTarget.select()} /></label>
-    </section>}
-    {seat === 1 && phase === 'LOBBY' && connected && <section aria-label="参加申請">
+    </section>)}
+    {!fullDeck && seat === 1 && phase === 'LOBBY' && connected && <section aria-label="参加申請">
       <button type="button" disabled={battle.busy} onClick={battle.reviewRequests}>参加申請を確認する</button>
       <ul>{battle.pending.map(({ id }, index) => <li key={id}>申請 {index + 1}{' '}
         <button type="button" disabled={battle.busy} onClick={() => battle.approve(id)}>承認する</button>

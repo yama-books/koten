@@ -184,9 +184,17 @@ test('two named players play real poems in the private app; the operator stops t
   assert.equal((await host.page.goto(origin + '/')).status(), 200);
   await button(host.page, '招待対戦').click();
   await button(host.page, '1対1の部屋を作る').click();
-  const invitation = await host.page.getByLabel('招待リンク', { exact: true }).inputValue();
-  assert.equal(new URL(invitation).origin, origin);
-  await guest.page.goto(invitation);
+  // The host reads the passphrase aloud; the guest opens the app and types it, full-width digits included.
+  const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
+  assert.match(shown, /^\d{3} \d{3}$/);
+  assert.equal(await host.page.getByLabel('招待リンク', { exact: true }).count(), 0);
+  assert.equal(await host.page.getByRole('button', { name: '参加申請を確認する' }).count(), 0);
+  await guest.page.goto(origin + '/');
+  await button(guest.page, '招待対戦').click();
+  await guest.page.getByLabel('合言葉（6桁の数字）').fill('０００ ０００');
+  await button(guest.page, '参加する').click();
+  await guest.page.getByText('この合言葉の部屋が見つかりません', { exact: false }).waitFor();
+  await guest.page.getByLabel('合言葉（6桁の数字）').fill(shown.replace(/\d/g, (d) => String.fromCharCode(0xff10 + Number(d))));
   await button(guest.page, '参加する').click();
   const peers = [host, guest];
   for (const player of peers) {

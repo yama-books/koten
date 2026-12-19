@@ -5,6 +5,7 @@ import {
   ADMISSION_LIMITS, Buckets, capacityError, DAY_MS, digest, LOBBY_MS, PENDING_MS,
   randomId, reservationDays, shortCode, TICKET_MS,
 } from './admission-policy.mjs';
+import { PASSPHRASE_MISSES, passphraseJoins } from './hyakunin-deck.mjs';
 
 const reply = (status, body) => ({ status, body });
 const fail = (status, code) => reply(status, { code });
@@ -47,6 +48,8 @@ export class AdmissionDO extends DurableObject {
       this.sql.exec('CREATE TABLE IF NOT EXISTS stop_retry (room_id TEXT PRIMARY KEY, attempts INTEGER NOT NULL, next_at INTEGER) WITHOUT ROWID');
     }
     this.ingress = new Buckets(8);
+    this.passphrase = passphraseJoins(env);
+    this.misses = { tokens: PASSPHRASE_MISSES.burst, at: 0 };
     this.limits = new Map(['create', 'join', 'resume', 'pending', 'approve', 'upgrade']
       .map((action) => [action, new Buckets(512)]));
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lease (
@@ -246,7 +249,19 @@ export class AdmissionDO extends DurableObject {
 
   async #join(body, origin, now) {
     const locator = await digest('locator', body.code ?? body.invitation);
-    const unknown = body.code ? waitingApproval : invalidInvite;
+    // A passphrase seats directly, so every wrong one spends from a budget shared by all rooms.
+    const direct = !!body.code && this.passphrase;
+    if (direct) {
+      const { burst, refillPerSecond } = PASSPHRASE_MISSES;
+      this.misses.tokens = Math.min(burst, this.misses.tokens + Math.max(0, now - this.misses.at) * refillPerSecond / 1000);
+      this.misses.at = Math.max(this.misses.at, now);
+      if (this.misses.tokens < 1) return fail(429, 'RATE_LIMIT');
+    }
+    const miss = () => {
+      this.misses.tokens--;
+      return invalidInvite();
+    };
+    const unknown = direct ? miss : body.code ? waitingApproval : invalidInvite;
     const key = await digest('join', body.joinRequestId);
     const [row] = body.code ? this.sql.exec('SELECT * FROM lease WHERE code = ?', body.code).toArray()
       : this.sql.exec('SELECT * FROM lease WHERE invitation = ?', await digest('invite-check', body.invitation)).toArray();
@@ -273,7 +288,7 @@ export class AdmissionDO extends DurableObject {
     if (this.#rooms().some((other) => other.id !== row.id && JSON.parse(other.body).requests.includes(key)) ||
         phase !== 'LOBBY' || now >= row.created_at + LOBBY_MS || data.requests.length >= 64) return unknown();
     const seat = this.#freeSeat(row, data);
-    if (body.code) {
+    if (body.code && !direct) {
       // Short numbers neither reveal occupancy nor grant a seat by themselves.
       if (!seat || data.pending.length >= row.capacity - 1) return unknown();
       data.pending.push({ id: randomId(), key, locator, origin, proofDigest: await digest('proof-v1', body.requestProof),
@@ -286,7 +301,7 @@ export class AdmissionDO extends DurableObject {
     }
     data.requests.push(key);
     this.#save(row, data);
-    return body.code ? waitingApproval()
+    return body.code && !direct ? waitingApproval()
       : this.#memberReply(row, data.members.at(-1), body.requestProof, now);
   }
 

@@ -26,3 +26,11 @@ export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
 export function admissionName(env) {
   return env.HYAKUNIN_DECK === 'full' ? 'admission-private-v1' : 'admission-v1';
 }
+
+// In the private service the six-digit room number is a passphrase: it seats a named player directly.
+export function passphraseJoins(env) {
+  return env.HYAKUNIN_DECK === 'full';
+}
+// Wrong passphrases across all rooms. With at most 10 rooms of 10^6 numbers, 30 misses per
+// 10 minutes leaves a guessing player about one chance in 3,000 per window.
+export const PASSPHRASE_MISSES = Object.freeze({ burst: 30, refillPerSecond: 30 / 600 });

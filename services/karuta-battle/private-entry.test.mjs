@@ -125,3 +125,47 @@ test('operator status reports counts and today\'s rooms without identifiers', as
   const trial = new AdmissionDO({ storage }, { M4_B_TRIAL_ID: 'x', ROOM: { getByName: () => ({}) } });
   assert.throws(() => trial.operatorStatus());
 });
+
+test('in the private service the room number seats a player directly, and wrong guesses run out', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const storage = {
+    sql: { exec(query, ...args) { const rows = db.prepare(query).all(...args); return { one: () => rows[0], toArray: () => rows }; } },
+    transactionSync(run) { db.exec('BEGIN'); try { const result = run(); db.exec('COMMIT'); return result; } catch (error) { db.exec('ROLLBACK'); throw error; } },
+    getAlarm: () => null, setAlarm() {}, sync() {},
+  };
+  const room = { getByName: () => ({ admissionStatus: async () => null }) };
+  const hex = (digit, length) => digit.repeat(length);
+  let clock = DAY_MS * 3;
+  const admission = new AdmissionDO({ storage }, { HYAKUNIN_DECK: 'full', ROOM: room });
+  admission.now = () => clock;
+  const created = await admission.dispatch('create', { createRequestId: hex('a', 32), requestProof: hex('b', 64), settings: { capacity: 2 } }, origin);
+  const { code } = created.body;
+  assert.match(code, /^\d{6}$/);
+  const join = (digits, n) => admission.dispatch('join', { code: digits, joinRequestId: n.toString(16).padStart(32, '0'), requestProof: hex('c', 64) }, origin);
+  const seated = await join(code, 1);
+  assert.equal(seated.status, 200);
+  assert.equal(seated.body.seat, 2);
+  assert.ok(seated.body.ticket);
+  assert.deepEqual([(await join(code, 2)).status, (await join(code, 2)).body.code], [409, 'ROOM_FULL']);
+  // Each guess is a different number, so only the shared budget can stop them.
+  const wrong = (i) => String((Number(code) + 1 + i) % 1_000_000).padStart(6, '0');
+  const statuses = [];
+  for (let i = 0; i < 31; i++) statuses.push((await join(wrong(i), 100 + i)).status);
+  assert.deepEqual(statuses, [...Array(30).fill(404), 429]);
+  // The right passphrase is refused too while the shared budget is spent, and it refills.
+  assert.equal((await join(code, 3)).status, 429);
+  clock += 60_000;
+  assert.notEqual((await join(code, 4)).status, 429);
+
+  // Outside the private service a room number still needs the host's approval.
+  const db2 = new DatabaseSync(':memory:');
+  t.after(() => db2.close());
+  const storage2 = { ...storage, sql: { exec(query, ...args) { const rows = db2.prepare(query).all(...args); return { one: () => rows[0], toArray: () => rows }; } },
+    transactionSync(run) { db2.exec('BEGIN'); try { const result = run(); db2.exec('COMMIT'); return result; } catch (error) { db2.exec('ROLLBACK'); throw error; } } };
+  const publicAdmission = new AdmissionDO({ storage: storage2 }, { ROOM: room });
+  publicAdmission.now = () => clock;
+  const other = await publicAdmission.dispatch('create', { createRequestId: hex('d', 32), requestProof: hex('e', 64), settings: { capacity: 2 } }, origin);
+  const pending = await publicAdmission.dispatch('join', { code: other.body.code, joinRequestId: hex('f', 32), requestProof: hex('c', 64) }, origin);
+  assert.deepEqual([pending.status, pending.body.status], [202, 'PENDING_APPROVAL']);
+});
