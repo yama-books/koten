@@ -69,7 +69,7 @@ const phase = (name) => (m) => m.payload.phase === name;
 async function checksLayout(peers) {
   for (const { page } of peers) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    assert.ok(await page.locator('.karuta-invite__card').evaluateAll((buttons) =>
+    assert.ok(await page.locator('.karuta-board .karuta-card').evaluateAll((buttons) =>
       buttons.length === 3 && buttons.every((button) => button.getBoundingClientRect().height >= 44 &&
         button.getBoundingClientRect().width >= 44)));
   }
@@ -143,7 +143,7 @@ test('local app connects four invitations, restores a seat, rematches and enters
     t.after(() => site?.close());
     const off = await browserPage(browser, endpoint, 375);
     await openHome(off);
-    assert.equal(await button(off.page, '招待対戦').count(), 0);
+    assert.equal(await button(off.page, 'かるた対戦').count(), 0);
     await button(off.page, 'かるた練習').click();
     await heading(off.page, 'かるた練習').waitFor();
     assert.deepEqual(off.traffic, []);
@@ -171,11 +171,12 @@ test('local app connects four invitations, restores a seat, rematches and enters
     });
     await button(d.page, '中断').click();
     await button(d.page, '中断して後で続ける').click();
-    await button(d.page, '招待対戦').waitFor();
+    await button(d.page, 'かるた対戦').waitFor();
     const baseline = await readPractice(d);
     assert.ok(baseline.practice.length > 0);
 
-    await button(a.page, '招待対戦').press('Enter');
+    await button(a.page, 'かるた対戦').press('Enter');
+    await a.page.getByRole('radio', { name: '友だちと対戦' }).check();
     await button(a.page, '4人の部屋を作る').click();
     const link = a.page.getByLabel('招待リンク', { exact: true });
     await link.waitFor();
@@ -184,31 +185,32 @@ test('local app connects four invitations, restores a seat, rematches and enters
     assert.match(code, /^\d{6}$/);
     for (const guest of [b, d]) {
       await guest.page.goto(invitation);
-      await heading(guest.page, '招待対戦').waitFor();
+      await heading(guest.page, 'かるた対戦').waitFor();
       assert.equal(new URL(guest.page.url()).hash, '');
       await button(guest.page, '参加する').click();
     }
-    await button(c.page, '招待対戦').click();
+    await button(c.page, 'かるた対戦').click();
+    await c.page.getByRole('radio', { name: '友だちと対戦' }).check();
     await c.page.getByLabel('招待リンクまたは6桁の番号').fill(code);
     await button(c.page, '参加する').click();
     await c.page.getByRole('alert').filter({ hasText: 'ホストの承認' }).waitFor();
     await button(a.page, '参加申請を確認する').click();
     await button(a.page, '承認する').click();
     await button(c.page, '参加する').click();
-    await Promise.all(peers.map(({ page }) => page.locator('.karuta-invite__board').waitFor()));
+    await Promise.all(peers.map(({ page }) => page.locator('.karuta-board').waitFor()));
     await checksLayout(peers);
     for (const peer of peers) await prepare(peer);
     const first = await waitForFrame(a, phase('COUNTDOWN'));
     const matched = await playRound(peers, first.matchId, '1', 0);
     assert.equal(matched.payload.players.find(({ seat }) => seat === 1).score, 1);
-    await a.page.getByRole('button', { name: 'A が取得', exact: true }).waitFor();
+    await a.page.locator('.karuta-battle-taken').filter({ hasText: 'あなたが取得' }).waitFor();
 
-    const oldSeat = await c.page.locator('.karuta-invite p').filter({ hasText: 'あなたは' }).textContent();
+    const oldSeat = await c.page.locator('.karuta-invite__players li[data-me] strong').textContent();
     await c.page.reload();
     await waitForFrame(a, (m) => phase('PAUSED')(m) && m.matchId === first.matchId);
-    await button(c.page, '招待対戦').click();
+    await button(c.page, 'かるた対戦').click();
     await button(c.page, '同じ席に戻る').click();
-    await c.page.getByText(oldSeat, { exact: true }).waitFor();
+    await c.page.locator('.karuta-invite__players li[data-me] strong').filter({ hasText: oldSeat }).waitFor();
     for (const peer of peers) await prepare(peer);
     await playRound(peers, first.matchId, '2', 0);
     await playRound(peers, first.matchId, '3', 0);
@@ -255,7 +257,8 @@ test('local app connects four invitations, restores a seat, rematches and enters
     const unavailable = await browserPage(browser, endpoint, 375);
     await openHome(unavailable);
     await unavailable.page.route(endpoint + '/v1/**', (route) => route.abort());
-    await button(unavailable.page, '招待対戦').click();
+    await button(unavailable.page, 'かるた対戦').click();
+    await unavailable.page.getByRole('radio', { name: '友だちと対戦' }).check();
     await button(unavailable.page, '4人の部屋を作る').click();
     await unavailable.page.getByRole('alert').filter({ hasText: '対戦サービスにつながりません' }).waitFor();
     await button(unavailable.page, '通常の練習へ').click();

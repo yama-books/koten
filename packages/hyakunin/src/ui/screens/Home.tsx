@@ -679,7 +679,7 @@ export function Home({
               {tomofudaPreview && <Suspense fallback={null}><HomeKarutaCount onOpen={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} /></Suspense>}
             </div>
             {onOpenMultiplayer && <button class="menu-icon-button" type="button" onClick={() => onOpenMultiplayer(poems)}>
-              <MenuIcon name="karuta" /><span class="home-menu-label">招待対戦</span>
+              <MenuIcon name="karuta" /><span class="home-menu-label">かるた対戦</span>
             </button>}
             <div class="home-mission">
               {/* ミッションの入口はここ 1 か所（v0.3a 入口の裁定 #9）。暗唱が主なので、暗唱の入口より下、かるた練習の下に置く（利用者・2026-12-01、12-02）。 */}

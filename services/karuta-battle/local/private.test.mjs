@@ -184,7 +184,8 @@ test('two named players play real poems in the private app; the operator stops t
   const host = await peer('player');
   const guest = await peer('friend');
   assert.equal((await host.page.goto(origin + '/')).status(), 200);
-  await button(host.page, '招待対戦').click();
+  await button(host.page, 'かるた対戦').click();
+  await host.page.getByRole('radio', { name: '友だちと対戦' }).check();
   await button(host.page, '1対1の部屋を作る').click();
   // The host reads the passphrase aloud; the guest opens the app and types it, full-width digits included.
   const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
@@ -192,7 +193,8 @@ test('two named players play real poems in the private app; the operator stops t
   assert.equal(await host.page.getByLabel('招待リンク', { exact: true }).count(), 0);
   assert.equal(await host.page.getByRole('button', { name: '参加申請を確認する' }).count(), 0);
   await guest.page.goto(origin + '/');
-  await button(guest.page, '招待対戦').click();
+  await button(guest.page, 'かるた対戦').click();
+  await guest.page.getByRole('radio', { name: '友だちと対戦' }).check();
   await guest.page.getByLabel('合言葉（6桁の数字）').fill('０００ ０００');
   await button(guest.page, '参加する').click();
   await guest.page.getByText('この合言葉の部屋が見つかりません', { exact: false }).waitFor();
@@ -270,17 +272,19 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   const host = await visitor('198.51.100.10');
   const guest = await visitor('203.0.113.20');
   assert.equal((await host.page.goto(origin + '/')).status(), 200);
-  await button(host.page, '招待対戦').click();
+  await button(host.page, 'かるた対戦').click();
+  await host.page.getByRole('radio', { name: '友だちと対戦' }).check();
   await button(host.page, '1対1の部屋を作る').click();
   const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
   await guest.page.goto(origin + '/');
-  await button(guest.page, '招待対戦').click();
+  await button(guest.page, 'かるた対戦').click();
+  await guest.page.getByRole('radio', { name: '友だちと対戦' }).check();
   await guest.page.getByLabel('合言葉（6桁の数字）').fill(shown);
   await button(guest.page, '参加する').click();
   for (const player of [host, guest]) await until(() => player.frames.at(-1)?.connectedSeats.length === 2, 'two seats');
   // Every card on the board is the picture of the real card, loaded from this origin.
   for (const { page } of [host, guest]) {
-    const pictures = page.locator('.karuta-invite__board img');
+    const pictures = page.locator('.karuta-board img');
     await until(async () => await pictures.count() === HYAKUNIN_DECK_SIZE, 'card pictures on the board');
     await until(() => pictures.evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0)), 'pictures loaded');
     await page.getByText('札画像の出典').waitFor();
@@ -296,14 +300,23 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   // A third visitor plays the computer: nothing reaches the battle service.
   const solo = await visitor('192.0.2.30');
   await solo.page.goto(origin + '/');
-  await button(solo.page, '招待対戦').click();
+  await button(solo.page, 'かるた対戦').click();
+  // Settings are chosen on the setup screen and kept for the next visit.
   await solo.page.getByRole('radio', { name: '名人' }).check();
+  await solo.page.getByRole('radio', { name: '20枚' }).check();
+  await solo.page.getByRole('radio', { name: '上下' }).check();
+  await solo.page.getByRole('radio', { name: 'なし' }).check();
   await button(solo.page, 'CPU と対戦する').click();
-  const board = solo.page.locator('.karuta-cpu .karuta-invite__board button');
+  const game = solo.page.getByRole('region', { name: 'CPU との対戦' });
+  const board = game.locator('.karuta-board .karuta-card');
   await until(async () => await board.count() === HYAKUNIN_DECK_SIZE, 'twenty cards against the computer');
-  await until(async () => await solo.page.locator('.karuta-cpu .karuta-invite__board img').count() === HYAKUNIN_DECK_SIZE, 'computer board pictures');
+  await until(async () => await game.locator('.karuta-board img').count() === HYAKUNIN_DECK_SIZE, 'computer board pictures');
+  const turned = await board.evaluateAll((all) => all.map((card) => card.style.getPropertyValue('--angle')));
+  assert.ok(turned.every((angle) => angle === '0deg' || angle === '180deg'), 'upside-down orientation');
   await solo.page.getByText('CPU が取りました').waitFor({ timeout: 20_000 });
-  await solo.page.getByText('CPU 1 枚').waitFor();
+  await game.locator('.karuta-battle-player[data-side="right"] .karuta-battle-count').filter({ hasText: '1' }).waitFor();
+  await button(solo.page, '対戦をやめる').click();
+  await solo.page.getByRole('radio', { name: '名人' }).and(solo.page.locator(':checked')).waitFor();
   assert.deepEqual(solo.api, []);
   assert.deepEqual(errors, []);
 });

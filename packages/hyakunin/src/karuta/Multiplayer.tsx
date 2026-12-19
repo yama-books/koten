@@ -3,10 +3,14 @@ import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
 import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
-import { makeCards } from './engine.ts';
-import { imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
-import { CardFace } from './CardReview.tsx';
-import { CpuBattle, cpuLevels, type CpuLevel } from './CpuBattle.tsx';
+import { makeCards, options } from './engine.ts';
+import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
+import { BattleScore, CpuBattle } from './CpuBattle.tsx';
+import { Choices, SpeedSlider } from './controls.tsx';
+import { CardSample, orientationLabels, sampleAngles } from './card-sample.tsx';
+import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
+import { useRouteArrival } from '../ui/motion/route-arrival.ts';
+import { boardAngles, countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
@@ -66,7 +70,12 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   // The full deck lists every poem a room may draw; a room's board holds a subset of it.
   const ids = fullDeck ? HYAKUNIN_POEM_IDS : deck?.ids ?? LOCAL_POEM_IDS;
   const [invite, setInvite] = useState(initialInvite);
-  const [cpuLevel, setCpuLevel] = useState<CpuLevel>('normal');
+  const [settings, setSettings] = useState<BattleSettings>(() => {
+    // An invitation link opens straight on the friend side.
+    const saved = loadBattleSettings();
+    return initialInvite ? { ...saved, opponent: 'friend' } : saved;
+  });
+  const setupRoot = useRef<HTMLElement>(null);
   const [cpuPlaying, setCpuPlaying] = useState(false);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
@@ -120,6 +129,10 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     void prepareCardSet(boardKey.split(',').map((id) => cards.get(id)!), true).catch(() => { /* Text faces remain. */ });
   }, [boardKey, validBoard, cards]);
 
+  function configure<K extends keyof BattleSettings>(key: K, value: BattleSettings[K]) {
+    setSettings((current) => { const next = { ...current, [key]: value }; saveBattleSettings(next); return next; });
+  }
+
   function leave(ids?: string[]) {
     battle.leave();
     if (ids && onPractice) onPractice(ids);
@@ -148,50 +161,87 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const invitation = battle.host ? location.origin + location.pathname + '#karuta-invite=' + battle.host.invitation : '';
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
+  const sampleCards = useMemo(() => ids.slice(0, 4).map((id: string) => cards.get(id)).filter((card): card is NonNullable<typeof card> => !!card), [ids, cards]);
+  const angles = useMemo(() => boardAngles(boardKey ? boardKey.split(',') : [], settings.orientation), [boardKey, settings.orientation]);
+  const inRoom = !!battle.seat;
+  useRouteArrival(setupRoot, !inRoom && !cpuPlaying ? 'setup' : null, 'forward', ':scope > *');
+  const orientationChoice = <Choices label="札の向き" value={settings.orientation} values={options.orientation} illustrated format={(value) => <>
+    <CardSample cards={sampleCards} images={imageCardsEnabled} angles={sampleAngles[value]} />
+    <span class="karuta-choice-caption">{orientationLabels[value]}</span>
+  </>} onChange={(value) => configure('orientation', value)} />;
+  const mine = (owner: number | null) => owner !== null && owner === seat;
+  const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
+  const decided = phase === 'ROUND_REVIEW' && prompt ? view?.payload.slots.find(({ id }) => id === prompt.poem.poemId) : undefined;
+
   return <main class="karuta-screen karuta-invite">
-    <NavigationHeaderV03 title="招待対戦" onBack={onBack && (() => leave())} />
-    {deckState === 'loading' && <p role="status">札を準備しています</p>}
+    <NavigationHeaderV03 title="かるた対戦" onBack={onBack && (() => leave())} />
+    {deckState === 'loading' && <p class="karuta-battle-note" role="status">札を準備しています</p>}
     {(deckState === 'failed' || (view && !validBoard)) && <p role="alert">教材を確認できません。通常の練習へ進んでください。</p>}
-    {socketNotice && <p role="status">{socketNotice}</p>}
-    {displayedError && <p role="alert">{displayedError}</p>}
-    {!battle.seat && deckState === 'ready' && cpuPlaying && <CpuBattle level={cpuLevel}
-      cards={ids.map((id: string) => cards.get(id)!)} onExit={() => setCpuPlaying(false)}
+    {socketNotice && <p class="karuta-battle-note" role="status">{socketNotice}</p>}
+    {displayedError && <p class="karuta-battle-alert" role="alert">{displayedError}</p>}
+    {!inRoom && deckState === 'ready' && cpuPlaying && <CpuBattle settings={settings}
+      cards={ids.map((id: string) => cards.get(id)!)} onSetup={() => setCpuPlaying(false)}
       onPractice={onPractice && ((practice) => leave(practice))} />}
-    {!battle.seat && !cpuPlaying && <section aria-label="CPU と対戦" class="karuta-invite__cpu">
-      <h2>CPU と対戦</h2>
-      <fieldset><legend>強さ</legend>
-        {(Object.keys(cpuLevels) as CpuLevel[]).map((level) => <label key={level}>
-          <input type="radio" name="cpu-level" value={level} checked={cpuLevel === level} onChange={() => setCpuLevel(level)} />
-          {cpuLevels[level].label}
-        </label>)}
-      </fieldset>
-      <button type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
+    {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
+      <div class="karuta-quick">
+        <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
+          format={(value) => value === 'cpu' ? 'CPU と対戦' : '友だちと対戦'} onChange={(value) => configure('opponent', value)} />
+        {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
+          <section class="karuta-level-panel" aria-labelledby="karuta-cpu-title">
+            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">{cpuLevels[settings.level].label}</span></div>
+            <Choices label="強さ" value={settings.level} values={levelOrder} oneLine format={(value) => cpuLevels[value].label}
+              onChange={(value) => configure('level', value)} />
+            <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuLevels[settings.level].note}</p>
+          </section>
+          <div class="karuta-setting-panel">
+            <Choices label="札の枚数" value={settings.count} values={countChoices} illustrated format={(n) => <>
+              <CardSample cards={sampleCards} images={imageCardsEnabled} angles={Array.from({ length: n / 5 }, () => 0)} stack />
+              <span class="karuta-choice-caption">{n}枚</span>
+            </>} onChange={(value) => configure('count', value)} />
+            {orientationChoice}
+            <Choices label="札を覚える時間" value={settings.memorize} values={memorizeChoices} oneLine
+              format={(n) => n ? `${n}秒` : 'なし'} onChange={(value) => configure('memorize', value)} />
+            <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
+          </div>
+          <button class="primary" type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
+          <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。</p>
+        </div> : <div class="karuta-battle-panel" key="friend">
+          <section class="karuta-battle-step" aria-label="部屋を作る">
+            <h2><span class="karuta-battle-step-mark" aria-hidden="true">1</span>部屋を作る</h2>
+            <p>合言葉（6桁の数字）が出ます。相手に伝えてください。</p>
+            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
+          </section>
+          <section class="karuta-battle-step" aria-label="部屋に入る">
+            <h2><span class="karuta-battle-step-mark" aria-hidden="true">2</span>合言葉で入る</h2>
+            <form class="karuta-battle-join" onSubmit={(event) => {
+              event.preventDefault();
+              const text = invite.trim();
+              let token = '';
+              try { token = new URL(text).hash.match(/^#karuta-invite=([0-9a-f]{64})$/)?.[1] ?? ''; } catch { /* A code or token can be entered directly. */ }
+              const digits = text.normalize('NFKC').replace(/[\s-]/g, '');
+              void battle.join(token || (/^\d{6}$/.test(digits) ? digits : text));
+            }}>
+              {fullDeck ? <label>合言葉（6桁の数字）
+                <input class="karuta-battle-code" value={invite} maxLength={240} autoComplete="off" inputMode="numeric" enterKeyHint="go" placeholder="123 456"
+                  onInput={(event) => setInvite(event.currentTarget.value)} />
+              </label> : <label>招待リンクまたは6桁の番号
+                <input value={invite} maxLength={240} autoComplete="off" onInput={(event) => setInvite(event.currentTarget.value)} />
+              </label>}
+              <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
+            </form>
+          </section>
+          <div class="karuta-setting-panel">{orientationChoice}</div>
+          <p class="karuta-level-note">札の向きは自分の画面だけに効きます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。</p>
+        </div>}
+        {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
+      </div>
     </section>}
-    {!battle.seat && !cpuPlaying && <section aria-label="部屋の作成と参加">
-      <h2>人と対戦</h2>
-      <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
-      <form onSubmit={(event) => {
-        event.preventDefault();
-        const text = invite.trim();
-        let token = '';
-        try { token = new URL(text).hash.match(/^#karuta-invite=([0-9a-f]{64})$/)?.[1] ?? ''; } catch { /* A code or token can be entered directly. */ }
-        const digits = text.normalize('NFKC').replace(/[\s-]/g, '');
-        void battle.join(token || (/^\d{6}$/.test(digits) ? digits : text));
-      }}>
-        {fullDeck ? <label>合言葉（6桁の数字）
-          <input value={invite} maxLength={240} autoComplete="off" inputMode="numeric" enterKeyHint="go"
-            onInput={(event) => setInvite(event.currentTarget.value)} />
-        </label> : <label>招待リンクまたは6桁の番号
-          <input value={invite} maxLength={240} autoComplete="off" onInput={(event) => setInvite(event.currentTarget.value)} />
-        </label>}
-        <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
-      </form>
-    </section>}
-    {battle.seat && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
-      <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
+    {inRoom && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
+      <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
     {battle.host && phase === 'LOBBY' && (fullDeck ? <section aria-label="合言葉" class="karuta-invite__passphrase">
-      <p>合言葉 <strong>{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong></p>
-      <p>相手にこの数字を伝えてください。相手は「招待対戦」を開いて合言葉を入れ、「参加する」を押します。合言葉は15分間使えます。</p>
+      <p class="karuta-battle-code-label">合言葉</p>
+      <strong class="karuta-battle-code-display">{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong>
+      <p>相手にこの数字を伝えてください。相手は「かるた対戦」で「友だちと対戦」を選び、合言葉を入れて「参加する」を押します。合言葉は15分間使えます。</p>
     </section> : <section aria-label="招待">
       <p>部屋番号 <strong>{battle.host.code}</strong></p>
       <label>招待リンク <input type="text" value={invitation} readOnly onFocus={(event) => event.currentTarget.select()} /></label>
@@ -203,56 +253,93 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       </li>)}</ul>
       {battle.pending.length === 0 && <p>表示できる申請はありません。</p>}
     </section>}
-    {view && validBoard && <section aria-label="対戦の盤面">
-      <p role="status">{phaseText[view.payload.phase]}
-        {phase === 'COUNTDOWN' && view.payload.startAt !== null && battle.clock !== null &&
-          <Countdown starts={view.payload.startAt} offset={battle.clock} />}
-      </p>
-      <p>あなたは {seat ? name(seat) : '—'} です。</p>
-      <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((label, i) => {
-        const player = view.payload.players.find((item) => item.seat === i + 1);
-        const live = view.payload.connectedSeats.includes(i + 1);
-        const consent = view.payload.rematchReadySeats?.includes(i + 1);
-        return <li key={label}><strong>{label}</strong> {player?.score ?? 0} 枚<br />
-          {live ? consent ? '再戦を希望' : player?.ready ? '準備完了' : '接続中' : player ? '切断中' : '空席'}
-        </li>;
-      })}</ul>
-      <div class="karuta-invite__actions">
-        {connected && battle.clockChecking && <span role="status">時計を合わせています</span>}
+    {view && validBoard && phase !== 'RESULTS' && <section class="karuta-game karuta-battle-game" aria-label="対戦の盤面">
+      {opponentSeat ? <BattleScore
+        left={{ name: 'あなた', score: me?.score ?? 0, status: playerStatus(seat!) }}
+        right={{ name: '相手', score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
+        : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((label, i) => {
+          const player = view.payload.players.find((item) => item.seat === i + 1);
+          return <li key={label} data-me={i + 1 === seat || undefined}><strong>{label}{i + 1 === seat ? '（あなた）' : ''}</strong> {player?.score ?? 0} 枚<br />{playerStatus(i + 1)}</li>;
+        })}</ul>}
+      <div class="karuta-progress">
+        <span role="status">{phaseText[view.payload.phase]}
+          {phase === 'COUNTDOWN' && view.payload.startAt !== null && battle.clock !== null &&
+            <Countdown starts={view.payload.startAt} offset={battle.clock} />}
+        </span>
+        <span>残り {view.payload.slots.filter(({ owner, missed }) => owner === null && !missed).length}枚</span>
+      </div>
+      <div class="karuta-play">
+        <div class="karuta-reader">
+          <div class="karuta-reading karuta-reading-layout" role="group" aria-label="読み札" key={round}
+            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}>
+            <div class="karuta-reader-verse" data-part="upper">
+              {prompt && <ReadingLines lines={prompt.lines} shown={prompt.reading.length} showAnswer />}
+            </div>
+            {enter && <div class="karuta-memorize-inline">
+              <p class="karuta-memorize-label">暗記時間</p>
+              <p class="karuta-memorize-guide">札の位置を覚えたら「準備できました」を押します</p>
+            </div>}
+          </div>
+          <div class="karuta-message" role="status">
+            {pendingTap === round && phase === 'ROUND_OPEN' && !me?.attempted && '取得を判定しています。'}
+            {me?.attempted && phase === 'ROUND_OPEN' && '次の問題をお待ちください。'}
+            {decided && (mine(decided.owner) ? <FeedbackMark kind="correct" label="取りました" />
+              : decided.owner !== null ? (opponentSeat ? '相手が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
+          </div>
+        </div>
+        <div class="karuta-board" data-hy-motion-deal="stack" data-turned={settings.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
+          {view.payload.slots.map(({ id, owner, missed }, slot) => {
+            const card = cards.get(id)!;
+            const taken = owner !== null || missed;
+            const state = mine(owner) ? 'taken' : taken ? 'answer' : undefined;
+            const label = owner === null ? '未取得' : mine(owner) ? 'あなたが取得' : opponentSeat ? '相手が取得' : name(owner) + ' が取得';
+            return <div class="karuta-slot" data-outcome={state} key={id} style={{ '--delay': `${slot * 40}ms` }}>
+              {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}>{label}</span>
+                : <button type="button" class="karuta-card" data-poem-id={id} aria-disabled={!canTap} style={{ '--angle': `${angles.get(id) ?? 0}deg` }}
+                  aria-label={card.fudaLines.join('')} onClick={() => tap(id)}>
+                  <span class="karuta-card-face">
+                    {imageCardsEnabled ? <img class="karuta-card-image" src={cardImage(card)} alt="" draggable={false} />
+                      : <span class="karuta-card-lines" aria-hidden="true">{card.fudaLines.map((line, i) => <span key={i}>{line}</span>)}</span>}
+                  </span>
+                </button>}
+            </div>;
+          })}
+        </div>
+      </div>
+      <div class="karuta-actions karuta-game-actions">
+        {enter && <button class="primary" type="button" disabled={!ready || !!me?.ready ||
+          (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
+          onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>}
+        {connected && battle.clockChecking && <span class="karuta-battle-note" role="status">時計を合わせています</span>}
         {connected && battle.clock === null && !battle.clockChecking &&
           <button type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
-        {enter && <button type="button" disabled={!ready || !!me?.ready ||
-          (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
-          onClick={() => battle.send('READY')}>準備できました</button>}
+        {onPractice && <button type="button" onClick={() => leave([])}>対戦をやめる</button>}
       </div>
-      <div class="karuta-invite__reading">
-        {prompt && <div class="karuta-reading karuta-reading-layout" role="group" aria-label="読み札">
-          <div class="karuta-reader-verse"><ReadingLines lines={prompt.lines} shown={prompt.reading.length} showAnswer /></div>
-        </div>}
-      </div>
-      {pendingTap === round && phase === 'ROUND_OPEN' && !me?.attempted && <p role="status">取得を判定しています</p>}
-      {me?.attempted && phase === 'ROUND_OPEN' && <p>次の問題をお待ちください。</p>}
-      <div class="karuta-invite__board">{view.payload.slots.map(({ id, owner, missed }) => {
-        const card = cards.get(id)!;
-        const taken = owner !== null || missed;
-        return <button class="karuta-invite__card" data-poem-id={id} type="button" key={id} aria-disabled={!canTap || taken}
-          onClick={() => { if (!taken) tap(id); }}
-          aria-label={taken ? owner === null ? '未取得' : name(owner) + ' が取得' : card.fudaLines.join('')}>
-          {taken ? owner === null ? '未取得' : name(owner) + ' が取得' : <CardFace card={card} images={imageCardsEnabled} />}
-        </button>;
-      })}</div>
-      {phase === 'RESULTS' && <section aria-label="対戦結果と次の操作">
-        <h2>対戦結果</h2>
-        <p>{leaders.length === 1 ? name(leaders[0].seat) + ' の勝ち' : '引き分け'}</p>
-        <div class="karuta-invite__actions">
-          {view.payload.rematchReadySeats && <button type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
-            view.payload.rematchReadySeats.includes(seat ?? 0)}
-            onClick={() => battle.send('REMATCH_READY', {}, view)}>再戦する</button>}
-          {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
-        </div>
-      </section>}
     </section>}
-    {onPractice && <p><button type="button" onClick={() => leave([])}>通常の練習へ</button></p>}
-    {imageCardsEnabled && view && validBoard && <p class="karuta-invite__credit">札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
+    {view && validBoard && phase === 'RESULTS' && <section class="karuta-result karuta-battle-result" aria-label="対戦結果と次の操作">
+      <div class="karuta-level-heading"><h2>対戦結果</h2><span class="karuta-level-badge">{capacity === 2 ? '1対1' : capacity + '人'}</span></div>
+      <p class="karuta-battle-verdict" data-result={leaders.length !== 1 ? 'draw' : mine(leaders[0].seat) ? 'win' : 'lose'}>
+        {leaders.length !== 1 ? '引き分け' : mine(leaders[0].seat) ? 'あなたの勝ち' : opponentSeat ? '相手の勝ち' : name(leaders[0].seat) + ' の勝ち'}</p>
+      <dl class="karuta-stats">{view.payload.players.map((player) => <div key={player.seat}>
+        <dt>{mine(player.seat) ? 'あなた' : opponentSeat ? '相手' : name(player.seat)}</dt><dd>{player.score}枚</dd>
+      </div>)}</dl>
+      <div class="karuta-actions">
+        {view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
+          view.payload.rematchReadySeats.includes(seat ?? 0)}
+          onClick={() => battle.send('REMATCH_READY', {}, view)}>{view.payload.rematchReadySeats.includes(seat ?? 0) ? '相手を待っています' : '再戦する'}</button>}
+        {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
+        {onPractice && <button type="button" onClick={() => leave([])}>通常の練習へ</button>}
+      </div>
+    </section>}
+    {imageCardsEnabled && ((view && validBoard) || (!inRoom && !cpuPlaying)) && <p class="karuta-invite__credit">札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
   </main>;
+
+  function playerStatus(target: number) {
+    if (!view) return '';
+    const player = view.payload.players.find((item) => item.seat === target);
+    const live = view.payload.connectedSeats.includes(target);
+    if (!live) return player ? '切断中' : '空席';
+    if (view.payload.rematchReadySeats?.includes(target)) return '再戦を希望';
+    return phase === 'LOBBY' || phase === 'PAUSED' ? player?.ready ? '準備完了' : '暗記中' : '接続中';
+  }
 }

@@ -107,11 +107,11 @@ port and disposable storage.
 
 The entry refuses to serve (503) unless `HYAKUNIN_DECK=full`, the Access issuer, player AUD, operator AUD and operator subject are all set, and no trial or loopback switch is present. Admission uses its own Durable Object name (`admission-private-v1`), so the state of an earlier trial on the same Worker does not carry over. Limits are the shared `ADMISSION_LIMITS`: 10 rooms and 40 seats at once, 40 new rooms per UTC day, 15 minutes per room.
 
-Players join by passphrase. The host's screen shows the room's six-digit number; the friend opens 招待対戦, types it (full-width digits and spaces are accepted) and is seated at once, without the approval step the other profiles use. Wrong numbers across all rooms share a budget of 30 per 10 minutes (`PASSPHRASE_MISSES` in `hyakunin-deck.mjs`); once it is spent every passphrase join waits for it to refill.
+Players join by passphrase. The host's screen shows the room's six-digit number; the friend opens かるた対戦, picks 友だちと対戦, types it (full-width digits and spaces are accepted) and is seated at once, without the approval step the other profiles use. Wrong numbers across all rooms share a budget of 30 per 10 minutes (`PASSPHRASE_MISSES` in `hyakunin-deck.mjs`); once it is spent every passphrase join waits for it to refill.
 
 Public play (`KARUTA_PUBLIC=open`) lets anyone open the app and play without an Access login; the player Access application is then set to bypass, while the operator paths keep their own Access application and the Worker's operator check. Without a login the entry names each network client by a digest of its address (an IPv4 address, or the /64 of an IPv6 address; the address itself is never stored). Each client may create 6 rooms an hour and make 10 wrong passphrase guesses per 10 minutes (`PUBLIC_LIMITS`), on top of the shared limits above. Card pictures and fonts may be cached for a week.
 
-The 招待対戦 screen also offers a game against the computer, with four strengths (やさしい, ふつう, つよい, 名人). It runs entirely in the browser on 20 random cards and sends nothing to the battle service; the strength sets how long after the deciding syllables the computer takes a card and how often it lets one pass (`CpuBattle.tsx`).
+The かるた対戦 screen also offers a game against the computer, with four strengths (やさしい, ふつう, つよい, 名人). It runs entirely in the browser on 20 random cards and sends nothing to the battle service; the strength sets how long after the deciding syllables the computer takes a card and how often it lets one pass (`CpuBattle.tsx`).
 
 Operator controls are `POST` requests from the same origin, accepted only with the operator AUD and the pinned subject:
 
