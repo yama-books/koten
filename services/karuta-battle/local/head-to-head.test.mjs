@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {createRequire} from 'node:module';
-const use = createRequire('D:/dev/worktrees/koten-app007-multi/services/karuta-battle/package.json');
+const use = createRequire(new URL('../package.json', import.meta.url));
 const {Miniflare,convertV4MiniflareOptions} = use('miniflare');
 const { build } = use('esbuild');
 
