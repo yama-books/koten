@@ -4,13 +4,11 @@
   padding: .75rem clamp(.6rem, 3vw, 1.5rem) 2rem;
   overflow-wrap: anywhere;
 }
-.karuta-invite section { margin-block: 1rem; }
 .karuta-invite button, .karuta-invite input { min-height: 44px; }
 .karuta-invite button:focus-visible, .karuta-invite input:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }
-.karuta-invite input { display: block; max-width: 100%; width: 28rem; }
 .karuta-invite__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .karuta-invite__players {
   display: grid;
@@ -20,15 +18,97 @@
   padding: 0;
 }
 .karuta-invite__players li { border: 1px solid; border-radius: .55rem; padding: .45rem; }
-.karuta-invite__reading { min-height: 8rem; display: grid; place-items: center; }
-.karuta-invite__reading .karuta-reading { min-height: 0; margin: 0; }
-.karuta-invite__board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
-.karuta-invite__card {
-  min-width: 0;
-  min-height: 8rem !important;
-  padding: .3rem;
-  border-radius: .55rem;
+
+/* Battle screen: built from the practice parts (setup panel, board, result). */
+.karuta-invite > * + * { margin-block-start: var(--space-sm); }
+.karuta-invite__credit { font-size: var(--text-sm); color: var(--color-ink-muted); text-align: center; }
+.karuta-battle-note { color: var(--color-ink-muted); text-align: center; }
+.karuta-battle-alert { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-soft); color: var(--color-danger); }
+.karuta-battle-setup .karuta-quick { margin-inline: auto; inline-size: 100%; }
+.karuta-battle-panel { display: grid; gap: var(--space-sm); animation: karuta-fade-in .22s ease-out; }
+.karuta-battle-panel .karuta-level-panel .karuta-setting { border: 0; padding: 0; }
+.karuta-battle-panel .karuta-level-panel .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.karuta-battle-panel .karuta-level-panel .karuta-choices--one-line { justify-content: center; }
+.karuta-battle-panel .karuta-level-badge { animation: karuta-level-number-in .24s ease-out; }
+.karuta-battle-step {
   display: grid;
-  place-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
-.karuta-invite__card[aria-disabled="true"] { cursor: default; }
+.karuta-battle-step h2 { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-base, 1rem); margin: 0; }
+.karuta-battle-step p { margin: 0; color: var(--color-ink-muted); font-size: var(--text-sm); }
+.karuta-battle-step-mark {
+  display: inline-grid; place-items: center;
+  inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%;
+  background: var(--color-wisteria-soft); color: var(--color-focus); font-size: var(--text-sm); font-weight: 700;
+}
+.karuta-battle-join { display: grid; gap: var(--space-xs); }
+.karuta-battle-join label { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+/* Each panel ends in one full-width button, as on the practice setup screen. */
+.karuta-screen .karuta-battle-panel > .primary,
+.karuta-screen .karuta-battle-step > .primary,
+.karuta-screen .karuta-battle-join > button {
+  inline-size: 100%; min-inline-size: 0; min-block-size: 56px; margin: 0;
+  padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); font-size: 1.125rem; letter-spacing: .04em;
+}
+.karuta-screen .karuta-battle-panel > .primary { min-block-size: 64px; }
+.karuta-battle-panel > .primary + .karuta-level-note { margin-block-start: calc(var(--space-xs) * -1); text-align: center; }
+/* Picture choices share the row evenly instead of leaving a gap at the end. */
+.karuta-battle-panel .karuta-choices--illustrated { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.karuta-battle-step .karuta-setting { padding: 0; border: 0; }
+.karuta-battle-step .karuta-setting legend { padding: 0; font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-battle-step > p + .karuta-setting { margin-block-start: var(--space-2xs); }
+.karuta-battle-step > .karuta-setting + .primary { margin-block-start: var(--space-xs); }
+.karuta-battle-code { box-sizing: border-box; inline-size: 100%; font-size: 1.35rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; text-align: center; }
+.karuta-invite__passphrase {
+  display: grid; justify-items: center; gap: var(--space-2xs);
+  padding: var(--space-sm); border-radius: var(--radius-md);
+  background: var(--color-wisteria-soft); text-align: center;
+  animation: karuta-fade-in .24s ease-out;
+}
+.karuta-invite__passphrase p { margin: 0; }
+.karuta-battle-code-label { font-size: var(--text-sm); color: var(--color-focus); font-weight: 700; }
+.karuta-battle-code-display { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: .16em; font-variant-numeric: tabular-nums; color: var(--color-ink); user-select: all; }
+
+.karuta-battle-score {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.karuta-battle-player { display: grid; justify-items: center; gap: 2px; min-inline-size: 0; }
+.karuta-battle-name { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 700; }
+.karuta-battle-name .karuta-level-badge { font-size: .7rem; }
+.karuta-battle-count { font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; animation: support-pop .32s ease-out; }
+.karuta-battle-count small { font-size: var(--text-sm); font-weight: 400; margin-inline-start: 2px; }
+.karuta-battle-status { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+.karuta-battle-vs { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.karuta-battle-player[data-side="left"] .karuta-battle-count { color: var(--color-focus); }
+
+.karuta-invite__players { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.karuta-invite__players li { border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); padding: .45rem; background: var(--color-surface); }
+.karuta-invite__players li[data-me] { border-color: var(--color-wisteria); }
+
+.karuta-battle-taken {
+  display: grid; place-items: center; block-size: 100%; min-block-size: 3rem;
+  border: var(--rule-thin) dashed var(--color-rule); border-radius: var(--radius-sm, .4rem);
+  color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); text-align: center;
+  animation: karuta-fade-in .3s ease-out;
+}
+.karuta-battle-taken[data-mine] { border-style: solid; border-color: var(--color-wisteria); background: var(--color-wisteria-soft); color: var(--color-focus); font-weight: 700; }
+.karuta-battle-owner { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; }
+.karuta-battle-verdict { margin: 0; text-align: center; font-size: 1.6rem; font-weight: 700; animation: support-pop .4s ease-out; }
+.karuta-battle-verdict[data-result="win"] { color: var(--color-focus); }
+.karuta-battle-verdict[data-result="lose"] { color: var(--color-ink-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .karuta-battle-panel, .karuta-battle-count, .karuta-battle-verdict, .karuta-battle-taken, .karuta-invite__passphrase, .karuta-battle-panel .karuta-level-badge { animation: none; }
+}
+
+/* Game and result buttons: one fills the row, two or three share it evenly. */
+.karuta-invite .karuta-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-xs);
+}
+.karuta-invite .karuta-actions > button { inline-size: 100%; min-inline-size: 0; min-block-size: 52px; margin: 0; border-radius: var(--radius-md); }
+.karuta-battle-taken { white-space: normal; padding: 4px; box-sizing: border-box; word-break: keep-all; line-height: 1.3; overflow-wrap: anywhere; }

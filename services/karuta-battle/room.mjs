@@ -1,5 +1,6 @@
 import { createRoom, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
+import { validLayout } from './layout.mjs';
 import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
 
 const STORAGE_VERSION = 1;
@@ -8,7 +9,7 @@ export const MAX_REQUESTS_PER_SEAT = 512;
 const EPOCH = 1;
 const timedPhases = new Set(['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW']);
 
-export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false }) {
+export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false, layout }) {
   if (![roomId, datasetVersion, matchId].every(isId) || !isCounter(createdAt) ||
       !Number.isSafeInteger(createdAt + ROOM_TTL + ROUND_DURATION)) {
     throw new TypeError('Invalid room metadata');
@@ -18,6 +19,7 @@ export function createRoomState({ roomId, datasetVersion, createdAt, capacity, c
     !isId(id) || byteLength(JSON.stringify(label)) > 256 || byteLength(JSON.stringify(prompt)) > 1024)) {
     throw new TypeError('Deck exceeds room limits');
   }
+  if (layout !== undefined && !validLayout(layout, game.slots.map(({ id }) => id))) throw new TypeError('Invalid card layout');
   return {
     storageVersion: STORAGE_VERSION,
     roomId,
@@ -26,6 +28,7 @@ export function createRoomState({ roomId, datasetVersion, createdAt, capacity, c
     expiresAt: createdAt + ROOM_TTL,
     observedAt: createdAt,
     game,
+    ...(layout ? { layout } : {}),
     ...(requireRoundAck ? { lifecycle: initialLifecycle() } : {}),
     connections: Array.from({ length: capacity }, () => ({ generation: 0, requests: [],
       ...(requireRoundAck ? { connected: false, resumeUntil: null } : {}),
@@ -47,7 +50,8 @@ export function restoreRoomState(text) {
       !Array.isArray(game.players) || !Array.isArray(game.slots) || !Array.isArray(game.order) ||
       ![2, 3, 4].includes(game.capacity) || !Array.isArray(connections) || connections.length !== game.capacity ||
       connections.some((entry) => !isCounter(entry?.generation) || !Array.isArray(entry.requests) ||
-        entry.requests.length > MAX_REQUESTS_PER_SEAT)) {
+        entry.requests.length > MAX_REQUESTS_PER_SEAT) ||
+      (state.layout !== undefined && !validLayout(state.layout, game.slots.map(({ id }) => id)))) {
     throw new TypeError('Invalid room storage record');
   }
   const live = observedAt < expiresAt;
@@ -154,6 +158,7 @@ export function publicSnapshot(state, requestId) {
   const message = envelope(state, 'SNAPSHOT', {
     phase, capacity, players, slots, prompt, startAt, deadlineAt,
     nextDeadlineAt: nextDeadline(state), expiresAt: state.expiresAt, datasetVersion: state.datasetVersion,
+    ...(state.layout ? { layout: state.layout } : {}),
     ...(state.lifecycle ? {
       connectedSeats: state.connections.flatMap((entry, index) => entry.connected ? [index + 1] : []),
       ...(phase === 'RESULTS' && capacity === 4 ? { rematchReadySeats: state.lifecycle.rematchReady ?? [] } : {}),

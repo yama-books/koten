@@ -34,8 +34,10 @@ export function shortCode() {
 }
 
 export class Buckets {
-  constructor(maxKeys) {
+  constructor(maxKeys, idleMs = 60_000) {
     this.maxKeys = maxKeys;
+    // A key idle this long has refilled; slow buckets pass their refill period so a pause never resets them early.
+    this.idleMs = idleMs;
     this.entries = new Map();
   }
 
@@ -43,7 +45,7 @@ export class Buckets {
     let entry = this.entries.get(key);
     if (!entry && this.entries.size >= this.maxKeys) {
       for (const [id, value] of this.entries) {
-        if (now - value.at >= 60_000) this.entries.delete(id);
+        if (now - value.at >= this.idleMs) this.entries.delete(id);
       }
       if (this.entries.size >= this.maxKeys) return false;
     }
@@ -54,5 +56,12 @@ export class Buckets {
     if (entry.tokens < 1) return false;
     entry.tokens--;
     return true;
+  }
+
+  /** Whether a take would succeed now, without spending. */
+  available(key, now, refill, burst) {
+    const entry = this.entries.get(key);
+    if (!entry) return this.entries.size < this.maxKeys || [...this.entries.values()].some((value) => now - value.at >= this.idleMs);
+    return Math.min(burst, entry.tokens + Math.max(0, now - entry.at) * refill / 1000) >= 1;
   }
 }
