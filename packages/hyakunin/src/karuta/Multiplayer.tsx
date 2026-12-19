@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
@@ -10,6 +10,7 @@ import { Choices, SpeedSlider } from './controls.tsx';
 import { CardSample, orientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
+import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { boardAngles, countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
@@ -76,6 +77,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     return initialInvite ? { ...saved, opponent: 'friend' } : saved;
   });
   const setupRoot = useRef<HTMLElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const [cpuPlaying, setCpuPlaying] = useState(false);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
@@ -164,6 +166,10 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const sampleCards = useMemo(() => ids.slice(0, 4).map((id: string) => cards.get(id)).filter((card): card is NonNullable<typeof card> => !!card), [ids, cards]);
   const angles = useMemo(() => boardAngles(boardKey ? boardKey.split(',') : [], settings.orientation), [boardKey, settings.orientation]);
   const inRoom = !!battle.seat;
+  // Deal the cards once when a board first appears on this screen, as practice does.
+  useLayoutEffect(() => {
+    if (boardKey && validBoard && phase === 'LOBBY') return animateDeal(boardRef.current, performance.now() + 1000);
+  }, [boardKey, validBoard]);
   useRouteArrival(setupRoot, !inRoom && !cpuPlaying ? 'setup' : null, 'forward', ':scope > *');
   const orientationChoice = <Choices label="札の向き" value={settings.orientation} values={options.orientation} illustrated format={(value) => <>
     <CardSample cards={sampleCards} images={imageCardsEnabled} angles={sampleAngles[value]} />
@@ -287,7 +293,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               : decided.owner !== null ? (opponentSeat ? '相手が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
           </div>
         </div>
-        <div class="karuta-board" data-hy-motion-deal="stack" data-turned={settings.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
+        <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={settings.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
           {view.payload.slots.map(({ id, owner, missed }, slot) => {
             const card = cards.get(id)!;
             const taken = owner !== null || missed;
