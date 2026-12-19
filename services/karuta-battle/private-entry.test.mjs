@@ -9,7 +9,7 @@ const hooks = registerHooks({ resolve(id, ctx, next) {
   if (id === 'cloudflare:workers') return { shortCircuit: true, url: 'data:text/javascript,export class DurableObject {constructor(ctx,env){this.env=env}}' };
   return next(id, ctx);
 } });
-const { default: entry, privateConfigured, AdmissionDO } = await import('./private/entry.mjs');
+const { default: entry, privateConfigured, AdmissionDO, clientKey } = await import('./private/entry.mjs');
 const { admissionName, datasetFor } = await import('./gateway.mjs');
 hooks.deregister();
 
@@ -168,4 +168,67 @@ test('in the private service the room number seats a player directly, and wrong 
   const other = await publicAdmission.dispatch('create', { createRequestId: hex('d', 32), requestProof: hex('e', 64), settings: { capacity: 2 } }, origin);
   const pending = await publicAdmission.dispatch('join', { code: other.body.code, joinRequestId: hex('f', 32), requestProof: hex('c', 64) }, origin);
   assert.deepEqual([pending.status, pending.body.status], [202, 'PENDING_APPROVAL']);
+});
+
+test('in public play anyone opens the app and plays, named only by a network digest', async () => {
+  const { env, log } = environment({ KARUTA_PUBLIC: 'open' });
+  const clients = [];
+  const admission = env.ADMISSION.getByName();
+  admission.dispatch = async (action, body, from, client) => { clients.push(client); return { status: 201, body: { ok: true } }; };
+  assert.equal((await call(env, '/')).status, 200);
+  const picture = await call(env, '/karuta/f1s1_001.jpg');
+  assert.equal(picture.headers.get('Cache-Control'), 'private, max-age=604800');
+  // The operator paths keep their own Access check.
+  assert.equal((await call(env, '/_trial/status', { method: 'POST', headers: { Origin: origin } })).status, 403);
+  const api = { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' } };
+  const body = JSON.stringify({ protocolVersion: 1, datasetVersion: HYAKUNIN_VERSION, requestProof: 'b'.repeat(64),
+    createRequestId: 'a'.repeat(32), settings: { capacity: 2 } });
+  assert.equal((await call(env, '/v1/rooms', { ...api, body })).status, 400);
+  assert.equal((await call(env, '/v1/rooms', { ...api, headers: { ...api.headers, Origin: 'https://else.invalid', 'CF-Connecting-IP': '192.0.2.1' }, body })).status, 403);
+  assert.equal((await call(env, '/v1/rooms', { ...api, headers: { ...api.headers, 'CF-Connecting-IP': '192.0.2.1' }, body })).status, 201);
+  assert.match(clients[0], /^[0-9a-f]{32}$/);
+  assert.ok(!log.some(([kind]) => kind === 'setMode'));
+  // One IPv6 /64 is one client; different addresses are different clients.
+  assert.equal(await clientKey('2001:db8:0:1::5'), await clientKey('2001:0db8:0000:0001:ffff::9'));
+  assert.notEqual(await clientKey('2001:db8:0:1::5'), await clientKey('2001:db8:0:2::5'));
+  assert.notEqual(await clientKey('192.0.2.1'), await clientKey('192.0.2.2'));
+  assert.equal(await clientKey(''), null);
+  // Without the switch the app still needs Access.
+  assert.equal((await call(environment({ KARUTA_PUBLIC: 'yes' }).env, '/')).status, 401);
+});
+
+test('in public play each network client has its own budgets for rooms and wrong passphrases', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const storage = {
+    sql: { exec(query, ...args) { const rows = db.prepare(query).all(...args); return { one: () => rows[0], toArray: () => rows }; } },
+    transactionSync(run) { db.exec('BEGIN'); try { const result = run(); db.exec('COMMIT'); return result; } catch (error) { db.exec('ROLLBACK'); throw error; } },
+    getAlarm: () => null, setAlarm() {}, sync() {},
+  };
+  const room = { getByName: () => ({ admissionStatus: async () => null }) };
+  let clock = DAY_MS * 3;
+  const admission = new AdmissionDO({ storage }, { HYAKUNIN_DECK: 'full', KARUTA_PUBLIC: 'open', ROOM: room });
+  admission.now = () => clock;
+  const [alice, bob] = ['1'.repeat(32), '2'.repeat(32)];
+  const id = (n) => n.toString(16).padStart(32, '0');
+  const create = (n, client) => admission.dispatch('create', { createRequestId: id(n), requestProof: 'b'.repeat(64), settings: { capacity: 2 } }, origin, client);
+  assert.deepEqual([(await create(1)).status, (await create(1)).body.code], [400, 'INVALID_REQUEST']);
+  const made = [];
+  for (let i = 0; i < 7; i++) made.push(await create(10 + i, alice));
+  assert.deepEqual(made.map(({ status }) => status), [...Array(6).fill(200), 429]);
+  assert.equal((await create(30, bob)).status, 200);
+  const codes = new Set(made.filter(({ status }) => status === 200).map(({ body }) => body.code));
+  let probe = 0;
+  const wrong = () => { do probe++; while (codes.has(String(probe).padStart(6, '0'))); return String(probe).padStart(6, '0'); };
+  const join = (code, n, client) => admission.dispatch('join', { code, joinRequestId: id(1000 + n), requestProof: 'c'.repeat(64) }, origin, client);
+  const statuses = [];
+  for (let i = 0; i < 11; i++) statuses.push((await join(wrong(), i, alice)).status);
+  assert.deepEqual(statuses, [...Array(10).fill(404), 429]);
+  // Another client is not held back, and Alice's budget refills over ten minutes.
+  assert.equal((await join(wrong(), 50, bob)).status, 404);
+  clock += 60_000;
+  assert.equal((await join(wrong(), 51, alice)).status, 404);
+  assert.equal((await join(made[0].body.code, 52, alice)).status, 429);
+  clock += 60_000;
+  assert.equal((await join(made[0].body.code, 53, alice)).status, 200);
 });

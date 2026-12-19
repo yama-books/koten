@@ -26,7 +26,7 @@ assert.equal(hostname, 'app007-private.invalid');
 const issuer = 'https://mock-access.invalid';
 const encode = (json) => Buffer.from(JSON.stringify(json)).toString('base64url');
 
-async function runtime(t) {
+async function runtime(t, extra = {}) {
   const parent = await realpath(tmpdir());
   const root = await mkdtemp(join(parent, 'app007-private-'));
   let mf;
@@ -65,6 +65,8 @@ async function runtime(t) {
     delete headers['cf-access-jwt-assertion'];
     const who = headers.cookie?.match(/(?:^|; )who=(player|friend|owner)(?:;|$)/)?.[1];
     if (who) headers['cf-access-jwt-assertion'] = identities[who];
+    // Like the Cloudflare edge, the stand-in names the client address itself; a cookie picks one per browser.
+    headers['cf-connecting-ip'] = headers.cookie?.match(/(?:^|; )ip=([0-9.]+)(?:;|$)/)?.[1] ?? '198.51.100.1';
     delete headers.cookie;
     return request(new URL(req.url, worker), { method: req.method, headers, ca: cert, servername: hostname });
   };
@@ -104,7 +106,7 @@ async function runtime(t) {
     workers: [{ name: config.name, compatibilityDate: config.compatibility_date, modules: true, scriptPath, modulesRoot: root,
       bindings: { ...config.vars, M4_B_ORIGIN: origin, M4_B_ACCESS_ISSUER: issuer, M4_B_ACCESS_AUDIENCE: 'game-fixture',
         M4_B_OPERATOR_AUDIENCE: 'ops-fixture', M4_B_OPERATOR_SUBJECT: 'owner',
-        M4_B_ACCESS_JWKS: { keys: [{ ...signing.publicKey.export({ format: 'jwk' }), kid: 'fixture' }] } },
+        M4_B_ACCESS_JWKS: { keys: [{ ...signing.publicKey.export({ format: 'jwk' }), kid: 'fixture' }] }, ...extra },
       assets: { ...config.assets, routerConfig: { has_user_worker: true }, directory: fileURLToPath(new URL(config.assets.directory, configUrl)) },
       durableObjects: Object.fromEntries(config.durable_objects.bindings.map(({ name, class_name }) =>
         [name, { className: class_name, useSQLite: true }])) }],
@@ -239,5 +241,69 @@ test('two named players play real poems in the private app; the operator stops t
   await until(async () => (await operator('status', 'owner')).body.activeRooms === 0, 'stopped room released', 30_000);
   assert.equal((await operator('arm', 'owner')).status, 202);
   assert.equal(await create(), 200);
+  assert.deepEqual(errors, []);
+});
+
+test('in public play anyone joins by passphrase, the board shows card pictures, and the computer plays', { timeout: 180_000 }, async (t) => {
+  const { origin, operator } = await runtime(t, { KARUTA_PUBLIC: 'open' });
+  const browser = await chromium.launch({ args: ['--no-proxy-server', '--disable-background-networking',
+    '--host-resolver-rules=MAP ' + hostname + ' 127.0.0.1'] });
+  t.after(() => browser.close());
+  const errors = [];
+  async function visitor(ip) {
+    const ctx = await browser.newContext({ ignoreHTTPSErrors: true, serviceWorkers: 'block' });
+    await ctx.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await ctx.addCookies([{ name: 'ip', value: ip, url: origin, httpOnly: true, secure: true }]);
+    const page = await ctx.newPage();
+    const frames = [];
+    const api = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (req) => { if (new URL(req.url()).pathname.startsWith('/v1/')) api.push(req.url()); });
+    page.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => {
+      const message = JSON.parse(payload.toString());
+      if (message.type === 'SNAPSHOT') frames.push(message.payload);
+    }));
+    return { page, frames, api };
+  }
+  // No login: the app opens for anyone, while the operator paths still refuse.
+  assert.equal((await operator('status', null)).status, 403);
+  const host = await visitor('198.51.100.10');
+  const guest = await visitor('203.0.113.20');
+  assert.equal((await host.page.goto(origin + '/')).status(), 200);
+  await button(host.page, '招待対戦').click();
+  await button(host.page, '1対1の部屋を作る').click();
+  const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
+  await guest.page.goto(origin + '/');
+  await button(guest.page, '招待対戦').click();
+  await guest.page.getByLabel('合言葉（6桁の数字）').fill(shown);
+  await button(guest.page, '参加する').click();
+  for (const player of [host, guest]) await until(() => player.frames.at(-1)?.connectedSeats.length === 2, 'two seats');
+  // Every card on the board is the picture of the real card, loaded from this origin.
+  for (const { page } of [host, guest]) {
+    const pictures = page.locator('.karuta-invite__board img');
+    await until(async () => await pictures.count() === HYAKUNIN_DECK_SIZE, 'card pictures on the board');
+    await until(() => pictures.evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0)), 'pictures loaded');
+    await page.getByText('札画像の出典').waitFor();
+  }
+  for (const { page } of [host, guest]) await prepare(page);
+  const opening = await until(() => {
+    const frames = [host, guest].map((player) => player.frames.at(-1));
+    return frames.every((frame) => frame.phase === 'ROUND_OPEN' && frame.prompt === frames[0].prompt) && frames[0];
+  }, 'both screens on the same prompt', 20_000);
+  await guest.page.locator('[data-poem-id="' + opening.prompt + '"][aria-disabled="false"]').click();
+  await until(() => [host, guest].every((player) => player.frames.at(-1).players.some(({ score }) => score === 1)), 'one point on both screens');
+
+  // A third visitor plays the computer: nothing reaches the battle service.
+  const solo = await visitor('192.0.2.30');
+  await solo.page.goto(origin + '/');
+  await button(solo.page, '招待対戦').click();
+  await solo.page.getByRole('radio', { name: '名人' }).check();
+  await button(solo.page, 'CPU と対戦する').click();
+  const board = solo.page.locator('.karuta-cpu .karuta-invite__board button');
+  await until(async () => await board.count() === HYAKUNIN_DECK_SIZE, 'twenty cards against the computer');
+  await until(async () => await solo.page.locator('.karuta-cpu .karuta-invite__board img').count() === HYAKUNIN_DECK_SIZE, 'computer board pictures');
+  await solo.page.getByText('CPU が取りました').waitFor({ timeout: 20_000 });
+  await solo.page.getByText('CPU 1 枚').waitFor();
+  assert.deepEqual(solo.api, []);
   assert.deepEqual(errors, []);
 });

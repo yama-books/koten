@@ -1,6 +1,7 @@
 import { accessAllowed } from '../m4b-ingress.mjs';
 import { admissionName, battleAction, battleResponse, dispatchBattle } from '../gateway.mjs';
 import { trialObjectStub } from '../trial-do-stub.mjs';
+import { publicPlay } from '../hyakunin-deck.mjs';
 import { withAccessKeys } from './access-keys.mjs';
 
 export { AdmissionDO, RoomDO } from '../gateway.mjs';
@@ -11,6 +12,22 @@ export { AdmissionDO, RoomDO } from '../gateway.mjs';
 // These are the paths the existing operator Access application protects; arm reopens admission.
 const operations = new Map([['/_trial/status', null], ['/_trial/stop', 'emergency'], ['/_trial/arm', 'open']]);
 const assetPath = /^\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*)?$/;
+const hex = (bytes) => Array.from(new Uint8Array(bytes), (value) => value.toString(16).padStart(2, '0')).join('');
+
+/** A short digest naming the network client: the IPv4 address, or the /64 network of an IPv6 address. */
+export async function clientKey(address) {
+  if (typeof address !== 'string' || !address || address.length > 64) return null;
+  let network = address.toLowerCase();
+  if (network.includes(':')) {
+    const [head, tail = ''] = network.split('::');
+    const left = head ? head.split(':') : [];
+    const right = tail ? tail.split(':') : [];
+    const groups = network.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+    network = groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+  }
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('karuta-client-v1:' + network))).slice(0, 32);
+}
+
 const text = (value) => typeof value === 'string' && value.length > 0 && value.trim() === value;
 
 export function privateConfigured(env) {
@@ -62,17 +79,28 @@ export default {
     if (!action && !asset) return battleResponse(404, { code: 'NOT_FOUND' });
     const origin = request.headers.get('Origin');
     if (action && origin !== url.origin) return battleResponse(403, { code: 'INVALID_ORIGIN' });
-    const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
-    if (!await accessAllowed(assertion, await withAccessKeys(env, assertion))) {
-      return battleResponse(401, { code: 'ACCESS_REQUIRED' }, action ? origin : undefined);
+    // In public play anyone may open the app and play; the operator paths above keep their own Access check.
+    if (publicPlay(env)) {
+      if (action) {
+        const client = await clientKey(request.headers.get('CF-Connecting-IP'));
+        if (!client) return battleResponse(400, { code: 'INVALID_REQUEST' }, origin);
+        return dispatchBattle(request, env, action, origin, client);
+      }
+    } else {
+      const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
+      if (!await accessAllowed(assertion, await withAccessKeys(env, assertion))) {
+        return battleResponse(401, { code: 'ACCESS_REQUIRED' }, action ? origin : undefined);
+      }
+      if (action) return dispatchBattle(request, env, action, origin);
     }
-    if (action) return dispatchBattle(request, env, action, origin);
     // The query string never reaches the asset store; the app reads it from the page URL.
     const response = await env.ASSETS.fetch(new Request(url.origin + url.pathname, { method: request.method }));
     const headers = new Headers(response.headers);
     // Hashed build files may stay in this browser's cache; everything else is revalidated.
-    headers.set('Cache-Control', /^\/assets\/[A-Za-z0-9_.-]+$/.test(url.pathname) && response.ok
-      ? 'private, max-age=31536000, immutable' : 'no-store');
+    // Card pictures and fonts change only with a new release and may stay a week.
+    headers.set('Cache-Control', !response.ok ? 'no-store'
+      : /^\/assets\/[A-Za-z0-9_.-]+$/.test(url.pathname) ? 'private, max-age=31536000, immutable'
+        : /^\/(?:karuta|fonts)\/[A-Za-z0-9_.-]+$/.test(url.pathname) ? 'private, max-age=604800' : 'no-store');
     headers.set('Referrer-Policy', 'no-referrer');
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('X-Frame-Options', 'DENY');

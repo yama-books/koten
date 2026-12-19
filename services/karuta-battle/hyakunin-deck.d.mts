@@ -5,4 +5,6 @@ export const HYAKUNIN_DECK_SIZE: number;
 export function drawHyakuninDeck(size?: number): string[];
 export function admissionName(env: { HYAKUNIN_DECK?: string }): string;
 export function passphraseJoins(env: { HYAKUNIN_DECK?: string }): boolean;
+export function publicPlay(env: Record<string, unknown>): boolean;
+export const PUBLIC_LIMITS: Readonly<Record<'create' | 'misses', Readonly<{ burst: number; refillPerSecond: number; idleMs: number }>>>;
 export const PASSPHRASE_MISSES: Readonly<{ burst: number; refillPerSecond: number }>;

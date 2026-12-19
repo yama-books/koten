@@ -5,7 +5,7 @@ import {
   ADMISSION_LIMITS, Buckets, capacityError, DAY_MS, digest, LOBBY_MS, PENDING_MS,
   randomId, reservationDays, shortCode, TICKET_MS,
 } from './admission-policy.mjs';
-import { PASSPHRASE_MISSES, passphraseJoins } from './hyakunin-deck.mjs';
+import { PASSPHRASE_MISSES, PUBLIC_LIMITS, passphraseJoins, publicPlay } from './hyakunin-deck.mjs';
 
 const reply = (status, body) => ({ status, body });
 const fail = (status, code) => reply(status, { code });
@@ -50,6 +50,9 @@ export class AdmissionDO extends DurableObject {
     this.ingress = new Buckets(8);
     this.passphrase = passphraseJoins(env);
     this.misses = { tokens: PASSPHRASE_MISSES.burst, at: 0 };
+    this.public = publicPlay(env);
+    this.clientCreates = new Buckets(4096, PUBLIC_LIMITS.create.idleMs);
+    this.clientMisses = new Buckets(4096, PUBLIC_LIMITS.misses.idleMs);
     this.limits = new Map(['create', 'join', 'resume', 'pending', 'approve', 'upgrade']
       .map((action) => [action, new Buckets(512)]));
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lease (
@@ -147,18 +150,26 @@ export class AdmissionDO extends DurableObject {
       this.limits.get(action).take(subject, now, 2, 12);
   }
 
-  dispatch(action, body, origin) {
+  dispatch(action, body, origin, client) {
     return this.#serial(async () => {
       const now = this.now();
       if (!this.limits.has(action)) return fail(404, 'NOT_FOUND');
       const subject = body.code ?? body.invitation ?? body.roomId ?? body.createRequestId;
       if (!this.#allowed(action, subject, now)) return fail(429, 'RATE_LIMIT');
+      // Without a login, the entry Worker names the network client; one is required in public play.
+      const who = this.public ? typeof client === 'string' && /^[0-9a-f]{32}$/.test(client) ? client : null : undefined;
+      if (who === null) return fail(400, 'INVALID_REQUEST');
       this.#sweep(now);
       if (!await this.#operating(now)) return unavailable();
       let result;
       switch (action) {
-        case 'create': result = await this.#create(body, origin, now); break;
-        case 'join': result = await this.#join(body, origin, now); break;
+        case 'create': {
+          const { burst, refillPerSecond } = PUBLIC_LIMITS.create;
+          if (who && !this.clientCreates.take(who, now, refillPerSecond, burst)) return fail(429, 'RATE_LIMIT');
+          result = await this.#create(body, origin, now);
+          break;
+        }
+        case 'join': result = await this.#join(body, origin, now, who); break;
         case 'resume': result = await this.#resume(body, origin, now); break;
         case 'pending':
         case 'approve': result = await this.#host(action, body, origin, now); break;
@@ -247,7 +258,7 @@ export class AdmissionDO extends DurableObject {
     return entry.origin === origin && entry.proofDigest === await digest('proof-v1', proof);
   }
 
-  async #join(body, origin, now) {
+  async #join(body, origin, now, client) {
     const locator = await digest('locator', body.code ?? body.invitation);
     // A passphrase seats directly, so every wrong one spends from a budget shared by all rooms.
     const direct = !!body.code && this.passphrase;
@@ -256,9 +267,13 @@ export class AdmissionDO extends DurableObject {
       this.misses.tokens = Math.min(burst, this.misses.tokens + Math.max(0, now - this.misses.at) * refillPerSecond / 1000);
       this.misses.at = Math.max(this.misses.at, now);
       if (this.misses.tokens < 1) return fail(429, 'RATE_LIMIT');
+      if (client && !this.clientMisses.available(client, now, PUBLIC_LIMITS.misses.refillPerSecond, PUBLIC_LIMITS.misses.burst)) {
+        return fail(429, 'RATE_LIMIT');
+      }
     }
     const miss = () => {
       this.misses.tokens--;
+      if (client) this.clientMisses.take(client, now, PUBLIC_LIMITS.misses.refillPerSecond, PUBLIC_LIMITS.misses.burst);
       return invalidInvite();
     };
     const unknown = direct ? miss : body.code ? waitingApproval : invalidInvite;

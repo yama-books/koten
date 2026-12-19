@@ -34,3 +34,11 @@ export function passphraseJoins(env) {
 // Wrong passphrases across all rooms. With at most 10 rooms of 10^6 numbers, 30 misses per
 // 10 minutes leaves a guessing player about one chance in 3,000 per window.
 export const PASSPHRASE_MISSES = Object.freeze({ burst: 30, refillPerSecond: 30 / 600 });
+
+// Public play: no Access login. Each network client (an IPv4 address or an IPv6 /64) gets its own
+// slow budgets for creating rooms and for wrong passphrases, on top of the shared limits.
+export function publicPlay(env) { return passphraseJoins(env) && env.KARUTA_PUBLIC === 'open'; }
+export const PUBLIC_LIMITS = Object.freeze({
+  create: Object.freeze({ burst: 6, refillPerSecond: 6 / 3600, idleMs: 3_600_000 }),
+  misses: Object.freeze({ burst: 10, refillPerSecond: 10 / 600, idleMs: 600_000 }),
+});

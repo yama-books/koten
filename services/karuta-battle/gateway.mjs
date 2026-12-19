@@ -97,7 +97,7 @@ export default {
   },
 };
 
-export async function dispatchBattle(request, env, action, origin) {
+export async function dispatchBattle(request, env, action, origin, client) {
   if (request.method === 'OPTIONS' && action !== 'upgrade') {
     return new Response(null, { status: 204, headers: {
       'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
@@ -122,7 +122,7 @@ export async function dispatchBattle(request, env, action, origin) {
     const parsed = await smallJson(request);
     const code = parsed.error ?? validate(action, parsed.body, datasetFor(env));
     if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
-    const { status, body } = await admission.dispatch(action, parsed.body, origin);
+    const { status, body } = await admission.dispatch(action, parsed.body, origin, client);
     return battleResponse(status, body, origin);
   } catch {
     return battleResponse(503, { code: 'SERVICE_UNAVAILABLE' }, origin);

@@ -4,7 +4,9 @@ import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
 import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards } from './engine.ts';
-import { prepareCardSet } from './cards.ts';
+import { imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
+import { CardFace } from './CardReview.tsx';
+import { CpuBattle, cpuLevels, type CpuLevel } from './CpuBattle.tsx';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
@@ -64,6 +66,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   // The full deck lists every poem a room may draw; a room's board holds a subset of it.
   const ids = fullDeck ? HYAKUNIN_POEM_IDS : deck?.ids ?? LOCAL_POEM_IDS;
   const [invite, setInvite] = useState(initialInvite);
+  const [cpuLevel, setCpuLevel] = useState<CpuLevel>('normal');
+  const [cpuPlaying, setCpuPlaying] = useState(false);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
   const tapRef = useRef('');
@@ -109,6 +113,12 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   useEffect(() => {
     if (round !== tapRef.current) setPendingTap('');
   }, [round]);
+  // Fetch the room's card images once the board is known, so both screens show them before play.
+  const boardKey = view?.payload.slots.map(({ id }) => id).join(',') ?? '';
+  useEffect(() => {
+    if (!imageCardsEnabled || !validBoard || !boardKey) return;
+    void prepareCardSet(boardKey.split(',').map((id) => cards.get(id)!), true).catch(() => { /* Text faces remain. */ });
+  }, [boardKey, validBoard, cards]);
 
   function leave(ids?: string[]) {
     battle.leave();
@@ -144,7 +154,21 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {(deckState === 'failed' || (view && !validBoard)) && <p role="alert">教材を確認できません。通常の練習へ進んでください。</p>}
     {socketNotice && <p role="status">{socketNotice}</p>}
     {displayedError && <p role="alert">{displayedError}</p>}
-    {!battle.seat && <section aria-label="部屋の作成と参加">
+    {!battle.seat && deckState === 'ready' && cpuPlaying && <CpuBattle level={cpuLevel}
+      cards={ids.map((id: string) => cards.get(id)!)} onExit={() => setCpuPlaying(false)}
+      onPractice={onPractice && ((practice) => leave(practice))} />}
+    {!battle.seat && !cpuPlaying && <section aria-label="CPU と対戦" class="karuta-invite__cpu">
+      <h2>CPU と対戦</h2>
+      <fieldset><legend>強さ</legend>
+        {(Object.keys(cpuLevels) as CpuLevel[]).map((level) => <label key={level}>
+          <input type="radio" name="cpu-level" value={level} checked={cpuLevel === level} onChange={() => setCpuLevel(level)} />
+          {cpuLevels[level].label}
+        </label>)}
+      </fieldset>
+      <button type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
+    </section>}
+    {!battle.seat && !cpuPlaying && <section aria-label="部屋の作成と参加">
+      <h2>人と対戦</h2>
       <button type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.create}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -214,8 +238,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         return <button class="karuta-invite__card" data-poem-id={id} type="button" key={id} aria-disabled={!canTap || taken}
           onClick={() => { if (!taken) tap(id); }}
           aria-label={taken ? owner === null ? '未取得' : name(owner) + ' が取得' : card.fudaLines.join('')}>
-          {taken ? owner === null ? '未取得' : name(owner) + ' が取得' :
-            <span class="karuta-card-lines" aria-hidden="true">{card.fudaLines.map((line, i) => <span key={i}>{line}</span>)}</span>}
+          {taken ? owner === null ? '未取得' : name(owner) + ' が取得' : <CardFace card={card} images={imageCardsEnabled} />}
         </button>;
       })}</div>
       {phase === 'RESULTS' && <section aria-label="対戦結果と次の操作">
@@ -230,5 +253,6 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       </section>}
     </section>}
     {onPractice && <p><button type="button" onClick={() => leave([])}>通常の練習へ</button></p>}
+    {imageCardsEnabled && view && validBoard && <p class="karuta-invite__credit">札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
   </main>;
 }
