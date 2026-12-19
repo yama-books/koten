@@ -51,7 +51,7 @@ async function runtime(t, scenario) {
   const [cert, key] = await Promise.all([readFile(certFile, 'utf8'), readFile(keyFile, 'utf8')]);
   const signing = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const jwt = encode({ alg: 'RS256', kid: 'fixture' }) + '.' +
-    encode({ iss: issuer, sub:'one-synthetic-subject',email:'fixture@example.invalid', aud: [audience], exp: Math.floor(Date.now() / 1000) + 600 });
+    encode({ iss: issuer, sub:'one-synthetic-subject',email:'fixture@example.invalid', aud: ['operator-fixture', audience], exp: Math.floor(Date.now() / 1000) + 600 });
   const signFixture = value => value + '.' + sign('RSA-SHA256', Buffer.from(value), signing.privateKey).toString('base64url');
   const assertion = signFixture(jwt);
   const opsJWT = (sub, exp, aud = 'operator-fixture') => signFixture(encode({ alg: 'RS256', kid: 'fixture' }) + '.' +
@@ -64,7 +64,7 @@ async function runtime(t, scenario) {
     // Test-only Access stand-in. The build has no facility for injecting assertions.
     if (headers.cookie?.split(/;\s*/).includes(cookie)) headers['cf-access-jwt-assertion'] = assertion;
     const identity = headers.cookie?.match(/(?:^|; )operator=(allowed|unknown|expired|mixed)(?:;|$)/)?.[1];
-    if (identity) headers['cf-access-jwt-assertion'] = opsJWT(identity === 'mixed' ? 'allowed' : identity, Math.floor(Date.now()/1000) + (identity === 'expired' ? -1 : 60),
+    if (identity) headers['cf-access-jwt-assertion'] = opsJWT(identity === 'mixed' ? 'unknown' : identity, Math.floor(Date.now()/1000) + (identity === 'expired' ? -1 : 60),
       identity === 'mixed' ? [audience, 'operator-fixture'] : 'operator-fixture');
     delete headers.cookie;
     return request(new URL(req.url, worker), { method: req.method, headers, ca: cert, servername: hostname });

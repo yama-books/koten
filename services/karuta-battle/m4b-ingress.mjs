@@ -23,7 +23,12 @@ export async function accessAllowed(assertion, { M4_B_ACCESS_ISSUER: issuer, M4_
     const { iss, aud, exp, nbf, sub } = readJson(claimsPart);
     if (subject !== undefined && sub !== subject) return false;
     const now = Math.floor(Date.now() / 1000);
-    if (iss !== issuer || !(aud === audience || (Array.isArray(aud) && aud.length === 1 && aud[0] === audience)) ||
+    // Cloudflare Access puts the AUD of every app the user has a session for on this hostname into one
+    // CF_Authorization JWT (observed 2026-12-19: game and operator apps). Accept a bounded list of
+    // strings that includes the expected AUD; operator ingress still pins its own AUD and sub.
+    const audiences = typeof aud === 'string' ? [aud] : aud;
+    if (iss !== issuer || !Array.isArray(audiences) || audiences.length < 1 || audiences.length > 8 ||
+        !audiences.every((value) => typeof value === 'string') || !audiences.includes(audience) ||
         !Number.isSafeInteger(exp) || exp <= now || (nbf !== undefined && (!Number.isSafeInteger(nbf) || nbf > now))) return false;
     // Only keys pinned by the operator are trusted. JWT headers cannot supply a key or URL.
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);

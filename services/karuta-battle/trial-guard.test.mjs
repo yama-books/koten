@@ -96,7 +96,8 @@ test('offline WSS handshake validates access and forwards only the internal upgr
     Host:'trial.invalid',Origin:origin,Upgrade:'websocket','Sec-WebSocket-Protocol':'karuta-v1, ticket.'+'a'.repeat(64),
     'Cf-Access-Jwt-Assertion':value,...headers}}),{...env,...opts})).status;
   const good=await jwt();
-  for(const bad of ['',await jwt({aud:'other'}),await jwt({aud:[aud,'ops']}),await jwt({iss:'other'}),await jwt({exp:now}),await jwt({nbf:now+120}),await jwt({},'unknown')])
+  for(const bad of ['',await jwt({aud:'other'}),await jwt({aud:['ops','other']}),await jwt({aud:[]}),await jwt({aud:[aud,7]}),
+    await jwt({aud:Array(9).fill(aud)}),await jwt({aud:{0:aud}}),await jwt({iss:'other'}),await jwt({exp:now}),await jwt({nbf:now+120}),await jwt({},'unknown')])
     assert.equal(await run(bad),401);
   assert.equal(await run(good,{Origin:'https://else.invalid'}),403);
   assert.equal(await run(good,{Host:'else.invalid'}),404);
@@ -108,6 +109,9 @@ test('offline WSS handshake validates access and forwards only the internal upgr
   assert.equal(calls,0);
   assert.equal(await run(good,{}, {ASSETS:assets}),101);
   assert.equal(calls,1);
+  // Real Access JWT shape: one token carries the operator and game AUDs of the same hostname.
+  assert.equal(await run(await jwt({aud:['ops',aud]}),{}, {ASSETS:assets}),101);
+  assert.equal(calls,2);
   const operatorToken=await jwt({aud:'ops',sub:'owner'});
   const endpoint = (optional, token = operatorToken) => ingress.fetch(new Request(origin+'/_trial/stop',{method:'POST', headers:{
     Host:'trial.invalid',Origin:origin,'Cf-Access-Jwt-Assertion':token
@@ -116,11 +120,16 @@ test('offline WSS handshake validates access and forwards only the internal upgr
   assert.equal((await endpoint({M4_B_OPERATOR_SUBJECT:'owner'})).status,403);
   assert.equal((await endpoint({M4_B_OPERATOR_AUDIENCE:aud,M4_B_OPERATOR_SUBJECT:'owner'})).status,403);
   const ops = { M4_B_OPERATOR_AUDIENCE: 'ops', M4_B_OPERATOR_SUBJECT: 'owner' };
-  assert.equal((await endpoint(ops, await jwt({ aud: ['ops', aud], sub: 'owner' }))).status, 403);
+  assert.equal((await endpoint(ops, await jwt({ aud: ['ops', aud], sub: 'different' }))).status, 403);
+  assert.equal((await endpoint(ops, await jwt({ aud: [aud], sub: 'owner' }))).status, 403);
+  assert.equal((await endpoint(ops, await jwt({ aud: [aud, 'other'], sub: 'owner' }))).status, 403);
   assert.equal((await endpoint({ ...ops, M4_B_ACCESS_AUDIENCE: undefined })).status, 403);
   assert.equal((await endpoint({ ...ops, M4_B_OPERATOR_SUBJECT: ' ' })).status, 403);
   assert.equal((await endpoint(ops, await jwt({ aud: 'ops', sub: 'different' }))).status, 403);
-  assert.equal(calls,1);
+  assert.equal(calls,2);
+  // The two-AUD token with the pinned sub passes operator auth and reaches admission (stub has no stopTrial: 503).
+  const mixed = await endpoint(ops, await jwt({ aud: ['ops', aud], sub: 'owner' }));
+  assert.deepEqual([mixed.status, (await mixed.json()).code], [503, 'OPERATION_NOT_CONFIRMED']);
 });
 
 test('expired stop, wrong queue and wrong trial never reach admission; RPC failure propagates', async()=>{
