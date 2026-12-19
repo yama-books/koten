@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const require = createRequire('D:/dev/worktrees/koten-app007-multi/services/karuta-battle/package.json');
+const require = createRequire(new URL('../package.json', import.meta.url));
 const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
 const mf = new Miniflare(convertV4MiniflareOptions({
   host: '127.0.0.1',
