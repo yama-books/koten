@@ -1,0 +1,44 @@
+{
+  "name": "app007-karuta-m4b-head-to-head-local",
+  "main": "trial/m4b-head-to-head.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [],
+  "vars": {
+    "M4_B_ORIGIN": "https://app007-m4b.invalid",
+    "M4_B_TRIAL_ID": "app007-head-to-head-local",
+    "M4_B_DIRECT_STOP": "1",
+    "M4_B_TRIAL_PROFILE": "head-to-head"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ADMISSION",
+        "class_name": "AdmissionDO"
+      },
+      {
+        "name": "ROOM",
+        "class_name": "RoomDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "AdmissionDO",
+        "RoomDO"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": "../../packages/hyakunin/trial/dist-head-to-head-v2",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

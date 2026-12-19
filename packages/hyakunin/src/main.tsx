@@ -49,10 +49,19 @@ import { lazy, Suspense } from 'preact/compat';
 import { RouteViewportV03 } from './ui/motion/RouteViewportV03.tsx';
 import { installPressPuyo } from './ui/motion/press-puyo.ts';
 import { CatMascot } from './ui/components/CatMascot.tsx';
+import { localBattleEndpoint, takeBattleInvite } from './karuta/multiplayer-local.ts';
 import type { KarutaMode } from './karuta/Karuta.tsx';
 
 const karutaPreview = import.meta.env.VITE_HYAKUNIN_KARUTA_PREVIEW === '1';
 const karutaEnabled = karutaPreview || import.meta.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1';
+const battleEndpoint = karutaEnabled
+  ? localBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED,
+    import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT, new URL(location.href))
+  : null;
+const incomingBattle = battleEndpoint ? takeBattleInvite() : '';
+const Multiplayer = battleEndpoint ? lazy(() => import('./karuta/Multiplayer.tsx').then(
+  (module) => ({ default: module.Multiplayer }),
+)) : null;
 /** 決まり字の習得（課題・札一覧）。公開版でもかるたと同じく動かす（2026-12-04 利用者指示）。 */
 const missionEnabled = karutaEnabled;
 
@@ -112,7 +121,18 @@ export function App({ port = defaultPort }: { port?: ApplicationPort } = {}) {
 
 function AppScreens({ port }: { port: ApplicationPort }) {
   const lanPreview = karutaPreview && window.isSecureContext === false;
-  const [karuta, setKaruta] = useState<{ mode: KarutaMode; poems: Poem[]; range?: { from: number; to: number }; restored?: PreparedKarutaResumeV03; resumeKey?: string; startMission?: boolean; view?: 'free' | 'list' | 'flow' | 'album' } | null>(null);
+  const [battle, setBattle] = useState<{ poems: Poem[]; invite: string } | null>(null);
+  const [battleInvite, setBattleInvite] = useState(incomingBattle);
+  useEffect(() => {
+    if (!battleEndpoint) return;
+    function acceptInvite() {
+      const token = takeBattleInvite();
+      if (token) setBattleInvite(token);
+    }
+    window.addEventListener('hashchange', acceptInvite);
+    return () => window.removeEventListener('hashchange', acceptInvite);
+  }, []);
+  const [karuta, setKaruta] = useState<{ practiceIds?: string[]; mode: KarutaMode; poems: Poem[]; range?: { from: number; to: number }; restored?: PreparedKarutaResumeV03; resumeKey?: string; startMission?: boolean; view?: 'free' | 'list' | 'flow' | 'album' } | null>(null);
   const [screen, setScreen] = useState<'home' | 'sync' | 'picker' | 'session' | 'review-error' | 'result-loading' | 'result' | 'history-loading' | 'history'>(new URL(window.location.href).searchParams.has('join') ? 'sync' : 'home');
   const [routeMotion, setRouteMotion] = useState<RouteDirection | null>(null);
   const starting = useRef(false);
@@ -473,16 +493,31 @@ function AppScreens({ port }: { port: ApplicationPort }) {
     ]);
     openHistory([...questions], [...poems], initialTab);
   }
-  const homeScreen = () => <Home port={port} resumeChecked={!resumeEnabled || resumeChecked} resumeOfferV03={resumeEnabled ? resumeDisplay ? { mode: resumeDisplay.mode, detail: resumeDisplay.detail, onResume: () => void resumeLearning() } : null : undefined} loadedData={homeData.current} routeMotion={routeMotion} returnPosition={homePosition.current} tomofudaPreview={missionEnabled} onOpenKaruta={karutaEnabled ? (mode, poems, range, startMission, view) => { homePosition.current = capturePagePosition(); setRouteMotion("forward"); setKaruta({ mode, poems, range, startMission, view }); } : undefined} onSettings={setSettings} syncedSettings={settings} onOpenSync={() => { setSyncReturn('home'); navigateScreen('sync'); }} onQuickStart={(range, questions, poems) => { setSettings((current) => current ? { ...current, reading: 'no-ruby' } : current); void startNew('quick', range, 'number', questions, poems, 'screen'); }} onPickEntry={(entry, range, questions, poems) => openPicker(entry, range, questions, poems ?? [])} onResume={(session, cardNumbers, questions, poems, masteryScores, progress) => startPlanned({ session, cardNumbers, questions, poems, answerMode: 'screen', masteryScores, progress })} onOpenHistory={(questions, poems) => openHistory(questions, poems, '習熟度')} />;
+  function openBattle(poems: Poem[]) {
+    homePosition.current = capturePagePosition();
+    setRouteMotion('forward');
+    setBattle({ poems, invite: battleInvite });
+    setBattleInvite('');
+  }
+  const homeScreen = () => <Home onOpenMultiplayer={Multiplayer ? openBattle : undefined} openBattleInvite={!!battleInvite} port={port} resumeChecked={!resumeEnabled || resumeChecked} resumeOfferV03={resumeEnabled ? resumeDisplay ? { mode: resumeDisplay.mode, detail: resumeDisplay.detail, onResume: () => void resumeLearning() } : null : undefined} loadedData={homeData.current} routeMotion={routeMotion} returnPosition={homePosition.current} tomofudaPreview={missionEnabled} onOpenKaruta={karutaEnabled ? (mode, poems, range, startMission, view) => { homePosition.current = capturePagePosition(); setRouteMotion("forward"); setKaruta({ mode, poems, range, startMission, view }); } : undefined} onSettings={setSettings} syncedSettings={settings} onOpenSync={() => { setSyncReturn('home'); navigateScreen('sync'); }} onQuickStart={(range, questions, poems) => { setSettings((current) => current ? { ...current, reading: 'no-ruby' } : current); void startNew('quick', range, 'number', questions, poems, 'screen'); }} onPickEntry={(entry, range, questions, poems) => openPicker(entry, range, questions, poems ?? [])} onResume={(session, cardNumbers, questions, poems, masteryScores, progress) => startPlanned({ session, cardNumbers, questions, poems, answerMode: 'screen', masteryScores, progress })} onOpenHistory={(questions, poems) => openHistory(questions, poems, '習熟度')} />;
   // v0.3a MOT-02: one persistent viewport; its key is the committed app route, not data or question ids.
-  const appRouteKey = Karuta && karuta ? 'karuta' : !settings ? 'home' : screen === 'session' && !(selected?.planned && selected.session) ? 'home' : screen;
+  const appRouteKey = battle ? 'karuta-invite' : Karuta && karuta ? 'karuta' : !settings ? 'home' : screen === 'session' && !(selected?.planned && selected.session) ? 'home' : screen;
   // 練習の準備中は、かるたの画面を読み込むときと同じネコチャンの読み込み表示を重ねる（2026-12-04 利用者指示）。
   const startLoader = <div class="app-start-loading"><div class="app-loading" role="status"><CatMascot /><p>練習を準備しています</p><div class="app-loading__bar" aria-hidden="true"><span /></div></div></div>;
   function renderScreen() {
   // 設定を読むのはホームである。**読み込みが済むまで他の画面へ渡さない**——
   // 既定値のまま渡すと、そこからの保存が保存済みの学年を消す（発注074 工程1）。
+  if (Multiplayer && battleEndpoint && battle) return <Suspense fallback={<main aria-busy="true">対戦画面を開いています</main>}>
+    <Multiplayer endpoint={battleEndpoint} poems={battle.poems} initialInvite={battle.invite}
+      onBack={() => { setBattle(null); setRouteMotion('back'); }}
+      onPractice={(practiceIds) => {
+        setKaruta({ mode: 'practice', poems: battle.poems, practiceIds });
+        setBattle(null);
+        setRouteMotion('forward');
+      }} />
+  </Suspense>;
   if (Karuta && karuta) return <>{startBusy && startLoader}<Suspense fallback={<main class="loading"><h1>かるた</h1><div class="app-loading" role="status"><CatMascot /><p>かるたの画面を読み込み中</p><div class="app-loading__bar" aria-hidden="true"><span /></div></div></main>}>
-    <Karuta key={karuta.resumeKey ?? 'menu'} restored={karuta.restored} interrupt={resumeEnabled ? requestKarutaInterruptV03 : undefined} startGate={resumeEnabled ? gateKarutaStartV03 : undefined} listEvents={port.listEvents} routeMotion={routeMotion} poems={karuta.poems} initialMode={karuta.mode} initialView={karuta.view} initialRange={karuta.range} initialStartMission={karuta.startMission} preview={missionEnabled} onBack={() => { setRouteMotion("back"); setKaruta(null); }} onOpenDataManagement={() => { setRouteMotion('forward'); setKaruta(null); void openHistoryLoaded('データ管理'); }} />
+    <Karuta initialPracticeIds={karuta.practiceIds} key={karuta.resumeKey ?? 'menu'} restored={karuta.restored} interrupt={resumeEnabled ? requestKarutaInterruptV03 : undefined} startGate={resumeEnabled ? gateKarutaStartV03 : undefined} listEvents={port.listEvents} routeMotion={routeMotion} poems={karuta.poems} initialMode={karuta.mode} initialView={karuta.view} initialRange={karuta.range} initialStartMission={karuta.startMission} preview={missionEnabled} onBack={() => { setRouteMotion("back"); setKaruta(null); }} onOpenDataManagement={() => { setRouteMotion('forward'); setKaruta(null); void openHistoryLoaded('データ管理'); }} />
   </Suspense></>;
   if (!settings) return homeScreen();
   if (screen === 'sync' && lanPreview) return <main class="sync-settings">
