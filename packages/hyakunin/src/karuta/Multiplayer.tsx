@@ -5,14 +5,16 @@ import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-
 import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
-import { BattleScore, CpuBattle } from './CpuBattle.tsx';
-import { Choices, SpeedSlider } from './controls.tsx';
+import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
+import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
+import { readRecords } from './records.ts';
+import { recommendLevel } from './cpu/recommend.ts';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { countChoices, cpuLevels, levelOrder, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
@@ -80,11 +82,22 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const setupRoot = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const [cpuPlaying, setCpuPlaying] = useState(false);
+  // Past CPU games and practice, for the suggested step and for characters that know the player's cards.
+  const [history, setHistory] = useState<BattleHistory>({ battle: [], practice: [] });
+  const [historyKey, setHistoryKey] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void readRecords().then(({ battle, practice }) => { if (live) setHistory({ battle, practice }); }, () => undefined);
+    return () => { live = false; };
+  }, [historyKey]);
+  const recommendation = useMemo(() => recommendLevel(history.battle, history.practice), [history]);
   const [deckState, setDeckState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [pendingTap, setPendingTap] = useState('');
   const tapRef = useRef('');
   const acknowledged = useRef('');
   const cards = useMemo(() => new Map(makeCards(poems).map((card) => [card.poem.poemId, card])), [poems]);
+  // One array for the CPU game, so a re-render here (a saved record, say) does not deal a new board.
+  const cpuCards = useMemo(() => ids.map((id: string) => cards.get(id)!), [ids, cards]);
 
   useEffect(() => {
     let active = true;
@@ -195,8 +208,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {(deckState === 'failed' || (view && !validBoard)) && <p role="alert">教材を確認できません。通常の練習へ進んでください。</p>}
     {socketNotice && <p class="karuta-battle-note" role="status">{socketNotice}</p>}
     {displayedError && <p class="karuta-battle-alert" role="alert">{displayedError}</p>}
-    {!inRoom && deckState === 'ready' && cpuPlaying && <CpuBattle settings={settings}
-      cards={ids.map((id: string) => cards.get(id)!)} onSetup={() => setCpuPlaying(false)}
+    {!inRoom && deckState === 'ready' && cpuPlaying && <CpuBattle settings={settings} history={history}
+      onSaved={() => setHistoryKey((n) => n + 1)}
+      cards={cpuCards} onSetup={() => setCpuPlaying(false)}
       onPractice={onPractice && ((practice) => leave(practice))} />}
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
       <div class="karuta-quick">
@@ -204,10 +218,19 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           format={(value) => value === 'cpu' ? 'CPU と対戦' : '友だちと対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
           <section class="karuta-level-panel" aria-labelledby="karuta-cpu-title">
-            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">{cpuLevels[settings.level].label}</span></div>
-            <Choices label="強さ" value={settings.level} values={levelOrder} oneLine format={(value) => cpuLevels[value].label}
+            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">段階{settings.level}</span></div>
+            <LevelSlider level={settings.level} recommended={recommendation.basis === 'none' ? undefined : recommendation.level}
               onChange={(value) => configure('level', value)} />
             <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuLevels[settings.level].note}</p>
+            <p class="karuta-cpu-recommend">
+              {recommendation.basis === 'none' ? '対戦や練習をすると、おすすめの段階が出ます。'
+                : <>おすすめは<b>段階{recommendation.level}</b>です（{recommendation.basis === 'battle' ? '最近の対戦から' : '練習の記録から'}）。</>}
+              {recommendation.basis !== 'none' && recommendation.level !== settings.level &&
+                <button type="button" class="karuta-cpu-recommend-use" onClick={() => configure('level', recommendation.level)}>おすすめにする</button>}
+            </p>
+            <Choices label="乱入" value={settings.intrusions ? 'on' : 'off'} values={['on', 'off'] as const} oneLine
+              format={(value) => value === 'on' ? '乱入あり' : '乱入なし'} onChange={(value) => configure('intrusions', value === 'on')} />
+            <p class="karuta-level-note">CPU にも性格があり、戦略や得意な札などに傾向があるかも？</p>
           </section>
           <div class="karuta-setting-panel">
             <Choices label="札の枚数" value={settings.count} values={countChoices} illustrated format={(n) => <>

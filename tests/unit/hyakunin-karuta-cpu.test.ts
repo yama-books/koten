@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { parsePoems } from '../../packages/hyakunin/src/data/schema.ts';
+import { makeCards } from '../../packages/hyakunin/src/karuta/engine.ts';
+import { archiveText, parseArchive, parseBattle, type BattleRecord } from '../../packages/hyakunin/src/karuta/records.ts';
+import { readBattleSettings } from '../../packages/hyakunin/src/karuta/battle-settings.ts';
+import { cpuLevels, levelOrder, readCpuLevel } from '../../packages/hyakunin/src/karuta/cpu/strength.ts';
+import { calibrate, characterById, characters, characterWeights, chooseCharacter, CpuMind, seeded, simulatedShare,
+  type CpuCharacter } from '../../packages/hyakunin/src/karuta/cpu/character.ts';
+import { recommendLevel } from '../../packages/hyakunin/src/karuta/cpu/recommend.ts';
+
+const poems = parsePoems(JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/poems.json', import.meta.url), 'utf8')));
+const cards = makeCards(poems);
+const board = cards.filter((_, i) => i % 5 === 0);
+const opts = { unitMs: 300, memorize: 15, hour: 14, day: '2026-12-20' };
+const plain = characterById.get('c001')!;
+
+test('ten steps, ordered from slow to fast, and old saved levels map onto them', () => {
+  assert.deepEqual(levelOrder, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const step of levelOrder.slice(1)) {
+    assert.ok(cpuLevels[step].delayMs < cpuLevels[(step - 1) as 1].delayMs);
+    assert.ok(cpuLevels[step].missRate <= cpuLevels[(step - 1) as 1].missRate);
+  }
+  assert.deepEqual(['easy', 'normal', 'strong', 'master', 7, 11, 'x'].map(v => readCpuLevel(v, 4)), [2, 4, 6, 9, 7, 4, 4]);
+  assert.equal(readBattleSettings({ level: 'strong' }).level, 6);
+  assert.equal(readBattleSettings({}).intrusions, true);
+  assert.equal(readBattleSettings({ intrusions: false }).intrusions, false);
+});
+
+test('there are over five hundred characters with unique ids and names', () => {
+  assert.ok(characters.length >= 500);
+  assert.equal(new Set(characters.map(c => c.id)).size, characters.length);
+  assert.equal(new Set(characters.map(c => c.n)).size, characters.length);
+});
+
+test('every step offers many characters and none takes more than a fifth of the draws', () => {
+  for (const level of levelOrder) {
+    const weights = characterWeights({ level, random: Math.random, intrusions: false }, level);
+    const total = [...weights.values()].reduce((a, b) => a + b, 0);
+    assert.ok(weights.size >= 100, `level ${level}: ${weights.size}`);
+    for (const w of weights.values()) assert.ok(w <= total * 0.2 + 1e-9);
+  }
+});
+
+test('intrusions come rarely, move two or three steps, and stop when turned off', () => {
+  const random = seeded(3);
+  let up = 0, down = 0;
+  for (let i = 0; i < 4000; i++) {
+    const choice = chooseCharacter({ level: 5, random, intrusions: true });
+    if (choice.intrusion === 'up') { up++; assert.ok(choice.level === 7 || choice.level === 8); }
+    else if (choice.intrusion === 'down') { down++; assert.ok(choice.level === 2 || choice.level === 3); }
+    else assert.equal(choice.level, 5);
+  }
+  assert.ok(up > 60 && up < 190, `up ${up}`);
+  assert.ok(down > 30 && down < 140, `down ${down}`);
+  for (let i = 0; i < 500; i++) assert.equal(chooseCharacter({ level: 5, random, intrusions: false }).intrusion, undefined);
+  for (let i = 0; i < 500; i++) assert.notEqual(chooseCharacter({ level: 10, random, intrusions: true }).intrusion, 'up');
+});
+
+test('after tuning, each character takes about the same share of cards as the plain CPU of its step', () => {
+  for (const level of [2, 6, 9] as const) {
+    const base = simulatedShare(plain, level, board, opts, 1, 400, 11);
+    const sample = characters.filter((_, i) => i % 25 === level);
+    for (const character of sample) {
+      const share = simulatedShare(character, level, board, opts, calibrate(character, level, board, opts), 400, 11);
+      assert.ok(Math.abs(share - base) <= 0.06, `${character.id} at ${level}: ${share.toFixed(3)} vs ${base.toFixed(3)}`);
+    }
+  }
+});
+
+test('a CPU fault means it does not take that card', () => {
+  const faulty: CpuCharacter = { ...plain, id: 'test', t: { fs: 40 } };
+  const mind = new CpuMind(faulty, 1, board, 5, opts, 1);
+  let faults = 0;
+  for (let i = 0; i < 200; i++) {
+    const plan = mind.plan(board[i % board.length], { index: i % board.length, total: board.length, mine: 0, theirs: 0 });
+    if (plan.faultAt !== null) { faults++; assert.equal(plan.takeAt, null); }
+  }
+  assert.ok(faults > 0);
+});
+
+const battle = (over: Partial<BattleRecord> = {}): BattleRecord => ({
+  id: 'b1', date: '2026-12-20T09:00:00.000Z', kind: 'cpu', level: 4, fightLevel: 4, cpu: { id: 'c001', v: 1 },
+  mine: 2, theirs: 1, mistakes: 1, cpuFaults: 1, memorize: 15,
+  cards: [
+    { poemId: cards[0].poem.poemId, owner: 'me', ms: 420 },
+    { poemId: cards[1].poem.poemId, owner: 'me', ms: 900, mistakes: 1 },
+    { poemId: cards[2].poem.poemId, owner: 'cpu', ms: null },
+    { poemId: cards[3].poem.poemId, owner: 'none', ms: null, cpuFault: true },
+  ],
+  ...over,
+});
+
+test('battle records round-trip through the backup and reject inconsistent rows', () => {
+  const records = { practice: [], recall: [], battle: [battle(), battle({ id: 'b2', level: 4, fightLevel: 7, intrusion: 'up' })] };
+  const text = archiveText(parseArchive(archiveText(records)));
+  assert.equal(archiveText(parseArchive(text)), text);
+  assert.throws(() => parseBattle(battle({ mine: 3 })));
+  assert.throws(() => parseBattle(battle({ fightLevel: 6 })));
+  assert.throws(() => parseBattle(battle({ intrusion: 'up' })));
+  assert.throws(() => parseBattle(battle({ cpuFaults: 0 })));
+  // Older backups without battles still load.
+  const old = JSON.stringify({ format: 'koten-hyakunin-karuta-preview', version: 4, practice: [], recall: [] });
+  assert.deepEqual(parseArchive(old).battle, []);
+  assert.throws(() => parseArchive(JSON.stringify({ format: 'koten-hyakunin-karuta-preview', version: 4, practice: [], recall: [], battle: [] })));
+});
+
+test('the suggested step follows recent games, ignores intrusions, and falls back to practice times', () => {
+  const won = (id: string, level: number) => battle({ id, level, fightLevel: level, date: `2026-12-${id}T00:00:00.000Z`,
+    mine: 4, theirs: 0, cpuFaults: 0, cards: cards.slice(0, 4).map(card => ({ poemId: card.poem.poemId, owner: 'me' as const, ms: 300 })) });
+  assert.deepEqual(recommendLevel([won('10', 4), won('11', 4), won('12', 4)], []), { level: 5, basis: 'battle' });
+  const intruded = { ...won('13', 4), fightLevel: 2, intrusion: 'down' as const };
+  assert.deepEqual(recommendLevel([intruded], []), { level: 3, basis: 'none' });
+  const practice = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, date: '2026-12-01T00:00:00.000Z', poemId: cards[i].poem.poemId,
+    outcome: 'taken', afterPrefix: 1000, mistakes: 0 })) as never[];
+  assert.deepEqual(recommendLevel([], practice), { level: 5, basis: 'practice' });
+});

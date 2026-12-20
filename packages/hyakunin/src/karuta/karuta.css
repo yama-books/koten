@@ -1953,3 +1953,18 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
   padding: .22em 1.4em; border-radius: 999px; background: var(--color-focus); color: #fff;
   font: 700 .74rem/1.2 var(--font-ui); letter-spacing: .08em; white-space: nowrap; pointer-events: none;
 }
+
+/* CPU strength bar, suggested step and the opponent (APP-007, 2026-12-20). */
+.karuta-cpu-level .karuta-speed-value { inset-inline-start: clamp(4.6rem, var(--speed-position), calc(100% - 4.6rem)); }
+.karuta-cpu-level-mark {
+  position: absolute; inset-block-end: -2px; inset-inline-start: var(--mark-position); transform: translateX(-50%);
+  width: 0; height: 0; border-inline: 6px solid transparent; border-block-end: 7px solid var(--color-focus); pointer-events: none;
+}
+.karuta-cpu-recommend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.6rem; margin: 0.4rem 0; font-size: var(--text-sm); }
+.karuta-cpu-recommend-use { min-height: 36px; padding: 0 0.8rem; font-size: var(--text-sm); }
+.karuta-cpu-meet { margin: 0.3rem 0; text-align: center; font-size: var(--text-sm); }
+.karuta-cpu-meet b, .karuta-cpu-profile b { margin-inline: 0.2rem; }
+.karuta-cpu-profile { margin: 0.2rem 0 0.6rem; text-align: center; }
+.karuta-cpu-word { margin-inline-start: 0.4rem; padding: 1px 8px; border-radius: var(--radius-sm); font-size: var(--text-sm); background: var(--color-wisteria-soft); color: var(--color-focus); }
+.karuta-cpu-intrusion { margin-inline: 0.4rem; padding: 1px 8px; border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; background: var(--color-focus); color: var(--color-surface); }
+.karuta-battle-name { min-width: 0; overflow-wrap: anywhere; }

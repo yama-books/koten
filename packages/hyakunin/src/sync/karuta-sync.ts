@@ -32,6 +32,7 @@ export async function defaultKarutaSyncDeps(): Promise<KarutaSyncDeps> {
     stores: {
       karutaPractice: { read: async () => (await records.readRecords()).practice, merge: rows => records.mergeSyncedRecords(rows, []) },
       karutaRecall: { read: async () => (await records.readRecords()).recall, merge: rows => records.mergeSyncedRecords([], rows) },
+      karutaBattle: { read: async () => (await records.readRecords()).battle, merge: rows => records.mergeSyncedRecords([], [], rows) },
       missionEvents: { read: () => missions.readMissionEvents(), merge: rows => missions.mergeSyncedMissionEvents(rows) },
     },
     onLocalSaved(listener) {

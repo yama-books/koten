@@ -14,6 +14,19 @@ export type RecallRecord = {
   date: string;
 };
 
+/**
+ * CPU 対戦の 1 回分（APP-007・2026-12-20）。終わった対戦だけを残す。
+ * 性格は id と版、強さは選んだ段階と実際に戦った段階（乱入のときに違う）を持つ。
+ */
+export type BattleCard = { poemId: string; owner: 'me' | 'cpu' | 'none'; ms: number | null; cpuFault?: true; mistakes?: number };
+export type BattleRecord = {
+  id: string; date: string; kind: 'cpu';
+  level: number; fightLevel: number; intrusion?: 'up' | 'down';
+  cpu: { id: string; v: number };
+  mine: number; theirs: number; mistakes: number; cpuFaults: number; memorize: number;
+  cards: BattleCard[];
+};
+
 export function loadSettings(): Settings {
   try { return readSettings(JSON.parse(localStorage.getItem(SETTINGS) ?? 'null')); }
   catch { return readSettings(null); }
@@ -26,10 +39,10 @@ export function saveSettings(settings: Settings): boolean {
 
 function openRecords(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DATABASE, 1);
+    const request = indexedDB.open(DATABASE, 2);
     request.onupgradeneeded = () => {
-      request.result.createObjectStore('practice', { keyPath: 'id' });
-      request.result.createObjectStore('recall', { keyPath: 'id' });
+      const names = request.result.objectStoreNames;
+      for (const name of ['practice', 'recall', 'battle']) if (!names.contains(name)) request.result.createObjectStore(name, { keyPath: 'id' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -37,7 +50,8 @@ function openRecords(): Promise<IDBDatabase> {
   });
 }
 
-function putNew(store: IDBObjectStore, record: PracticeRecord | RecallRecord) {
+type AnyRecord = PracticeRecord | RecallRecord | BattleRecord;
+function putNew(store: IDBObjectStore, record: AnyRecord) {
   const prior = store.get(record.id);
   prior.onsuccess = () => {
     if (prior.result === undefined) store.add(record);
@@ -48,7 +62,7 @@ function putNew(store: IDBObjectStore, record: PracticeRecord | RecallRecord) {
 /** 保存できたら知らせる。歌の習熟度（かるたの補助を含む）を読み直すのに使う（APP-007）。 */
 const announceSaved = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event('koten:karuta-saved')); };
 
-export async function writeRecord(store: 'practice' | 'recall', record: PracticeRecord | RecallRecord): Promise<void> {
+export async function writeRecord(store: 'practice' | 'recall' | 'battle', record: AnyRecord): Promise<void> {
   const database = await openRecords();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -60,30 +74,34 @@ export async function writeRecord(store: 'practice' | 'recall', record: Practice
   } finally { database.close(); }
 }
 
-export async function readRecords(): Promise<{ practice: PracticeRecord[]; recall: RecallRecord[] }> {
+export async function readRecords(): Promise<{ practice: PracticeRecord[]; recall: RecallRecord[]; battle: BattleRecord[] }> {
   const database = await openRecords();
   try {
     return await new Promise((resolve, reject) => {
-      const tx = database.transaction(['practice', 'recall'], 'readonly');
+      const tx = database.transaction(['practice', 'recall', 'battle'], 'readonly');
       const practice = tx.objectStore('practice').getAll();
       const recall = tx.objectStore('recall').getAll();
+      const battle = tx.objectStore('battle').getAll();
       tx.oncomplete = () => resolve({
         practice: practice.result.filter(record => record?.settings?.cardClue !== undefined),
         recall: recall.result,
+        battle: battle.result,
       });
       tx.onabort = () => reject(tx.error ?? new Error('Record read failed.'));
     });
   } finally { database.close(); }
 }
 
-type ArchiveRecords = { practice: PracticeRecord[]; recall: RecallRecord[] };
+type ArchiveRecords = { practice: PracticeRecord[]; recall: RecallRecord[]; battle?: BattleRecord[] };
 const FORMAT = 'koten-hyakunin-karuta-preview';
-const VERSION = 4;
+const VERSION = 5;
 const MAX_RECORDS = 50_000;
 export const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024;
 
 export function archiveText(records: ArchiveRecords): string {
-  return JSON.stringify({ format: FORMAT, version: VERSION, practice: records.practice, recall: records.recall });
+  return JSON.stringify({ format: FORMAT, version: VERSION, practice: records.practice, recall: records.recall,
+    // Battles were added in version 5; an archive without any keeps the older shape.
+    ...(records.battle?.length && { battle: records.battle }) });
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -164,36 +182,62 @@ function parseRecall(row: unknown): RecallRecord {
   return { id, poemId, direction, rating, date };
 }
 
+const isOwner = (value: unknown): value is BattleCard['owner'] => value === 'me' || value === 'cpu' || value === 'none';
+
+export function parseBattle(row: unknown): BattleRecord {
+  if (!isObject(row)) return invalid();
+  const { id, date, kind, level, fightLevel, intrusion, cpu, mine, theirs, mistakes, cpuFaults, memorize, cards } = row;
+  if (!isId(id) || !isDate(date) || kind !== 'cpu' || !isInt(level, 1, 10) || !isInt(fightLevel, 1, 10) ||
+    (intrusion !== undefined && intrusion !== 'up' && intrusion !== 'down') || (intrusion === undefined) !== (level === fightLevel) ||
+    !isObject(cpu) || !isId(cpu.id) || !isInt(cpu.v, 1, 1000) || Object.keys(cpu).length !== 2 ||
+    !isInt(mine, 0, 100) || !isInt(theirs, 0, 100) || !isInt(mistakes, 0, 10_000) || !isInt(cpuFaults, 0, 100) || !isInt(memorize, 0, 600) ||
+    !Array.isArray(cards) || cards.length < 1 || cards.length > 100) return invalid();
+  const parsed = cards.map((card): BattleCard => {
+    if (!isObject(card)) return invalid();
+    const { poemId, owner, ms, cpuFault, mistakes: cardMistakes } = card;
+    if (!isPoem(poemId) || !isOwner(owner) || !isTime(ms) || (ms !== null && owner !== 'me') ||
+      (cpuFault !== undefined && cpuFault !== true) || (cardMistakes !== undefined && !isInt(cardMistakes, 1, 1000))) return invalid();
+    return { poemId, owner, ms, ...(cpuFault === true && { cpuFault }), ...(typeof cardMistakes === 'number' && { mistakes: cardMistakes }) };
+  });
+  if (parsed.filter(card => card.owner === 'me').length !== mine || parsed.filter(card => card.owner === 'cpu').length !== theirs ||
+    parsed.filter(card => card.cpuFault).length !== cpuFaults || new Set(parsed.map(card => card.poemId)).size !== parsed.length) return invalid();
+  return { id, date, kind, level, fightLevel, ...(intrusion !== undefined && { intrusion }), cpu: { id: cpu.id, v: cpu.v },
+    mine, theirs, mistakes, cpuFaults, memorize, cards: parsed };
+}
+
 export function parseArchive(text: string): ArchiveRecords {
   const decoded: unknown = JSON.parse(text);
-  if (!isObject(decoded) || decoded.format !== FORMAT || (decoded.version !== 2 && decoded.version !== 3 && decoded.version !== VERSION) ||
+  if (!isObject(decoded) || decoded.format !== FORMAT || (decoded.version !== 2 && decoded.version !== 3 && decoded.version !== 4 && decoded.version !== VERSION) ||
     !Array.isArray(decoded.practice) || !Array.isArray(decoded.recall) ||
+    (decoded.battle !== undefined && (decoded.version !== VERSION || !Array.isArray(decoded.battle) || decoded.battle.length > MAX_RECORDS)) ||
     decoded.practice.length > MAX_RECORDS || decoded.recall.length > MAX_RECORDS) return invalid();
-  return { practice: decoded.practice.map(parsePractice), recall: decoded.recall.map(parseRecall) };
+  return { practice: decoded.practice.map(parsePractice), recall: decoded.recall.map(parseRecall),
+    battle: Array.isArray(decoded.battle) ? decoded.battle.map(parseBattle) : [] };
 }
 
 /**
  * 同期で届いた記録を足す（2026-12-04）。形の合わない行は捨て、同じ ID が既にあれば手元を残す。
  * ファイルの読み込みと違い、1 行の衝突で全体を止めない。足した件数を返す。
  */
-export async function mergeSyncedRecords(practiceRows: readonly unknown[], recallRows: readonly unknown[]): Promise<number> {
+export async function mergeSyncedRecords(practiceRows: readonly unknown[], recallRows: readonly unknown[], battleRows: readonly unknown[] = []): Promise<number> {
   const valid = <T extends { id: string },>(rows: readonly unknown[], parse: (row: unknown) => T): T[] =>
     [...new Map(rows.flatMap(row => { try { const value = parse(row); return [[value.id, value] as const]; } catch { return []; } })).values()];
-  const practice = valid(practiceRows, parsePractice), recall = valid(recallRows, parseRecall);
-  if (!practice.length && !recall.length) return 0;
+  const practice = valid(practiceRows, parsePractice), recall = valid(recallRows, parseRecall), battle = valid(battleRows, parseBattle);
+  if (!practice.length && !recall.length && !battle.length) return 0;
   const database = await openRecords();
   let added = 0;
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = database.transaction(['practice', 'recall'], 'readwrite');
+      const tx = database.transaction(['practice', 'recall', 'battle'], 'readwrite');
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error ?? new Error('Record merge failed.'));
-      const put = (store: IDBObjectStore, row: PracticeRecord | RecallRecord) => {
+      const put = (store: IDBObjectStore, row: AnyRecord) => {
         const prior = store.getKey(row.id);
         prior.onsuccess = () => { if (prior.result === undefined) { store.add(row); added++; } };
       };
       for (const row of practice) put(tx.objectStore('practice'), row);
       for (const row of recall) put(tx.objectStore('recall'), row);
+      for (const row of battle) put(tx.objectStore('battle'), row);
     });
   } finally { database.close(); }
   if (added) announceSaved();
@@ -201,15 +245,16 @@ export async function mergeSyncedRecords(practiceRows: readonly unknown[], recal
 }
 
 export async function importArchive(text: string): Promise<void> {
-  const { practice, recall } = parseArchive(text);
+  const { practice, recall, battle = [] } = parseArchive(text);
   const database = await openRecords();
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = database.transaction(['practice', 'recall'], 'readwrite');
+      const tx = database.transaction(['practice', 'recall', 'battle'], 'readwrite');
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error ?? new Error('Conflicting record ID.'));
       for (const row of practice) putNew(tx.objectStore('practice'), row);
       for (const row of recall) putNew(tx.objectStore('recall'), row);
+      for (const row of battle) putNew(tx.objectStore('battle'), row);
     });
   } finally { database.close(); }
 }

@@ -1,28 +1,23 @@
-import { angleFor, defaults, options, speedLimits, type Card, type Orientation } from './engine.ts';
+import { angleFor, defaults, options, speedLimits, type Orientation } from './engine.ts';
+import { readCpuLevel, type CpuLevel } from './cpu/strength.ts';
+
+export { cpuLevels, levelOrder, type CpuLevel } from './cpu/strength.ts';
 
 // Settings for the battle screen, kept on this device only.
-export type CpuLevel = 'easy' | 'normal' | 'strong' | 'master';
 export type Opponent = 'cpu' | 'friend';
 /** The host's choice for a friend room; 'random' is settled once by the room. */
 export type RoomOrientation = Orientation | 'random';
 export const roomOrientations: readonly RoomOrientation[] = [...options.orientation, 'random'];
 export type BattleSettings = {
-  opponent: Opponent; level: CpuLevel; count: number; orientation: Orientation; memorize: number; speed: number;
+  opponent: Opponent; level: CpuLevel; intrusions: boolean; count: number; orientation: Orientation; memorize: number; speed: number;
   roomOrientation: RoomOrientation;
 };
 
-export const cpuLevels: Record<CpuLevel, { label: string; note: string; delayMs: number; missRate: number }> = {
-  easy: { label: 'やさしい', note: 'ゆっくり取ります。ときどき見のがします', delayMs: 3000, missRate: 0.25 },
-  normal: { label: 'ふつう', note: '決まり字のあと少しして取ります', delayMs: 1600, missRate: 0.1 },
-  strong: { label: 'つよい', note: '決まり字のあとすぐに取ります', delayMs: 800, missRate: 0.04 },
-  master: { label: '名人', note: '決まり字が読まれたとたんに取ります', delayMs: 350, missRate: 0 },
-};
-export const levelOrder: readonly CpuLevel[] = ['easy', 'normal', 'strong', 'master'];
 export const countChoices = [10, 15, 20] as const;
 export const memorizeChoices = [0, 15, 30, 60] as const;
 
 export const battleDefaults: BattleSettings = {
-  opponent: 'cpu', level: 'normal', count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
+  opponent: 'cpu', level: 4, intrusions: true, count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
   roomOrientation: 'upright',
 };
 
@@ -35,7 +30,8 @@ export function readBattleSettings(value: unknown): BattleSettings {
     ? Math.round(raw.speed) : battleDefaults.speed;
   return {
     opponent: pick(raw.opponent, ['cpu', 'friend'] as const, battleDefaults.opponent),
-    level: pick(raw.level, levelOrder, battleDefaults.level),
+    level: readCpuLevel(raw.level, battleDefaults.level),
+    intrusions: typeof raw.intrusions === 'boolean' ? raw.intrusions : battleDefaults.intrusions,
     count: pick(raw.count, countChoices, battleDefaults.count),
     orientation: pick(raw.orientation, options.orientation, battleDefaults.orientation),
     memorize: pick(raw.memorize, memorizeChoices, battleDefaults.memorize),
@@ -72,9 +68,3 @@ export function boardAngles(ids: readonly string[], orientation: Orientation): M
   return new Map(ids.map((id) => [id, angleFor(orientation, Math.random)]));
 }
 
-/** When the computer takes the card, in ms from the start of the reading, or null if it lets it pass. */
-export function cpuTakeAt(card: Card, level: CpuLevel, unitMs: number, random: () => number = Math.random): number | null {
-  const { delayMs, missRate } = cpuLevels[level];
-  if (random() < missRate) return null;
-  return card.length * unitMs + delayMs * (0.75 + random() * 0.5);
-}
