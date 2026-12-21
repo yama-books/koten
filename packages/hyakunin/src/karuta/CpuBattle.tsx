@@ -12,7 +12,7 @@ import { readingMotionMs } from './reading-motion.ts';
 import { boardAngles, cpuLevels, drawCards, type BattleSettings } from './battle-settings.ts';
 import { calibrate, chooseCharacter, CpuMind, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
-import { writeRecord, type BattleCard, type BattleRecord, type PracticeRecord } from './records.ts';
+import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
 
 // A battle against the computer runs only on this screen; nothing is sent to the battle service.
 const AFTER_UPPER_MS = 3000;
@@ -20,21 +20,35 @@ const REVIEW_MS = 1600;
 const DEAL_MS = 1200;
 const MAX_EXTENSIONS = 3;
 
-type Owner = 'me' | 'cpu' | 'none';
+/** 'me', 'none', or the seat of the CPU that took the card (0 is the first CPU). */
+type Owner = 'me' | 'none' | number;
+type Opponent = { choice: Choice; mind: CpuMind };
 type Phase = 'dealing' | 'memorize' | 'reading' | 'review' | 'results';
 
 export type BattleHistory = { battle: readonly BattleRecord[]; practice: readonly PracticeRecord[] };
 const localDay = () => { const now = new Date(); return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`; };
 
-/** Picks this game's character and tunes it to the step; the plain CPU stays the reference for strength. */
-function meetOpponent(board: readonly Card[], settings: BattleSettings, history: BattleHistory, played: readonly string[]): { choice: Choice; mind: CpuMind } {
+/** Picks this game's characters, all different, and tunes each to its step; the plain CPU stays the reference for strength. */
+function meetOpponents(board: readonly Card[], settings: BattleSettings, history: BattleHistory, played: readonly string[]): Opponent[] {
   const recent = [...played, ...recentCharacters(history.battle)].slice(0, 5);
-  const choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions, recent, hasRecords: history.battle.length >= 5 });
   const opts = { unitMs: settings.speed, memorize: settings.memorize, hour: new Date().getHours(), day: localDay(),
     playerStrong: playerStrongCards(history.battle, history.practice) };
-  const k = calibrate(choice.character, choice.level, board, opts);
-  return { choice, mind: new CpuMind(choice.character, choice.level, board, Math.floor(Math.random() * 2 ** 31), opts, k) };
+  const opponents: Opponent[] = [];
+  const seated = new Set<string>();
+  for (let seat = 0; seat < settings.cpuCount; seat++) {
+    let choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions,
+      recent: [...seated, ...recent], hasRecords: history.battle.length >= 5 });
+    for (let tries = 0; seated.has(choice.character.id) && tries < 20; tries++) {
+      choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions, recent: [...seated, ...recent], hasRecords: history.battle.length >= 5 });
+    }
+    seated.add(choice.character.id);
+    const k = calibrate(choice.character, choice.level, board, opts);
+    opponents.push({ choice, mind: new CpuMind(choice.character, choice.level, board, Math.floor(Math.random() * 2 ** 31), opts, k) });
+  }
+  return opponents;
 }
+
+const shortName = (name: string) => name.length > 4 ? name.slice(0, 4) : name;
 
 export function CpuBattle({ cards, settings, history = { battle: [], practice: [] }, onSetup, onPractice, onSaved }: {
   cards: readonly Card[]; settings: BattleSettings; history?: BattleHistory; onSetup: () => void; onPractice?: (ids: string[]) => void;
@@ -44,14 +58,13 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const [game, setGame] = useState(0);
   const board = useMemo(() => drawCards(cards, count), [cards, count, game]);
   const met = useRef<string[]>([]);
-  const opponent = useMemo(() => meetOpponent(board, settings, history, met.current), [board]);
-  const { choice, mind } = opponent;
+  const opponents = useMemo(() => meetOpponents(board, settings, history, met.current), [board]);
+  const { choice } = opponents[0];
   const level = choice.level;
-  const plan = useRef<CardPlan>({ takeAt: null, faultAt: null });
+  const plans = useRef<CardPlan[]>([]);
   const results = useRef<BattleCard[]>([]);
   const cardMistakes = useRef(0);
-  const [cpuFault, setCpuFault] = useState(false);
-  const [cpuFaults, setCpuFaults] = useState(0);
+  const [cpuFault, setCpuFault] = useState<number | null>(null);
   const saved = useRef(-1);
   const order = useMemo(() => drawCards(board, board.length), [board]);
   const angles = useMemo(() => boardAngles(board.map((card) => card.poem.poemId), orientation), [board, orientation]);
@@ -76,7 +89,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   function begin() {
     started.current = performance.now();
     cardMistakes.current = 0;
-    setShown(0); setWrong(''); setCpuFault(false);
+    setShown(0); setWrong(''); setCpuFault(null);
     setPhase('reading');
   }
 
@@ -85,7 +98,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     decided.current = -1;
     results.current = [];
     setOwners({}); setTakenIds([]); setIndex(0); setShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
-    setCpuFault(false); setCpuFaults(0);
+    setCpuFault(null);
     setPhase('dealing');
     let active = true;
     setDue(performance.now() + DEAL_MS);
@@ -112,15 +125,23 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   useEffect(() => {
     if (phase !== 'reading' || !current) return;
     const values = Object.values(owners);
-    plan.current = mind.plan(current, { index, total: order.length,
-      mine: values.filter((o) => o === 'me').length, theirs: values.filter((o) => o === 'cpu').length });
-    const { takeAt, faultAt } = plan.current;
-    let faulted = false;
+    const mine = values.filter((o) => o === 'me').length;
+    // Each CPU plays its own game against the player: it counts its own cards, not the other CPUs'.
+    plans.current = opponents.map(({ mind }, seat) => mind.plan(current, { index, total: order.length,
+      mine, theirs: values.filter((o) => o === seat).length }));
+    const shownFault = new Set<number>();
     const tick = setInterval(() => {
       const elapsed = performance.now() - started.current;
       setShown(Math.min(units, Math.floor(elapsed / speed) + 1));
-      if (faultAt !== null && !faulted && elapsed >= faultAt) { faulted = true; setCpuFault(true); setCpuFaults((n) => n + 1); }
-      if (takeAt !== null && elapsed >= takeAt) finish('cpu');
+      plans.current.forEach(({ faultAt }, seat) => {
+        if (faultAt !== null && !shownFault.has(seat) && elapsed >= faultAt) { shownFault.add(seat); setCpuFault(seat); }
+      });
+      // The quickest CPU that has reached its moment takes the card.
+      let taker = -1;
+      plans.current.forEach(({ takeAt }, seat) => {
+        if (takeAt !== null && elapsed >= takeAt && (taker < 0 || takeAt < plans.current[taker].takeAt!)) taker = seat;
+      });
+      if (taker >= 0) finish(taker);
       else if (elapsed >= units * speed + AFTER_UPPER_MS) finish('none');
     }, 40);
     return () => clearInterval(tick);
@@ -142,40 +163,46 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     decided.current = index;
     const elapsed = performance.now() - started.current;
     const after = Math.max(0, Math.round(elapsed - current.length * speed));
-    const faulted = plan.current.faultAt !== null && elapsed >= plan.current.faultAt;
-    results.current = [...results.current, { poemId: current.poem.poemId, owner, ms: owner === 'me' ? after : null,
-      ...(faulted && { cpuFault: true as const }), ...(cardMistakes.current > 0 && { mistakes: cardMistakes.current }) }];
-    mind.observe(owner, faulted, owner === 'me' ? after : null);
+    const faults = plans.current.map(({ faultAt }) => faultAt !== null && elapsed >= faultAt);
+    if (results.current.some((card) => card.poemId === current.poem.poemId)) return;
+    results.current = [...results.current, { poemId: current.poem.poemId, owner: typeof owner === 'number' ? 'cpu' : owner,
+      ms: owner === 'me' ? after : null,
+      ...(faults.some(Boolean) && { cpuFault: true as const }), ...(cardMistakes.current > 0 && { mistakes: cardMistakes.current }),
+      ...(typeof owner === 'number' && owner > 0 && { by: owner }) }];
+    opponents.forEach(({ mind }, seat) => mind.observe(owner === seat ? 'cpu' : owner === 'me' ? 'me' : 'none', faults[seat], owner === 'me' ? after : null));
     if (owner === 'me') setTimes((all) => [...all, elapsed]);
     setOwners((all) => ({ ...all, [current.poem.poemId]: owner }));
-    setTakenIds((all) => [...all, current.poem.poemId]);
+    setTakenIds((all) => all.includes(current.poem.poemId) ? all : [...all, current.poem.poemId]);
     setShown(units);
     setPhase('review');
   }
 
   function tap(card: Card) {
-    if (phase !== 'reading' || wrong || owners[card.poem.poemId]) return;
+    if (phase !== 'reading' || wrong || owners[card.poem.poemId] !== undefined) return;
     if (card.poem.poemId === current?.poem.poemId) finish('me');
     else { setWrong(card.poem.poemId); setMistakes((n) => n + 1); cardMistakes.current++; }
   }
 
   const values = Object.values(owners);
   const mine = values.filter((o) => o === 'me').length;
-  const theirs = values.filter((o) => o === 'cpu').length;
+  const takes = opponents.map((_, seat) => values.filter((o) => o === seat).length);
   const strength = cpuLevels[level].label;
-  const character = choice.character;
-  const word = character.w || '？';
+  const nameOf = (seat: number) => opponents[seat].choice.character.n;
+  const wordOf = (seat: number) => opponents[seat].choice.character.w || '？';
+  const several = opponents.length > 1;
 
   // Keep each finished game once, for the recommendation and the records.
   useEffect(() => {
     if (phase !== 'results' || saved.current === game || results.current.length !== order.length) return;
     saved.current = game;
-    met.current = [character.id, ...met.current].slice(0, 5);
+    met.current = [...opponents.map(({ choice: c }) => c.character.id), ...met.current].slice(0, 5);
     const cardsPlayed = results.current;
+    const others: BattleRival[] = opponents.slice(1).map(({ choice: c }) => ({ id: c.character.id, v: CHARACTER_VERSION,
+      fightLevel: c.level, ...(c.intrusion && { intrusion: c.intrusion }) }));
     const record: BattleRecord = {
       id: crypto.randomUUID(), date: new Date().toISOString(), kind: 'cpu',
       level: settings.level, fightLevel: level, ...(choice.intrusion && { intrusion: choice.intrusion }),
-      cpu: { id: character.id, v: CHARACTER_VERSION },
+      cpu: { id: choice.character.id, v: CHARACTER_VERSION }, ...(others.length > 0 && { others }),
       mine: cardsPlayed.filter((card) => card.owner === 'me').length, theirs: cardsPlayed.filter((card) => card.owner === 'cpu').length,
       mistakes, cpuFaults: cardsPlayed.filter((card) => card.cpuFault).length, memorize, cards: cardsPlayed,
     };
@@ -186,15 +213,18 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     const missed = board.filter((card) => owners[card.poem.poemId] !== 'me').map((card) => card.poem.poemId);
     const sorted = [...times].sort((a, b) => a - b);
     const median = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null;
-    const result = mine > theirs ? 'win' : mine < theirs ? 'lose' : 'draw';
+    const best = Math.max(...takes);
+    const result = mine > best ? 'win' : mine < best ? 'lose' : 'draw';
+    const winners = opponents.map((_, seat) => seat).filter((seat) => takes[seat] === best).map(nameOf).join('と');
+    const cpuFaults = results.current.filter((card) => card.cpuFault).length;
     return <section class="karuta-result karuta-battle-result" ref={root}>
-      <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">段階{level} {strength}</span></div>
-      <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'lose' ? `${character.n}の勝ち` : '引き分け'}</p>
-      <p class="karuta-cpu-profile">相手：<b>{character.n}</b><span class="karuta-cpu-word">{word}</span>
-        {choice.intrusion && <span class="karuta-cpu-intrusion">{choice.intrusion === 'up' ? '格上の乱入' : '格下の乱入'}</span>}</p>
+      <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">段階{level} {strength}{several && `・CPU ${opponents.length}人`}</span></div>
+      <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'lose' ? `${winners}の勝ち` : '引き分け'}</p>
+      {opponents.map(({ choice: c }, seat) => <p class="karuta-cpu-profile" key={c.character.id}>相手：<b>{c.character.n}</b><span class="karuta-cpu-word">{wordOf(seat)}</span>
+        {c.intrusion && <span class="karuta-cpu-intrusion">{c.intrusion === 'up' ? '格上の乱入' : '格下の乱入'}</span>}</p>)}
       <dl class="karuta-stats">
         <div><dt>あなた</dt><dd>{mine}枚</dd></div>
-        <div><dt>CPU</dt><dd>{theirs}枚</dd></div>
+        {opponents.map((_, seat) => <div key={seat}><dt>{several ? nameOf(seat) : 'CPU'}</dt><dd>{takes[seat]}枚</dd></div>)}
         <div><dt>お手つき</dt><dd>{mistakes}回</dd></div>
         <div><dt>CPU のお手つき</dt><dd>{cpuFaults}回</dd></div>
         <div><dt>反応の中央値</dt><dd>{median === null ? '—' : `${(median / 1000).toFixed(2)}秒`}</dd></div>
@@ -211,10 +241,13 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const after = phase === 'review';
   const decidedOwner = after && current ? owners[current.poem.poemId] : undefined;
   return <section class="karuta-game karuta-battle-game" ref={root} aria-label="CPU との対戦">
-    <BattleScore left={{ name: 'あなた', score: mine }} right={{ name: character.n, score: theirs, badge: `段階${level}` }} />
+    {several ? <BattleTable players={[{ name: 'あなた', score: mine, me: true },
+      ...opponents.map(({ choice: c }, seat) => ({ name: c.character.n, score: takes[seat], badge: `段階${c.level}` }))]} />
+      : <BattleScore left={{ name: 'あなた', score: mine }} right={{ name: nameOf(0), score: takes[0], badge: `段階${level}` }} />}
     {(phase === 'dealing' || memorizing) && <p class="karuta-cpu-meet" role="status">
-      {choice.intrusion && <span class="karuta-cpu-intrusion">乱入！</span>}
-      今日の相手は<b>{character.n}</b>（{word}）{choice.intrusion && `。段階${level}の強さで戦います`}
+      {opponents.some(({ choice: c }) => c.intrusion) && <span class="karuta-cpu-intrusion">乱入！</span>}
+      今日の相手は{opponents.map(({ choice: c }, seat) => <span key={c.character.id}>{seat > 0 && '、'}<b>{c.character.n}</b>（{wordOf(seat)}）</span>)}
+      {opponents.some(({ choice: c }) => c.intrusion) && `。乱入した CPU も段階${settings.level}の強さで戦います`}
     </p>}
     <div class="karuta-progress"><span>出題 {Math.min(index + 1, order.length)} / {order.length}</span><span>お手つき {mistakes}回</span></div>
     <div class="karuta-play">
@@ -234,9 +267,9 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
         <div class="karuta-message" role="status">
           {phase === 'dealing' && '札を並べています。'}
           {phase === 'reading' && wrong && <FeedbackMark kind="incorrect" label="お手つき" />}
-          {phase === 'reading' && !wrong && cpuFault && 'CPU がお手つきしました。'}
+          {phase === 'reading' && !wrong && cpuFault !== null && (several ? `${nameOf(cpuFault)}がお手つきしました。` : 'CPU がお手つきしました。')}
           {decidedOwner === 'me' && <FeedbackMark kind="correct" label="取りました" />}
-          {decidedOwner === 'cpu' && `${character.n}が取りました。`}
+          {typeof decidedOwner === 'number' && `${nameOf(decidedOwner)}が取りました。`}
           {decidedOwner === 'none' && '時間切れです。'}
         </div>
       </div>
@@ -245,12 +278,12 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
         {board.map((card, slot) => {
           const id = card.poem.poemId;
           const owner = owners[id];
-          const showing = !owner || (after && current?.poem.poemId === id);
-          const state = owner === 'me' ? 'taken' : owner ? 'answer' : wrong === id && phase === 'reading' ? 'wrong' : undefined;
+          const showing = owner === undefined || (after && current?.poem.poemId === id);
+          const state = owner === 'me' ? 'taken' : owner !== undefined ? 'answer' : wrong === id && phase === 'reading' ? 'wrong' : undefined;
           return <div class="karuta-slot" data-outcome={state} key={id} style={{ '--delay': `${slot * 50}ms` }}>
             {showing && <button type="button" class="karuta-card" disabled={phase !== 'reading'} data-state={state} data-poem-id={id}
               style={{ '--angle': `${angles.get(id) ?? 0}deg` }}
-              aria-label={card.poem.reading.historical.ku.slice(3).join('、') + (owner === 'cpu' ? '、CPU が取得' : owner === 'me' ? '、あなたが取得' : '')}
+              aria-label={card.poem.reading.historical.ku.slice(3).join('、') + (typeof owner === 'number' ? `、${several ? nameOf(owner) : 'CPU'} が取得` : owner === 'me' ? '、あなたが取得' : '')}
               onClick={() => tap(card)}>
               <span class="karuta-card-face" key={state === 'wrong' ? mistakes : 'card'}>
                 {imageCardsEnabled
@@ -260,14 +293,15 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
                   {state !== 'answer' && <span class="karuta-card-mark-glyph">{state === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
-              {owner === 'cpu' && <small class="karuta-card-clue karuta-battle-owner" aria-hidden="true">CPU</small>}
+              {typeof owner === 'number' && <small class="karuta-card-clue karuta-battle-owner" aria-hidden="true">{several ? shortName(nameOf(owner)) : 'CPU'}</small>}
             </button>}
           </div>;
         })}
       </div>
     </div>
-    {!memorizing && phase !== 'dealing' && <TakenPile rows={(['me', 'cpu'] as const).map((who) => ({
-      key: who, mine: who === 'me', label: who === 'me' ? 'あなたが取った札' : 'CPU が取った札',
+    {!memorizing && phase !== 'dealing' && <TakenPile rows={(['me', ...opponents.map((_, seat) => seat)] as Owner[]).map((who) => ({
+      key: String(who), mine: who === 'me',
+      label: who === 'me' ? 'あなたが取った札' : several ? `${nameOf(who as number)}が取った札` : 'CPU が取った札',
       cards: takenIds.filter((id) => owners[id] === who).map((id) => board.find((card) => card.poem.poemId === id)!),
     }))} />}
     {memorizing && <MemorizeControls onStart={begin} canExtend={extensions < MAX_EXTENSIONS} extensions={extensions}
@@ -276,6 +310,16 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
       <button type="button" onClick={onSetup}>対戦をやめる</button>
     </div>
   </section>;
+}
+
+/** The player and two or three CPUs with their card counts. */
+export function BattleTable({ players }: { players: { name: string; score: number; badge?: string; me?: boolean }[] }) {
+  return <div class="karuta-battle-score karuta-battle-table" role="group" aria-label="取った札の枚数" style={{ '--players': players.length }}>
+    {players.map((player, seat) => <div class="karuta-battle-player" data-side={player.me ? 'left' : undefined} key={seat}>
+      <span class="karuta-battle-name">{player.name}{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
+      <b class="karuta-battle-count" key={player.score}>{player.score}<small>枚</small></b>
+    </div>)}
+  </div>;
 }
 
 /** Two players side by side with their card counts; used by both kinds of battle. */

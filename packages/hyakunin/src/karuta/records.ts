@@ -18,11 +18,17 @@ export type RecallRecord = {
  * CPU 対戦の 1 回分（APP-007・2026-12-20）。終わった対戦だけを残す。
  * 性格は id と版、強さは選んだ段階と実際に戦った段階（乱入のときに違う）を持つ。
  */
-export type BattleCard = { poemId: string; owner: 'me' | 'cpu' | 'none'; ms: number | null; cpuFault?: true; mistakes?: number };
+export type BattleCard = { poemId: string; owner: 'me' | 'cpu' | 'none'; ms: number | null; cpuFault?: true; mistakes?: number;
+  /** Which of the other CPUs took the card (1 = others[0]); left out when the first CPU took it. */
+  by?: number };
+/** A second or third CPU at the same table (2026-12-21). */
+export type BattleRival = { id: string; v: number; fightLevel: number; intrusion?: 'up' | 'down' };
 export type BattleRecord = {
   id: string; date: string; kind: 'cpu';
   level: number; fightLevel: number; intrusion?: 'up' | 'down';
   cpu: { id: string; v: number };
+  /** Only when more than one CPU played; theirs and cpuFaults count every CPU. */
+  others?: BattleRival[];
   mine: number; theirs: number; mistakes: number; cpuFaults: number; memorize: number;
   cards: BattleCard[];
 };
@@ -184,9 +190,18 @@ function parseRecall(row: unknown): RecallRecord {
 
 const isOwner = (value: unknown): value is BattleCard['owner'] => value === 'me' || value === 'cpu' || value === 'none';
 
+function parseRival(row: unknown): BattleRival {
+  if (!isObject(row)) return invalid();
+  const { id, v, fightLevel, intrusion } = row;
+  if (!isId(id) || !isInt(v, 1, 1000) || !isInt(fightLevel, 1, 10) || (intrusion !== undefined && intrusion !== 'up' && intrusion !== 'down') ||
+    Object.keys(row).length !== (intrusion === undefined ? 3 : 4)) return invalid();
+  return { id, v, fightLevel, ...(intrusion !== undefined && { intrusion }) };
+}
+
 export function parseBattle(row: unknown): BattleRecord {
   if (!isObject(row)) return invalid();
-  const { id, date, kind, level, fightLevel, intrusion, cpu, mine, theirs, mistakes, cpuFaults, memorize, cards } = row;
+  const { id, date, kind, level, fightLevel, intrusion, cpu, others, mine, theirs, mistakes, cpuFaults, memorize, cards } = row;
+  const rivals = others === undefined ? [] : Array.isArray(others) && others.length >= 1 && others.length <= 2 ? others.map(parseRival) : invalid();
   if (!isId(id) || !isDate(date) || kind !== 'cpu' || !isInt(level, 1, 10) || !isInt(fightLevel, 1, 10) ||
     (intrusion !== undefined && intrusion !== 'up' && intrusion !== 'down') || (intrusion === undefined) !== (level === fightLevel) ||
     !isObject(cpu) || !isId(cpu.id) || !isInt(cpu.v, 1, 1000) || Object.keys(cpu).length !== 2 ||
@@ -194,15 +209,18 @@ export function parseBattle(row: unknown): BattleRecord {
     !Array.isArray(cards) || cards.length < 1 || cards.length > 100) return invalid();
   const parsed = cards.map((card): BattleCard => {
     if (!isObject(card)) return invalid();
-    const { poemId, owner, ms, cpuFault, mistakes: cardMistakes } = card;
+    const { poemId, owner, ms, cpuFault, mistakes: cardMistakes, by } = card;
     if (!isPoem(poemId) || !isOwner(owner) || !isTime(ms) || (ms !== null && owner !== 'me') ||
-      (cpuFault !== undefined && cpuFault !== true) || (cardMistakes !== undefined && !isInt(cardMistakes, 1, 1000))) return invalid();
-    return { poemId, owner, ms, ...(cpuFault === true && { cpuFault }), ...(typeof cardMistakes === 'number' && { mistakes: cardMistakes }) };
+      (cpuFault !== undefined && cpuFault !== true) || (cardMistakes !== undefined && !isInt(cardMistakes, 1, 1000)) ||
+      (by !== undefined && (owner !== 'cpu' || !isInt(by, 1, rivals.length)))) return invalid();
+    return { poemId, owner, ms, ...(cpuFault === true && { cpuFault }), ...(typeof cardMistakes === 'number' && { mistakes: cardMistakes }),
+      ...(typeof by === 'number' && { by }) };
   });
   if (parsed.filter(card => card.owner === 'me').length !== mine || parsed.filter(card => card.owner === 'cpu').length !== theirs ||
-    parsed.filter(card => card.cpuFault).length !== cpuFaults || new Set(parsed.map(card => card.poemId)).size !== parsed.length) return invalid();
+    parsed.filter(card => card.cpuFault).length !== cpuFaults || new Set(parsed.map(card => card.poemId)).size !== parsed.length ||
+    rivals.some(rival => (rival.intrusion === undefined) !== (rival.fightLevel === level))) return invalid();
   return { id, date, kind, level, fightLevel, ...(intrusion !== undefined && { intrusion }), cpu: { id: cpu.id, v: cpu.v },
-    mine, theirs, mistakes, cpuFaults, memorize, cards: parsed };
+    ...(rivals.length > 0 && { others: rivals }), mine, theirs, mistakes, cpuFaults, memorize, cards: parsed };
 }
 
 export function parseArchive(text: string): ArchiveRecords {

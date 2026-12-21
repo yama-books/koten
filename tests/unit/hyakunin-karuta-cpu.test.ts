@@ -8,7 +8,7 @@ import { readBattleSettings } from '../../packages/hyakunin/src/karuta/battle-se
 import { cpuLevels, levelOrder, readCpuLevel } from '../../packages/hyakunin/src/karuta/cpu/strength.ts';
 import { calibrate, characterById, characters, characterWeights, chooseCharacter, CpuMind, seeded, simulatedShare,
   type CpuCharacter } from '../../packages/hyakunin/src/karuta/cpu/character.ts';
-import { recommendLevel } from '../../packages/hyakunin/src/karuta/cpu/recommend.ts';
+import { battleOutcome, cpuTakes, recentCharacters, recommendLevel, summarizeBattles } from '../../packages/hyakunin/src/karuta/cpu/recommend.ts';
 
 const poems = parsePoems(JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/poems.json', import.meta.url), 'utf8')));
 const cards = makeCards(poems);
@@ -115,4 +115,43 @@ test('the suggested step follows recent games, ignores intrusions, and falls bac
   const practice = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, date: '2026-12-01T00:00:00.000Z', poemId: cards[i].poem.poemId,
     outcome: 'taken', afterPrefix: 1000, mistakes: 0 })) as never[];
   assert.deepEqual(recommendLevel([], practice), { level: 5, basis: 'practice' });
+});
+
+// Two CPUs at the table: the second CPU's cards carry by: 1 (2026-12-21).
+const table = (over: Partial<BattleRecord> = {}): BattleRecord => battle({
+  id: 't1', others: [{ id: 'c002', v: 1, fightLevel: 4 }], mine: 1, theirs: 2, cpuFaults: 1,
+  cards: [
+    { poemId: cards[0].poem.poemId, owner: 'me', ms: 420 },
+    { poemId: cards[1].poem.poemId, owner: 'cpu', ms: null, by: 1 },
+    { poemId: cards[2].poem.poemId, owner: 'cpu', ms: null },
+    { poemId: cards[3].poem.poemId, owner: 'none', ms: null, cpuFault: true },
+  ],
+  ...over,
+});
+
+test('games with several CPUs round-trip, count each CPU, and keep one-on-one rows as before', () => {
+  const text = archiveText(parseArchive(archiveText({ practice: [], recall: [], battle: [table(), table({ id: 't2', others: [{ id: 'c003', v: 1, fightLevel: 7, intrusion: 'up' }] })] })));
+  assert.equal(archiveText(parseArchive(text)), text);
+  assert.deepEqual(parseArchive(text).battle[1].others, [{ id: 'c003', v: 1, fightLevel: 7, intrusion: 'up' }]);
+  assert.equal('others' in parseBattle(battle()), false);
+  assert.deepEqual(cpuTakes(table()), [1, 1]);
+  assert.equal(battleOutcome(table()), 'draw');
+  assert.equal(battleOutcome(battle()), 'win');
+  assert.throws(() => parseBattle(table({ cards: table().cards.map(card => card.owner === 'cpu' ? { ...card, by: 2 } : card) })));
+  assert.throws(() => parseBattle(battle({ cards: battle().cards.map(card => card.owner === 'me' ? { ...card, by: 1 } : card) })));
+  assert.throws(() => parseBattle(table({ others: [{ id: 'c002', v: 1, fightLevel: 6 }] })));
+  assert.throws(() => parseBattle(table({ others: [] })));
+  assert.deepEqual(recentCharacters([table()]), ['c001', 'c002']);
+});
+
+test('the records screen totals games, steps and characters met; several-CPU games do not move the suggested step', () => {
+  const lost = battle({ id: 'b3', date: '2026-12-21T09:00:00.000Z', level: 6, fightLevel: 6, mine: 0, theirs: 1, mistakes: 0, cpuFaults: 0,
+    cards: [{ poemId: cards[0].poem.poemId, owner: 'cpu', ms: null }] });
+  const summary = summarizeBattles([battle(), table(), lost]);
+  assert.deepEqual([summary.games, summary.win, summary.lose, summary.draw, summary.met], [3, 1, 1, 1, 2]);
+  assert.deepEqual(summary.byLevel, [{ level: 4, games: 2, win: 1 }, { level: 6, games: 1, win: 0 }]);
+  assert.equal(summary.recent[0].id, 'b3');
+  assert.deepEqual(recommendLevel([table()], []), { level: 3, basis: 'none' });
+  assert.equal(readBattleSettings({ cpuCount: 3 }).cpuCount, 3);
+  assert.equal(readBattleSettings({ cpuCount: 5 }).cpuCount, 1);
 });

@@ -9,15 +9,17 @@ export type Opponent = 'cpu' | 'friend';
 export type RoomOrientation = Orientation | 'random';
 export const roomOrientations: readonly RoomOrientation[] = [...options.orientation, 'random'];
 export type BattleSettings = {
-  opponent: Opponent; level: CpuLevel; intrusions: boolean; count: number; orientation: Orientation; memorize: number; speed: number;
+  opponent: Opponent; level: CpuLevel; intrusions: boolean; cpuCount: number; count: number; orientation: Orientation; memorize: number; speed: number;
   roomOrientation: RoomOrientation;
 };
 
 export const countChoices = [10, 15, 20] as const;
+/** How many computer players share the board with the player. */
+export const cpuCountChoices = [1, 2, 3] as const;
 export const memorizeChoices = [0, 15, 30, 60] as const;
 
 export const battleDefaults: BattleSettings = {
-  opponent: 'cpu', level: 4, intrusions: true, count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
+  opponent: 'cpu', level: 4, intrusions: true, cpuCount: 1, count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
   roomOrientation: 'upright',
 };
 
@@ -32,6 +34,7 @@ export function readBattleSettings(value: unknown): BattleSettings {
     opponent: pick(raw.opponent, ['cpu', 'friend'] as const, battleDefaults.opponent),
     level: readCpuLevel(raw.level, battleDefaults.level),
     intrusions: typeof raw.intrusions === 'boolean' ? raw.intrusions : battleDefaults.intrusions,
+    cpuCount: pick(raw.cpuCount, cpuCountChoices, battleDefaults.cpuCount),
     count: pick(raw.count, countChoices, battleDefaults.count),
     orientation: pick(raw.orientation, options.orientation, battleDefaults.orientation),
     memorize: pick(raw.memorize, memorizeChoices, battleDefaults.memorize),

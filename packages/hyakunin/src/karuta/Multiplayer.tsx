@@ -6,6 +6,7 @@ import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
+import { BattleRecords } from './BattleRecords.tsx';
 import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
 import { readRecords } from './records.ts';
 import { recommendLevel } from './cpu/recommend.ts';
@@ -14,7 +15,7 @@ import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuCountChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
@@ -233,6 +234,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <p class="karuta-level-note">CPU にも性格があり、戦略や得意な札などに傾向があるかも？</p>
           </section>
           <div class="karuta-setting-panel">
+            <Choices label="CPU の人数" value={settings.cpuCount} values={cpuCountChoices} oneLine
+              format={(n) => `${n}人`} onChange={(value) => configure('cpuCount', value)} />
             <Choices label="札の枚数" value={settings.count} values={countChoices} illustrated format={(n) => <>
               <CardSample cards={sampleCards} images={imageCardsEnabled} angles={Array.from({ length: n / 5 }, () => 0)} stack />
               <span class="karuta-choice-caption">{n}枚</span>
@@ -243,7 +246,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
           </div>
           <button class="primary" type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
-          <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。</p>
+          <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの段階の計算に使いません。'}</p>
+          <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
           <section class="karuta-battle-step" aria-label="部屋を作る">
             <h2><span class="karuta-battle-step-mark" aria-hidden="true">1</span>部屋を作る</h2>
