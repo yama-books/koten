@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
-import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
+import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
@@ -19,6 +19,7 @@ import { countChoices, cpuCountChoices, cpuLevels, loadBattleSettings, memorizeC
 import { characterById, chooseCharacter } from './cpu/character.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
+import { readingMotionMs } from './reading-motion.ts';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
 import './multiplayer.css';
@@ -60,12 +61,27 @@ const errors: Record<string, string> = {
   ROOM_FULL: 'この部屋は満員です。',
   RECONNECT_REQUIRED: 'この席に戻れませんでした。',
   RATE_LIMIT: '少し待ってから、もう一度お試しください。',
-  CLOCK_UNSTABLE: '通信が安定してから、時計を合わせ直してください。',
+  CLOCK_UNSTABLE: '通信が不安定で、時間を測れませんでした。少し待ってから「時計を合わせ直す」を押してください。',
   REMATCH_LIMIT: 'この部屋では2試合までです。',
   NOT_ENOUGH_TIME: 'この部屋には再戦に必要な時間が残っていません。',
   NOT_READY: '全員が戻るまでお待ちください。',
   STALE_ROUND: 'この問題の取得は締め切りました。',
 };
+
+/** The upper verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
+function RoomReading({ lines, startAt, offset, open }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean }) {
+  const units = lines.flat().length;
+  const timed = open && startAt !== null && offset !== null;
+  const count = () => timed ? Math.max(0, Math.min(units, Math.floor((performance.now() + offset! - startAt!) / READING_UNIT_MS) + 1)) : units;
+  const [shown, setShown] = useState(count);
+  useEffect(() => {
+    setShown(count());
+    if (!timed) return;
+    const tick = setInterval(() => setShown(count()), 40);
+    return () => clearInterval(tick);
+  }, [timed, startAt, offset, units]);
+  return <ReadingLines lines={lines} shown={shown} settled={Math.max(0, shown - 1)} showAnswer={!timed} animate={timed} />;
+}
 
 function Countdown({ starts, offset }: { starts: number; offset: number }) {
   const [seconds, setSeconds] = useState(0);
@@ -346,13 +362,23 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       <div class="karuta-play">
         <div class="karuta-reader">
           <div class="karuta-reading karuta-reading-layout" role="group" aria-label="読み札" key={round}
-            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}>
+            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}
+            style={{ '--karuta-character-fade': `${readingMotionMs(READING_UNIT_MS)}ms` }}>
             <div class="karuta-reader-verse" data-part="upper">
-              {prompt && <ReadingLines lines={prompt.lines} shown={prompt.reading.length} showAnswer />}
+              {prompt && <RoomReading key={round} lines={prompt.lines} startAt={view.payload.startAt} offset={battle.clock} open={phase === 'ROUND_OPEN'} />}
             </div>
-            {enter && <div class="karuta-memorize-inline">
+            {enter && <div class="karuta-memorize-inline karuta-room-ready">
               <p class="karuta-memorize-label">暗記時間</p>
-              <p class="karuta-memorize-guide">札の位置を覚えたら「準備できました」を押します</p>
+              {battle.clockChecking ? <p class="karuta-memorize-guide" role="status">相手と同じ時刻に歌を出すため、通信にかかる時間を測っています。数秒お待ちください。</p>
+                : battle.clock === null ? <>
+                  <p class="karuta-memorize-guide">通信にかかる時間を測れませんでした。「時計を合わせ直す」を押してください。</p>
+                  <button class="primary karuta-begin" type="button" onClick={battle.syncClock}>時計を合わせ直す</button>
+                </> : <>
+                  <p class="karuta-memorize-guide">{me?.ready ? '全員がそろうと始まります' : '札の位置を覚えたら「準備できました」を押します'}</p>
+                  <button class="primary karuta-begin" type="button" disabled={!ready || !!me?.ready ||
+                    (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
+                    onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>
+                </>}
             </div>}
           </div>
           <div class="karuta-message" role="status">
@@ -387,12 +413,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         cards: takenIds.filter((id) => view.payload.slots.find((slot) => slot.id === id)?.owner === who).map((id) => cards.get(id)!),
       }))} />}
       <div class="karuta-actions karuta-game-actions">
-        {enter && <button class="primary" type="button" disabled={!ready || !!me?.ready ||
-          (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
-          onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>}
-        {connected && battle.clockChecking && <span class="karuta-battle-note" role="status">時計を合わせています</span>}
-        {connected && battle.clock === null && !battle.clockChecking &&
-          <button type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
+        {!enter && connected && battle.clockChecking && <span class="karuta-battle-note" role="status">通信にかかる時間を測っています</span>}
+        {!enter && connected && battle.clock === null && !battle.clockChecking &&
+          <button class="primary" type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
         {onPractice && <button type="button" onClick={() => leave([])}>対戦をやめる</button>}
       </div>
     </section>}

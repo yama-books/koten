@@ -118,3 +118,30 @@ test('the timing table matches the ten CPU steps of the app', async () => {
     assert.match(line, new RegExp(`delayMs: ${delay}, missRate: ${miss}, faultRate: ${fault} `));
   }
 });
+
+test('a CPU never takes before the deciding letter shows; the quickest leaves a moment after it', () => {
+  const timed = cards.map((card, index) => ({ ...card, readAt: index * 400 }));
+  const { state } = openRoom([{ id: 'c010', level: 10 }], { cards: timed, order: ['d', 'c', 'b', 'a'] });
+  const open = tickRoom(state, epochMs + 3_000);
+  const plan = botPlan(open.game, open.game.bots[0]);
+  assert.equal(plan.kind, 'take', 'a level-10 CPU takes on this seed');
+  // Card d shows its deciding letter 1.2 s into the round; level 10 waits 0.7–1.3 × 220 ms after that.
+  const after = plan.at - open.game.roundStartAt;
+  assert.ok(after >= 1_200 + 154 && after <= 1_200 + 286, String(after));
+  assert.throws(() => createRoom({ capacity: 2, cards: [{ ...cards[0], readAt: 10_000 }], order: ['a'], matchId: 'm' }), TypeError);
+  assert.throws(() => createRoom({ capacity: 2, cards: [{ ...cards[0], readAt: -1 }], order: ['a'], matchId: 'm' }), TypeError);
+});
+
+test('a full-deck room reads in an order of its own, apart from how the board is laid out', async () => {
+  const { drawHyakuninRoom, readAtFor } = await import('./hyakunin-deck.mjs');
+  const make = () => createRoomState({ ...options([]), ...drawHyakuninRoom() });
+  const rooms = Array.from({ length: 5 }, make);
+  for (const room of rooms) {
+    const board = room.game.slots.map(({ id }) => id);
+    assert.equal(board.length, 20);
+    assert.deepEqual([...room.game.order].sort(), [...board].sort());
+    assert.notDeepEqual(room.game.order, board);
+    assert.ok(room.game.slots.every(({ id, readAt }) => readAt === readAtFor(id)));
+    assert.equal(publicSnapshot(room).payload.slots.some((slot) => 'readAt' in slot), false);
+  }
+});
