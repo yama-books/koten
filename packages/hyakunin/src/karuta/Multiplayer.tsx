@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
-import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
+import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
@@ -15,10 +15,13 @@ import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { countChoices, cpuCountChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomCpuChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { characterById, chooseCharacter } from './cpu/character.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
+import { readingMotionMs } from './reading-motion.ts';
+import { SeatPicker, seatCounts, type SeatKind } from './seat-picker.tsx';
+import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
 import './multiplayer.css';
@@ -58,14 +61,36 @@ const errors: Record<string, string> = {
   VERSION_MISMATCH: 'この部屋と教材が一致しません。対戦を始められません。',
   ROOM_NOT_FOUND_OR_INVALID_INVITE: 'この招待では参加できません。',
   ROOM_FULL: 'この部屋は満員です。',
-  RECONNECT_REQUIRED: 'この席に戻れませんでした。',
+  RECONNECT_REQUIRED: 'この席に戻れませんでした。部屋が終わったか、別の画面からこの席に入り直した可能性があります。「新しく部屋を作る」を押して、部屋を作り直してください。',
+  ROOM_EXPIRED: 'この部屋は終わりました。「新しく部屋を作る」を押して、部屋を作り直してください。',
   RATE_LIMIT: '少し待ってから、もう一度お試しください。',
-  CLOCK_UNSTABLE: '通信が安定してから、時計を合わせ直してください。',
+  CLOCK_UNSTABLE: '通信が不安定で、時間を測れませんでした。少し待ってから「時計を合わせ直す」を押してください。',
   REMATCH_LIMIT: 'この部屋では2試合までです。',
   NOT_ENOUGH_TIME: 'この部屋には再戦に必要な時間が残っていません。',
   NOT_READY: '全員が戻るまでお待ちください。',
+  NOT_HOST: 'CPU を入れられるのは、部屋を作った人だけです。',
+  INVALID_CPUS: 'CPU を入れられませんでした。もう一度押してください。',
   STALE_ROUND: 'この問題の取得は締め切りました。',
 };
+
+// The room keeps a dropped seat this long (RECONNECT_WINDOW in services/karuta-battle/lifecycle.mjs).
+const SEAT_HOLD_MS = 20_000;
+const lateRejoin = '接続が切れてから20秒を過ぎたため、この席には戻れません。「新しく部屋を作る」を押して、部屋を作り直してください。';
+
+/** The upper verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
+function RoomReading({ lines, startAt, offset, open }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean }) {
+  const units = lines.flat().length;
+  const timed = open && startAt !== null && offset !== null;
+  const count = () => timed ? Math.max(0, Math.min(units, Math.floor((performance.now() + offset! - startAt!) / READING_UNIT_MS) + 1)) : units;
+  const [shown, setShown] = useState(count);
+  useEffect(() => {
+    setShown(count());
+    if (!timed) return;
+    const tick = setInterval(() => setShown(count()), 40);
+    return () => clearInterval(tick);
+  }, [timed, startAt, offset, units]);
+  return <ReadingLines lines={lines} shown={shown} settled={Math.max(0, shown - 1)} showAnswer={!timed} animate={timed} />;
+}
 
 function Countdown({ starts, offset }: { starts: number; offset: number }) {
   const [seconds, setSeconds] = useState(0);
@@ -97,6 +122,14 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const setupRoot = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const [cpuPlaying, setCpuPlaying] = useState(false);
+  // Seats beside the player: one to three friends, CPUs in the seats left (2026-12-21 利用者指示).
+  const [cpuSeats, setCpuSeats] = useState<SeatKind[]>(() => [0, 1, 2].map((i) => i < settings.cpuCount ? 'cpu' : 'empty'));
+  const [roomSeats, setRoomSeats] = useState<SeatKind[]>(() => [0, 1, 2].map((i) =>
+    i < settings.roomFriends ? 'friend' : i < settings.roomFriends + settings.roomCpus ? 'cpu' : 'empty'));
+  // The host may put off the offer to fill empty seats until someone else comes or leaves.
+  const [fillDeferred, setFillDeferred] = useState(-1);
+  // The friend side opens on two choices; an invitation link opens straight on joining.
+  const [friendMode, setFriendMode] = useState<'create' | 'join' | null>(initialInvite ? 'join' : null);
   // Past CPU games and practice, for the suggested step and for characters that know the player's cards.
   const [history, setHistory] = useState<BattleHistory>({ battle: [], practice: [] });
   const [historyKey, setHistoryKey] = useState(0);
@@ -192,10 +225,17 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     view.payload.slots.filter(({ owner }) => owner !== seat).map(({ id }) => id) : [];
   const top = view ? Math.max(...view.payload.players.map(({ score }) => score), 0) : 0;
   const leaders = view?.payload.players.filter(({ score }) => score === top) ?? [];
+  // When the connection dropped, so a refused rejoin can say whether the seat timed out.
+  const offlineAt = useRef<number | null>(null);
+  if (battle.status === 'offline') offlineAt.current ??= performance.now();
+  else if (battle.status === 'live' || battle.status === 'idle') offlineAt.current = null;
+  const seatLost = battle.error === 'RECONNECT_REQUIRED' || battle.error === 'ROOM_EXPIRED';
   const socketNotice = battle.status === 'connecting' ? '部屋につないでいます' :
-    battle.status === 'offline' && phase !== 'CLOSED' ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
+    battle.status === 'offline' && phase !== 'CLOSED' && !seatLost ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
   const errorText = fullDeck ? { ...errors, ...passphraseErrors } : errors;
-  const displayedError = battle.error ? errorText[battle.error] ?? '対戦サービスにつながりません。' : '';
+  const displayedError = !battle.error ? '' :
+    battle.error === 'RECONNECT_REQUIRED' && offlineAt.current !== null && performance.now() - offlineAt.current >= SEAT_HOLD_MS ? lateRejoin :
+    errorText[battle.error] ?? '対戦サービスにつながりません。';
   const invitation = battle.host ? location.origin + location.pathname + '#karuta-invite=' + battle.host.invitation : '';
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
@@ -222,6 +262,18 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   takenRef.current = takenOrder(takenRef.current, view?.payload.slots.filter(({ owner }) => owner !== null).map(({ id }) => id) ?? []);
   const takenIds = takenRef.current;
   const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
+  // The person in the lowest seat leads the room; the server checks the same before filling seats.
+  const people = view?.payload.players.filter((player) => !botAt(player.seat)) ?? [];
+  const seated = view?.payload.players.length ?? 0;
+  const missingSeats = capacity - seated;
+  const peopleReady = people.every((player) => player.ready);
+  const fillOffer = phase === 'LOBBY' && !!me?.ready && people[0]?.seat === seat && missingSeats > 0;
+  function fillWithCpus() {
+    // CPUs already in the room set the strength; otherwise the host's chosen strength.
+    const level = bots[0]?.level ?? settings.roomLevel;
+    battle.send('FILL_CPUS', { cpus: pickRoomCpus(missingSeats, level as BattleSettings['roomLevel'],
+      [...bots.map(({ id }) => id), ...recentCharacters(history.battle)]) });
+  }
   const decided = phase === 'ROUND_REVIEW' && prompt ? view?.payload.slots.find(({ id }) => id === prompt.poem.poemId) : undefined;
 
   return <main class="karuta-screen karuta-invite">
@@ -239,14 +291,16 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
           format={(value) => value === 'cpu' ? 'CPU と対戦' : '友だちと対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
+          <SeatPicker seats={cpuSeats} kinds={['cpu', 'empty']} valid={(seats) => seatCounts(seats).cpus > 0}
+            onChange={(seats) => { setCpuSeats(seats); configure('cpuCount', seatCounts(seats).cpus); }} />
           <section class="karuta-level-panel" aria-labelledby="karuta-cpu-title">
-            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">段階{settings.level}</span></div>
+            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.level}</span></div>
             <LevelSlider level={settings.level} recommended={recommendation.basis === 'none' ? undefined : recommendation.level}
               onChange={(value) => configure('level', value)} />
             <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuLevels[settings.level].note}</p>
             <p class="karuta-cpu-recommend">
-              {recommendation.basis === 'none' ? '対戦や練習をすると、おすすめの段階が出ます。'
-                : <>おすすめは<b>段階{recommendation.level}</b>です（{recommendation.basis === 'battle' ? '最近の対戦から' : '練習の記録から'}）。</>}
+              {recommendation.basis === 'none' ? '対戦や練習をすると、おすすめの強さが出ます。'
+                : <>おすすめは<b>Lv{recommendation.level}</b>です（{recommendation.basis === 'battle' ? '最近の対戦から' : '練習の記録から'}）。</>}
               {recommendation.basis !== 'none' && recommendation.level !== settings.level &&
                 <button type="button" class="karuta-cpu-recommend-use" onClick={() => configure('level', recommendation.level)}>おすすめにする</button>}
             </p>
@@ -255,8 +309,6 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <p class="karuta-level-note">CPU にも性格があり、戦略や得意な札などに傾向があるかも？</p>
           </section>
           <div class="karuta-setting-panel">
-            <Choices label="CPU の人数" value={settings.cpuCount} values={cpuCountChoices} oneLine
-              format={(n) => `${n}人`} onChange={(value) => configure('cpuCount', value)} />
             <Choices label="札の枚数" value={settings.count} values={countChoices} illustrated format={(n) => <>
               <CardSample cards={sampleCards} images={imageCardsEnabled} angles={Array.from({ length: n / 5 }, () => 0)} stack />
               <span class="karuta-choice-caption">{n}枚</span>
@@ -267,28 +319,39 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
           </div>
           <button class="primary" type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
-          <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの段階の計算に使いません。'}</p>
+          <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
           <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
+          <div class="karuta-battle-modes">
+            <button id="karuta-room-create-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'create'} aria-controls="karuta-room-create"
+              onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>
+            <button id="karuta-room-join-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'join'} aria-controls="karuta-room-join"
+              onClick={() => setFriendMode((mode) => mode === 'join' ? null : 'join')}><b>部屋に入る</b><small>相手の合言葉を入れます</small></button>
+          </div>
+          <MotionDisclosure open={friendMode === 'create'} id="karuta-room-create" triggerId="karuta-room-create-trigger" lazy>
           <section class="karuta-battle-step" aria-label="部屋を作る">
-            <h2><span class="karuta-battle-step-mark" aria-hidden="true">1</span>部屋を作る</h2>
-            <p>札の向きを選んでから作ります。合言葉（6桁の数字）が出るので、相手に伝えてください。</p>
+            <SeatPicker seats={roomSeats} kinds={['friend', 'cpu', 'empty']}
+              valid={(seats) => seatCounts(seats).friends >= 1}
+              note="友だちは1〜3人まで呼べます。友だちがそろわなかった席には、始めるときに CPU を入れられます。"
+              onChange={(seats) => {
+                setRoomSeats(seats);
+                const { friends, cpus } = seatCounts(seats);
+                setSettings((current) => { const next = { ...current, roomFriends: friends, roomCpus: cpus }; saveBattleSettings(next); return next; });
+              }} />
             {roomOrientationChoice}
-            {roomCapacity === 2 && <>
-              <Choices label="CPU の参加" value={settings.roomCpus} values={roomCpuChoices} oneLine
-                format={(n) => n === 0 ? '入れない' : `${n}人`} onChange={(value) => configure('roomCpus', value)} />
-              {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
-                <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">段階{settings.roomLevel}</span></div>
-                <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
-                <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
-              </section>}
-            </>}
+            {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
+              <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.roomLevel}</span></div>
+              <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
+              <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
+            </section>}
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'}
-              onClick={() => battle.create(settings.roomOrientation, roomCapacity === 2 ? pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)) : [])}>
-              {roomCapacity !== 2 ? '4人の部屋を作る' : settings.roomCpus > 0 ? `CPU ${settings.roomCpus}人を入れた部屋を作る` : '1対1の部屋を作る'}</button>
+              onClick={() => battle.create(settings.roomOrientation,
+                pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)), settings.roomFriends + 1)}>部屋を作る</button>
+            <p class="karuta-level-note">札が並んだら、全員が「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && 'CPU は、部屋を作った人が選んだ強さで札を取りに来ます。'}</p>
           </section>
+          </MotionDisclosure>
+          <MotionDisclosure open={friendMode === 'join'} id="karuta-room-join" triggerId="karuta-room-join-trigger" lazy>
           <section class="karuta-battle-step" aria-label="部屋に入る">
-            <h2><span class="karuta-battle-step-mark" aria-hidden="true">2</span>合言葉で入る</h2>
             <form class="karuta-battle-join" onSubmit={(event) => {
               event.preventDefault();
               const text = invite.trim();
@@ -306,17 +369,25 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
             </form>
           </section>
-          <p class="karuta-level-note">札は二人とも同じ向きで並びます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && roomCapacity === 2 && 'CPU は部屋を作った人が選んだ強さで、二人と同じ札を取りに来ます。'}</p>
+          </MotionDisclosure>
         </div>}
         {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
     </section>}
     {inRoom && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
-      <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
+      <div class="karuta-battle-resume">
+        {seatLost ? <button class="primary" type="button" onClick={battle.restart}>新しく部屋を作る</button>
+          : <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
+      </div>}
     {battle.host && phase === 'LOBBY' && (fullDeck ? <section aria-label="合言葉" class="karuta-invite__passphrase">
       <p class="karuta-battle-code-label">合言葉</p>
       <strong class="karuta-battle-code-display">{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong>
-      <p>相手にこの数字を伝えてください。相手は「かるた対戦」で「友だちと対戦」を選び、合言葉を入れて「参加する」を押します。合言葉は15分間使えます。</p>
+      <ol class="karuta-invite__steps">
+        <li>相手にこの数字を伝えます。</li>
+        <li>相手は「かるた対戦」で「友だちと対戦」を選びます。</li>
+        <li>相手は合言葉を入れて「参加する」を押します。</li>
+      </ol>
+      <p>合言葉は15分間使えます。</p>
     </section> : <section aria-label="招待">
       <p>部屋番号 <strong>{battle.host.code}</strong></p>
       <label>招待リンク <input type="text" value={invitation} readOnly onFocus={(event) => event.currentTarget.select()} /></label>
@@ -334,8 +405,22 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         right={{ name: '相手', score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
         : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((key, i) => {
           const player = view.payload.players.find((item) => item.seat === i + 1);
-          return <li key={key} data-me={i + 1 === seat || undefined} data-cpu={botAt(i + 1) ? 'true' : undefined}><strong>{name(i + 1)}{i + 1 === seat ? '（あなた）' : ''}</strong> {player?.score ?? 0} 枚<br />{playerStatus(i + 1)}</li>;
+          // One line a player: name, then a status badge and the count in fixed columns, so rows line up.
+          return <li key={key} data-me={i + 1 === seat || undefined} data-cpu={botAt(i + 1) ? 'true' : undefined}>
+            <strong class="karuta-player-name">{name(i + 1)}{i + 1 === seat ? '（あなた）' : ''}</strong>
+            <span class="karuta-player-status">{playerStatus(i + 1)}</span>
+            <span class="karuta-player-score">{player?.score ?? 0}<small>枚</small></span>
+          </li>;
         })}</ul>}
+      {fillOffer && (fillDeferred === seated ? <p class="karuta-fill-reopen"><button type="button" onClick={() => setFillDeferred(-1)}>CPU を入れて始める</button></p>
+        : <section class="karuta-fill" aria-label="空いた席">
+          <p>友だちがまだ{missingSeats}人来ていません。CPU を入れて始めますか？</p>
+          {!peopleReady && <p class="karuta-fill__note">来ている人が全員「準備できました」を押すと選べます。</p>}
+          <div class="karuta-fill__actions">
+            <button class="primary" type="button" disabled={!peopleReady} onClick={fillWithCpus}>CPU を入れて始める</button>
+            <button type="button" onClick={() => setFillDeferred(seated)}>もう少し待つ</button>
+          </div>
+        </section>)}
       <div class="karuta-progress">
         <span role="status">{phaseText[view.payload.phase]}
           {phase === 'COUNTDOWN' && view.payload.startAt !== null && battle.clock !== null &&
@@ -346,13 +431,23 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       <div class="karuta-play">
         <div class="karuta-reader">
           <div class="karuta-reading karuta-reading-layout" role="group" aria-label="読み札" key={round}
-            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}>
+            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}
+            style={{ '--karuta-character-fade': `${readingMotionMs(READING_UNIT_MS)}ms` }}>
             <div class="karuta-reader-verse" data-part="upper">
-              {prompt && <ReadingLines lines={prompt.lines} shown={prompt.reading.length} showAnswer />}
+              {prompt && <RoomReading key={round} lines={prompt.lines} startAt={view.payload.startAt} offset={battle.clock} open={phase === 'ROUND_OPEN'} />}
             </div>
-            {enter && <div class="karuta-memorize-inline">
+            {enter && <div class="karuta-memorize-inline karuta-room-ready">
               <p class="karuta-memorize-label">暗記時間</p>
-              <p class="karuta-memorize-guide">札の位置を覚えたら「準備できました」を押します</p>
+              {battle.clockChecking ? <p class="karuta-memorize-guide" role="status">相手と同じ時刻に歌を出すため、通信にかかる時間を測っています。数秒お待ちください。</p>
+                : battle.clock === null ? <>
+                  <p class="karuta-memorize-guide">通信にかかる時間を測れませんでした。「時計を合わせ直す」を押してください。</p>
+                  <button class="primary karuta-begin" type="button" onClick={battle.syncClock}>時計を合わせ直す</button>
+                </> : <>
+                  <p class="karuta-memorize-guide">{me?.ready ? '全員がそろうと始まります' : '札の位置を覚えたら「準備できました」を押します'}</p>
+                  <button class="primary karuta-begin" type="button" disabled={!ready || !!me?.ready ||
+                    (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
+                    onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>
+                </>}
             </div>}
           </div>
           <div class="karuta-message" role="status">
@@ -387,12 +482,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         cards: takenIds.filter((id) => view.payload.slots.find((slot) => slot.id === id)?.owner === who).map((id) => cards.get(id)!),
       }))} />}
       <div class="karuta-actions karuta-game-actions">
-        {enter && <button class="primary" type="button" disabled={!ready || !!me?.ready ||
-          (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
-          onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>}
-        {connected && battle.clockChecking && <span class="karuta-battle-note" role="status">時計を合わせています</span>}
-        {connected && battle.clock === null && !battle.clockChecking &&
-          <button type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
+        {!enter && connected && battle.clockChecking && <span class="karuta-battle-note" role="status">通信にかかる時間を測っています</span>}
+        {!enter && connected && battle.clock === null && !battle.clockChecking &&
+          <button class="primary" type="button" onClick={battle.syncClock}>時計を合わせ直す</button>}
         {onPractice && <button type="button" onClick={() => leave([])}>対戦をやめる</button>}
       </div>
     </section>}
@@ -418,7 +510,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     if (!view) return '';
     const player = view.payload.players.find((item) => item.seat === target);
     const bot = botAt(target);
-    if (bot) return `CPU・段階${bot.level}`;
+    if (bot) return `CPU・Lv${bot.level}`;
     const live = view.payload.connectedSeats.includes(target);
     if (!live) return player ? '切断中' : '空席';
     if (view.payload.rematchReadySeats?.includes(target)) return '再戦を希望';

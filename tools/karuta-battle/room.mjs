@@ -12,8 +12,9 @@ function isId(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 128;
 }
 
-// CPU seats. The timing follows the app's ten CPU steps; the prompt appears whole, so each take
-// waits a moment to read it first. Keep this table in step with packages/hyakunin/src/karuta/cpu/strength.ts.
+// CPU seats. The timing follows the app's ten CPU steps. A card may say when its deciding letter
+// shows (readAt, from the round's start); a card that does not gets BOT_READ_MS to read the prompt.
+// Keep this table in step with packages/hyakunin/src/karuta/cpu/strength.ts.
 export const BOT_READ_MS = 1_000;
 export const BOT_LEVELS = Object.freeze({
   1: [4200, 0.35, 0.06], 2: [3000, 0.25, 0.05], 3: [2300, 0.17, 0.045], 4: [1600, 0.1, 0.04], 5: [1200, 0.07, 0.035],
@@ -22,7 +23,9 @@ export const BOT_LEVELS = Object.freeze({
 export const MAX_BOTS = 2;
 export const isBotId = (value) => typeof value === 'string' && /^c\d{3}$/.test(value);
 export const isBotLevel = (value) => Number.isInteger(value) && value >= 1 && value <= 10;
-export const validBots = (bots) => Array.isArray(bots) && bots.length <= MAX_BOTS &&
+/** A room starts with up to two CPUs; filling empty seats at the start can bring the total to three beside one person. */
+export const MAX_FILLED_BOTS = 3;
+export const validBots = (bots, max = MAX_BOTS) => Array.isArray(bots) && bots.length <= max &&
   bots.every((bot) => bot && typeof bot === 'object' && Object.keys(bot).length === 2 && isBotId(bot.id) && isBotLevel(bot.level)) &&
   new Set(bots.map(({ id }) => id)).size === bots.length;
 
@@ -41,7 +44,8 @@ function random(text) {
 export function botPlan(state, bot) {
   const [delay, missRate, faultRate] = BOT_LEVELS[bot.level];
   const draw = random(`${state.botSeed}:${state.matchId}:${state.roundIndex}:${bot.seat}`);
-  const take = draw() < missRate ? null : Math.round(BOT_READ_MS + delay * (0.7 + draw() * 0.6));
+  const readAt = state.slots.find(({ id }) => id === state.order[state.roundIndex])?.readAt ?? BOT_READ_MS;
+  const take = draw() < missRate ? null : Math.round(readAt + delay * (0.7 + draw() * 0.6));
   const fault = draw() < faultRate ? Math.round(400 + draw() * Math.max(200, (take ?? 4000) - 500)) : null;
   const move = fault !== null && (take === null || fault < take) ? { kind: 'fault', after: fault } : take === null ? null : { kind: 'take', after: take };
   return move && move.after < ROUND_DURATION ? { ...move, at: state.roundStartAt + move.after } : null;
@@ -88,7 +92,10 @@ export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed
     if (!card || !isId(card.id) || typeof card.prompt !== 'string' || typeof card.label !== 'string') {
       throw new TypeError('Expected a card ID, prompt, and label');
     }
-    return { id: card.id, label: card.label, prompt: card.prompt, owner: null, missed: false };
+    if (card.readAt !== undefined && !(Number.isSafeInteger(card.readAt) && card.readAt >= 0 && card.readAt < ROUND_DURATION)) {
+      throw new TypeError('Expected the deciding letter within the round');
+    }
+    return { id: card.id, label: card.label, prompt: card.prompt, ...(card.readAt !== undefined && { readAt: card.readAt }), owner: null, missed: false };
   });
   const cardIds = new Set(slots.map(({ id }) => id));
   if (cardIds.size !== slots.length || order.length !== slots.length ||
@@ -112,6 +119,27 @@ export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed
     until: null,
     lastChangeAt: 0,
   };
+}
+
+/**
+ * Seat CPUs in every seat nobody took and start at once (2026-12-21 利用者指示: 集まらなかったら CPU で埋めて始める).
+ * The caller checks who may ask; this checks the seats and the CPUs.
+ */
+export function fillWithBots(state, bots, at) {
+  if (state.phase !== 'LOBBY') throw new TypeError('Seats are filled only before the match');
+  const empty = Array.from({ length: state.capacity }, (_, index) => index + 1)
+    .filter((seat) => !state.players.some((player) => player.seat === seat));
+  const all = [...(state.bots ?? []).map(({ id, level }) => ({ id, level })), ...(Array.isArray(bots) ? bots : [])];
+  if (!empty.length || !Array.isArray(bots) || bots.length !== empty.length || !validBots(all, MAX_FILLED_BOTS)) {
+    throw new TypeError('Expected one CPU for each empty seat');
+  }
+  const seated = [...(state.bots ?? []), ...bots.map((bot, index) => ({ seat: empty[index], id: bot.id, level: bot.level }))]
+    .sort((first, second) => first.seat - second.seat);
+  const players = [...state.players, ...empty.map((seat) => ({ seat, ready: true, score: 0, attempted: false, requestIds: [] }))]
+    .sort((first, second) => first.seat - second.seat);
+  // A room made without CPUs has no seed; the match ID gives one that every replay agrees on.
+  const botSeed = state.botSeed ?? Math.floor(random(state.matchId)() * 0x1_0000_0000);
+  return startCountdown({ ...state, bots: seated, botSeed }, players, at);
 }
 
 export function update(state, changes, at) {

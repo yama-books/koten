@@ -25,10 +25,10 @@ export function BattleRecords({ battles }: { battles: readonly BattleRecord[] })
       <div><dt>出会った CPU</dt><dd>{summary.met}人<small> / {characters.length}人</small></dd></div>
     </dl>
     <table class="karuta-battle-records-levels">
-      <caption>段階ごとの成績</caption>
-      <thead><tr><th scope="col">段階</th><th scope="col">対戦</th><th scope="col">勝ち</th><th scope="col">勝率</th></tr></thead>
+      <caption>Lvごとの成績</caption>
+      <thead><tr><th scope="col">Lv</th><th scope="col">対戦</th><th scope="col">勝ち</th><th scope="col">勝率</th></tr></thead>
       <tbody>{summary.byLevel.map((row) => <tr key={row.level}>
-        <th scope="row">段階{row.level}</th><td>{row.games}回</td><td>{row.win}回</td><td>{Math.round(row.win / row.games * 100)}%</td>
+        <th scope="row">Lv{row.level}</th><td>{row.games}回</td><td>{row.win}回</td><td>{Math.round(row.win / row.games * 100)}%</td>
       </tr>)}</tbody>
     </table>
     <h3 class="karuta-battle-records-heading">最近の対戦</h3>
@@ -39,7 +39,7 @@ export function BattleRecords({ battles }: { battles: readonly BattleRecord[] })
       return <li key={game.id} data-result={outcome}>
         <span class="karuta-battle-records-result">{outcomeLabel[outcome]}</span>
         <span class="karuta-battle-records-date">{when(game.date)}</span>
-        <span class="karuta-level-badge">段階{game.level}</span>
+        <span class="karuta-level-badge">Lv{game.level}</span>
         <span class="karuta-battle-records-rivals">{rivals.map((rival, seat) => <span key={seat}>
           {seat > 0 && '、'}{nameOf(rival.id)}{rival.intrusion && <span class="karuta-cpu-intrusion">乱入</span>}
         </span>)}</span>

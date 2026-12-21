@@ -200,10 +200,11 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
     return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
-  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = []) => run(async () => {
-    const { id, ...input } = identity('create:' + JSON.stringify(cpus));
+  // capacity counts people, the creator included; CPU seats come on top.
+  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = [], capacity: number = roomCapacity) => run(async () => {
+    const { id, ...input } = identity('create:' + capacity + ':' + JSON.stringify(cpus));
     const grant = await post<Grant>('rooms', { ...input, createRequestId: id,
-      settings: { capacity: roomCapacity, orientation, ...(cpus.length ? { cpus } : {}) } });
+      settings: { capacity, orientation, ...(cpus.length ? { cpus } : {}) } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });
@@ -244,6 +245,15 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     stop();
     try { sessionStorage.removeItem(storageKey); } catch { /* No persistent copy. */ }
   }
+  /** Forget a seat the room no longer holds, so the setup screen can make or join another room. */
+  function restart() {
+    stop();
+    try { sessionStorage.removeItem(storageKey); } catch { /* No persistent copy. */ }
+    version.current = -1;
+    samples.current = [];
+    setSeat(null); setHost(null); setPending([]); setSnapshot(null);
+    setStatus('idle'); setError(''); setClock(null);
+  }
   return { seat, host, pending, snapshot, status, clock, clockChecking, busy, error, send,
-    create, join, resume, reviewRequests, approve, leave, syncClock };
+    create, join, resume, reviewRequests, approve, leave, restart, syncClock };
 }

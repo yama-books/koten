@@ -8,7 +8,7 @@ import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { RoomRuntime } from './room-runtime.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
-import { admissionName, drawHyakuninDeck, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
+import { admissionName, drawHyakuninRoom, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
 
 const RESULTS_MS = 120_000;
 const ROOM_MESSAGES = 2_000;
@@ -165,9 +165,10 @@ export class RoomDO extends RoomRuntime {
   initialRoom({ roomId, createdAt, capacity, orientation, cpus = [] }) {
     const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
-    const deck = full ? drawHyakuninDeck().map((id) => ({ id, label: id, prompt: id })) : hyakunin ? hyakuninCards : cards;
+    const drawn = full ? drawHyakuninRoom() : null;
+    const deck = drawn ? drawn.cards : hyakunin ? hyakuninCards : cards;
     return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
-      createdAt, capacity: capacity + cpus.length, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
+      createdAt, capacity: capacity + cpus.length, cards: deck, order: drawn ? drawn.order : deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
       bots: cpus, botSeed: crypto.getRandomValues(new Uint32Array(1))[0],
       layout: createLayout(resolveOrientation(orientation), deck.map(({ id }) => id)) });
   }

@@ -59,6 +59,10 @@ export function parseClientMessage(text, { roundAck = false } = {}) {
     case 'TAP':
       valid = hasFields(payload, ['poemId']) && isId(payload.poemId);
       break;
+    case 'FILL_CPUS':
+      // The room checks each CPU; here only the shape.
+      valid = hasFields(payload, ['cpus']) && Array.isArray(payload.cpus) && payload.cpus.length >= 1 && payload.cpus.length <= 3;
+      break;
     case 'ROUND_ACK':
       if (!roundAck) return { error: 'UNSUPPORTED_MESSAGE' };
       valid = hasFields(payload, []);

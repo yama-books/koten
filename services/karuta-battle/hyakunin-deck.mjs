@@ -5,11 +5,20 @@ export const HYAKUNIN_POEM_IDS = Object.freeze(Array.from({ length: 100 }, (_, i
 export const HYAKUNIN_READING_HASH = '506938de63ef8e887f7c18bbcf49331641cbf2e2434d9b6d0276243512c2148e';
 export const HYAKUNIN_VERSION = 'hyakunin-v1-' + HYAKUNIN_READING_HASH;
 export const HYAKUNIN_DECK_SIZE = 20;
+// Each screen shows the upper verse one letter every READING_UNIT_MS from the round's start.
+export const READING_UNIT_MS = 400;
+// Deciding-letter counts for p001..p100, one digit each, as the app's makeCards finds them
+// (tests/unit/hyakunin-battle-reading.test.ts keeps the two in step).
+export const KIMARIJI_LENGTHS = '3322223332632262214231223233436322322332242332233622332313232236223431222246133312532314222352332332';
+/** When the deciding letter of a poem shows, counted from the round's start. */
+export function readAtFor(poemId) {
+  const index = HYAKUNIN_POEM_IDS.indexOf(poemId);
+  if (index < 0) throw new RangeError('Unknown poem');
+  return (Number(KIMARIJI_LENGTHS[index]) - 1) * READING_UNIT_MS;
+}
 
-/** Picks distinct poem IDs uniformly at random, in a random order. */
-export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
-  if (!Number.isInteger(size) || size < 1 || size > HYAKUNIN_POEM_IDS.length) throw new RangeError('Invalid deck size');
-  const ids = [...HYAKUNIN_POEM_IDS];
+function shuffle(items) {
+  const ids = [...items];
   const random = new Uint32Array(1);
   for (let i = ids.length - 1; i > 0; i--) {
     const range = i + 1;
@@ -19,7 +28,21 @@ export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
     const j = random[0] % range;
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
-  return ids.slice(0, size);
+  return ids;
+}
+
+/** Picks distinct poem IDs uniformly at random, in a random order. */
+export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
+  if (!Number.isInteger(size) || size < 1 || size > HYAKUNIN_POEM_IDS.length) throw new RangeError('Invalid deck size');
+  return shuffle(HYAKUNIN_POEM_IDS).slice(0, size);
+}
+
+/** A room's cards in board order, and a reading order shuffled apart from it, so the board gives nothing away. */
+export function drawHyakuninRoom(size = HYAKUNIN_DECK_SIZE) {
+  const ids = drawHyakuninDeck(size);
+  const order = shuffle(ids);
+  if (order.length > 1 && order.every((id, index) => id === ids[index])) [order[0], order[1]] = [order[1], order[0]];
+  return { cards: ids.map((id) => ({ id, label: id, prompt: id, readAt: readAtFor(id) })), order };
 }
 
 // The private service keeps its own admission state, apart from any earlier trial on the same Worker.

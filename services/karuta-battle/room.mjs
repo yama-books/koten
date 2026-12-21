@@ -1,4 +1,4 @@
-import { createRoom, isBotSeat, nextBotAt, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
+import { createRoom, fillWithBots, isBotSeat, MAX_FILLED_BOTS, nextBotAt, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
 import { validLayout } from './layout.mjs';
 import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
@@ -53,9 +53,11 @@ export function restoreRoomState(text) {
       connections.some((entry) => !isCounter(entry?.generation) || !Array.isArray(entry.requests) ||
         entry.requests.length > MAX_REQUESTS_PER_SEAT) ||
       (state.layout !== undefined && !validLayout(state.layout, game.slots.map(({ id }) => id))) ||
-      (game.bots !== undefined && (!validBots(game.bots.map(({ id, level }) => ({ id, level }))) || game.bots.length === 0 ||
-        !Number.isSafeInteger(game.botSeed) || game.capacity - game.bots.length < 2 ||
-        game.bots.some((bot, index) => bot.seat !== game.capacity - game.bots.length + index + 1)))) {
+      // CPUs seated at creation sit last; CPUs that filled empty seats sit wherever nobody came.
+      (game.bots !== undefined && (!validBots(game.bots.map(({ id, level }) => ({ id, level })), MAX_FILLED_BOTS) || game.bots.length === 0 ||
+        !Number.isSafeInteger(game.botSeed) || game.capacity - game.bots.length < 1 ||
+        new Set(game.bots.map(({ seat }) => seat)).size !== game.bots.length ||
+        game.bots.some(({ seat }) => !Number.isInteger(seat) || seat < 1 || seat > game.capacity)))) {
     throw new TypeError('Invalid room storage record');
   }
   const live = observedAt < expiresAt;
@@ -217,6 +219,21 @@ function applyAction(state, message, seat) {
         game: update(game, {}, state.observedAt - state.createdAt) };
     }
     return { state, reply: envelope(state, 'PHASE', { acknowledged: true }, requestId) };
+  }
+  if (type === 'FILL_CPUS') {
+    if (game.phase !== 'LOBBY') return fail('INVALID_PHASE');
+    // The person in the lowest seat made the room, or took it over as admission does when the maker left.
+    const people = game.players.filter((entry) => !isBotSeat(game, entry.seat));
+    if (people[0]?.seat !== seat) return fail('NOT_HOST');
+    if (!people.every(({ ready }) => ready)) return fail('NOT_READY');
+    if (game.players.length === game.capacity) return fail('ROOM_FULL');
+    let filled;
+    try { filled = fillWithBots(game, payload.cpus, state.observedAt - state.createdAt); } catch { return fail('INVALID_CPUS'); }
+    // A CPU seat never takes a socket and always counts as present.
+    const connections = state.connections.map((entry, index) => isBotSeat(filled, index + 1) && !isBotSeat(game, index + 1)
+      ? { ...entry, ...(state.lifecycle ? { connected: true, resumeUntil: null } : {}) } : entry);
+    state = { ...state, game: filled, connections };
+    return { state, reply: envelope(state, 'PLAYER_STATE', { ready: true }, requestId) };
   }
   if (type === 'READY' && game.phase === 'PAUSED') {
     if (game.players.some(({ seat: member }) => !state.connections[member - 1].connected)) return fail('NOT_READY');
