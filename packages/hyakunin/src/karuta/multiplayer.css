@@ -23,7 +23,9 @@
 .karuta-invite > * + * { margin-block-start: var(--space-sm); }
 .karuta-invite__credit { font-size: var(--text-sm); color: var(--color-ink-muted); text-align: center; }
 .karuta-battle-note { color: var(--color-ink-muted); text-align: center; }
-.karuta-battle-alert { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-soft); color: var(--color-danger); }
+.karuta-battle-alert { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-soft); color: var(--color-danger); text-align: center; }
+.karuta-battle-resume { display: flex; justify-content: center; }
+.karuta-battle-resume > button { min-inline-size: min(100%, 16rem); }
 .karuta-battle-setup .karuta-quick { margin-inline: auto; inline-size: 100%; }
 .karuta-battle-panel { display: grid; gap: var(--space-sm); animation: karuta-fade-in .22s ease-out; }
 .karuta-battle-panel .karuta-level-panel .karuta-setting { border: 0; padding: 0; }
@@ -70,6 +72,8 @@
   animation: karuta-fade-in .24s ease-out;
 }
 .karuta-invite__passphrase p { margin: 0; }
+/* The steps read left to right as a list; the box keeps them centred as one block. */
+.karuta-invite__steps { margin: var(--space-2xs) 0; padding-inline-start: 1.6em; text-align: start; display: grid; gap: .2rem; }
 .karuta-battle-code-label { font-size: var(--text-sm); color: var(--color-focus); font-weight: 700; }
 .karuta-battle-code-display { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: .16em; font-variant-numeric: tabular-nums; color: var(--color-ink); user-select: all; }
 

@@ -328,11 +328,18 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       </div>
     </section>}
     {inRoom && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
-      <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
+      <div class="karuta-battle-resume">
+        <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>
+      </div>}
     {battle.host && phase === 'LOBBY' && (fullDeck ? <section aria-label="合言葉" class="karuta-invite__passphrase">
       <p class="karuta-battle-code-label">合言葉</p>
       <strong class="karuta-battle-code-display">{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong>
-      <p>相手にこの数字を伝えてください。相手は「かるた対戦」で「友だちと対戦」を選び、合言葉を入れて「参加する」を押します。合言葉は15分間使えます。</p>
+      <ol class="karuta-invite__steps">
+        <li>相手にこの数字を伝えます。</li>
+        <li>相手は「かるた対戦」で「友だちと対戦」を選びます。</li>
+        <li>相手は合言葉を入れて「参加する」を押します。</li>
+      </ol>
+      <p>合言葉は15分間使えます。</p>
     </section> : <section aria-label="招待">
       <p>部屋番号 <strong>{battle.host.code}</strong></p>
       <label>招待リンク <input type="text" value={invitation} readOnly onFocus={(event) => event.currentTarget.select()} /></label>
