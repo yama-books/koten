@@ -1,0 +1,264 @@
+import { createRoom, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
+import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
+import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
+
+const STORAGE_VERSION = 1;
+const MAX_CARDS = 20;
+export const MAX_REQUESTS_PER_SEAT = 512;
+const EPOCH = 1;
+const timedPhases = new Set(['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW']);
+
+export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false }) {
+  if (![roomId, datasetVersion, matchId].every(isId) || !isCounter(createdAt) ||
+      !Number.isSafeInteger(createdAt + ROOM_TTL + ROUND_DURATION)) {
+    throw new TypeError('Invalid room metadata');
+  }
+  const game = createRoom({ capacity, cards, order, matchId });
+  if (game.slots.length > MAX_CARDS || game.slots.some(({ id, label, prompt }) =>
+    !isId(id) || byteLength(JSON.stringify(label)) > 256 || byteLength(JSON.stringify(prompt)) > 1024)) {
+    throw new TypeError('Deck exceeds room limits');
+  }
+  return {
+    storageVersion: STORAGE_VERSION,
+    roomId,
+    datasetVersion,
+    createdAt,
+    expiresAt: createdAt + ROOM_TTL,
+    observedAt: createdAt,
+    game,
+    ...(requireRoundAck ? { lifecycle: initialLifecycle() } : {}),
+    connections: Array.from({ length: capacity }, () => ({ generation: 0, requests: [],
+      ...(requireRoundAck ? { connected: false, resumeUntil: null } : {}),
+    })),
+  };
+}
+
+export const encodeRoomState = (state) => JSON.stringify(state);
+
+// This storage format is private. The caller supplies only its own committed record.
+export function restoreRoomState(text) {
+  const state = JSON.parse(text);
+  if (state?.storageVersion !== STORAGE_VERSION) throw new TypeError('Unsupported room storage version');
+  const { createdAt, expiresAt, observedAt, game, connections } = state;
+  if (![state.roomId, state.datasetVersion, game?.matchId].every(isId) ||
+      ![createdAt, expiresAt, observedAt, game?.revision, game?.lastChangeAt].every(isCounter) ||
+      expiresAt !== createdAt + ROOM_TTL || observedAt < createdAt ||
+      game.lastChangeAt > Math.min(observedAt - createdAt, ROOM_TTL) ||
+      !Array.isArray(game.players) || !Array.isArray(game.slots) || !Array.isArray(game.order) ||
+      ![2, 3, 4].includes(game.capacity) || !Array.isArray(connections) || connections.length !== game.capacity ||
+      connections.some((entry) => !isCounter(entry?.generation) || !Array.isArray(entry.requests) ||
+        entry.requests.length > MAX_REQUESTS_PER_SEAT)) {
+    throw new TypeError('Invalid room storage record');
+  }
+  const live = observedAt < expiresAt;
+  const idlePhases = state.lifecycle ? ['LOBBY', 'RESULTS', 'PAUSED'] : ['LOBBY', 'RESULTS'];
+  const validDeadline = timedPhases.has(game.phase)
+    ? live && isCounter(game.until) && game.until > observedAt - createdAt && isCounter(game.roundStartAt)
+    : game.until === null && (game.phase === 'CLOSED' ? !live || !!state.lifecycle : live && idlePhases.includes(game.phase));
+  if (!validDeadline) {
+    throw new TypeError('Invalid room storage phase or deadline');
+  }
+  return state;
+}
+
+export function nextDeadline(state) {
+  if (state.game.phase === 'CLOSED') return null;
+  if (state.lifecycle) return lifecycleDeadline(state);
+  return state.game.until === null ? state.expiresAt : Math.min(state.expiresAt, state.createdAt + state.game.until);
+}
+
+export function tickRoom(state, now) {
+  if (!isCounter(now)) throw new RangeError('Expected server epoch milliseconds');
+  if (now <= state.observedAt || state.game.phase === 'CLOSED') return state;
+  if (state.lifecycle) return { ...advanceLifecycle(state, now), observedAt: now };
+  const game = reduce(state.game, null, now - state.createdAt);
+  return { ...state, observedAt: now, game };
+}
+
+export function forceCloseRoom(state, now) {
+  const observedAt = Math.max(state.observedAt, Math.min(state.expiresAt, now));
+  const game = update(state.game, { phase: 'CLOSED', until: null }, observedAt - state.createdAt);
+  return { ...state, observedAt, game };
+}
+
+export function unbindSeat(state, connection, now) {
+  return disconnect(tickRoom(state, now), connection);
+}
+
+export function isCurrentConnection(state, connection) {
+  const seat = connection?.seat;
+  const entry = isCounter(seat) && state.connections[seat - 1];
+  return !!(connection?.roomId === state.roomId && entry && entry.generation > 0 &&
+    entry.generation === connection.generation && (!state.lifecycle || entry.connected));
+}
+
+export function reconnectRequired(serverNow) {
+  return { v: PROTOCOL_VERSION, type: 'ERROR', revision: 0, serverNow, payload: { code: 'RECONNECT_REQUIRED' } };
+}
+
+function replaceConnection(state, seat, entry) {
+  const connections = state.connections.slice();
+  connections[seat - 1] = entry;
+  return { ...state, connections };
+}
+
+// Called only after the transport authorizes a seat, including on replacement of a socket.
+export function bindSeat(state, seat, now) {
+  const entry = isCounter(seat) && state.connections[seat - 1];
+  if (!entry || !isCounter(entry.generation + 1)) throw new RangeError('Invalid seat or generation');
+  if (now < state.observedAt) throw new RangeError('Server clock moved backward');
+  state = tickRoom(state, now);
+  if (state.game.phase === 'CLOSED' || (entry.generation === 0 && state.game.phase !== 'LOBBY')) {
+    throw new RangeError('Seat unavailable');
+  }
+  const replacesVote = state.game.phase === 'RESULTS' && state.lifecycle?.rematchReady?.length;
+  if (state.lifecycle && entry.connected && (timedPhases.has(state.game.phase) || state.game.phase === 'PAUSED' || replacesVote)) {
+    state = disconnect(state, { roomId: state.roomId, seat, generation: entry.generation });
+    if (state.game.phase === 'CLOSED') throw new RangeError('Seat unavailable');
+  }
+  const generation = entry.generation + 1;
+  let game = reduce(state.game, { type: 'JOIN', seat }, now - state.createdAt);
+  const bound = state.lifecycle ? { ...state.connections[seat - 1], generation, connected: true, resumeUntil: null,
+    member: game === state.game ? entry.member : generation }
+    : { ...entry, generation };
+  if (state.lifecycle && game === state.game && !entry.connected) {
+    game = update(game, {}, now - state.createdAt);
+  }
+  return {
+    state: replaceConnection({ ...state, game }, seat, bound),
+    connection: { roomId: state.roomId, seat, generation },
+  };
+}
+
+const currentEpoch = (state) => state.lifecycle?.epoch ?? EPOCH;
+
+function envelope(state, type, payload, requestId) {
+  const { game } = state;
+  return {
+    v: PROTOCOL_VERSION,
+    type,
+    revision: game.revision,
+    serverNow: state.observedAt,
+    matchId: game.matchId,
+    ...(timedPhases.has(game.phase) ? { roundId: roundId(game), epoch: currentEpoch(state) } : {}),
+    ...(requestId === undefined ? {} : { requestId }),
+    payload,
+  };
+}
+
+export function publicSnapshot(state, requestId) {
+  const { phase, capacity, players, slots, prompt } = snapshot(state.game);
+  const active = phase === 'COUNTDOWN' || phase === 'ROUND_OPEN';
+  const startAt = active ? state.createdAt + state.game.roundStartAt : null;
+  const deadlineAt = active ? Math.min(startAt + ROUND_DURATION, state.expiresAt) : null;
+  const message = envelope(state, 'SNAPSHOT', {
+    phase, capacity, players, slots, prompt, startAt, deadlineAt,
+    nextDeadlineAt: nextDeadline(state), expiresAt: state.expiresAt, datasetVersion: state.datasetVersion,
+    ...(state.lifecycle ? {
+      connectedSeats: state.connections.flatMap((entry, index) => entry.connected ? [index + 1] : []),
+      ...(phase === 'RESULTS' && capacity === 4 ? { rematchReadySeats: state.lifecycle.rematchReady ?? [] } : {}),
+      ackBy: Number.isFinite(ackDeadline(state)) ? state.createdAt + ackDeadline(state) : null,
+    } : {}),
+  }, requestId);
+  if (byteLength(JSON.stringify(message)) > MAX_SNAPSHOT_BYTES) throw new RangeError('Snapshot too large');
+  return message;
+}
+
+function matchesRound(state, message) {
+  return message.matchId === state.game.matchId && message.roundId === roundId(state.game) &&
+    message.epoch === currentEpoch(state);
+}
+
+function tapError(state, player, message) {
+  const { game } = state;
+  if (!matchesRound(state, message) || !timedPhases.has(game.phase)) return 'STALE_ROUND';
+  const elapsed = state.observedAt - state.createdAt;
+  if (elapsed < game.roundStartAt) return 'TOO_EARLY';
+  if (elapsed >= game.roundStartAt + ROUND_DURATION) return 'TOO_LATE';
+  if (game.phase !== 'ROUND_OPEN') return 'STALE_ROUND';
+  if (player.attempted) return 'ALREADY_ATTEMPTED';
+  if (!game.slots.some(({ id, owner, missed }) => id === message.payload.poemId && owner === null && !missed)) {
+    return 'INVALID_CARD';
+  }
+  return null;
+}
+
+function applyAction(state, message, seat) {
+  const { game } = state;
+  const { type, requestId, payload } = message;
+  const player = game.players.find((entry) => entry.seat === seat);
+  const fail = (code) => ({ state, reply: envelope(state, 'ERROR', { code }, requestId) });
+  if (type === 'REMATCH_READY') {
+    if (message.matchId !== game.matchId) return fail('STALE_MATCH');
+    if (!state.lifecycle || game.capacity !== 4 || game.phase !== 'RESULTS') return fail('INVALID_PHASE');
+    if (state.lifecycle.previousMatchId) return fail('REMATCH_LIMIT');
+    if (state.observedAt + worstCaseMatchDuration(game.order.length) >= state.expiresAt) return fail('NOT_ENOUGH_TIME');
+    if (game.players.length !== game.capacity || !state.connections.every(({ connected }) => connected)) {
+      return fail('NOT_READY');
+    }
+    state = readyForRematch(state, seat);
+    return { state, reply: envelope(state, 'PLAYER_STATE', { ready: true }, requestId) };
+  }
+  if (type === 'ROUND_ACK') {
+    if (game.phase !== 'COUNTDOWN' || !matchesRound(state, message)) return fail('STALE_ROUND');
+    if (!state.lifecycle.acks.includes(seat)) {
+      state = { ...state, lifecycle: { ...state.lifecycle, acks: [...state.lifecycle.acks, seat] },
+        game: update(game, {}, state.observedAt - state.createdAt) };
+    }
+    return { state, reply: envelope(state, 'PHASE', { acknowledged: true }, requestId) };
+  }
+  if (type === 'READY' && game.phase === 'PAUSED') {
+    if (game.players.some(({ seat: member }) => !state.connections[member - 1].connected)) return fail('NOT_READY');
+    state = readyAfterPause(state, seat);
+    return { state, reply: envelope(state, 'PLAYER_STATE', { ready: true }, requestId) };
+  }
+  const code = type === 'TAP' ? tapError(state, player, message) : game.phase !== 'LOBBY' ? 'INVALID_PHASE' : null;
+  if (code) return fail(code);
+
+  const nextGame = reduce(game, { ...message, epoch: EPOCH, seat, poemId: payload.poemId }, state.observedAt - state.createdAt);
+  state = nextGame === game ? state : { ...state, game: nextGame };
+  if (type === 'READY') return { state, reply: envelope(state, 'PLAYER_STATE', { ready: true }, requestId) };
+  const score = nextGame.players.find((entry) => entry.seat === seat).score;
+  return { state, reply: envelope(state, 'TAP_RESULT', { outcome: score > player.score ? 'CORRECT' : 'WRONG' }, requestId) };
+}
+
+function handleAction(state, message, seat, entry, receipts) {
+  const { type, requestId, matchId, roundId: requestedRound, epoch, payload } = message;
+  const command = JSON.stringify([type, matchId, requestedRound, epoch, payload.poemId]);
+  const previous = receipts ? receipts.find(seat, requestId) : entry.requests.find((request) => request.id === requestId);
+  if (previous?.command === command) return { state, reply: structuredClone(previous.reply) };
+  if (previous || (receipts ? receipts.full(seat) : entry.requests.length >= MAX_REQUESTS_PER_SEAT)) {
+    const code = previous ? 'REQUEST_ID_REUSED' : 'RATE_LIMIT';
+    return { state, reply: envelope(state, 'ERROR', { code }, requestId) };
+  }
+
+  const result = applyAction(state, message, seat);
+  const receipt = { id: requestId, command, reply: structuredClone(result.reply) };
+  if (receipts) return { ...result, receipt: { seat, ...receipt } };
+  const requests = [...entry.requests, receipt];
+  return { state: replaceConnection(result.state, seat, { ...result.state.connections[seat - 1], requests }), reply: result.reply };
+}
+
+export function handleMessage(state, connection, text, receivedAt, receipts) {
+  const beforeRevision = state.game.revision;
+  const seat = connection?.seat;
+  const clockError = !isCounter(receivedAt) || receivedAt < state.observedAt;
+  if (!clockError) state = tickRoom(state, receivedAt);
+  const finish = (result) => ({ ...result, publish: result.state.game.revision !== beforeRevision });
+  if (!isCurrentConnection(state, connection)) {
+    return finish({ state, reply: reconnectRequired(state.observedAt) });
+  }
+  const error = (code, requestId) => finish({ state, reply: envelope(state, 'ERROR', { code }, requestId) });
+  if (state.game.phase === 'CLOSED') return error('ROOM_EXPIRED');
+  if (clockError) return error('CLOCK_REGRESSION');
+
+  const parsed = parseClientMessage(text, { roundAck: !!state.lifecycle });
+  if (parsed.error) return error(parsed.error);
+  const { message } = parsed;
+  const { type, requestId, payload } = message;
+  if (type === 'SYNC_REQUEST') return finish({ state, reply: publicSnapshot(state, requestId) });
+  if (type === 'CLOCK_PING') return finish({ state, reply: envelope(state, 'CLOCK_PONG', {
+    clientStamp: payload.clientStamp, seq: payload.seq, serverReceiveAt: receivedAt, serverSendAt: receivedAt,
+  }, requestId) });
+  return finish(handleAction(state, message, seat, state.connections[seat - 1], receipts));
+}

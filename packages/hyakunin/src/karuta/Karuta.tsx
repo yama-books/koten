@@ -16,14 +16,14 @@ import './karuta.css';
 
 export type KarutaMode = 'practice' | 'kimariji' | 'tomofuda';
 
-export function Karuta({ startGate, interrupt, restored, poems, initialMode, initialView, initialRange, initialStartMission = false, preview, listEvents, onBack, onOpenDataManagement, routeMotion = null }: {
+export function Karuta({ startGate, interrupt, restored, poems, initialMode, initialView, initialRange, initialPracticeIds, initialStartMission = false, preview, listEvents, onBack, onOpenDataManagement, routeMotion = null }: {
   /** トップの「自由練習」「決まり字の一覧」「札流し」から開いたとき（2026-12-04 利用者指示）。 */
   initialView?: KimarijiView | 'album';
   /** v0.3a: 記録のファイル操作は記録画面「データ管理」の統合バックアップへ寄せる。 */
   onOpenDataManagement?: () => void;
   routeMotion?: RouteDirection | null;
   startGate?: ResumeStartGateV03; interrupt?: ResumeInterruptV03; restored?: PreparedKarutaResumeV03;
-  poems: Poem[]; initialMode: KarutaMode; initialRange?: { from: number; to: number }; initialStartMission?: boolean; preview: boolean; listEvents?: ApplicationPort['listEvents']; onBack: () => void;
+  poems: Poem[]; initialMode: KarutaMode; initialPracticeIds?: readonly string[]; initialRange?: { from: number; to: number }; initialStartMission?: boolean; preview: boolean; listEvents?: ApplicationPort['listEvents']; onBack: () => void;
 }) {
   const cards = useMemo(() => makeCards(poems), [poems]);
   const mastery = usePoemMasterySnapshot(listEvents);
@@ -31,7 +31,7 @@ export function Karuta({ startGate, interrupt, restored, poems, initialMode, ini
   const [view, setView] = useState<KimarijiView | undefined>(initialView === 'album' ? undefined : initialView);
   const [modeMotion, setModeMotion] = useState<RouteDirection | null>(routeMotion);
   const [review, setReview] = useState<string[]>([]);
-  const [scope, setScope] = useState<Card[]>([]);
+  const [scope, setScope] = useState<Card[]>(() => cards.filter(({ poem }) => initialPracticeIds?.includes(poem.poemId)));
   const [initialResume, setInitialResume] = useState(restored);
   const activeExit = useRef<() => void>();
   const [inPractice, setInPractice] = useState(restored?.kind === 'practice');

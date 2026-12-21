@@ -1,0 +1,16 @@
+{
+  "name": "karuta-admission-local-only",
+  "main": "gateway.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "dev": { "ip": "127.0.0.1", "port": 8798, "local_protocol": "http" },
+  "vars": { "LOCAL_CLIENT_ORIGIN": "http://127.0.0.1:8077" },
+  "durable_objects": { "bindings": [
+    { "name": "ADMISSION", "class_name": "AdmissionDO" },
+    { "name": "ROOM", "class_name": "RoomDO" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AdmissionDO", "RoomDO"] }]
+}

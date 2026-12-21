@@ -1,0 +1,36 @@
+{
+  "name": "app007-karuta-m4b-isolated",
+  "main": "m4b-ingress.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [],
+  "vars": {
+    "M4_B_ORIGIN": "https://app007-m4b.invalid"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ADMISSION",
+        "class_name": "AdmissionDO"
+      },
+      {
+        "name": "ROOM",
+        "class_name": "RoomDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "AdmissionDO",
+        "RoomDO"
+      ]
+    }
+  ]
+}
