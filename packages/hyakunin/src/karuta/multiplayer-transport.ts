@@ -244,6 +244,15 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     stop();
     try { sessionStorage.removeItem(storageKey); } catch { /* No persistent copy. */ }
   }
+  /** Forget a seat the room no longer holds, so the setup screen can make or join another room. */
+  function restart() {
+    stop();
+    try { sessionStorage.removeItem(storageKey); } catch { /* No persistent copy. */ }
+    version.current = -1;
+    samples.current = [];
+    setSeat(null); setHost(null); setPending([]); setSnapshot(null);
+    setStatus('idle'); setError(''); setClock(null);
+  }
   return { seat, host, pending, snapshot, status, clock, clockChecking, busy, error, send,
-    create, join, resume, reviewRequests, approve, leave, syncClock };
+    create, join, resume, reviewRequests, approve, leave, restart, syncClock };
 }

@@ -59,7 +59,8 @@ const errors: Record<string, string> = {
   VERSION_MISMATCH: 'この部屋と教材が一致しません。対戦を始められません。',
   ROOM_NOT_FOUND_OR_INVALID_INVITE: 'この招待では参加できません。',
   ROOM_FULL: 'この部屋は満員です。',
-  RECONNECT_REQUIRED: 'この席に戻れませんでした。',
+  RECONNECT_REQUIRED: 'この席に戻れませんでした。部屋が終わったか、別の画面からこの席に入り直した可能性があります。「新しく部屋を作る」を押して、部屋を作り直してください。',
+  ROOM_EXPIRED: 'この部屋は終わりました。「新しく部屋を作る」を押して、部屋を作り直してください。',
   RATE_LIMIT: '少し待ってから、もう一度お試しください。',
   CLOCK_UNSTABLE: '通信が不安定で、時間を測れませんでした。少し待ってから「時計を合わせ直す」を押してください。',
   REMATCH_LIMIT: 'この部屋では2試合までです。',
@@ -67,6 +68,10 @@ const errors: Record<string, string> = {
   NOT_READY: '全員が戻るまでお待ちください。',
   STALE_ROUND: 'この問題の取得は締め切りました。',
 };
+
+// The room keeps a dropped seat this long (RECONNECT_WINDOW in services/karuta-battle/lifecycle.mjs).
+const SEAT_HOLD_MS = 20_000;
+const lateRejoin = '接続が切れてから20秒を過ぎたため、この席には戻れません。「新しく部屋を作る」を押して、部屋を作り直してください。';
 
 /** The upper verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
 function RoomReading({ lines, startAt, offset, open }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean }) {
@@ -208,10 +213,17 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     view.payload.slots.filter(({ owner }) => owner !== seat).map(({ id }) => id) : [];
   const top = view ? Math.max(...view.payload.players.map(({ score }) => score), 0) : 0;
   const leaders = view?.payload.players.filter(({ score }) => score === top) ?? [];
+  // When the connection dropped, so a refused rejoin can say whether the seat timed out.
+  const offlineAt = useRef<number | null>(null);
+  if (battle.status === 'offline') offlineAt.current ??= performance.now();
+  else if (battle.status === 'live' || battle.status === 'idle') offlineAt.current = null;
+  const seatLost = battle.error === 'RECONNECT_REQUIRED' || battle.error === 'ROOM_EXPIRED';
   const socketNotice = battle.status === 'connecting' ? '部屋につないでいます' :
-    battle.status === 'offline' && phase !== 'CLOSED' ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
+    battle.status === 'offline' && phase !== 'CLOSED' && !seatLost ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
   const errorText = fullDeck ? { ...errors, ...passphraseErrors } : errors;
-  const displayedError = battle.error ? errorText[battle.error] ?? '対戦サービスにつながりません。' : '';
+  const displayedError = !battle.error ? '' :
+    battle.error === 'RECONNECT_REQUIRED' && offlineAt.current !== null && performance.now() - offlineAt.current >= SEAT_HOLD_MS ? lateRejoin :
+    errorText[battle.error] ?? '対戦サービスにつながりません。';
   const invitation = battle.host ? location.origin + location.pathname + '#karuta-invite=' + battle.host.invitation : '';
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
 
@@ -329,7 +341,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     </section>}
     {inRoom && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
       <div class="karuta-battle-resume">
-        <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>
+        {seatLost ? <button class="primary" type="button" onClick={battle.restart}>新しく部屋を作る</button>
+          : <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
       </div>}
     {battle.host && phase === 'LOBBY' && (fullDeck ? <section aria-label="合言葉" class="karuta-invite__passphrase">
       <p class="karuta-battle-code-label">合言葉</p>
