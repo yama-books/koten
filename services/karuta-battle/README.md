@@ -100,3 +100,25 @@ From the repository root, run
 `node --test services/karuta-battle/local/m3-browser.test.mjs` for the
 Chromium integration. It uses port 8077 for the UI, an ephemeral Gateway
 port and disposable storage.
+
+## Private service (named players, full deck)
+
+`private/entry.mjs` serves the whole Hyakunin app and the battle API from one HTTPS origin behind Cloudflare Access. Only people on the Access policy can open it. Each room draws 20 distinct poems from p001–p100; the server sends poem IDs only, and every client renders them from its own bundled poems after checking the pinned reading hash (`hyakunin-deck.mjs`, `hyakunin-v1-<hash>`). A client with different readings refuses to play.
+
+The entry refuses to serve (503) unless `HYAKUNIN_DECK=full`, the Access issuer, player AUD, operator AUD and operator subject are all set, and no trial or loopback switch is present. Admission uses its own Durable Object name (`admission-private-v1`), so the state of an earlier trial on the same Worker does not carry over. Limits are the shared `ADMISSION_LIMITS`: 10 rooms and 40 seats at once, 40 new rooms per UTC day, 15 minutes per room.
+
+Players join by passphrase. The host's screen shows the room's six-digit number; the friend opens かるた対戦, picks 友だちと対戦, types it (full-width digits and spaces are accepted) and is seated at once, without the approval step the other profiles use. Wrong numbers across all rooms share a budget of 30 per 10 minutes (`PASSPHRASE_MISSES` in `hyakunin-deck.mjs`); once it is spent every passphrase join waits for it to refill.
+
+Public play (`KARUTA_PUBLIC=open`) lets anyone open the app and play without an Access login; the player Access application is then set to bypass, while the operator paths keep their own Access application and the Worker's operator check. Without a login the entry names each network client by a digest of its address (an IPv4 address, or the /64 of an IPv6 address; the address itself is never stored). Each client may create 6 rooms an hour and make 10 wrong passphrase guesses per 10 minutes (`PUBLIC_LIMITS`), on top of the shared limits above. Card pictures and fonts may be cached for a week.
+
+The かるた対戦 screen also offers a game against the computer, with four strengths (やさしい, ふつう, つよい, 名人). It runs entirely in the browser and sends nothing to the battle service. The player picks the strength, 10 to 20 cards, the card orientation, the memorize time and the reading speed (`battle-settings.ts`, kept in localStorage); the strength sets how long after the deciding syllables the computer takes a card and how often it lets one pass (`CpuBattle.tsx`).
+
+Operator controls are `POST` requests from the same origin, accepted only with the operator AUD and the pinned subject:
+
+- `/_trial/status`: mode, active rooms and seats, rooms created today (counts only)
+- `/_trial/stop`: emergency stop; every room ends and no new room opens
+- `/_trial/arm`: reopen admission (refused while stopped rooms are still closing)
+
+The paths match the operator Access application created for the trial. Access signing keys are pinned at deploy time; a token signed by a newer key makes the Worker re-read the team's public certificate list at most once per five minutes (`private/access-keys.mjs`).
+
+Build the client with `VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGES=1 VITE_BASE_PATH=/ VITE_HYAKUNIN_MULTIPLAYER_ENABLED=private VITE_HYAKUNIN_MULTIPLAYER_CAPACITY=2` into `packages/hyakunin/dist-private` (in Git Bash also set `MSYS_NO_PATHCONV=1`, or `/` becomes a Windows path). `wrangler.private.jsonc` is the local template; `local/private.test.mjs` plays a full-deck room in two browsers through a local Access stand-in, then stops and reopens admission. The deploy configuration with the real AUDs stays out of Git.

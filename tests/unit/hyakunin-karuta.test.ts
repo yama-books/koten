@@ -177,9 +177,9 @@ test('round-trips the current archive and records both clue settings', () => {
   const free = advance(reveal(advance(make(), at('start', 0)), 1), at('skip', 2));
   const freeRecord = { ...free.attempts[0], settings: free.round.settings, range: free.round.range };
   const updated = archiveText({ practice: [freeRecord, { ...next, id: 'other:0', roundId: 'other' }], recall: [] });
-  assert.equal(JSON.parse(updated).version, 4);
+  assert.equal(JSON.parse(updated).version, 5);
   assert.equal(archiveText(parseArchive(updated)), updated);
-  assert.throws(() => parseArchive(updated.replace('"version":4', '"version":1')));
+  assert.throws(() => parseArchive(updated.replace('"version":5', '"version":1')));
   // 正答時に読めた文字数を新しい記録に残す（APP-007 Q6）。フェード中の文字を含む `shown` を超えない。
   assert.equal(typeof attempt.readable, 'number');
   assert.ok(attempt.readable! <= attempt.shown);

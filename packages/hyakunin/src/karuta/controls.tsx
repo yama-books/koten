@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { speedLimits } from './engine.ts';
+import { cpuLevels, levelOrder, type CpuLevel } from './cpu/strength.ts';
 
 export function Choices<T extends string | number>({ label, value, values, format = String, disabled, compact, illustrated, oneLine, onChange }: {
   label: string; value: T; values: readonly T[]; format?: (value: T) => ComponentChildren; disabled?: boolean;
@@ -75,6 +76,23 @@ export function RangeFields({ value, onChange }: { value: NumberRange; onChange:
   </div>;
 }
 
+
+/** The CPU's strength on one bar of ten steps, with a mark at the suggested step. */
+export function LevelSlider({ level, recommended, onChange }: { level: CpuLevel; recommended?: CpuLevel; onChange: (level: CpuLevel) => void }) {
+  const at = (step: number) => `${(step - 1) / (levelOrder.length - 1) * 100}%`;
+  const text = `段階${level}・${cpuLevels[level].label}`;
+  return <fieldset class="karuta-setting karuta-speed karuta-cpu-level">
+    <legend>強さ</legend>
+    <div class="karuta-speed-bar" style={{ '--speed-position': at(level) }}>
+      <output class="karuta-speed-value">{text}</output>
+      <input type="range" min={1} max={levelOrder.length} step={1} value={level}
+        aria-label="CPU の強さ" aria-valuetext={text + (recommended === level ? '、おすすめ' : '')}
+        onInput={event => onChange(event.currentTarget.valueAsNumber as CpuLevel)} />
+      {recommended && <span class="karuta-cpu-level-mark" style={{ '--mark-position': at(recommended) }} aria-hidden="true" />}
+    </div>
+    <div class="karuta-speed-labels" aria-hidden="true"><span>やさしい</span><span>ふつう</span><span>つよい</span></div>
+  </fieldset>;
+}
 
 export function SpeedSlider({ speed, disabled, onChange }: { speed: number; disabled?: boolean; onChange: (speed: number) => void }) {
   const { fastest, slowest } = speedLimits;

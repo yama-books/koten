@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { stampClockPong } from './clock.mjs';
 import { disconnect } from './lifecycle.mjs';
+import { isBotSeat } from '../../tools/karuta-battle/room.mjs';
 import { bindSeat, forceCloseRoom, handleMessage, isCurrentConnection, nextDeadline, publicSnapshot,
   reconnectRequired, tickRoom, unbindSeat } from './room.mjs';
 import { RoomStore } from './room-store.mjs';
@@ -144,7 +145,7 @@ export class RoomRuntime extends DurableObject {
     const before = this.room;
     const sockets = this.ctx.getWebSockets().filter((ws) => ws.readyState === 1);
     const attachments = sockets.map((ws) => ws.deserializeAttachment());
-    const missing = before.connections.flatMap((entry, i) => entry.connected && !attachments.some((attachment) =>
+    const missing = before.connections.flatMap((entry, i) => entry.connected && !isBotSeat(before.game, i + 1) && !attachments.some((attachment) =>
       attachment?.seat === i + 1 && isCurrentConnection(before, attachment))
       ? [{ roomId: before.roomId, seat: i + 1, generation: entry.generation }] : []);
     if (missing.length) {

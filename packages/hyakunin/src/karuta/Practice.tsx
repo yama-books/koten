@@ -12,7 +12,7 @@ import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import {
   advance, createGame, currentCard, isLevel, levelSettings, lowerDelay, options,
   promptLength, remainingCards, reveal, score, showsCardClue, startDealing,
-  type Action, type Attempt, type Card, type Game, type Level, type Orientation, type Settings,
+  type Action, type Attempt, type Card, type Game, type Level, type Settings,
 } from './engine.ts';
 import { loadSettings, readRecords, saveSettings, writeRecord, type PracticeRecord } from './records.ts';
 import { difficultyAccess, latestLevel, promotionProgress } from './promotion.ts';
@@ -27,40 +27,20 @@ import { StudyTutorialHint, useStudyTutorialHint } from './StudyTutorialHint.tsx
 import { StudyCardDialog, MemorizeControls, StudyDetailNotice, useStudyDetailNotice } from './StudyCardDialog.tsx';
 import { reviewChoices, reviewLabels, maxExtensions } from './study-support.ts';
 import { CatConfirmDialog } from './StageClearDialog.tsx';
+import { CardSample, orientationLabels, sampleAngles } from './card-sample.tsx';
 import { readingMotionMs, scheduleReadingFrame } from './reading-motion.ts';
 import { AcquisitionClock, StudyCountdown } from './TimingDisplay.tsx';
 import { PauseDialogV03 } from '../ui/components/PauseDialogV03.tsx';
 import { loadAcquisitionClock, saveAcquisitionClock } from './timing-display.ts';
 
 const startLabels = { manual: '手動', countdown: 'カウントダウン', immediate: 'すぐに開始' };
-const orientationLabels = { upright: '正位置', opposite: '上下', quarter: '四方向', free: 'バラバラ' };
 const readingLabels = { full: '上の句全部', prefix: '決まり字まで', instant: '一括表示' };
 const highlightLabels = { none: 'なし', reached: 'そろったら', visible: '一字ごと', after: '回答後' };
 const cardClueLabels = { none: '表示なし', memorize: '暗記中のみ', always: 'いつも表示' };
 const levelNames = ['入門', '初級', '中級', '上級', '達人'];
 
-const sampleAngles: Record<Orientation, number[]> = {
-  upright: [0, 0, 0], opposite: [0, 180, 0], quarter: [0, 90, 180], free: [-29, 51, 147],
-};
-
 function DifficultyBadge({ level }: { level: Level }) {
   return <span class="karuta-level-badge">難易度 {level}</span>;
-}
-
-function CardSample({ cards, images, angles, stack = false }: {
-  cards: Card[]; images: boolean; angles: number[]; stack?: boolean;
-}) {
-  return <span class={stack ? 'karuta-card-sample karuta-card-sample--stack' : 'karuta-card-sample'} aria-hidden="true">
-    {angles.map((angle, index) => {
-      const card = cards[index];
-      return <span class="karuta-sample-tile" key={index}
-        style={{ '--angle': `${angle}deg`, '--layer': index }} data-fallback={!images || !card}>
-        {images && card && <img src={cardImage(card)} alt="" loading="lazy" onError={event => {
-          event.currentTarget.parentElement?.setAttribute('data-fallback', 'true');
-        }} />}
-      </span>;
-    })}
-  </span>;
 }
 
 const nowAction = (type: Exclude<Action['type'], 'tap' | 'inspect-study'>): Action =>

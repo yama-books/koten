@@ -1,10 +1,14 @@
 import { trialObjectStub } from './trial-do-stub.mjs';
+import { ROOM_ORIENTATIONS } from './layout.mjs';
+import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION } from './hyakunin-local.mjs';
+import { admissionName, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
+export { admissionName };
 
 export { AdmissionDO, RoomDO };
 
@@ -12,6 +16,13 @@ const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
 ]);
+// The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
+// The capacity counts people; CPU seats come on top, up to four seats in all.
+const validSettings = (settings) => (strict(settings, ['capacity']) ||
+  (strict(settings, ['capacity', 'orientation']) && ROOM_ORIENTATIONS.includes(settings.orientation)) ||
+  (strict(settings, ['capacity', 'orientation', 'cpus']) && ROOM_ORIENTATIONS.includes(settings.orientation) &&
+    validBots(settings.cpus) && settings.cpus.length > 0 && settings.capacity + settings.cpus.length <= 4)) &&
+  [2, 3, 4].includes(settings.capacity);
 const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
 
@@ -20,7 +31,7 @@ function validate(action, body, datasetVersion) {
     const common = ['protocolVersion', 'datasetVersion', 'requestProof'];
     if (action === 'create') {
       if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||
-          !strict(body.settings, ['capacity']) || ![2, 3, 4].includes(body.settings.capacity)) return 'INVALID_REQUEST';
+          !validSettings(body.settings)) return 'INVALID_REQUEST';
     } else {
       const lookup = Object.hasOwn(body ?? {}, 'code') ? 'code' : 'invitation';
       if (!strict(body, [...common, 'joinRequestId', lookup]) || !capability(body.joinRequestId) ||
@@ -72,6 +83,10 @@ export function battleResponse(status, body, origin, extra) {
   } });
 }
 
+export function datasetFor(env) {
+  return env.HYAKUNIN_DECK === 'full' ? HYAKUNIN_VERSION : env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET;
+}
+
 export function battleAction(url) {
   return url.search ? undefined : actions.get(url.pathname);
 }
@@ -91,7 +106,7 @@ export default {
   },
 };
 
-export async function dispatchBattle(request, env, action, origin) {
+export async function dispatchBattle(request, env, action, origin, client) {
   if (request.method === 'OPTIONS' && action !== 'upgrade') {
     return new Response(null, { status: 204, headers: {
       'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
@@ -99,7 +114,7 @@ export async function dispatchBattle(request, env, action, origin) {
     } });
   }
   try {
-    const admission = trialObjectStub(env, 'ADMISSION', 'admission-v1');
+    const admission = trialObjectStub(env, 'ADMISSION', admissionName(env));
     if (action === 'upgrade') {
       const match = /^karuta-v1,\s*ticket\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol') ?? '');
       if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || !match) {
@@ -114,9 +129,9 @@ export async function dispatchBattle(request, env, action, origin) {
     }
     if (request.method !== 'POST') return battleResponse(405, { code: 'INVALID_REQUEST' }, origin);
     const parsed = await smallJson(request);
-    const code = parsed.error ?? validate(action, parsed.body, env.LOCAL_HYAKUNIN_DECK === '1' ? LOCAL_HYAKUNIN_VERSION : DATASET);
+    const code = parsed.error ?? validate(action, parsed.body, datasetFor(env));
     if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
-    const { status, body } = await admission.dispatch(action, parsed.body, origin);
+    const { status, body } = await admission.dispatch(action, parsed.body, origin, client);
     return battleResponse(status, body, origin);
   } catch {
     return battleResponse(503, { code: 'SERVICE_UNAVAILABLE' }, origin);

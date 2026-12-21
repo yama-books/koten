@@ -35,7 +35,11 @@ jobs:
         env:
           REPO: ${{ github.event.repository.name }}
         run: |
-          VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGES=1 VITE_BASE_PATH="/$REPO/100/" npm run build --workspace=@koten/hyakunin
+          # かるた対戦は、公開の対戦サーバー（Worker app007-trial）に 1対1 でつなぐ。
+          VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGES=1 VITE_BASE_PATH="/$REPO/100/" \
+            VITE_HYAKUNIN_MULTIPLAYER_ENABLED=private VITE_HYAKUNIN_MULTIPLAYER_CAPACITY=2 \
+            VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT=https://app007-trial.moyashimisoshiru.workers.dev \
+            npm run build --workspace=@koten/hyakunin
           VITE_BASE_PATH="/$REPO/kana/" npm run build --workspace=@koten/kanazukai
           npm run build:app-sync
       - name: Refuse to publish anything the manifest does not allow

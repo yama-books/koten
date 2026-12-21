@@ -12,9 +12,73 @@ function isId(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 128;
 }
 
-export function createRoom({ capacity, cards, order, matchId }) {
+// CPU seats. The timing follows the app's ten CPU steps; the prompt appears whole, so each take
+// waits a moment to read it first. Keep this table in step with packages/hyakunin/src/karuta/cpu/strength.ts.
+export const BOT_READ_MS = 1_000;
+export const BOT_LEVELS = Object.freeze({
+  1: [4200, 0.35, 0.06], 2: [3000, 0.25, 0.05], 3: [2300, 0.17, 0.045], 4: [1600, 0.1, 0.04], 5: [1200, 0.07, 0.035],
+  6: [800, 0.04, 0.03], 7: [600, 0.025, 0.02], 8: [450, 0.012, 0.015], 9: [350, 0.004, 0.01], 10: [220, 0, 0.005],
+});
+export const MAX_BOTS = 2;
+export const isBotId = (value) => typeof value === 'string' && /^c\d{3}$/.test(value);
+export const isBotLevel = (value) => Number.isInteger(value) && value >= 1 && value <= 10;
+export const validBots = (bots) => Array.isArray(bots) && bots.length <= MAX_BOTS &&
+  bots.every((bot) => bot && typeof bot === 'object' && Object.keys(bot).length === 2 && isBotId(bot.id) && isBotLevel(bot.level)) &&
+  new Set(bots.map(({ id }) => id)).size === bots.length;
+
+function random(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** When a CPU seat moves in the open round, in game time; a fault comes before any take. */
+export function botPlan(state, bot) {
+  const [delay, missRate, faultRate] = BOT_LEVELS[bot.level];
+  const draw = random(`${state.botSeed}:${state.matchId}:${state.roundIndex}:${bot.seat}`);
+  const take = draw() < missRate ? null : Math.round(BOT_READ_MS + delay * (0.7 + draw() * 0.6));
+  const fault = draw() < faultRate ? Math.round(400 + draw() * Math.max(200, (take ?? 4000) - 500)) : null;
+  const move = fault !== null && (take === null || fault < take) ? { kind: 'fault', after: fault } : take === null ? null : { kind: 'take', after: take };
+  return move && move.after < ROUND_DURATION ? { ...move, at: state.roundStartAt + move.after } : null;
+}
+
+export const isBotSeat = (state, seat) => (state.bots ?? []).some((bot) => bot.seat === seat);
+export const humanCount = (state) => state.capacity - (state.bots?.length ?? 0);
+
+function nextBotMove(state) {
+  if (state.phase !== 'ROUND_OPEN' || !state.bots?.length) return null;
+  let next = null;
+  for (const bot of state.bots) {
+    if (state.players.find(({ seat }) => seat === bot.seat)?.attempted) continue;
+    const plan = botPlan(state, bot);
+    if (plan && plan.at < state.until && (!next || plan.at < next.at)) next = { ...plan, seat: bot.seat };
+  }
+  return next;
+}
+
+/** The game time of the next CPU move, or null. */
+export const nextBotAt = (state) => nextBotMove(state)?.at ?? null;
+
+function botMove(state, move) {
+  const take = move.kind === 'take';
+  const players = state.players.map((entry) => entry.seat === move.seat
+    ? { ...entry, attempted: true, score: entry.score + Number(take) } : entry);
+  if (take) return resolveRound(state, players, move.seat, move.at);
+  if (players.every(({ attempted }) => attempted)) return resolveRound(state, players, null, move.at);
+  return update(state, { players }, move.at);
+}
+
+export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed = 0 }) {
   if (![2, 3, 4].includes(capacity) || !isId(matchId)) {
     throw new TypeError('Expected a capacity of 2–4 and a match ID');
+  }
+  if (!validBots(bots) || capacity - bots.length < 2 || !Number.isSafeInteger(botSeed)) {
+    throw new TypeError('Expected at most two CPU seats beside two players');
   }
   if (!Array.isArray(cards) || cards.length === 0 || !Array.isArray(order)) {
     throw new TypeError('Expected cards and their round order');
@@ -32,12 +96,15 @@ export function createRoom({ capacity, cards, order, matchId }) {
     throw new TypeError('Round order must contain each card ID exactly once');
   }
 
+  // CPU seats come last, already seated and ready.
+  const seated = bots.map((bot, index) => ({ seat: capacity - bots.length + index + 1, id: bot.id, level: bot.level }));
   return {
     phase: 'LOBBY',
     revision: 0,
     matchId,
     capacity,
-    players: [],
+    ...(seated.length ? { bots: seated, botSeed } : {}),
+    players: seated.map(({ seat }) => ({ seat, ready: true, score: 0, attempted: false, requestIds: [] })),
     slots,
     order: [...order],
     roundIndex: -1,
@@ -75,7 +142,13 @@ export function resolveRound(state, players, owner, at) {
 }
 
 function advanceClock(state, now) {
-  while (state.until !== null && state.until <= now && state.until < ROOM_TTL) {
+  for (;;) {
+    const bot = nextBotMove(state);
+    if (bot && bot.at <= now && bot.at < ROOM_TTL) {
+      state = botMove(state, bot);
+      continue;
+    }
+    if (!(state.until !== null && state.until <= now && state.until < ROOM_TTL)) break;
     const at = state.until;
     switch (state.phase) {
       case 'COUNTDOWN':
@@ -124,7 +197,7 @@ function tap(state, player, event, now) {
 export function reduce(state, event, now) {
   if (!Number.isFinite(now) || now < state.lastChangeAt) return state;
   state = advanceClock(state, now);
-  if (!event || !Number.isInteger(event.seat) || event.seat < 1 || event.seat > state.capacity) {
+  if (!event || !Number.isInteger(event.seat) || event.seat < 1 || event.seat > state.capacity || isBotSeat(state, event.seat)) {
     return state;
   }
 
@@ -160,6 +233,7 @@ export function snapshot(state) {
     roundId: roundId(state),
     epoch: state.roundIndex < 0 ? 0 : 1,
     capacity: state.capacity,
+    ...(state.bots ? { bots: state.bots.map(({ seat, id, level }) => ({ seat, id, level })) } : {}),
     players: state.players.map(({ seat, ready, score, attempted }) => ({ seat, ready, score, attempted })),
     slots: state.slots.map(({ id, label, owner, missed }) => ({ id, label, owner, missed })),
     prompt: showPrompt ? state.slots.find(({ id }) => id === state.order[state.roundIndex]).prompt : null,

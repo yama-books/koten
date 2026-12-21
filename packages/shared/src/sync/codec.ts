@@ -3,11 +3,11 @@ import type { Event, Report, Session } from '../domain/event.ts';
 
 export type SyncKind = 'sessions' | 'events' | 'reports';
 /**
- * かるたと決まり字の習得の記録（2026-12-04 利用者指示で同期に載せる）。
+ * かるたと決まり字の習得の記録（2026-12-04 利用者指示で同期に載せる）。CPU 対戦の戦績（karutaBattle）も載せる（2026-12-20）。
  * 送信待ちの行列は使わず、手元と同期先の記録の和をとる（`packages/hyakunin/src/sync/karuta-sync.ts`）。
  */
-export type ExtraSyncKind = 'karutaPractice' | 'karutaRecall' | 'missionEvents';
-export const extraSyncKinds: readonly ExtraSyncKind[] = ['karutaPractice', 'karutaRecall', 'missionEvents'];
+export type ExtraSyncKind = 'karutaPractice' | 'karutaRecall' | 'missionEvents' | 'karutaBattle';
+export const extraSyncKinds: readonly ExtraSyncKind[] = ['karutaPractice', 'karutaRecall', 'missionEvents', 'karutaBattle'];
 type RecordFor<K extends SyncKind> = K extends 'sessions' ? Session : K extends 'events' ? Event : Report;
 const idField: Record<SyncKind, string> = { sessions: 'sessionId', events: 'eventId', reports: 'reportId' };
 

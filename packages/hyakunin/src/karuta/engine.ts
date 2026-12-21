@@ -222,7 +222,7 @@ export type Game = {
 export const dealDuration = (count: number) => 220 + 50 * (count - 1);
 export const promptLength = (card: Card, mode: ReadingMode) => mode === 'full' ? card.reading.length : card.length;
 
-function angleFor(orientation: Orientation, random: () => number): number {
+export function angleFor(orientation: Orientation, random: () => number): number {
   if (orientation === 'upright') return 0;
   if (orientation === 'opposite') return Math.floor(random() * 2) * 180;
   if (orientation === 'quarter') return Math.floor(random() * 4) * 90;

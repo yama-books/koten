@@ -49,15 +49,19 @@ import { lazy, Suspense } from 'preact/compat';
 import { RouteViewportV03 } from './ui/motion/RouteViewportV03.tsx';
 import { installPressPuyo } from './ui/motion/press-puyo.ts';
 import { CatMascot } from './ui/components/CatMascot.tsx';
-import { localBattleEndpoint, takeBattleInvite } from './karuta/multiplayer-local.ts';
+import { localBattleEndpoint, privateBattleEndpoint, takeBattleInvite } from './karuta/multiplayer-local.ts';
 import type { KarutaMode } from './karuta/Karuta.tsx';
 
 const karutaPreview = import.meta.env.VITE_HYAKUNIN_KARUTA_PREVIEW === '1';
 const karutaEnabled = karutaPreview || import.meta.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1';
+const privateBattle = karutaEnabled ? privateBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED, new URL(location.href),
+  import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT) : null;
 const battleEndpoint = karutaEnabled
-  ? localBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED,
+  ? privateBattle ?? localBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED,
     import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT, new URL(location.href))
   : null;
+/** The private service plays the full deck; its room size is fixed by the build (1対1 first). */
+const battleCapacity: 2 | 4 = import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_CAPACITY === '2' ? 2 : 4;
 const incomingBattle = battleEndpoint ? takeBattleInvite() : '';
 const Multiplayer = battleEndpoint ? lazy(() => import('./karuta/Multiplayer.tsx').then(
   (module) => ({ default: module.Multiplayer }),
@@ -509,6 +513,7 @@ function AppScreens({ port }: { port: ApplicationPort }) {
   // 既定値のまま渡すと、そこからの保存が保存済みの学年を消す（発注074 工程1）。
   if (Multiplayer && battleEndpoint && battle) return <Suspense fallback={<main aria-busy="true">対戦画面を開いています</main>}>
     <Multiplayer endpoint={battleEndpoint} poems={battle.poems} initialInvite={battle.invite}
+      fullDeck={!!privateBattle} roomCapacity={battleCapacity}
       onBack={() => { setBattle(null); setRouteMotion('back'); }}
       onPractice={(practiceIds) => {
         setKaruta({ mode: 'practice', poems: battle.poems, practiceIds });

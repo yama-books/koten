@@ -1,4 +1,4 @@
-import { reduce, resolveRound, startCountdown, update } from '../../tools/karuta-battle/room.mjs';
+import { humanCount, isBotSeat, nextBotAt, reduce, resolveRound, startCountdown, update } from '../../tools/karuta-battle/room.mjs';
 
 const ACK_LEAD = 300;
 const RECONNECT_WINDOW = 20_000;
@@ -8,11 +8,11 @@ const MAX_INTERRUPTS = 2;
 export const initialLifecycle = () => ({ epoch: 1, acks: [], pausedFrom: null, interruptions: 0 });
 
 export const ackDeadline = ({ game, lifecycle }) => game.phase === 'COUNTDOWN' && lifecycle &&
-  lifecycle.acks.length < game.capacity ? game.roundStartAt - ACK_LEAD : Infinity;
+  lifecycle.acks.length < humanCount(game) ? game.roundStartAt - ACK_LEAD : Infinity;
 
 export function lifecycleDeadline(state) {
   const { createdAt, game, connections, expiresAt } = state;
-  return Math.min(expiresAt, createdAt + (game.until ?? Infinity), createdAt + ackDeadline(state),
+  return Math.min(expiresAt, createdAt + (game.until ?? Infinity), createdAt + (nextBotAt(game) ?? Infinity), createdAt + ackDeadline(state),
     ...connections.map((entry) => entry.resumeUntil ?? Infinity));
 }
 
@@ -25,8 +25,9 @@ function reserveSameRound(game, at) {
   return update(game, { phase: 'COUNTDOWN', roundStartAt: startAt, until: startAt }, at);
 }
 
+// CPU seats stay ready.
 function clearReady(game) {
-  return game.players.map((player) => ({ ...player, ready: false }));
+  return game.players.map((player) => ({ ...player, ready: isBotSeat(game, player.seat) }));
 }
 
 export function advanceLifecycle(state, now) {
@@ -70,7 +71,7 @@ export function disconnect(state, connection) {
   const { game, connections, lifecycle, observedAt, createdAt, expiresAt } = state;
   const index = connection.seat - 1;
   const entry = connections[index];
-  if (!lifecycle || !entry?.connected || entry.generation !== connection.generation ||
+  if (!lifecycle || !entry?.connected || isBotSeat(game, connection.seat) || entry.generation !== connection.generation ||
       state.roomId !== connection.roomId || game.phase === 'CLOSED') return state;
 
   const at = observedAt - createdAt;
@@ -132,11 +133,11 @@ export function readyForRematch(state, seat) {
   if (ready.includes(seat)) return state;
   const at = observedAt - createdAt;
   const rematchReady = [...ready, seat];
-  if (rematchReady.length < game.capacity) {
+  if (rematchReady.length < humanCount(game)) {
     return { ...state, lifecycle: { ...lifecycle, rematchReady }, game: update(game, {}, at) };
   }
   const players = game.players.map((player) => ({
-    ...player, ready: false, score: 0, attempted: false, requestIds: [],
+    ...player, ready: isBotSeat(game, player.seat), score: 0, attempted: false, requestIds: [],
   }));
   const next = {
     ...game, matchId: crypto.randomUUID(), order: reshuffle(game.order), roundIndex: -1,

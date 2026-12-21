@@ -1953,3 +1953,44 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
   padding: .22em 1.4em; border-radius: 999px; background: var(--color-focus); color: #fff;
   font: 700 .74rem/1.2 var(--font-ui); letter-spacing: .08em; white-space: nowrap; pointer-events: none;
 }
+
+/* CPU strength bar, suggested step and the opponent (APP-007, 2026-12-20). */
+.karuta-cpu-level .karuta-speed-value { inset-inline-start: clamp(4.6rem, var(--speed-position), calc(100% - 4.6rem)); }
+.karuta-cpu-level-mark {
+  position: absolute; inset-block-end: -2px; inset-inline-start: var(--mark-position); transform: translateX(-50%);
+  width: 0; height: 0; border-inline: 6px solid transparent; border-block-end: 7px solid var(--color-focus); pointer-events: none;
+}
+.karuta-cpu-recommend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.6rem; margin: 0.4rem 0; font-size: var(--text-sm); }
+.karuta-cpu-recommend-use { min-height: 36px; padding: 0 0.8rem; font-size: var(--text-sm); }
+.karuta-cpu-meet { margin: 0.3rem 0; text-align: center; font-size: var(--text-sm); }
+.karuta-cpu-meet b, .karuta-cpu-profile b { margin-inline: 0.2rem; }
+.karuta-cpu-profile { margin: 0.2rem 0 0.6rem; text-align: center; }
+.karuta-cpu-word { margin-inline-start: 0.4rem; padding: 1px 8px; border-radius: var(--radius-sm); font-size: var(--text-sm); background: var(--color-wisteria-soft); color: var(--color-focus); }
+.karuta-cpu-intrusion { margin-inline: 0.4rem; padding: 1px 8px; border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; background: var(--color-focus); color: var(--color-surface); }
+.karuta-battle-name { min-width: 0; overflow-wrap: anywhere; }
+
+/* CPU 対戦：2〜3人の CPU の得点と、戦績（2026-12-21）。 */
+.karuta-battle-score.karuta-battle-table { grid-template-columns: repeat(var(--players, 3), minmax(0, 1fr)); }
+.karuta-battle-records { margin-top: var(--space-sm); padding: var(--space-xs) var(--space-sm); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); text-align: start; }
+.karuta-battle-records > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.karuta-battle-records-total { font-weight: 400; font-size: var(--text-sm); color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+.karuta-battle-records-stats { grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: var(--space-2xs, 0.25rem); margin-block: var(--space-xs); }
+.karuta-battle-records-stats > div { padding: 0.3rem 0.4rem; border: var(--rule-thin) solid var(--color-rule); text-align: center; }
+.karuta-battle-records-stats dt { font-size: var(--text-xs, .75rem); color: var(--color-ink-muted); }
+.karuta-battle-records-stats dd { font-size: var(--text-base, 1rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.karuta-battle-records-stats small { font-size: var(--text-xs, .75rem); font-weight: 400; color: var(--color-ink-muted); }
+.karuta-battle-records-levels { width: 100%; margin: var(--space-xs) 0; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.karuta-battle-records-levels caption { text-align: start; font-weight: 700; padding-bottom: 0.2rem; }
+.karuta-battle-records-levels th, .karuta-battle-records-levels td { padding: 0.2rem 0.4rem; border-bottom: var(--rule-thin) solid var(--color-rule); text-align: end; }
+.karuta-battle-records-levels th:first-child { text-align: start; }
+.karuta-battle-records-heading { margin: var(--space-xs) 0 0.2rem; font-size: var(--text-sm); }
+.karuta-battle-records-list { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.karuta-battle-records-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; padding: 0.3rem 0; border-bottom: var(--rule-thin) solid var(--color-rule); }
+.karuta-battle-records-result { min-width: 3.6em; font-weight: 700; }
+.karuta-battle-records-list li[data-result="win"] .karuta-battle-records-result { color: var(--color-focus); }
+.karuta-battle-records-list li[data-result="lose"] .karuta-battle-records-result { color: var(--color-ink-muted); }
+.karuta-battle-records-date, .karuta-battle-records-score { color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+.karuta-battle-records-rivals { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.karuta-battle-records-empty { margin-top: var(--space-sm); }
+.karuta-battle-table .karuta-battle-name { flex-direction: column; gap: 1px; text-align: center; line-height: 1.25; }
+@media (max-width: 30rem) { .karuta-battle-table .karuta-battle-name { font-size: var(--text-xs, .75rem); } .karuta-battle-table { padding-inline: var(--space-2xs, .25rem); gap: 2px; } }

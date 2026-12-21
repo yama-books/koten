@@ -21,7 +21,8 @@ export function limitedBackupV03(missionEnabled: boolean): BackupAdaptersV03 {
         const incoming = parseArchive(text), existing = await readRecords();
         checkSameIds(existing.practice, incoming.practice);
         checkSameIds(existing.recall, incoming.recall);
-        return { count: incoming.practice.length + incoming.recall.length, commit: () => importArchive(text) };
+        checkSameIds(existing.battle, incoming.battle ?? []);
+        return { count: incoming.practice.length + incoming.recall.length + (incoming.battle?.length ?? 0), commit: () => importArchive(text) };
       },
     },
     ...(missionEnabled ? { mission: {

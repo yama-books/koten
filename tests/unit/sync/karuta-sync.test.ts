@@ -30,7 +30,7 @@ function fakes(local: Record<ExtraSyncKind, { id: string }[]>) {
 }
 
 test('同期先に無い手元の記録だけを送り、手元に無い同期先の記録を足す', async () => {
-  const local = { karutaPractice: [{ id: 'r1:0' }, { id: 'r1:1' }], karutaRecall: [], missionEvents: [{ id: 'm-local' }] };
+  const local = { karutaPractice: [{ id: 'r1:0' }, { id: 'r1:1' }], karutaRecall: [], missionEvents: [{ id: 'm-local' }], karutaBattle: [] };
   const { deps, sent, merged, listeners } = fakes(local);
   const stop = startKarutaSync('house', code, deps, () => assert.fail('no error expected'));
   const remoteMission = { id: 'm-remote', target: 3 };
@@ -45,7 +45,7 @@ test('同期先に無い手元の記録だけを送り、手元に無い同期�
 });
 
 test('同期先を読み終えるまでは送らない。別の合言葉・別の種類で暗号にした記録は足さない', async () => {
-  const local = { karutaPractice: [{ id: 'a:0' }], karutaRecall: [], missionEvents: [] };
+  const local = { karutaPractice: [{ id: 'a:0' }], karutaRecall: [], missionEvents: [], karutaBattle: [] };
   const { deps, sent, merged, listeners } = fakes(local);
   const stop = startKarutaSync('house', code, deps, () => {});
   listeners.get('karutaPractice')!([
