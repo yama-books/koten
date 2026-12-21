@@ -412,6 +412,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <span class="karuta-player-score">{player?.score ?? 0}<small>枚</small></span>
           </li>;
         })}</ul>}
+      {fillOffer && (fillDeferred === seated ? <p class="karuta-fill-reopen"><button type="button" onClick={() => setFillDeferred(-1)}>CPU を入れて始める</button></p>
+        : <section class="karuta-fill" aria-label="空いた席">
+          <p>友だちがまだ{missingSeats}人来ていません。CPU を入れて始めますか？</p>
+          {!peopleReady && <p class="karuta-fill__note">来ている人が全員「準備できました」を押すと選べます。</p>}
+          <div class="karuta-fill__actions">
+            <button class="primary" type="button" disabled={!peopleReady} onClick={fillWithCpus}>CPU を入れて始める</button>
+            <button type="button" onClick={() => setFillDeferred(seated)}>もう少し待つ</button>
+          </div>
+        </section>)}
       <div class="karuta-progress">
         <span role="status">{phaseText[view.payload.phase]}
           {phase === 'COUNTDOWN' && view.payload.startAt !== null && battle.clock !== null &&
@@ -438,15 +447,6 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                   <button class="primary karuta-begin" type="button" disabled={!ready || !!me?.ready ||
                     (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
                     onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>
-                  {fillOffer && (fillDeferred === seated ? <button class="karuta-fill-reopen" type="button" onClick={() => setFillDeferred(-1)}>CPU を入れて始める</button>
-                    : <section class="karuta-fill" aria-label="空いた席">
-                      <p>友だちがまだ{missingSeats}人来ていません。CPU を入れて始めますか？</p>
-                      {!peopleReady && <p class="karuta-fill__note">来ている人が全員「準備できました」を押すと選べます。</p>}
-                      <div class="karuta-fill__actions">
-                        <button class="primary" type="button" disabled={!peopleReady} onClick={fillWithCpus}>CPU を入れて始める</button>
-                        <button type="button" onClick={() => setFillDeferred(seated)}>もう少し待つ</button>
-                      </div>
-                    </section>)}
                 </>}
             </div>}
           </div>
