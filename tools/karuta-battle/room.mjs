@@ -23,7 +23,9 @@ export const BOT_LEVELS = Object.freeze({
 export const MAX_BOTS = 2;
 export const isBotId = (value) => typeof value === 'string' && /^c\d{3}$/.test(value);
 export const isBotLevel = (value) => Number.isInteger(value) && value >= 1 && value <= 10;
-export const validBots = (bots) => Array.isArray(bots) && bots.length <= MAX_BOTS &&
+/** A room starts with up to two CPUs; filling empty seats at the start can bring the total to three beside one person. */
+export const MAX_FILLED_BOTS = 3;
+export const validBots = (bots, max = MAX_BOTS) => Array.isArray(bots) && bots.length <= max &&
   bots.every((bot) => bot && typeof bot === 'object' && Object.keys(bot).length === 2 && isBotId(bot.id) && isBotLevel(bot.level)) &&
   new Set(bots.map(({ id }) => id)).size === bots.length;
 
@@ -117,6 +119,27 @@ export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed
     until: null,
     lastChangeAt: 0,
   };
+}
+
+/**
+ * Seat CPUs in every seat nobody took and start at once (2026-12-21 利用者指示: 集まらなかったら CPU で埋めて始める).
+ * The caller checks who may ask; this checks the seats and the CPUs.
+ */
+export function fillWithBots(state, bots, at) {
+  if (state.phase !== 'LOBBY') throw new TypeError('Seats are filled only before the match');
+  const empty = Array.from({ length: state.capacity }, (_, index) => index + 1)
+    .filter((seat) => !state.players.some((player) => player.seat === seat));
+  const all = [...(state.bots ?? []).map(({ id, level }) => ({ id, level })), ...(Array.isArray(bots) ? bots : [])];
+  if (!empty.length || !Array.isArray(bots) || bots.length !== empty.length || !validBots(all, MAX_FILLED_BOTS)) {
+    throw new TypeError('Expected one CPU for each empty seat');
+  }
+  const seated = [...(state.bots ?? []), ...bots.map((bot, index) => ({ seat: empty[index], id: bot.id, level: bot.level }))]
+    .sort((first, second) => first.seat - second.seat);
+  const players = [...state.players, ...empty.map((seat) => ({ seat, ready: true, score: 0, attempted: false, requestIds: [] }))]
+    .sort((first, second) => first.seat - second.seat);
+  // A room made without CPUs has no seed; the match ID gives one that every replay agrees on.
+  const botSeed = state.botSeed ?? Math.floor(random(state.matchId)() * 0x1_0000_0000);
+  return startCountdown({ ...state, bots: seated, botSeed }, players, at);
 }
 
 export function update(state, changes, at) {

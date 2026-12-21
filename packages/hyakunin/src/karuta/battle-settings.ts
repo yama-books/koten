@@ -10,7 +10,7 @@ export type RoomOrientation = Orientation | 'random';
 export const roomOrientations: readonly RoomOrientation[] = [...options.orientation, 'random'];
 export type BattleSettings = {
   opponent: Opponent; level: CpuLevel; intrusions: boolean; cpuCount: number; count: number; orientation: Orientation; memorize: number; speed: number;
-  roomOrientation: RoomOrientation; roomCpus: number; roomLevel: CpuLevel;
+  roomOrientation: RoomOrientation; roomFriends: number; roomCpus: number; roomLevel: CpuLevel;
 };
 
 export const countChoices = [10, 15, 20] as const;
@@ -19,10 +19,12 @@ export const cpuCountChoices = [1, 2, 3] as const;
 export const memorizeChoices = [0, 15, 30, 60] as const;
 /** How many CPUs join a room with friends; the server seats them after the people. */
 export const roomCpuChoices = [0, 1, 2] as const;
+/** How many friends a room waits for; seats nobody takes can be filled with CPUs at the start. */
+export const roomFriendChoices = [1, 2, 3] as const;
 
 export const battleDefaults: BattleSettings = {
   opponent: 'cpu', level: 4, intrusions: true, cpuCount: 1, count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
-  roomOrientation: 'upright', roomCpus: 0, roomLevel: 4,
+  roomOrientation: 'upright', roomFriends: 1, roomCpus: 0, roomLevel: 4,
 };
 
 const KEY = 'hyakunin.karuta.battle.v1';
@@ -37,6 +39,7 @@ export function readBattleSettings(value: unknown): BattleSettings {
     level: readCpuLevel(raw.level, battleDefaults.level),
     intrusions: typeof raw.intrusions === 'boolean' ? raw.intrusions : battleDefaults.intrusions,
     cpuCount: pick(raw.cpuCount, cpuCountChoices, battleDefaults.cpuCount),
+    roomFriends: pick(raw.roomFriends, roomFriendChoices, battleDefaults.roomFriends),
     roomCpus: pick(raw.roomCpus, roomCpuChoices, battleDefaults.roomCpus),
     roomLevel: readCpuLevel(raw.roomLevel, battleDefaults.roomLevel),
     count: pick(raw.count, countChoices, battleDefaults.count),

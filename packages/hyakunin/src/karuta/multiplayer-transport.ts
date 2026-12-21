@@ -200,10 +200,11 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
     return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
-  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = []) => run(async () => {
-    const { id, ...input } = identity('create:' + JSON.stringify(cpus));
+  // capacity counts people, the creator included; CPU seats come on top.
+  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = [], capacity: number = roomCapacity) => run(async () => {
+    const { id, ...input } = identity('create:' + capacity + ':' + JSON.stringify(cpus));
     const grant = await post<Grant>('rooms', { ...input, createRequestId: id,
-      settings: { capacity: roomCapacity, orientation, ...(cpus.length ? { cpus } : {}) } });
+      settings: { capacity, orientation, ...(cpus.length ? { cpus } : {}) } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });

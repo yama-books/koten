@@ -68,6 +68,8 @@ const errors: Record<string, string> = {
   REMATCH_LIMIT: 'この部屋では2試合までです。',
   NOT_ENOUGH_TIME: 'この部屋には再戦に必要な時間が残っていません。',
   NOT_READY: '全員が戻るまでお待ちください。',
+  NOT_HOST: 'CPU を入れられるのは、部屋を作った人だけです。',
+  INVALID_CPUS: 'CPU を入れられませんでした。もう一度押してください。',
   STALE_ROUND: 'この問題の取得は締め切りました。',
 };
 
@@ -120,12 +122,12 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const setupRoot = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const [cpuPlaying, setCpuPlaying] = useState(false);
-  // Seats beside the player. A room holds exactly roomCapacity people for now, and CPUs only in a two-person room.
-  const roomFriends = roomCapacity - 1;
-  const maxRoomCpus = roomCapacity === 2 ? 2 : 0;
+  // Seats beside the player: one to three friends, CPUs in the seats left (2026-12-21 利用者指示).
   const [cpuSeats, setCpuSeats] = useState<SeatKind[]>(() => [0, 1, 2].map((i) => i < settings.cpuCount ? 'cpu' : 'empty'));
   const [roomSeats, setRoomSeats] = useState<SeatKind[]>(() => [0, 1, 2].map((i) =>
-    i < roomFriends ? 'friend' : i < roomFriends + Math.min(settings.roomCpus, maxRoomCpus) ? 'cpu' : 'empty'));
+    i < settings.roomFriends ? 'friend' : i < settings.roomFriends + settings.roomCpus ? 'cpu' : 'empty'));
+  // The host may put off the offer to fill empty seats until someone else comes or leaves.
+  const [fillDeferred, setFillDeferred] = useState(-1);
   // The friend side opens on two choices; an invitation link opens straight on joining.
   const [friendMode, setFriendMode] = useState<'create' | 'join' | null>(initialInvite ? 'join' : null);
   // Past CPU games and practice, for the suggested step and for characters that know the player's cards.
@@ -260,6 +262,18 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   takenRef.current = takenOrder(takenRef.current, view?.payload.slots.filter(({ owner }) => owner !== null).map(({ id }) => id) ?? []);
   const takenIds = takenRef.current;
   const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
+  // The person in the lowest seat leads the room; the server checks the same before filling seats.
+  const people = view?.payload.players.filter((player) => !botAt(player.seat)) ?? [];
+  const seated = view?.payload.players.length ?? 0;
+  const missingSeats = capacity - seated;
+  const peopleReady = people.every((player) => player.ready);
+  const fillOffer = phase === 'LOBBY' && !!me?.ready && people[0]?.seat === seat && missingSeats > 0;
+  function fillWithCpus() {
+    // CPUs already in the room set the strength; otherwise the host's chosen strength.
+    const level = bots[0]?.level ?? settings.roomLevel;
+    battle.send('FILL_CPUS', { cpus: pickRoomCpus(missingSeats, level as BattleSettings['roomLevel'],
+      [...bots.map(({ id }) => id), ...recentCharacters(history.battle)]) });
+  }
   const decided = phase === 'ROUND_REVIEW' && prompt ? view?.payload.slots.find(({ id }) => id === prompt.poem.poemId) : undefined;
 
   return <main class="karuta-screen karuta-invite">
@@ -316,19 +330,24 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           </div>
           <MotionDisclosure open={friendMode === 'create'} id="karuta-room-create" triggerId="karuta-room-create-trigger" lazy>
           <section class="karuta-battle-step" aria-label="部屋を作る">
-            <SeatPicker seats={roomSeats} kinds={maxRoomCpus ? ['friend', 'cpu', 'empty'] : ['friend']}
-              valid={(seats) => { const { friends, cpus } = seatCounts(seats); return friends === roomFriends && cpus <= maxRoomCpus; }}
-              note={maxRoomCpus ? '今の部屋に入れる友だちは1人です。空いた席には CPU を入れられます。' : '友だち3人と4人で遊ぶ部屋です。'}
-              onChange={(seats) => { setRoomSeats(seats); configure('roomCpus', seatCounts(seats).cpus); }} />
+            <SeatPicker seats={roomSeats} kinds={['friend', 'cpu', 'empty']}
+              valid={(seats) => seatCounts(seats).friends >= 1}
+              note="友だちは1〜3人まで呼べます。友だちがそろわなかった席には、始めるときに CPU を入れられます。"
+              onChange={(seats) => {
+                setRoomSeats(seats);
+                const { friends, cpus } = seatCounts(seats);
+                setSettings((current) => { const next = { ...current, roomFriends: friends, roomCpus: cpus }; saveBattleSettings(next); return next; });
+              }} />
             {roomOrientationChoice}
-            {settings.roomCpus > 0 && maxRoomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
+            {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
               <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.roomLevel}</span></div>
               <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
               <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
             </section>}
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'}
-              onClick={() => battle.create(settings.roomOrientation, maxRoomCpus ? pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)) : [])}>部屋を作る</button>
-            <p class="karuta-level-note">札が並んだら、全員が「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && maxRoomCpus > 0 && 'CPU は、部屋を作った人が選んだ強さで札を取りに来ます。'}</p>
+              onClick={() => battle.create(settings.roomOrientation,
+                pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)), settings.roomFriends + 1)}>部屋を作る</button>
+            <p class="karuta-level-note">札が並んだら、全員が「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && 'CPU は、部屋を作った人が選んだ強さで札を取りに来ます。'}</p>
           </section>
           </MotionDisclosure>
           <MotionDisclosure open={friendMode === 'join'} id="karuta-room-join" triggerId="karuta-room-join-trigger" lazy>
@@ -419,6 +438,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                   <button class="primary karuta-begin" type="button" disabled={!ready || !!me?.ready ||
                     (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
                     onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>
+                  {fillOffer && (fillDeferred === seated ? <button class="karuta-fill-reopen" type="button" onClick={() => setFillDeferred(-1)}>CPU を入れて始める</button>
+                    : <section class="karuta-fill" aria-label="空いた席">
+                      <p>友だちがまだ{missingSeats}人来ていません。CPU を入れて始めますか？</p>
+                      {!peopleReady && <p class="karuta-fill__note">来ている人が全員「準備できました」を押すと選べます。</p>}
+                      <div class="karuta-fill__actions">
+                        <button class="primary" type="button" disabled={!peopleReady} onClick={fillWithCpus}>CPU を入れて始める</button>
+                        <button type="button" onClick={() => setFillDeferred(seated)}>もう少し待つ</button>
+                      </div>
+                    </section>)}
                 </>}
             </div>}
           </div>
