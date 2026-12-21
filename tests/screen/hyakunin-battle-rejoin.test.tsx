@@ -97,3 +97,20 @@ describe('a dropped battle seat', () => {
     expect(button('新しく部屋を作る')).toBeDefined();
   });
 });
+
+describe('the friend side before a room', () => {
+  it('starts on two choices and opens the passphrase form for joining', async () => {
+    localStorage.setItem('hyakunin.karuta.battle.v1', JSON.stringify({ opponent: 'friend' }));
+    battle({ seat: null, status: 'idle' });
+    await show();
+    const create = button('部屋を作る部屋を作る');
+    const modes = [...root.querySelectorAll<HTMLButtonElement>('.karuta-battle-mode')];
+    expect(modes.map((item) => item.querySelector('b')?.textContent)).toEqual(['部屋を作る', '部屋に入る']);
+    expect(modes.every((item) => item.getAttribute('aria-expanded') === 'false')).toBe(true);
+    expect(create).toBeUndefined();
+    await act(async () => { modes[1].click(); });
+    expect(modes[1].getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('.karuta-battle-code')).not.toBeNull();
+    localStorage.clear();
+  });
+});

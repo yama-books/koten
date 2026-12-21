@@ -218,7 +218,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     const winners = opponents.map((_, seat) => seat).filter((seat) => takes[seat] === best).map(nameOf).join('と');
     const cpuFaults = results.current.filter((card) => card.cpuFault).length;
     return <section class="karuta-result karuta-battle-result" ref={root}>
-      <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">段階{level} {strength}{several && `・CPU ${opponents.length}人`}</span></div>
+      <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">Lv{level} {strength}{several && `・CPU ${opponents.length}人`}</span></div>
       <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'lose' ? `${winners}の勝ち` : '引き分け'}</p>
       {opponents.map(({ choice: c }, seat) => <p class="karuta-cpu-profile" key={c.character.id}>相手：<b>{c.character.n}</b><span class="karuta-cpu-word">{wordOf(seat)}</span>
         {c.intrusion && <span class="karuta-cpu-intrusion">{c.intrusion === 'up' ? '格上の乱入' : '格下の乱入'}</span>}</p>)}
@@ -242,12 +242,12 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const decidedOwner = after && current ? owners[current.poem.poemId] : undefined;
   return <section class="karuta-game karuta-battle-game" ref={root} aria-label="CPU との対戦">
     {several ? <BattleTable players={[{ name: 'あなた', score: mine, me: true },
-      ...opponents.map(({ choice: c }, seat) => ({ name: c.character.n, score: takes[seat], badge: `段階${c.level}` }))]} />
-      : <BattleScore left={{ name: 'あなた', score: mine }} right={{ name: nameOf(0), score: takes[0], badge: `段階${level}` }} />}
+      ...opponents.map(({ choice: c }, seat) => ({ name: c.character.n, score: takes[seat], badge: `Lv${c.level}` }))]} />
+      : <BattleScore left={{ name: 'あなた', score: mine }} right={{ name: nameOf(0), score: takes[0], badge: `Lv${level}` }} />}
     {(phase === 'dealing' || memorizing) && <p class="karuta-cpu-meet" role="status">
       {opponents.some(({ choice: c }) => c.intrusion) && <span class="karuta-cpu-intrusion">乱入！</span>}
       今日の相手は{opponents.map(({ choice: c }, seat) => <span key={c.character.id}>{seat > 0 && '、'}<b>{c.character.n}</b>（{wordOf(seat)}）</span>)}
-      {opponents.some(({ choice: c }) => c.intrusion) && `。乱入した CPU も段階${settings.level}の強さで戦います`}
+      {opponents.some(({ choice: c }) => c.intrusion) && `。乱入した CPU も Lv${settings.level}の強さで戦います`}
     </p>}
     <div class="karuta-progress"><span>出題 {Math.min(index + 1, order.length)} / {order.length}</span><span>お手つき {mistakes}回</span></div>
     <div class="karuta-play">

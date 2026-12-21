@@ -79,16 +79,16 @@ export function RangeFields({ value, onChange }: { value: NumberRange; onChange:
 
 /** The CPU's strength on one bar of ten steps, with a mark at the suggested step. */
 export function LevelSlider({ level, recommended, onChange }: { level: CpuLevel; recommended?: CpuLevel; onChange: (level: CpuLevel) => void }) {
-  const at = (step: number) => `${(step - 1) / (levelOrder.length - 1) * 100}%`;
-  const text = `段階${level}・${cpuLevels[level].label}`;
+  const at = (step: number) => (step - 1) / (levelOrder.length - 1);
+  const text = `Lv${level}・${cpuLevels[level].label}`;
   return <fieldset class="karuta-setting karuta-speed karuta-cpu-level">
     <legend>強さ</legend>
-    <div class="karuta-speed-bar" style={{ '--speed-position': at(level) }}>
+    <div class="karuta-speed-bar" style={{ '--speed-ratio': at(level) }}>
       <output class="karuta-speed-value">{text}</output>
       <input type="range" min={1} max={levelOrder.length} step={1} value={level}
         aria-label="CPU の強さ" aria-valuetext={text + (recommended === level ? '、おすすめ' : '')}
         onInput={event => onChange(event.currentTarget.valueAsNumber as CpuLevel)} />
-      {recommended && <span class="karuta-cpu-level-mark" style={{ '--mark-position': at(recommended) }} aria-hidden="true" />}
+      {recommended && <span class="karuta-cpu-level-mark" style={{ '--mark-ratio': at(recommended) }} aria-hidden="true" />}
     </div>
     <div class="karuta-speed-labels" aria-hidden="true"><span>やさしい</span><span>ふつう</span><span>つよい</span></div>
   </fieldset>;
@@ -100,7 +100,7 @@ export function SpeedSlider({ speed, disabled, onChange }: { speed: number; disa
   const seconds = `${speed / 1000}秒／字`;
   return <fieldset class="karuta-setting karuta-speed" disabled={disabled}>
     <legend>読む速さ</legend>
-    <div class="karuta-speed-bar" style={{ '--speed-position': `${position / (slowest - fastest) * 100}%` }}>
+    <div class="karuta-speed-bar" style={{ '--speed-ratio': position / (slowest - fastest) }}>
       <output class="karuta-speed-value">{seconds}</output>
       <input type="range" min={0} max={slowest - fastest} value={position}
         aria-label="読む速さ" aria-valuetext={seconds}
