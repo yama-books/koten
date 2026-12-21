@@ -153,5 +153,10 @@ test('the records screen totals games, steps and characters met; several-CPU gam
   assert.equal(summary.recent[0].id, 'b3');
   assert.deepEqual(recommendLevel([table()], []), { level: 3, basis: 'none' });
   assert.equal(readBattleSettings({ cpuCount: 3 }).cpuCount, 3);
+  // CPUs in a room with friends: none by default, at most two, at a step of their own.
+  assert.equal(readBattleSettings({}).roomCpus, 0);
+  assert.equal(readBattleSettings({ roomCpus: 2, roomLevel: 9 }).roomCpus, 2);
+  assert.equal(readBattleSettings({ roomCpus: 3 }).roomCpus, 0);
+  assert.equal(readBattleSettings({ roomLevel: 'master' }).roomLevel, 9);
   assert.equal(readBattleSettings({ cpuCount: 5 }).cpuCount, 1);
 });

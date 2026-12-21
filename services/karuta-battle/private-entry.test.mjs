@@ -232,3 +232,48 @@ test('in public play each network client has its own budgets for rooms and wrong
   clock += 60_000;
   assert.equal((await join(made[0].body.code, 53, alice)).status, 200);
 });
+
+test('a room may carry one or two CPUs beside two people, and the room is told which', async (t) => {
+  const { env } = environment({ KARUTA_PUBLIC: 'open' });
+  const sent = [];
+  env.ADMISSION.getByName().dispatch = async (action, body) => { sent.push(body.settings); return { status: 201, body: { ok: true } }; };
+  const api = { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' } };
+  const create = (settings, n) => call(env, '/v1/rooms', { ...api, body: JSON.stringify({ protocolVersion: 1, datasetVersion: HYAKUNIN_VERSION,
+    requestProof: 'b'.repeat(64), createRequestId: n.toString(16).padStart(32, '0'), settings }) });
+  const one = [{ id: 'c010', level: 4 }];
+  const two = [{ id: 'c010', level: 4 }, { id: 'c011', level: 4 }];
+  assert.equal((await create({ capacity: 2, orientation: 'upright', cpus: one }, 1)).status, 201);
+  assert.equal((await create({ capacity: 2, orientation: 'upright', cpus: two }, 2)).status, 201);
+  assert.deepEqual(sent.map(({ cpus }) => cpus.length), [1, 2]);
+  for (const [n, settings] of [
+    [3, { capacity: 2, orientation: 'upright', cpus: [] }],
+    [4, { capacity: 3, orientation: 'upright', cpus: two }],
+    [5, { capacity: 2, orientation: 'upright', cpus: [...two, { id: 'c012', level: 4 }] }],
+    [6, { capacity: 2, orientation: 'upright', cpus: [{ id: 'c010', level: 0 }] }],
+    [7, { capacity: 2, orientation: 'upright', cpus: [{ id: 'c010', level: 4, name: 'x' }] }],
+    [8, { capacity: 2, cpus: one }],
+  ]) assert.equal((await create(settings, n)).status, 400, JSON.stringify(settings));
+
+  // Admission keeps the CPUs and hands them to the room with the first ticket.
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const storage = {
+    sql: { exec(query, ...args) { const rows = db.prepare(query).all(...args); return { one: () => rows[0], toArray: () => rows }; } },
+    transactionSync(run) { db.exec('BEGIN'); try { const result = run(); db.exec('COMMIT'); return result; } catch (error) { db.exec('ROLLBACK'); throw error; } },
+    getAlarm: () => null, setAlarm() {}, sync() {},
+  };
+  const headers = [];
+  const room = { getByName: () => ({ admissionStatus: async () => null,
+    fetch: async (request) => { headers.push(Object.fromEntries(request.headers)); return new Response(null, { status: 409 }); } }) };
+  const admission = new AdmissionDO({ storage }, { HYAKUNIN_DECK: 'full', ROOM: room });
+  admission.now = () => DAY_MS * 3;
+  const created = await admission.dispatch('create', { createRequestId: 'a'.repeat(32), requestProof: 'b'.repeat(64),
+    settings: { capacity: 2, orientation: 'upright', cpus: one } }, origin);
+  assert.equal(created.status, 200);
+  const retried = await admission.dispatch('create', { createRequestId: 'a'.repeat(32), requestProof: 'b'.repeat(64),
+    settings: { capacity: 2, orientation: 'upright', cpus: two } }, origin);
+  assert.notEqual(retried.status, 200);
+  await admission.fetch(new Request('http://admission.internal/upgrade', { headers: { 'X-Origin': origin, 'X-Ticket': created.body.ticket } }));
+  assert.deepEqual(headers.map((entry) => JSON.parse(entry['x-cpus'])), [one]);
+  assert.equal(headers[0]['x-capacity'], '2');
+});

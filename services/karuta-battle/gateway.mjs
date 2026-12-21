@@ -1,5 +1,6 @@
 import { trialObjectStub } from './trial-do-stub.mjs';
 import { ROOM_ORIENTATIONS } from './layout.mjs';
+import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
@@ -15,9 +16,12 @@ const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
 ]);
-// The host may choose how the cards lie; older clients send the capacity alone.
+// The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
+// The capacity counts people; CPU seats come on top, up to four seats in all.
 const validSettings = (settings) => (strict(settings, ['capacity']) ||
-  (strict(settings, ['capacity', 'orientation']) && ROOM_ORIENTATIONS.includes(settings.orientation))) &&
+  (strict(settings, ['capacity', 'orientation']) && ROOM_ORIENTATIONS.includes(settings.orientation)) ||
+  (strict(settings, ['capacity', 'orientation', 'cpus']) && ROOM_ORIENTATIONS.includes(settings.orientation) &&
+    validBots(settings.cpus) && settings.cpus.length > 0 && settings.capacity + settings.cpus.length <= 4)) &&
   [2, 3, 4].includes(settings.capacity);
 const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));

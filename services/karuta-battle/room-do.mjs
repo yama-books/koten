@@ -4,6 +4,7 @@ import { Buckets, DATASET, LOBBY_MS, capability, randomId } from './admission-po
 import { TRIAL_LEASE_MS, withTrialRpcDeadline } from './admission-do.mjs';
 import { MAX_INPUT_BYTES, parseClientMessage } from './protocol.mjs';
 import { createRoomState, forceCloseRoom, isCurrentConnection } from './room.mjs';
+import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { RoomRuntime } from './room-runtime.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
@@ -161,12 +162,13 @@ export class RoomDO extends RoomRuntime {
     return false;
   }
 
-  initialRoom({ roomId, createdAt, capacity, orientation }) {
+  initialRoom({ roomId, createdAt, capacity, orientation, cpus = [] }) {
     const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
     const deck = full ? drawHyakuninDeck().map((id) => ({ id, label: id, prompt: id })) : hyakunin ? hyakuninCards : cards;
     return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
-      createdAt, capacity, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
+      createdAt, capacity: capacity + cpus.length, cards: deck, order: deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
+      bots: cpus, botSeed: crypto.getRandomValues(new Uint32Array(1))[0],
       layout: createLayout(resolveOrientation(orientation), deck.map(({ id }) => id)) });
   }
 
@@ -178,11 +180,13 @@ export class RoomDO extends RoomRuntime {
     const capacity = Number(request.headers.get('X-Capacity'));
     const createdAt = Number(request.headers.get('X-Created'));
     const orientation = request.headers.get('X-Orientation') ?? 'upright';
+    let cpus = [];
+    try { cpus = JSON.parse(request.headers.get('X-Cpus') ?? '[]'); } catch { cpus = null; }
     if (url.origin !== 'http://room.internal' || url.pathname !== '/connect' || url.search ||
         request.headers.get('Upgrade') !== 'websocket' || !capability(roomId) || !capability(member) ||
         ![2, 3, 4].includes(capacity) || !Number.isInteger(seat) || seat < 1 || seat > capacity ||
         !request.headers.has('X-Created') || !Number.isSafeInteger(createdAt) || createdAt < 0 ||
-        !ROOM_ORIENTATIONS.includes(orientation)) {
+        !ROOM_ORIENTATIONS.includes(orientation) || !validBots(cpus) || capacity + cpus.length > 4) {
       return Response.json({ code: 'NOT_FOUND' }, { status: 404 });
     }
     const grant = this.env.M4_B_DIRECT_STOP ? await this.#readGrant() : null;
@@ -199,7 +203,7 @@ export class RoomDO extends RoomRuntime {
           return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 });
         }
       }
-      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation });
+      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation, cpus });
       return this.connect(before, before, seat, now, member);
     });
   }

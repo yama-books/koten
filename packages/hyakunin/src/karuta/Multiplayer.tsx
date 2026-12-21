@@ -9,20 +9,34 @@ import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
 import { BattleRecords } from './BattleRecords.tsx';
 import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
 import { readRecords } from './records.ts';
-import { recommendLevel } from './cpu/recommend.ts';
+import { recentCharacters, recommendLevel } from './cpu/recommend.ts';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { countChoices, cpuCountChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuCountChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomCpuChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { characterById, chooseCharacter } from './cpu/character.ts';
+import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { roundKey, useBattle, type Snapshot } from './multiplayer-transport.ts';
 import './karuta.css';
 import './multiplayer.css';
 
 const names = ['A', 'B', 'C', 'D'];
-const name = (seat: number) => names[seat - 1];
+
+/** The host's device picks distinct characters; the server plays them at the chosen step. */
+function pickRoomCpus(count: number, level: BattleSettings['roomLevel'], recent: readonly string[]): RoomCpu[] {
+  const seated: string[] = [];
+  for (let i = 0; i < count; i++) {
+    let choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent] });
+    for (let tries = 0; seated.includes(choice.character.id) && tries < 20; tries++) {
+      choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent] });
+    }
+    if (!seated.includes(choice.character.id)) seated.push(choice.character.id);
+  }
+  return seated.map((id) => ({ id, level }));
+}
 const phaseText: Record<Snapshot['payload']['phase'], string> = {
   LOBBY: '全員の準備を待っています',
   COUNTDOWN: '読み札を待っています',
@@ -121,6 +135,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const view = battle.snapshot;
   const phase = view?.payload.phase;
   const capacity = view?.payload.capacity ?? roomCapacity;
+  const bots = view?.payload.bots ?? [];
+  const botAt = (seat: number) => bots.find((bot) => bot.seat === seat);
+  // People keep their letters; a CPU seat shows its character, or a plain label for one this app does not know.
+  const name = (seat: number) => {
+    const bot = botAt(seat);
+    return bot ? characterById.get(bot.id)?.n ?? 'CPU' : names[seat - 1];
+  };
   const round = view ? roundKey(view) : '';
   const connected = battle.status === 'live';
   const seat = battle.seat?.seat;
@@ -253,7 +274,18 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <h2><span class="karuta-battle-step-mark" aria-hidden="true">1</span>部屋を作る</h2>
             <p>札の向きを選んでから作ります。合言葉（6桁の数字）が出るので、相手に伝えてください。</p>
             {roomOrientationChoice}
-            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={() => battle.create(settings.roomOrientation)}>{roomCapacity === 2 ? '1対1の部屋を作る' : '4人の部屋を作る'}</button>
+            {roomCapacity === 2 && <>
+              <Choices label="CPU の参加" value={settings.roomCpus} values={roomCpuChoices} oneLine
+                format={(n) => n === 0 ? '入れない' : `${n}人`} onChange={(value) => configure('roomCpus', value)} />
+              {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
+                <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">段階{settings.roomLevel}</span></div>
+                <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
+                <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
+              </section>}
+            </>}
+            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'}
+              onClick={() => battle.create(settings.roomOrientation, roomCapacity === 2 ? pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)) : [])}>
+              {roomCapacity !== 2 ? '4人の部屋を作る' : settings.roomCpus > 0 ? `CPU ${settings.roomCpus}人を入れた部屋を作る` : '1対1の部屋を作る'}</button>
           </section>
           <section class="karuta-battle-step" aria-label="部屋に入る">
             <h2><span class="karuta-battle-step-mark" aria-hidden="true">2</span>合言葉で入る</h2>
@@ -274,7 +306,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               <button type="submit" disabled={battle.busy || deckState !== 'ready' || !invite.trim()}>参加する</button>
             </form>
           </section>
-          <p class="karuta-level-note">札は二人とも同じ向きで並びます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。</p>
+          <p class="karuta-level-note">札は二人とも同じ向きで並びます。札が並んだら、二人とも「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && roomCapacity === 2 && 'CPU は部屋を作った人が選んだ強さで、二人と同じ札を取りに来ます。'}</p>
         </div>}
         {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
@@ -300,9 +332,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       {opponentSeat ? <BattleScore
         left={{ name: 'あなた', score: me?.score ?? 0, status: playerStatus(seat!) }}
         right={{ name: '相手', score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
-        : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((label, i) => {
+        : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((key, i) => {
           const player = view.payload.players.find((item) => item.seat === i + 1);
-          return <li key={label} data-me={i + 1 === seat || undefined}><strong>{label}{i + 1 === seat ? '（あなた）' : ''}</strong> {player?.score ?? 0} 枚<br />{playerStatus(i + 1)}</li>;
+          return <li key={key} data-me={i + 1 === seat || undefined} data-cpu={botAt(i + 1) ? 'true' : undefined}><strong>{name(i + 1)}{i + 1 === seat ? '（あなた）' : ''}</strong> {player?.score ?? 0} 枚<br />{playerStatus(i + 1)}</li>;
         })}</ul>}
       <div class="karuta-progress">
         <span role="status">{phaseText[view.payload.phase]}
@@ -385,6 +417,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   function playerStatus(target: number) {
     if (!view) return '';
     const player = view.payload.players.find((item) => item.seat === target);
+    const bot = botAt(target);
+    if (bot) return `CPU・段階${bot.level}`;
     const live = view.payload.connectedSeats.includes(target);
     if (!live) return player ? '切断中' : '空席';
     if (view.payload.rematchReadySeats?.includes(target)) return '再戦を希望';

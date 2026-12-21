@@ -5,10 +5,13 @@ import { LOCAL_HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyaku
 
 export type Player = { seat: number; ready: boolean; score: number; attempted: boolean };
 export type Slot = { id: string; owner: number | null; missed: boolean };
+/** A CPU seat the server plays; the character comes from the app's own list. */
+export type Bot = { seat: number; id: string; level: number };
+export type RoomCpu = { id: string; level: number };
 type Phase = 'LOBBY' | 'COUNTDOWN' | 'ROUND_OPEN' | 'ROUND_REVIEW' | 'PAUSED' | 'RESULTS' | 'CLOSED';
 export type Snapshot = {
   type: 'SNAPSHOT'; matchId: string; roundId?: string; epoch?: number; revision: number;
-  payload: { phase: Phase; capacity: number; players: Player[]; slots: Slot[]; connectedSeats: number[];
+  payload: { phase: Phase; capacity: number; bots?: Bot[]; players: Player[]; slots: Slot[]; connectedSeats: number[];
     rematchReadySeats?: number[]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
@@ -197,9 +200,10 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
     return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
-  const create = (orientation: Orientation | 'random' = 'upright') => run(async () => {
-    const { id, ...input } = identity('create');
-    const grant = await post<Grant>('rooms', { ...input, createRequestId: id, settings: { capacity: roomCapacity, orientation } });
+  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = []) => run(async () => {
+    const { id, ...input } = identity('create:' + JSON.stringify(cpus));
+    const grant = await post<Grant>('rooms', { ...input, createRequestId: id,
+      settings: { capacity: roomCapacity, orientation, ...(cpus.length ? { cpus } : {}) } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });

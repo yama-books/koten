@@ -1,4 +1,4 @@
-import { createRoom, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
+import { createRoom, isBotSeat, nextBotAt, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
 import { validLayout } from './layout.mjs';
 import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
@@ -9,12 +9,12 @@ export const MAX_REQUESTS_PER_SEAT = 512;
 const EPOCH = 1;
 const timedPhases = new Set(['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW']);
 
-export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false, layout }) {
+export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false, layout, bots = [], botSeed = 0 }) {
   if (![roomId, datasetVersion, matchId].every(isId) || !isCounter(createdAt) ||
       !Number.isSafeInteger(createdAt + ROOM_TTL + ROUND_DURATION)) {
     throw new TypeError('Invalid room metadata');
   }
-  const game = createRoom({ capacity, cards, order, matchId });
+  const game = createRoom({ capacity, cards, order, matchId, bots, botSeed });
   if (game.slots.length > MAX_CARDS || game.slots.some(({ id, label, prompt }) =>
     !isId(id) || byteLength(JSON.stringify(label)) > 256 || byteLength(JSON.stringify(prompt)) > 1024)) {
     throw new TypeError('Deck exceeds room limits');
@@ -30,8 +30,9 @@ export function createRoomState({ roomId, datasetVersion, createdAt, capacity, c
     game,
     ...(layout ? { layout } : {}),
     ...(requireRoundAck ? { lifecycle: initialLifecycle() } : {}),
-    connections: Array.from({ length: capacity }, () => ({ generation: 0, requests: [],
-      ...(requireRoundAck ? { connected: false, resumeUntil: null } : {}),
+    // A CPU seat never takes a socket: generation 0 cannot match a connection, and it always counts as present.
+    connections: Array.from({ length: capacity }, (_, index) => ({ generation: 0, requests: [],
+      ...(requireRoundAck ? { connected: isBotSeat(game, index + 1), resumeUntil: null } : {}),
     })),
   };
 }
@@ -51,7 +52,10 @@ export function restoreRoomState(text) {
       ![2, 3, 4].includes(game.capacity) || !Array.isArray(connections) || connections.length !== game.capacity ||
       connections.some((entry) => !isCounter(entry?.generation) || !Array.isArray(entry.requests) ||
         entry.requests.length > MAX_REQUESTS_PER_SEAT) ||
-      (state.layout !== undefined && !validLayout(state.layout, game.slots.map(({ id }) => id)))) {
+      (state.layout !== undefined && !validLayout(state.layout, game.slots.map(({ id }) => id))) ||
+      (game.bots !== undefined && (!validBots(game.bots.map(({ id, level }) => ({ id, level }))) || game.bots.length === 0 ||
+        !Number.isSafeInteger(game.botSeed) || game.capacity - game.bots.length < 2 ||
+        game.bots.some((bot, index) => bot.seat !== game.capacity - game.bots.length + index + 1)))) {
     throw new TypeError('Invalid room storage record');
   }
   const live = observedAt < expiresAt;
@@ -68,7 +72,9 @@ export function restoreRoomState(text) {
 export function nextDeadline(state) {
   if (state.game.phase === 'CLOSED') return null;
   if (state.lifecycle) return lifecycleDeadline(state);
-  return state.game.until === null ? state.expiresAt : Math.min(state.expiresAt, state.createdAt + state.game.until);
+  const bot = nextBotAt(state.game);
+  const until = bot === null ? state.game.until : Math.min(bot, state.game.until);
+  return until === null ? state.expiresAt : Math.min(state.expiresAt, state.createdAt + until);
 }
 
 export function tickRoom(state, now) {
@@ -108,7 +114,7 @@ function replaceConnection(state, seat, entry) {
 
 // Called only after the transport authorizes a seat, including on replacement of a socket.
 export function bindSeat(state, seat, now) {
-  const entry = isCounter(seat) && state.connections[seat - 1];
+  const entry = isCounter(seat) && !isBotSeat(state.game, seat) && state.connections[seat - 1];
   if (!entry || !isCounter(entry.generation + 1)) throw new RangeError('Invalid seat or generation');
   if (now < state.observedAt) throw new RangeError('Server clock moved backward');
   state = tickRoom(state, now);
@@ -151,12 +157,12 @@ function envelope(state, type, payload, requestId) {
 }
 
 export function publicSnapshot(state, requestId) {
-  const { phase, capacity, players, slots, prompt } = snapshot(state.game);
+  const { phase, capacity, bots, players, slots, prompt } = snapshot(state.game);
   const active = phase === 'COUNTDOWN' || phase === 'ROUND_OPEN';
   const startAt = active ? state.createdAt + state.game.roundStartAt : null;
   const deadlineAt = active ? Math.min(startAt + ROUND_DURATION, state.expiresAt) : null;
   const message = envelope(state, 'SNAPSHOT', {
-    phase, capacity, players, slots, prompt, startAt, deadlineAt,
+    phase, capacity, ...(bots ? { bots } : {}), players, slots, prompt, startAt, deadlineAt,
     nextDeadlineAt: nextDeadline(state), expiresAt: state.expiresAt, datasetVersion: state.datasetVersion,
     ...(state.layout ? { layout: state.layout } : {}),
     ...(state.lifecycle ? {

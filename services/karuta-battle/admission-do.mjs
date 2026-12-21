@@ -210,7 +210,8 @@ export class AdmissionDO extends DurableObject {
       const state = await this.#inspect(row, now);
       if (!state) return invalidInvite();
       const member = state.data.members.find((entry) => entry.key === key);
-      if (!member || row.capacity !== capacity || !await this.#sameRequest(member, body.requestProof, origin)) return badProof();
+      if (!member || row.capacity !== capacity || JSON.stringify(state.data.cpus ?? []) !== JSON.stringify(body.settings.cpus ?? []) ||
+          !await this.#sameRequest(member, body.requestProof, origin)) return badProof();
       const extra = state.phase === 'LOBBY' && now < row.created_at + LOBBY_MS
         ? { code: row.code, invitation: await digest('invite-v1', body.requestProof, row.id, state.data.inviteNonce) } : {};
       return this.#memberReply(row, member, body.requestProof, now, extra);
@@ -228,7 +229,7 @@ export class AdmissionDO extends DurableObject {
     const row = { id, code, capacity, expires_at: expires };
     const member = await this.#makeMember(row, 1, { key, proof: body.requestProof, locator: 'create', origin }, now);
     const data = { host: member.id, inviteNonce, members: [member], pending: [], requests: [],
-      orientation: body.settings.orientation ?? 'upright' };
+      orientation: body.settings.orientation ?? 'upright', ...(body.settings.cpus ? { cpus: body.settings.cpus } : {}) };
     await this.#arm(now + LOBBY_MS);
     // All reservation dimensions, the lease and the retry index commit together.
     const rejected = this.storage.transactionSync(() => {
@@ -389,7 +390,8 @@ export class AdmissionDO extends DurableObject {
       await this.storage.sync();
       const headers = { Upgrade: 'websocket', 'X-Room': located.id, 'X-Member': member.id,
         'X-Seat': String(member.seat), 'X-Created': String(located.created_at), 'X-Capacity': String(located.capacity),
-        'X-Orientation': JSON.parse(located.body).orientation ?? 'upright' };
+        'X-Orientation': JSON.parse(located.body).orientation ?? 'upright',
+        ...(JSON.parse(located.body).cpus ? { 'X-Cpus': JSON.stringify(JSON.parse(located.body).cpus) } : {}) };
       if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) {
         return Response.json(unavailable().body, { status: 503 });
       }
