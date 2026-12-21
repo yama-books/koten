@@ -53,6 +53,17 @@ test('S-6b records can be deleted so that erasing on a device sticks', async () 
   }
 });
 
+// 2026-12-20: CPU 対戦の戦績も同期する。作る・読む・消すだけで、上書きはしない。
+test('S-6d CPU battle records (karutaBattle) can be created, read and deleted but not overwritten', async () => {
+  const battle = doc(db(), 'households', houseId, 'karutaBattle', 'battle-1');
+  await assertSucceeds(setDoc(battle, { enc: cipher() }));
+  await assertSucceeds(getDoc(battle));
+  await assertSucceeds(getDocs(collection(db(), 'households', houseId, 'karutaBattle')));
+  await assertFails(setDoc(battle, { enc: cipher(2) }));
+  await assertFails(setDoc(doc(db(), 'households', houseId, 'karutaBattle', 'battle-2'), { enc: 'plain-text' }));
+  await assertSucceeds(deleteDoc(battle));
+});
+
 test('S-6c the settings document still cannot be deleted', async () => {
   // 設定の文書は同期グループそのものである。記録を消しても group は残す。
   await env.withSecurityRulesDisabled(async (ctx) => setDoc(doc(ctx.firestore(), 'households', houseId, 'settings', 'current'), { enc: cipher() }));
