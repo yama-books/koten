@@ -277,3 +277,29 @@ test('a room may carry one or two CPUs beside two people, and the room is told w
   assert.deepEqual(headers.map((entry) => JSON.parse(entry['x-cpus'])), [one]);
   assert.equal(headers[0]['x-capacity'], '2');
 });
+
+test('the public Pages site may call the battle API in public play, and only there', async () => {
+  const pages = 'https://pages.invalid';
+  const { env } = environment({ KARUTA_PUBLIC: 'open', KARUTA_CLIENT_ORIGINS: pages });
+  const seen = [];
+  env.ADMISSION.getByName().dispatch = async (action, body, from) => { seen.push(from); return { status: 201, body: { ok: true } }; };
+  const body = JSON.stringify({ protocolVersion: 1, datasetVersion: HYAKUNIN_VERSION, requestProof: 'b'.repeat(64),
+    createRequestId: 'a'.repeat(32), settings: { capacity: 2 } });
+  const api = (from) => ({ method: 'POST', body, headers: { Origin: from, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' } });
+  const created = await call(env, '/v1/rooms', api(pages));
+  assert.equal(created.status, 201);
+  assert.equal(created.headers.get('Access-Control-Allow-Origin'), pages);
+  assert.deepEqual(seen, [pages]);
+  const preflight = await call(env, '/v1/rooms', { method: 'OPTIONS', headers: { Origin: pages, 'CF-Connecting-IP': '192.0.2.1' } });
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), pages);
+  assert.equal((await call(env, '/v1/rooms', api('https://else.invalid'))).status, 403);
+  // Operator controls never take another site's origin.
+  assert.equal((await call(env, '/_trial/status', { method: 'POST', headers: { Origin: pages } })).status, 404);
+  // Behind Access, another site is refused before the login check.
+  const closed = environment({ KARUTA_CLIENT_ORIGINS: pages }).env;
+  assert.equal((await call(closed, '/v1/rooms', api(pages))).status, 403);
+  // A malformed list means the configuration was assembled by mistake.
+  assert.equal(privateConfigured(environment({ KARUTA_CLIENT_ORIGINS: 'http://pages.invalid' }).env), false);
+  assert.equal(privateConfigured(environment({ KARUTA_CLIENT_ORIGINS: pages + '/' }).env), false);
+  assert.equal(privateConfigured(environment({ KARUTA_CLIENT_ORIGINS: pages + ',https://two.invalid' }).env), true);
+});

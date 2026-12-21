@@ -29,6 +29,9 @@ export async function clientKey(address) {
 }
 
 const text = (value) => typeof value === 'string' && value.length > 0 && value.trim() === value;
+const httpsOrigin = (value) => /^https:\/\/[a-z0-9.-]+(?::[0-9]{1,5})?$/.test(value);
+/** Other HTTPS sites that serve the app (the public Pages site) and may call the battle API in public play. */
+const clientOrigins = (env) => env.KARUTA_CLIENT_ORIGINS === undefined ? [] : String(env.KARUTA_CLIENT_ORIGINS).split(',');
 
 export function privateConfigured(env) {
   return typeof env.ASSETS?.fetch === 'function' && env.HYAKUNIN_DECK === 'full' &&
@@ -38,7 +41,7 @@ export function privateConfigured(env) {
     [env.M4_B_ORIGIN, env.M4_B_ACCESS_ISSUER, env.M4_B_ACCESS_AUDIENCE, env.M4_B_OPERATOR_AUDIENCE, env.M4_B_OPERATOR_SUBJECT]
       .every(text) && env.M4_B_ACCESS_AUDIENCE !== env.M4_B_OPERATOR_AUDIENCE &&
     Array.isArray(env.M4_B_ACCESS_JWKS?.keys) && env.M4_B_ACCESS_JWKS.keys.length > 0 &&
-    /^https:\/\/[a-z0-9.-]+(?::[0-9]{1,5})?$/.test(env.M4_B_ORIGIN);
+    httpsOrigin(env.M4_B_ORIGIN) && clientOrigins(env).every(httpsOrigin);
 }
 
 async function operate(request, env, url) {
@@ -78,7 +81,9 @@ export default {
       !url.pathname.split('/').some((part) => part === '.' || part === '..');
     if (!action && !asset) return battleResponse(404, { code: 'NOT_FOUND' });
     const origin = request.headers.get('Origin');
-    if (action && origin !== url.origin) return battleResponse(403, { code: 'INVALID_ORIGIN' });
+    // Another site's page reaches only the battle API, and only while play is open to everyone.
+    const allowed = origin === url.origin || (publicPlay(env) && clientOrigins(env).includes(origin));
+    if (action && !allowed) return battleResponse(403, { code: 'INVALID_ORIGIN' });
     // In public play anyone may open the app and play; the operator paths above keep their own Access check.
     if (publicPlay(env)) {
       if (action) {

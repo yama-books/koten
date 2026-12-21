@@ -9,11 +9,17 @@ export function localBattleEndpoint(enabled: string | undefined, endpoint: strin
 }
 
 /**
- * The private build is served by the battle Worker itself behind Cloudflare Access, so the API is
- * same-origin. Any other page (such as the public Pages site) gets no endpoint.
+ * The private build is served by the battle Worker itself, so the API is same-origin. A build for
+ * another HTTPS site (the public Pages site) names the Worker's HTTPS origin instead.
  */
-export function privateBattleEndpoint(enabled: string | undefined, page: URL): string | null {
-  return enabled === 'private' && page.protocol === 'https:' && !page.username && !page.password ? page.origin : null;
+export function privateBattleEndpoint(enabled: string | undefined, page: URL, endpoint?: string): string | null {
+  if (enabled !== 'private' || page.protocol !== 'https:' || page.username || page.password) return null;
+  if (!endpoint) return page.origin;
+  try {
+    const url = new URL(endpoint);
+    return url.protocol === 'https:' && url.pathname === '/' && !url.search && !url.hash &&
+      !url.username && !url.password ? url.origin : null;
+  } catch { return null; }
 }
 
 export function takeBattleInvite(): string {

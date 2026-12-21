@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { localBattleEndpoint } from '../../packages/hyakunin/src/karuta/multiplayer-local.ts';
+import { localBattleEndpoint, privateBattleEndpoint } from '../../packages/hyakunin/src/karuta/multiplayer-local.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH, LOCAL_HYAKUNIN_VERSION } from '../../services/karuta-battle/hyakunin-local.mjs';
 
 test('invitation mode requires an explicit loopback page and an origin-only loopback endpoint', () => {
@@ -17,6 +17,18 @@ test('invitation mode requires an explicit loopback page and an origin-only loop
   for (const target of ['https://127.0.0.1:8798', 'http://example.test', endpoint + '/test',
     endpoint + '/?query=1', endpoint + '/#fragment', 'http://user@127.0.0.1:8798']) {
     assert.equal(localBattleEndpoint('1', target, local), null);
+  }
+});
+
+test('the private build uses its own origin, or the named HTTPS Worker origin on another site', () => {
+  const pages = new URL('https://pages.invalid/koten/100/');
+  const worker = 'https://battle.invalid';
+  assert.equal(privateBattleEndpoint('private', new URL('https://battle.invalid/')), worker);
+  assert.equal(privateBattleEndpoint('private', pages, worker), worker);
+  assert.equal(privateBattleEndpoint(undefined, pages, worker), null);
+  assert.equal(privateBattleEndpoint('private', new URL('http://pages.invalid/'), worker), null);
+  for (const target of ['http://battle.invalid', worker + '/v1', worker + '/?q=1', worker + '/#x', 'https://u@battle.invalid', 'not a url']) {
+    assert.equal(privateBattleEndpoint('private', pages, target), null);
   }
 });
 

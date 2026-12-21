@@ -54,7 +54,8 @@ import type { KarutaMode } from './karuta/Karuta.tsx';
 
 const karutaPreview = import.meta.env.VITE_HYAKUNIN_KARUTA_PREVIEW === '1';
 const karutaEnabled = karutaPreview || import.meta.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1';
-const privateBattle = karutaEnabled ? privateBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED, new URL(location.href)) : null;
+const privateBattle = karutaEnabled ? privateBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED, new URL(location.href),
+  import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT) : null;
 const battleEndpoint = karutaEnabled
   ? privateBattle ?? localBattleEndpoint(import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENABLED,
     import.meta.env.VITE_HYAKUNIN_MULTIPLAYER_ENDPOINT, new URL(location.href))
