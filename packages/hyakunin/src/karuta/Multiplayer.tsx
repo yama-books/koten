@@ -20,6 +20,7 @@ import { MIN_CARDS, rangeContext, rangeNumbers, type BattleRange } from './battl
 import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
 import { myNameCode, playerName } from './player-name.ts';
+import { PlayerName } from './PlayerName.tsx';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { readingMotionMs } from './reading-motion.ts';
@@ -412,7 +413,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
           <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
-          <p class="karuta-my-name">あなたの名前 <b>{playerName(myNameCode())}</b><small>自動で決まり、対戦相手に表示されます</small></p>
+          <p class="karuta-my-name">あなたの名前 <PlayerName code={myNameCode()} /><small>自動で決まり、対戦相手に表示されます</small></p>
           <div class="karuta-battle-modes">
             <button id="karuta-room-create-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'create'} aria-controls="karuta-room-create"
               onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>

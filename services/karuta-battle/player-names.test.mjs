@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { drawNameCode, NAME_ANIMALS, NAME_RANKS, playerName } from './player-names.mjs';
+import { drawNameCode, NAME_ANIMALS, NAME_RANKS, nameBook, playerName } from './player-names.mjs';
 import { bindSeat, createRoomState, encodeRoomState, publicSnapshot, restoreRoomState } from './room.mjs';
 
 test('only codes from the lists are names, whatever is sent', () => {
@@ -33,4 +33,15 @@ test('a snapshot carries the names of seated people, and nothing for those witho
   assert.deepEqual(publicSnapshot(restoreRoomState(encodeRoomState(state))).payload.names, { 1: '0000' });
   state = bindSeat(state, 2, 1000).state;
   assert.deepEqual(publicSnapshot(state).payload.names, { 1: '0000', 2: '0101' });
+});
+
+test('approved names are drawn once there are any, and names given earlier stay valid', () => {
+  const book = nameBook({ names: [{ nameId: 'kfb1:test-001:test-002', displayName: '見本の名前', reading: 'みほんのなまえ' }] });
+  assert.equal(book.drawNameCode(), 'kfb1:test-001:test-002');
+  assert.equal(book.playerName('kfb1:test-001:test-002'), '見本の名前');
+  assert.equal(book.playerReading('kfb1:test-001:test-002'), 'みほんのなまえ');
+  assert.equal(book.playerName('0000'), '猫の少将');
+  assert.equal(book.playerReading('0000'), null);
+  assert.equal(book.playerName('kfb1:test-001:test-003'), null);
+  assert.equal(playerName('kfb1:test-001:test-002'), null);
 });
