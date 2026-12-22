@@ -1,10 +1,12 @@
 import { HEAD_TO_HEAD_PROFILE, trialObjectStub } from './trial-do-stub.mjs';
 import { createLayout, resolveOrientation, ROOM_ORIENTATIONS } from './layout.mjs';
-import { Buckets, DATASET, LOBBY_MS, capability, randomId } from './admission-policy.mjs';
+import { Buckets, DATASET, LOBBY_MS, capability, longCapability, randomId } from './admission-policy.mjs';
 import { TRIAL_LEASE_MS, withTrialRpcDeadline } from './admission-do.mjs';
 import { MAX_INPUT_BYTES, parseClientMessage } from './protocol.mjs';
 import { createRoomState, forceCloseRoom, isCurrentConnection } from './room.mjs';
 import { validBots } from '../../tools/karuta-battle/room.mjs';
+import { boutResult } from './banzuke.mjs';
+import { BANZUKE_NAME } from './banzuke-do.mjs';
 import { RoomRuntime } from './room-runtime.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
@@ -70,6 +72,21 @@ export class RoomDO extends RoomRuntime {
   }
 
   async persist(state, receipt, beforeCommit) {
+    const before = this.room;
+    await this.#store(state, receipt, beforeCommit);
+    this.#reportBout(before, state);
+  }
+
+  /** Tells the banzuke how a random match ended, if someone in it takes part. The match never waits for the answer. */
+  #reportBout(before, state) {
+    if (!this.env.BANZUKE || !state.connections.some(({ banzuke }) => banzuke)) return;
+    const results = boutResult(before, state);
+    if (!results) return;
+    const players = state.connections.map(({ banzuke, name, cat }, index) => ({ ...(banzuke && { id: banzuke }), name, cat, result: results[index] }));
+    this.ctx.waitUntil(Promise.resolve().then(() => trialObjectStub(this.env, 'BANZUKE', BANZUKE_NAME).record(players)).catch(() => {}));
+  }
+
+  async #store(state, receipt, beforeCommit) {
     if (!this.env.M4_B_DIRECT_STOP || state.game.phase !== 'CLOSED') return super.persist(state, receipt, beforeCommit);
     return super.persist(state, receipt, () => {
       beforeCommit?.();
@@ -163,15 +180,16 @@ export class RoomDO extends RoomRuntime {
     return false;
   }
 
-  initialRoom({ roomId, createdAt, capacity, orientation, cpus = [], pool }) {
+  initialRoom({ roomId, createdAt, capacity, orientation, cpus = [], pool, random = false }) {
     const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
     const drawn = full ? drawHyakuninRoom(HYAKUNIN_DECK_SIZE, pool) : null;
     const deck = drawn ? drawn.cards : hyakunin ? hyakuninCards : cards;
-    return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
+    const state = createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
       createdAt, capacity: capacity + cpus.length, cards: deck, order: drawn ? drawn.order : deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
-      bots: cpus, botSeed: crypto.getRandomValues(new Uint32Array(1))[0],
+      roundMs: drawn?.roundMs, bots: cpus, botSeed: crypto.getRandomValues(new Uint32Array(1))[0],
       layout: createLayout(resolveOrientation(orientation), deck.map(({ id }) => id)) });
+    return random ? { ...state, random: true } : state;
   }
 
   async fetch(request) {
@@ -187,12 +205,14 @@ export class RoomDO extends RoomRuntime {
     const pool = request.headers.has('X-Pool') ? decodePool(request.headers.get('X-Pool')) : undefined;
     const name = request.headers.get('X-Name') ?? undefined;
     const cat = request.headers.has('X-Cat') ? Number(request.headers.get('X-Cat')) : undefined;
+    const banzuke = request.headers.get('X-Banzuke') ?? undefined;
+    const random = request.headers.get('X-Random') === '1';
     if (url.origin !== 'http://room.internal' || url.pathname !== '/connect' || url.search ||
         request.headers.get('Upgrade') !== 'websocket' || !capability(roomId) || !capability(member) ||
         ![2, 3, 4].includes(capacity) || !Number.isInteger(seat) || seat < 1 || seat > capacity ||
         !request.headers.has('X-Created') || !Number.isSafeInteger(createdAt) || createdAt < 0 ||
         !ROOM_ORIENTATIONS.includes(orientation) || !validBots(cpus) || pool === null || (name !== undefined && !playerName(name)) ||
-        (cat !== undefined && !validCat(cat)) || capacity + cpus.length > 4) {
+        (cat !== undefined && !validCat(cat)) || (banzuke !== undefined && (!random || !longCapability(banzuke))) || capacity + cpus.length > 4) {
       return Response.json({ code: 'NOT_FOUND' }, { status: 404 });
     }
     const grant = this.env.M4_B_DIRECT_STOP ? await this.#readGrant() : null;
@@ -209,8 +229,8 @@ export class RoomDO extends RoomRuntime {
           return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 });
         }
       }
-      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation, cpus, pool });
-      return this.connect(before, before, seat, now, member, name, cat);
+      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation, cpus, pool, random });
+      return this.connect(before, before, seat, now, member, name, cat, banzuke);
     });
   }
 

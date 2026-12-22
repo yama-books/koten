@@ -1,0 +1,114 @@
+import { DurableObject } from 'cloudflare:workers';
+import { Buckets, digest, longCapability } from './admission-policy.mjs';
+import { MAX_BOUTS, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { playerName, validCat } from './player-names.mjs';
+
+export const BANZUKE_NAME = 'banzuke-v1';
+/** A device keeps the token; the service stores only this digest of it. */
+export const banzukeId = (token) => digest('banzuke-v1', token);
+const MAX_ENTRIES = 5_000;
+const RESULTS = new Set(['W', 'L', 'D']);
+
+/**
+ * The weekly banzuke, apart from admission and the rooms: when it fails, matches go on without it.
+ * It keeps this week and the last one, and holds no address, room or poem.
+ */
+export class BanzukeDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.storage = ctx.storage;
+    this.clients = new Buckets(4096);
+    this.all = new Buckets(1);
+    this.weeks = new Map();
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS entry (
+      week INTEGER NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, cat INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY (week, id)
+    ) WITHOUT ROWID`);
+    // Whom each entry has met this week, so one opponent counts once.
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS met (
+      week INTEGER NOT NULL, id TEXT NOT NULL, opponent TEXT NOT NULL, PRIMARY KEY (week, id, opponent)
+    ) WITHOUT ROWID`);
+    // Someone who withdrew stays out even if a match they were in ends later.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS withdrawn (id TEXT PRIMARY KEY, week INTEGER NOT NULL) WITHOUT ROWID');
+  }
+
+  now() { return Date.now(); }
+
+  #sweep(week) {
+    for (const table of ['entry', 'met', 'withdrawn']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
+    for (const kept of this.weeks.keys()) if (kept < week - 1) this.weeks.delete(kept);
+  }
+
+  #entries(week) {
+    let entries = this.weeks.get(week);
+    if (!entries) {
+      entries = this.sql.exec('SELECT id, name, cat, record FROM entry WHERE week = ?', week).toArray();
+      this.weeks.set(week, entries);
+    }
+    return entries;
+  }
+
+  async #arm(week) {
+    if (await this.storage.getAlarm() === null) await this.storage.setAlarm(weekStart(week + 1));
+  }
+
+  // Private binding RPC from a room. Each player: { id?, name, cat, result }.
+  async record(players) {
+    const alias = await Promise.all(players.map(({ id, name, cat }) => id ?? digest('banzuke-guest', name ?? null, cat ?? null)));
+    const week = weekOf(this.now());
+    this.#sweep(week);
+    this.storage.transactionSync(() => {
+      players.forEach(({ id, name, cat, result }, index) => {
+        const opponent = alias[1 - index];
+        if (players.length !== 2 || !longCapability(id) || !playerName(name) || !validCat(cat) || !RESULTS.has(result) || opponent === id) return;
+        if (this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length) return;
+        if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
+        const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
+        if (record?.length >= MAX_BOUTS) return;
+        if (record === undefined && this.sql.exec('SELECT count(*) AS n FROM entry WHERE week = ?', week).one().n >= MAX_ENTRIES) return;
+        this.sql.exec('INSERT INTO met VALUES (?, ?, ?)', week, id, opponent);
+        this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, (record ?? '') + result);
+      });
+    });
+    this.weeks.delete(week);
+    await this.#arm(week);
+  }
+
+  /** This week's table and the last one's, with the caller's own line when they take part. */
+  async view(token, client) {
+    const now = this.now();
+    if (!this.#allowed(client, now)) return { status: 429, body: { code: 'RATE_LIMIT' } };
+    const id = token === undefined ? undefined : await banzukeId(token);
+    const week = weekOf(now);
+    this.#sweep(week);
+    return { status: 200, body: { week, now: standings(this.#entries(week), id), last: standings(this.#entries(week - 1), id) } };
+  }
+
+  /** Takes a person off the banzuke and erases what was kept about them. */
+  async withdraw(token, client) {
+    const now = this.now();
+    if (!this.#allowed(client, now)) return { status: 429, body: { code: 'RATE_LIMIT' } };
+    const id = await banzukeId(token);
+    const week = weekOf(now);
+    this.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM entry WHERE id = ?', id);
+      this.sql.exec('DELETE FROM met WHERE id = ? OR opponent = ?', id, id);
+      this.sql.exec('INSERT OR REPLACE INTO withdrawn VALUES (?, ?)', id, week);
+    });
+    this.weeks.clear();
+    await this.#arm(week);
+    return { status: 200, body: { withdrawn: true } };
+  }
+
+  #allowed(client, now) {
+    return this.clients.take(client ?? 'all', now, 1, 20) && this.all.take('all', now, 30, 120);
+  }
+
+  async alarm() {
+    const week = weekOf(this.now());
+    this.#sweep(week);
+    const left = ['entry', 'met', 'withdrawn'].some((table) => this.sql.exec(`SELECT week FROM ${table} LIMIT 1`).toArray().length);
+    if (left) await this.storage.setAlarm(weekStart(week) + WEEK_MS);
+  }
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bindSeat, createRoomState, encodeRoomState, handleMessage, nextDeadline,
   publicSnapshot, restoreRoomState, tickRoom, unbindSeat } from './room.mjs';
-import { BOT_LEVELS, botPlan, createRoom } from '../../tools/karuta-battle/room.mjs';
+import { BOT_LEVELS, BOT_WAITS, botPlan, createRoom } from '../../tools/karuta-battle/room.mjs';
 
 const epochMs = 1_800_000_000_000;
 const cards = Array.from('abcd', (id) => ({ id, label: id, prompt: id.toUpperCase() }));
@@ -144,4 +144,34 @@ test('a full-deck room reads in an order of its own, apart from how the board is
     assert.ok(room.game.slots.every(({ id, readAt }) => readAt === readAtFor(id)));
     assert.equal(publicSnapshot(room).payload.slots.some((slot) => 'readAt' in slot), false);
   }
+});
+
+test('where the whole poem is read, the easy steps mostly wait for the lower verse and the harder ones do not', async () => {
+  const { drawHyakuninRoom, FULL_ROUND_MS, readingTimes } = await import('./hyakunin-deck.mjs');
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../../packages/hyakunin/src/karuta/cpu/strength.ts', import.meta.url), 'utf8');
+  for (const [level, [upper, end, from, to]] of Object.entries(BOT_WAITS)) {
+    assert.ok(source.includes(`  ${level}: { upper: ${upper}, end: ${end}, from: ${from}, to: ${to}, `), `step ${level}`);
+  }
+  const share = (level) => {
+    let early = 0;
+    let taken = 0;
+    for (let botSeed = 1; botSeed <= 40; botSeed++) {
+      const drawn = drawHyakuninRoom();
+      const { state } = openRoom([{ id: 'c010', level }], { ...drawn, botSeed });
+      const open = tickRoom(state, epochMs + 3_000);
+      assert.equal(publicSnapshot(open).payload.deadlineAt - publicSnapshot(open).payload.startAt, FULL_ROUND_MS);
+      for (let roundIndex = 0; roundIndex < 20; roundIndex++) {
+        const plan = botPlan({ ...open.game, roundIndex }, open.game.bots[0]);
+        if (plan?.kind !== 'take') continue;
+        taken++;
+        if (plan.after < readingTimes(drawn.order[roundIndex]).lowerAt) early++;
+      }
+    }
+    return early / taken;
+  };
+  assert.ok(share(1) < 0.2);
+  assert.ok(share(2) < 0.35);
+  assert.ok(share(3) < 0.55);
+  assert.ok(share(4) > 0.95);
 });

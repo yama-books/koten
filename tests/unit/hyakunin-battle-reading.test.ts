@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { makeCards } from '../../packages/hyakunin/src/karuta/engine.ts';
-import { HYAKUNIN_POEM_IDS, KIMARIJI_LENGTHS, READING_UNIT_MS, readAtFor } from '../../services/karuta-battle/hyakunin-deck.mjs';
+import { ANSWER_MS, FULL_ROUND_MS, HYAKUNIN_POEM_IDS, KIMARIJI_LENGTHS, LOWER_PAUSE_MS, readingTimes, READING_UNIT_MS, readAtFor } from '../../services/karuta-battle/hyakunin-deck.mjs';
 
 const poems = JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/poems.json', import.meta.url), 'utf8'));
 const cards = makeCards(poems);
@@ -19,7 +19,11 @@ test('the deciding letter is timed as the room screen shows it: one letter per u
   assert.throws(() => readAtFor('p101'), RangeError);
 });
 
-test('the whole upper verse shows inside one round', () => {
-  const longest = Math.max(...cards.map((card) => card.lines.flat().length));
-  assert.ok(longest * READING_UNIT_MS < 10_000);
+test('a round lasts until both verses have been read and time to answer has passed', () => {
+  for (const card of cards) {
+    const lowerAt = card.lines.flat().length * READING_UNIT_MS + LOWER_PAUSE_MS;
+    const readEnd = lowerAt + card.lowerLength * READING_UNIT_MS;
+    assert.deepEqual(readingTimes(card.poem.poemId), { lowerAt, readEnd }, card.poem.poemId);
+    assert.ok(readEnd + ANSWER_MS <= FULL_ROUND_MS);
+  }
 });

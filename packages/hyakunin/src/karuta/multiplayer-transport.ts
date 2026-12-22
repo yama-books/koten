@@ -216,10 +216,17 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     if (grant.ticket) connect(grant.ticket);
   });
   /** Sits down with someone who is waiting for a match, or waits for the next one. */
-  const match = () => run(async () => {
+  const match = (/** Sent only by those who chose to be on the banzuke. */ banzuke?: string) => run(async () => {
     const { id, ...input } = identity('match');
     let grant: Grant;
-    try { grant = await post<Grant>('match', { ...input, matchRequestId: id }); }
+    const request = { ...input, matchRequestId: id };
+    try {
+      grant = await post<Grant>('match', { ...request, ...(banzuke && { banzuke }) }).catch((failure) => {
+        // A service without the banzuke refuses the extra field; the match itself still works.
+        if (banzuke && failure instanceof Error && failure.message === 'INVALID_REQUEST') return post<Grant>('match', request);
+        throw failure;
+      });
+    }
     catch (failure) {
       // The seat this request once got is gone; the next press asks for a new one.
       if (failure instanceof Error && failure.message === 'REQUEST_CONFLICT') attempt.current = undefined;
