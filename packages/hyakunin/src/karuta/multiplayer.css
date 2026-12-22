@@ -100,7 +100,9 @@
   animation: karuta-fade-in .3s ease-out;
 }
 .karuta-battle-taken[data-mine] { border-style: solid; border-color: var(--color-wisteria); background: var(--color-wisteria-soft); color: var(--color-focus); font-weight: 700; }
-.karuta-battle-owner { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; }
+/* 取った人の名前は札の下へ離し、札の文字を隠さない。 */
+.karuta-battle-board { row-gap: .85rem; margin-block-end: .6rem; }
+.karuta-slot .karuta-battle-owner { position: absolute; inset-block-start: calc(100% + 1px); inset-inline-start: 50%; translate: -50% 0; z-index: 3; max-inline-size: calc(100% + 1.4rem); overflow: hidden; text-overflow: ellipsis; padding: .2em .55em .25em; border-radius: 999px; background: var(--color-wisteria-soft); color: var(--color-focus); font: 700 .7rem/1.1 var(--font-ui); }
 .karuta-battle-verdict { margin: 0; text-align: center; font-size: 1.6rem; font-weight: 700; animation: support-pop .4s ease-out; }
 .karuta-battle-verdict[data-result="win"] { color: var(--color-focus); }
 .karuta-battle-verdict[data-result="lose"] { color: var(--color-ink-muted); }
