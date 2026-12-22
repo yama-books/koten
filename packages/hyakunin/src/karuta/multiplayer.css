@@ -21,12 +21,10 @@
 
 /* Battle screen: built from the practice parts (setup panel, board, result). */
 .karuta-invite > * + * { margin-block-start: var(--space-sm); }
-.karuta-invite__credit { font-size: var(--text-sm); color: var(--color-ink-muted); text-align: center; }
 .karuta-battle-note { color: var(--color-ink-muted); text-align: center; }
 .karuta-battle-alert { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-soft); color: var(--color-danger); text-align: center; }
 .karuta-battle-resume { display: flex; justify-content: center; }
 .karuta-battle-resume > button { min-inline-size: min(100%, 16rem); }
-.karuta-battle-setup .karuta-quick { margin-inline: auto; inline-size: 100%; }
 .karuta-battle-panel { display: grid; gap: var(--space-sm); animation: karuta-fade-in .22s ease-out; }
 .karuta-battle-panel .karuta-level-panel .karuta-setting { border: 0; padding: 0; }
 .karuta-battle-panel .karuta-level-panel .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

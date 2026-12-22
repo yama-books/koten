@@ -4,11 +4,11 @@ import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
 import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
-import { cardImage, imageCardsEnabled, imageSource, prepareCardSet } from './cards.ts';
+import { cardImage, imageCardsEnabled, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
 import { BattleRecords } from './BattleRecords.tsx';
 import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
-import { readRecords } from './records.ts';
+import { readRecords, writeRecord } from './records.ts';
 import { recentCharacters, recommendLevel } from './cpu/recommend.ts';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
@@ -223,6 +223,14 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const canTap = phase === 'ROUND_OPEN' && validBoard && connected && !!prompt && !me?.attempted && pendingTap !== round;
   const review = phase === 'RESULTS' && validBoard && view ?
     view.payload.slots.filter(({ owner }) => owner !== seat).map(({ id }) => id) : [];
+  // 終わった対戦で自分が取った札を残す（2026-12-22 利用者指示）。席に入り直しても、ID が同じなので二重に数えない。
+  const finished = phase === 'RESULTS' && validBoard && !!view && !!seat ? view.matchId : '';
+  useEffect(() => {
+    if (!finished || !view || !seat) return;
+    const taken = view.payload.slots.filter(({ owner }) => owner === seat).map(({ id }) => cards.get(id)!.poem.poemId);
+    void writeRecord('battle', { id: 'room-' + finished.replace(/[^a-zA-Z0-9-]/g, '-') + '-' + seat, date: new Date().toISOString(), kind: 'room',
+      people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken }).catch(() => { /* The result still shows. */ });
+  }, [finished]);
   const top = view ? Math.max(...view.payload.players.map(({ score }) => score), 0) : 0;
   const leaders = view?.payload.players.filter(({ score }) => score === top) ?? [];
   // When the connection dropped, so a refused rejoin can say whether the seat timed out.
@@ -503,7 +511,6 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         {onPractice && <button type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
     </section>}
-    {imageCardsEnabled && ((view && validBoard) || (!inRoom && !cpuPlaying)) && <p class="karuta-invite__credit">札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
   </main>;
 
   function playerStatus(target: number) {

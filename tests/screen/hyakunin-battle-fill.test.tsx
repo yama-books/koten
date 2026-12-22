@@ -6,7 +6,7 @@ import type { Poem } from '../../packages/hyakunin/src/data/schema.ts';
 import { HYAKUNIN_POEM_IDS, HYAKUNIN_VERSION } from '../../services/karuta-battle/hyakunin-deck.mjs';
 
 // When friends do not all come, the host is asked whether to fill the empty seats with CPUs (2026-12-21 利用者指示).
-const fake = vi.hoisted(() => ({ battle: {} as Record<string, unknown> }));
+const fake = vi.hoisted(() => ({ battle: {} as Record<string, unknown>, write: vi.fn(() => Promise.resolve()) }));
 vi.mock('../../packages/hyakunin/src/karuta/multiplayer-transport.ts', async (importOriginal) => ({
   ...await importOriginal<object>(),
   useBattle: () => fake.battle,
@@ -18,6 +18,7 @@ vi.mock('../../packages/hyakunin/src/karuta/cards.ts', async (importOriginal) =>
 }));
 vi.mock('../../packages/hyakunin/src/karuta/records.ts', async (importOriginal) => ({
   ...await importOriginal<object>(),
+  writeRecord: fake.write,
   readRecords: () => Promise.resolve({ battle: [], practice: [] }),
 }));
 const { Multiplayer } = await import('../../packages/hyakunin/src/karuta/Multiplayer.tsx');
@@ -116,5 +117,20 @@ describe('filling empty seats with CPUs', () => {
     await vi.waitFor(() => expect(make.disabled).toBe(false));
     await act(async () => { make.click(); });
     expect(create).toHaveBeenCalledWith('upright', [expect.objectContaining({ level: 4 })], 3);
+  });
+
+  it('keeps the cards this player took once the match ends, and only then', async () => {
+    fake.write.mockClear();
+    lobby(1, [{ seat: 1, ready: true }, { seat: 2, ready: true }], [{ seat: 3, id: 'c010', level: 4 }, { seat: 4, id: 'c011', level: 4 }]);
+    await show();
+    expect(fake.write).not.toHaveBeenCalled();
+    const snapshot = (fake.battle as { snapshot: { payload: Record<string, unknown> } }).snapshot;
+    fake.battle = { ...fake.battle, snapshot: { ...snapshot, payload: { ...snapshot.payload, phase: 'RESULTS',
+      slots: slots.map((slot, i) => ({ ...slot, owner: [1, 2, 1, 3][i] })) } } };
+    await show();
+    await show();
+    expect(fake.write).toHaveBeenCalledTimes(1);
+    expect(fake.write).toHaveBeenCalledWith('battle', expect.objectContaining({ id: 'room-m-1', kind: 'room', people: 2, cpus: 2, total: 4,
+      cards: [slots[0].id, slots[2].id] }));
   });
 });

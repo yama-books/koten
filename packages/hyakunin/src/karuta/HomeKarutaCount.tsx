@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
-import { readRecords } from './records.ts';
+import { battleTakes, readRecords } from './records.ts';
 import { score } from './engine.ts';
 
-/** ホームのかるた練習に添える、これまでに取った札の累計（利用者・2026-12-02）。数え方は engine.score のまま。 */
+/** ホームのかるた練習に添える、これまでに取った札の累計（利用者・2026-12-02）。練習は engine.score、対戦は自分が取った札を足す（2026-12-22 利用者指示）。 */
 export default function HomeKarutaCount({ onOpen }: { onOpen?: () => void }) {
   const [taken, setTaken] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
-    void readRecords().then(records => { if (live) setTaken(score(records.practice).taken); }, () => undefined);
+    void readRecords().then(records => { if (live) setTaken(score(records.practice).taken + battleTakes(records.battle, records.room).length); }, () => undefined);
     return () => { live = false; };
   }, []);
   if (taken === null) return null;

@@ -2,12 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Card } from './engine.ts';
 import type { MissionEvent } from './tomofuda-model.ts';
-import { readRecords, type PracticeRecord } from './records.ts';
+import { battleTakes, readRecords } from './records.ts';
 import { takeCounts } from './mastery-rings.ts';
 import { MissionCard } from './TomofudaQuestion.tsx';
 import { RecordAlbum } from '../ui/record-view/RecordAlbum.tsx';
 
 type Source = '決まり字習得' | 'かるたで取った札';
+/** かるた練習と対戦の、取った札の並び。 */
+type Take = { poemId: string; outcome: string; date: string };
 type RecentFilter = 'すべて' | 'かるた' | '決まり字';
 const recentLimit = 10;
 
@@ -19,18 +21,18 @@ const recentLimit = 10;
 export function FriendAlbum({ cards, confirmed, retained, events = [], heading }: { cards: readonly Card[]; confirmed: ReadonlySet<number>; retained: ReadonlySet<number>; events?: readonly MissionEvent[]; heading?: ComponentChildren }) {
   const [only, setOnly] = useState(false);
   const [source, setSource] = useState<Source>('決まり字習得');
-  const [practice, setPractice] = useState<readonly PracticeRecord[] | null>(null);
+  const [practice, setPractice] = useState<readonly Take[] | null>(null);
   const karuta = useMemo(() => practice && takeCounts(practice, []), [practice]);
   useEffect(() => {
     let live = true;
-    void readRecords().then(records => { if (live) setPractice(records.practice); }, () => { if (live) setPractice([]); });
+    void readRecords().then(records => { if (live) setPractice([...records.practice, ...battleTakes(records.battle, records.room)]); }, () => { if (live) setPractice([]); });
     return () => { live = false; };
   }, []);
   const missionCounts = useMemo(() => takeCounts([], events), [events]);
   const karutaCounts = karuta ?? new Map<number, number>();
   const data = source === '決まり字習得'
     ? { confirmed, retained, counts: missionCounts, sourceLabel: '決まり字の習得で取れた札の記録' }
-    : { confirmed: new Set([...karutaCounts.keys()]), retained: new Set<number>(), counts: karutaCounts, retainedLegend: false, sourceLabel: 'かるた練習で取った札の記録' };
+    : { confirmed: new Set([...karutaCounts.keys()]), retained: new Set<number>(), counts: karutaCounts, retainedLegend: false, sourceLabel: 'かるた練習と対戦で取った札の記録' };
   return <>
     <div class="rv-source-tabs" role="group" aria-label="札一覧の記録">
       {(['決まり字習得', 'かるたで取った札'] as const).map(item => <button key={item} type="button" class="rv-chip" aria-pressed={source === item} onClick={() => setSource(item)}>{item}</button>)}
@@ -42,10 +44,10 @@ export function FriendAlbum({ cards, confirmed, retained, events = [], heading }
 }
 
 /**
- * 最近取った札（2026-12-04 利用者指示）。決まり字の習得とかるた練習の記録を、取った日時の新しい順に並べる。
+ * 最近取った札（2026-12-04 利用者指示）。決まり字の習得、かるた練習、対戦の記録を、取った日時の新しい順に並べる。
  * 同じ札は一番新しい1回だけ出す。
  */
-function RecentTaken({ cards, events, practice }: { cards: readonly Card[]; events: readonly MissionEvent[]; practice: readonly PracticeRecord[] }) {
+function RecentTaken({ cards, events, practice }: { cards: readonly Card[]; events: readonly MissionEvent[]; practice: readonly Take[] }) {
   const [filter, setFilter] = useState<RecentFilter>('すべて');
   const byNumber = useMemo(() => new Map(cards.map(card => [card.poem.cardNo, card])), [cards]);
   const byPoem = useMemo(() => new Map(cards.map(card => [card.poem.poemId, card.poem.cardNo])), [cards]);
