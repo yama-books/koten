@@ -8,7 +8,7 @@ import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { RoomRuntime } from './room-runtime.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION, LOCAL_POEM_IDS } from './hyakunin-local.mjs';
-import { admissionName, drawHyakuninRoom, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
+import { admissionName, decodePool, drawHyakuninRoom, HYAKUNIN_DECK_SIZE, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
 
 const RESULTS_MS = 120_000;
 const ROOM_MESSAGES = 2_000;
@@ -162,10 +162,10 @@ export class RoomDO extends RoomRuntime {
     return false;
   }
 
-  initialRoom({ roomId, createdAt, capacity, orientation, cpus = [] }) {
+  initialRoom({ roomId, createdAt, capacity, orientation, cpus = [], pool }) {
     const full = this.env.HYAKUNIN_DECK === 'full';
     const hyakunin = this.env.LOCAL_HYAKUNIN_DECK === '1';
-    const drawn = full ? drawHyakuninRoom() : null;
+    const drawn = full ? drawHyakuninRoom(HYAKUNIN_DECK_SIZE, pool) : null;
     const deck = drawn ? drawn.cards : hyakunin ? hyakuninCards : cards;
     return createRoomState({ roomId, datasetVersion: full ? HYAKUNIN_VERSION : hyakunin ? LOCAL_HYAKUNIN_VERSION : DATASET,
       createdAt, capacity: capacity + cpus.length, cards: deck, order: drawn ? drawn.order : deck.map(({ id }) => id), matchId: randomId(), requireRoundAck: true,
@@ -183,11 +183,12 @@ export class RoomDO extends RoomRuntime {
     const orientation = request.headers.get('X-Orientation') ?? 'upright';
     let cpus = [];
     try { cpus = JSON.parse(request.headers.get('X-Cpus') ?? '[]'); } catch { cpus = null; }
+    const pool = request.headers.has('X-Pool') ? decodePool(request.headers.get('X-Pool')) : undefined;
     if (url.origin !== 'http://room.internal' || url.pathname !== '/connect' || url.search ||
         request.headers.get('Upgrade') !== 'websocket' || !capability(roomId) || !capability(member) ||
         ![2, 3, 4].includes(capacity) || !Number.isInteger(seat) || seat < 1 || seat > capacity ||
         !request.headers.has('X-Created') || !Number.isSafeInteger(createdAt) || createdAt < 0 ||
-        !ROOM_ORIENTATIONS.includes(orientation) || !validBots(cpus) || capacity + cpus.length > 4) {
+        !ROOM_ORIENTATIONS.includes(orientation) || !validBots(cpus) || pool === null || capacity + cpus.length > 4) {
       return Response.json({ code: 'NOT_FOUND' }, { status: 404 });
     }
     const grant = this.env.M4_B_DIRECT_STOP ? await this.#readGrant() : null;
@@ -204,7 +205,7 @@ export class RoomDO extends RoomRuntime {
           return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 });
         }
       }
-      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation, cpus });
+      const before = this.room ?? this.initialRoom({ roomId, createdAt, capacity, orientation, cpus, pool });
       return this.connect(before, before, seat, now, member);
     });
   }
@@ -227,7 +228,7 @@ export class RoomDO extends RoomRuntime {
       if (this.room === null) return { phase: 'CLOSED' };
       const { game, connections } = this.room;
       return { phase: game.phase, members: connections.map((entry, index) => ({
-        id: entry.admissionId, occupied: game.players.some(({ seat }) => seat === index + 1),
+        id: entry.admissionId, occupied: game.players.some(({ seat }) => seat === index + 1), connected: entry.connected === true,
       })) };
     });
   }

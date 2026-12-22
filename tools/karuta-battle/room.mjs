@@ -20,6 +20,8 @@ export const BOT_LEVELS = Object.freeze({
   1: [4200, 0.35, 0.06], 2: [3000, 0.25, 0.05], 3: [2300, 0.17, 0.045], 4: [1600, 0.1, 0.04], 5: [1200, 0.07, 0.035],
   6: [800, 0.04, 0.03], 7: [600, 0.025, 0.02], 8: [450, 0.012, 0.015], 9: [350, 0.004, 0.01], 10: [220, 0, 0.005],
 });
+// 猫 (c504), the strongest CPU, plays only at the top step: about 0.1 second, with no misses or faults.
+const CAT = Object.freeze([100, 0, 0]);
 export const MAX_BOTS = 2;
 export const isBotId = (value) => typeof value === 'string' && /^c\d{3}$/.test(value);
 export const isBotLevel = (value) => Number.isInteger(value) && value >= 1 && value <= 10;
@@ -42,7 +44,7 @@ function random(text) {
 
 /** When a CPU seat moves in the open round, in game time; a fault comes before any take. */
 export function botPlan(state, bot) {
-  const [delay, missRate, faultRate] = BOT_LEVELS[bot.level];
+  const [delay, missRate, faultRate] = bot.id === 'c504' && bot.level === 10 ? CAT : BOT_LEVELS[bot.level];
   const draw = random(`${state.botSeed}:${state.matchId}:${state.roundIndex}:${bot.seat}`);
   const readAt = state.slots.find(({ id }) => id === state.order[state.roundIndex])?.readAt ?? BOT_READ_MS;
   const take = draw() < missRate ? null : Math.round(readAt + delay * (0.7 + draw() * 0.6));

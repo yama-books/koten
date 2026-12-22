@@ -116,7 +116,7 @@ describe('filling empty seats with CPUs', () => {
     const make = [...root.querySelectorAll<HTMLButtonElement>('#karuta-room-create button.primary')].find((item) => item.textContent === '部屋を作る')!;
     await vi.waitFor(() => expect(make.disabled).toBe(false));
     await act(async () => { make.click(); });
-    expect(create).toHaveBeenCalledWith('upright', [expect.objectContaining({ level: 4 })], 3);
+    expect(create).toHaveBeenCalledWith('upright', [expect.objectContaining({ level: 4 })], 3, undefined);
   });
 
   it('keeps the cards this player took once the match ends, and only then', async () => {

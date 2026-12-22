@@ -176,6 +176,10 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
   display: grid; gap: .2rem; justify-items: center; min-block-size: 4.4rem; padding: .6rem .4rem;
   border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); font: inherit; color: var(--color-ink);
 }
+.karuta-battle-mode--wide { grid-column: 1 / -1; }
+.karuta-battle-range { display: grid; gap: var(--space-xs); }
+.karuta-battle-range > .karuta-range-bubble { justify-self: center; }
+.karuta-battle-range > .karuta-setting { border: 0; padding: 0; margin: 0; background: none; }
 .karuta-battle-mode small { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
 .karuta-battle-mode[aria-expanded="true"] { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); color: var(--color-focus); }
 @media (prefers-reduced-motion: reduce) { .karuta-seat { transition: none; } }

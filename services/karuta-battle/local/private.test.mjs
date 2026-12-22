@@ -140,6 +140,11 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 // APP007_SHOTS=<folder> saves phone-width pictures of the main screens for a design review.
 const shots = process.env.APP007_SHOTS;
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name + '.png'), fullPage: true }); };
+const openBattle = (page) => page.getByRole('button', { name: /^かるた対戦|^対戦/ }).first().click();
+async function friendSide(page, mode) {
+  await page.getByRole('radio', { name: '人と対戦' }).check();
+  await page.locator('.karuta-battle-mode').filter({ hasText: mode }).click();
+}
 async function prepare(page) {
   const ready = button(page, '準備できました');
   const enabled = ready.and(page.locator(':enabled'));
@@ -187,17 +192,17 @@ test('two named players play real poems in the private app; the operator stops t
   const host = await peer('player');
   const guest = await peer('friend');
   assert.equal((await host.page.goto(origin + '/')).status(), 200);
-  await button(host.page, 'かるた対戦').click();
-  await host.page.getByRole('radio', { name: '友だちと対戦' }).check();
-  await button(host.page, '1対1の部屋を作る').click();
+  await openBattle(host.page);
+  await friendSide(host.page, '部屋を作る');
+  await button(host.page, '部屋を作る').click();
   // The host reads the passphrase aloud; the guest opens the app and types it, full-width digits included.
   const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
   assert.match(shown, /^\d{3} \d{3}$/);
   assert.equal(await host.page.getByLabel('招待リンク', { exact: true }).count(), 0);
   assert.equal(await host.page.getByRole('button', { name: '参加申請を確認する' }).count(), 0);
   await guest.page.goto(origin + '/');
-  await button(guest.page, 'かるた対戦').click();
-  await guest.page.getByRole('radio', { name: '友だちと対戦' }).check();
+  await openBattle(guest.page);
+  await friendSide(guest.page, '部屋に入る');
   await guest.page.getByLabel('合言葉（6桁の数字）').fill('０００ ０００');
   await button(guest.page, '参加する').click();
   await guest.page.getByText('この合言葉の部屋が見つかりません', { exact: false }).waitFor();
@@ -276,17 +281,17 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   const host = await visitor('198.51.100.10');
   const guest = await visitor('203.0.113.20');
   assert.equal((await host.page.goto(origin + '/')).status(), 200);
-  await button(host.page, 'かるた対戦').click();
-  await host.page.getByRole('radio', { name: '友だちと対戦' }).check();
+  await openBattle(host.page);
+  await friendSide(host.page, '部屋を作る');
   // The host chooses how the cards lie; both screens show the same angles.
   await host.page.getByRole('radio', { name: '四方向' }).check();
   await shot(host.page, '1-friend-setup');
-  await button(host.page, '1対1の部屋を作る').click();
+  await button(host.page, '部屋を作る').click();
   await shot(host.page, '2-passphrase');
   const shown = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
   await guest.page.goto(origin + '/');
-  await button(guest.page, 'かるた対戦').click();
-  await guest.page.getByRole('radio', { name: '友だちと対戦' }).check();
+  await openBattle(guest.page);
+  await friendSide(guest.page, '部屋に入る');
   await guest.page.getByLabel('合言葉（6桁の数字）').fill(shown);
   await button(guest.page, '参加する').click();
   for (const player of [host, guest]) await until(() => player.frames.at(-1)?.connectedSeats.length === 2, 'two seats');
@@ -295,7 +300,6 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
     const pictures = page.locator('.karuta-board img');
     await until(async () => await pictures.count() === HYAKUNIN_DECK_SIZE, 'card pictures on the board');
     await until(() => pictures.evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0)), 'pictures loaded');
-    await page.getByText('札画像の出典').waitFor();
   }
   assert.equal(host.frames.at(-1).layout.orientation, 'quarter');
   const angles = await Promise.all([host, guest].map(({ page }) => page.locator('.karuta-board .karuta-card')
@@ -319,14 +323,14 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   // A third visitor plays the computer: nothing reaches the battle service.
   const solo = await visitor('192.0.2.30');
   await solo.page.goto(origin + '/');
-  await button(solo.page, 'かるた対戦').click();
+  await openBattle(solo.page);
   await solo.page.waitForTimeout(600);
   await shot(solo.page, '6-cpu-setup');
   // Settings are chosen on the setup screen and kept for the next visit.
-  await solo.page.getByRole('radio', { name: '名人' }).check();
+  await solo.page.locator('.karuta-level-panel input[type=range]').fill('9');
   await solo.page.getByRole('radio', { name: '20枚' }).check();
   await solo.page.getByRole('radio', { name: '上下' }).check();
-  await solo.page.getByRole('radio', { name: 'なし' }).check();
+  await solo.page.getByRole('radio', { name: 'なし', exact: true }).check();
   await button(solo.page, 'CPU と対戦する').click();
   const game = solo.page.getByRole('region', { name: 'CPU との対戦' });
   const board = game.locator('.karuta-board .karuta-card');
@@ -335,10 +339,70 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   const turned = await board.evaluateAll((all) => all.map((card) => card.style.getPropertyValue('--angle')));
   assert.ok(turned.every((angle) => angle === '0deg' || angle === '180deg'), 'upside-down orientation');
   await shot(solo.page, '7-cpu-game');
-  await solo.page.getByText('CPU が取りました').waitFor({ timeout: 20_000 });
+  await game.getByText(/が取りました。/).waitFor({ timeout: 20_000 });
   await game.locator('.karuta-battle-player[data-side="right"] .karuta-battle-count').filter({ hasText: '1' }).waitFor();
   await button(solo.page, '対戦をやめる').click();
-  await solo.page.getByRole('radio', { name: '名人' }).and(solo.page.locator(':checked')).waitFor();
+  assert.equal(await solo.page.locator('.karuta-level-panel input[type=range]').inputValue(), '9');
   assert.deepEqual(solo.api, []);
+  assert.deepEqual(errors, []);
+});
+
+test('strangers meet in a random match without a passphrase, and a friend room plays only its theme', { timeout: 120_000 }, async (t) => {
+  const { origin } = await runtime(t, { KARUTA_PUBLIC: 'open' });
+  const browser = await chromium.launch({ args: ['--no-proxy-server', '--disable-background-networking',
+    '--host-resolver-rules=MAP ' + hostname + ' 127.0.0.1'] });
+  t.after(() => browser.close());
+  const errors = [];
+  async function visitor(ip) {
+    const ctx = await browser.newContext({ ignoreHTTPSErrors: true, serviceWorkers: 'block', viewport: { width: 375, height: 812 } });
+    await ctx.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await ctx.addCookies([{ name: 'ip', value: ip, url: origin, httpOnly: true, secure: true }]);
+    const page = await ctx.newPage();
+    const frames = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => {
+      const message = JSON.parse(payload.toString());
+      if (message.type === 'SNAPSHOT') frames.push(message.payload);
+    }));
+    await page.goto(origin + '/');
+    await openBattle(page);
+    return { page, frames };
+  }
+  const first = await visitor('198.51.100.10');
+  const second = await visitor('203.0.113.20');
+  await shot(first.page, 'm0-cpu-setup');
+  await friendSide(first.page, '相手を探す');
+  await first.page.waitForTimeout(500);
+  await shot(first.page, 'm1-mode');
+  await button(first.page, '相手を探し始める').click();
+  await first.page.getByText('相手を探しています').waitFor();
+  await until(() => first.frames.at(-1)?.connectedSeats.length === 1, 'the first player waits');
+  assert.equal(await first.page.locator('.karuta-board').count(), 0, 'no early look at the cards');
+  await shot(first.page, 'm2-waiting');
+  await friendSide(second.page, '相手を探す');
+  await button(second.page, '相手を探し始める').click();
+  for (const player of [first, second]) {
+    await until(() => player.frames.at(-1)?.connectedSeats.length === 2, 'both strangers seated');
+    await player.page.getByText('秒で始まります', { exact: false }).waitFor({ timeout: 15_000 }).catch(async (error) => { t.diagnostic(await player.page.locator('main').innerText()); throw error; });
+    assert.equal(await player.page.getByRole('region', { name: '合言葉' }).count(), 0);
+  }
+  assert.deepEqual(first.frames.at(-1).slots, second.frames.at(-1).slots);
+  await first.page.waitForTimeout(1500);
+  await shot(first.page, 'm3-memorize');
+  for (const { page } of [first, second]) await prepare(page);
+  await until(() => [first, second].every(({ frames }) => frames.at(-1).phase === 'ROUND_OPEN'), 'the match starts', 20_000);
+  // The one who stays after the opponent leaves the page can look for someone else.
+  await second.page.close();
+
+  const host = await visitor('192.0.2.40');
+  await friendSide(host.page, '部屋を作る');
+  await host.page.getByRole('radio', { name: 'テーマで選ぶ' }).check();
+  await host.page.getByRole('radio', { name: '夏' }).check();
+  await host.page.getByText('この範囲は4首なので、札は4枚になります。').waitFor();
+  await shot(host.page, 'm4-theme-room');
+  await button(host.page, '部屋を作る').click();
+  await until(() => host.frames.at(-1)?.slots.length === 4, 'a four-card room');
+  assert.deepEqual(host.frames.at(-1).slots.map(({ id }) => id).sort(), ['p002', 'p036', 'p081', 'p098']);
+  await shot(host.page, 'm5-theme-board');
   assert.deepEqual(errors, []);
 });

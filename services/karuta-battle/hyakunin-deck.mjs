@@ -31,6 +31,24 @@ function shuffle(items) {
   return ids;
 }
 
+// A narrowed range or theme travels as 100 bits in 25 hex digits; bit n stands for poem n + 1.
+export const MIN_POOL = 4;
+export function encodePool(numbers) {
+  let bits = 0n;
+  for (const n of numbers) {
+    if (!Number.isInteger(n) || n < 1 || n > 100) throw new RangeError('Unknown poem');
+    bits |= 1n << BigInt(n - 1);
+  }
+  return bits.toString(16).padStart(25, '0');
+}
+/** The poem IDs of a pool, or null when it is malformed or holds too few poems to play. */
+export function decodePool(pool) {
+  if (typeof pool !== 'string' || !/^[0-9a-f]{25}$/.test(pool)) return null;
+  const bits = BigInt('0x' + pool);
+  const ids = HYAKUNIN_POEM_IDS.filter((_, index) => bits >> BigInt(index) & 1n);
+  return ids.length >= MIN_POOL ? ids : null;
+}
+
 /** Picks distinct poem IDs uniformly at random, in a random order. */
 export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
   if (!Number.isInteger(size) || size < 1 || size > HYAKUNIN_POEM_IDS.length) throw new RangeError('Invalid deck size');
@@ -38,8 +56,9 @@ export function drawHyakuninDeck(size = HYAKUNIN_DECK_SIZE) {
 }
 
 /** A room's cards in board order, and a reading order shuffled apart from it, so the board gives nothing away. */
-export function drawHyakuninRoom(size = HYAKUNIN_DECK_SIZE) {
-  const ids = drawHyakuninDeck(size);
+export function drawHyakuninRoom(size = HYAKUNIN_DECK_SIZE, pool) {
+  // A pool smaller than the board plays every poem it holds.
+  const ids = pool ? shuffle(pool).slice(0, size) : drawHyakuninDeck(size);
   const order = shuffle(ids);
   if (order.length > 1 && order.every((id, index) => id === ids[index])) [order[0], order[1]] = [order[1], order[0]];
   return { cards: ids.map((id) => ({ id, label: id, prompt: id, readAt: readAtFor(id) })), order };
@@ -64,4 +83,8 @@ export function publicPlay(env) { return passphraseJoins(env) && env.KARUTA_PUBL
 export const PUBLIC_LIMITS = Object.freeze({
   create: Object.freeze({ burst: 6, refillPerSecond: 6 / 3600, idleMs: 3_600_000 }),
   misses: Object.freeze({ burst: 10, refillPerSecond: 10 / 600, idleMs: 600_000 }),
+  // Spent only when a random match finds nobody waiting and opens a room of its own.
+  match: Object.freeze({ burst: 10, refillPerSecond: 10 / 3600, idleMs: 3_600_000 }),
 });
+// Random matches leave this many of the day's rooms for friends.
+export const ROOMS_KEPT_FOR_FRIENDS = 10;
