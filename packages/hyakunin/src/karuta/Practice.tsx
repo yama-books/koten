@@ -1,3 +1,4 @@
+import { CardClue } from './CardClue.tsx';
 import { canSuspendPracticeV03, capturePracticeV03 } from './resume-adapters-v03.ts';
 import type { PreparedKarutaResumeV03 } from './prepare-resume-v03.ts';
 import type { ResumeStartGateV03, ResumeInterruptV03, RegisterInterruptV03 } from '../ui/components/resume-start-gate-v03.ts';
@@ -610,7 +611,7 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
                   {state !== 'answer' && <span class="karuta-card-mark-glyph">{state === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
-              {clue && (!game.round.hintIds || game.round.hintIds.includes(id)) && <small class="karuta-card-clue" aria-hidden="true">{slot.prefix}</small>}
+              {clue && (!game.round.hintIds || game.round.hintIds.includes(id)) && <CardClue text={slot.prefix} />}
             </button>}
           </div>;
         })}

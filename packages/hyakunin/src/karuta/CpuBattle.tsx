@@ -53,8 +53,6 @@ function meetOpponents(board: readonly Card[], settings: BattleSettings, history
   return opponents;
 }
 
-const shortName = (name: string) => name.length > 4 ? name.slice(0, 4) : name;
-
 export function CpuBattle({ cards, settings, history = { battle: [], practice: [] }, onSetup, onPractice, onSaved }: {
   cards: readonly Card[]; settings: BattleSettings; history?: BattleHistory; onSetup: () => void; onPractice?: (ids: string[]) => void;
   onSaved?: () => void;
@@ -266,7 +264,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
           {decidedOwner === 'none' && '時間切れです。'}
         </div>
       </div>
-      <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={orientation !== 'upright' ? 'true' : undefined}
+      <div class="karuta-board karuta-battle-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={orientation !== 'upright' ? 'true' : undefined}
         data-dealing={phase === 'dealing' ? 'true' : undefined} aria-label="取り札">
         {board.map((card, slot) => {
           const id = card.poem.poemId;
@@ -286,8 +284,8 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
                   {state !== 'answer' && <span class="karuta-card-mark-glyph">{state === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
-              {typeof owner === 'number' && <small class="karuta-card-clue karuta-battle-owner" aria-hidden="true">{several ? shortName(nameOf(owner)) : 'CPU'}</small>}
             </button>}
+            {showing && typeof owner === 'number' && <small class="karuta-battle-owner" aria-hidden="true">{several ? nameOf(owner) : 'CPU'}</small>}
           </div>;
         })}
       </div>

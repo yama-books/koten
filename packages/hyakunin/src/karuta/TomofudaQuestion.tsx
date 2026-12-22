@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { CardClue } from './CardClue.tsx';
 import { cardImage, imageCardsEnabled, prepareCards } from './cards.ts';
 import { advance, createMissionQuestion, readableUpper, showsCardClue, type Action, type Card } from './engine.ts';
 import { boundary, type MissionEvent, type Stage } from './tomofuda-model.ts';
@@ -326,7 +327,7 @@ export function TakeQuestion({ id, target, board, stage, memorize = false, prepa
                   {marked !== 'answer' && <span class="karuta-card-mark-glyph">{marked === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
-              {showCardHint && <small class="karuta-card-clue" aria-hidden="true">{card.prefix}</small>}
+              {showCardHint && <CardClue text={card.prefix} />}
             </button>
           </div>;
         })}
