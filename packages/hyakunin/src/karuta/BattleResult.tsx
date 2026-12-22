@@ -15,21 +15,21 @@ const Crown = () => <svg class="karuta-podium__crown" viewBox="0 0 32 22" aria-h
 const Clock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 8.5V13l3 2M9.5 2.5h5" /></svg>;
 const Slip = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 9l6 6M15 9l-6 6" /></svg>;
 
-/** One cushion for each card taken. Everyone's cushions have the same thickness, so the heights compare as a bar chart does. */
+/** The cards a player took, stacked on their sides. The picture is exactly that many cards tall, so the heights compare as a bar chart does; the face of the top card, where the cat sits, overflows it. */
 const LEAN = [0, 1.6, -1.2, .8, -1.8, 1.2, -.6, 1.8, -1.4, .4];
-function Cushions({ count, most }: { count: number; most: number }) {
+function CardStack({ count, most }: { count: number; most: number }) {
   if (!count) return null;
-  const thick = Math.min(11, 104 / most);
-  const height = count * thick + 3;
-  return <svg class="karuta-podium__cushions" viewBox={`0 0 100 ${height}`} aria-hidden="true">{Array.from({ length: count }, (_, i) => {
-    const x = 5 + LEAN[i % LEAN.length]!;
-    const y = height - 1.5 - (i + 1) * thick;
-    return <g key={i} data-shade={i % 2} stroke-width={Math.min(1.4, thick / 5)}><rect x={x} y={y} width="90" height={thick} rx={thick / 2} />
-      {thick > 6 && <path d={`M${x + 2} ${y + thick * .6}l-4 3M${x + 88} ${y + thick * .6}l4 3`} />}</g>;
-  })}</svg>;
+  const thick = Math.min(9, 104 / most);
+  const height = count * thick + 2;
+  const top = 8 + LEAN[(count - 1) % LEAN.length]!;
+  return <svg class="karuta-podium__cards" viewBox={`0 0 100 ${height}`} aria-hidden="true">
+    {Array.from({ length: count }, (_, i) => <rect key={i} x={8 + LEAN[i % LEAN.length]!} y={height - 2 - (i + 1) * thick} width="84" height={thick}
+      rx={Math.min(1.5, thick / 3)} stroke-width={Math.min(1.8, thick / 3)} />)}
+    <path d={`M${top} .6L${top + 9} -13H${top + 75}L${top + 84} .6Z`} stroke-width="2.4" />
+  </svg>;
 }
 
-/** The end of a battle, for both kinds: cats on as many cushions as they took cards, then the cards the player took. */
+/** The end of a battle, for both kinds: cats on the cards they took, then the cards the player took. */
 export function BattleResult({ players, badge, taken, stats, savedId, rootRef, children }: {
   players: readonly ResultPlayer[]; badge: string; /** The player's cards, in the order they were taken. */ taken: readonly Card[];
   stats?: { medianMs: number | null; mistakes: number };
@@ -54,7 +54,7 @@ export function BattleResult({ players, badge, taken, stats, savedId, rootRef, c
     <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'draw' ? '引き分け' : `${winners.map(({ name }) => name).join('と')}の勝ち`}</p>
     <ul class="karuta-podium" aria-label="取った札の枚数">{players.map((player) => <li key={player.key} data-me={player.me || undefined} data-top={(player.score === top && top > 0) || undefined}>
       <span class="karuta-podium__stand"><span class="karuta-podium__cat">{player.score === top && top > 0 && <Crown />}<ProfileCat cat={player.cat} /></span>
-        <Cushions count={player.score} most={top} /></span>
+        <CardStack count={player.score} most={top} /></span>
       <b class="karuta-podium__score">{player.score}<small>枚</small></b>
       <span class="karuta-podium__name">{player.name}</span>
       {(player.badge || player.word || player.intrusion) && <span class="karuta-podium__tags">

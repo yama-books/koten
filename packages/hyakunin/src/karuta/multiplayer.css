@@ -230,10 +230,8 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium__cat { position: relative; z-index: 1; display: block; inline-size: min(calc(100% - .5rem), 5rem); margin-block-end: -.3rem; }
 .karuta-podium__cat .karuta-cat { inline-size: 100%; }
 .karuta-podium__crown { position: absolute; z-index: 1; inset-block-start: -.55rem; inset-inline-start: 25%; inline-size: 40%; fill: #e2b13c; stroke: #8a6414; stroke-width: 1.5; stroke-linejoin: round; transform: rotate(-6deg); }
-.karuta-podium__cushions { display: block; inline-size: min(calc(100% - .5rem), 5.75rem); fill: var(--color-rule); stroke: var(--color-ink); stroke-opacity: .55; stroke-linecap: round; transform-origin: bottom; animation: karuta-podium-up .6s cubic-bezier(.2, .8, .3, 1) both; }
-.karuta-podium__cushions g[data-shade="1"] { fill: color-mix(in srgb, var(--color-rule) 65%, var(--color-surface)); }
-.karuta-podium li[data-me] .karuta-podium__cushions { fill: var(--color-wisteria); }
-.karuta-podium li[data-me] .karuta-podium__cushions g[data-shade="1"] { fill: color-mix(in srgb, var(--color-wisteria) 65%, var(--color-surface)); }
+.karuta-podium__cards { display: block; overflow: visible; inline-size: min(calc(100% - .5rem), 5.75rem); margin-block-start: .45rem; fill: #fffdf8; stroke: #9aa58f; stroke-linejoin: round; transform-origin: bottom; animation: karuta-podium-up .6s cubic-bezier(.2, .8, .3, 1) both; }
+.karuta-podium li[data-me] .karuta-podium__cards { stroke: #1f6b2c; }
 .karuta-podium li[data-top] .karuta-podium__cat { animation: karuta-podium-hop .5s ease-out .5s 2; }
 .karuta-podium__score { margin-block-start: .2rem; font-size: 1.4rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .karuta-podium li[data-me] :is(.karuta-podium__score, .karuta-podium__name) { color: var(--color-focus); }
@@ -271,5 +269,5 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 @keyframes karuta-podium-up { from { transform: scaleY(0); } }
 @keyframes karuta-podium-hop { 40% { transform: translateY(-.6rem); } }
 @media (prefers-reduced-motion: reduce) {
-  .karuta-podium__cushions, .karuta-podium li[data-top] .karuta-podium__cat, .karuta-battle-titles li, .karuta-battle-gains li { animation: none; }
+  .karuta-podium__cards, .karuta-podium li[data-top] .karuta-podium__cat, .karuta-battle-titles li, .karuta-battle-gains li { animation: none; }
 }
