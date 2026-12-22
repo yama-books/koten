@@ -54,14 +54,18 @@ Diagnostics report client application frames and received payload bytes, loopbac
 
 ## Same-room rematch
 
-After the first four-seat match reaches `RESULTS`, each seat can send
+After a match reaches `RESULTS`, each person can send
 `{ "v": 1, "type": "REMATCH_READY", "requestId": "...", "matchId": "...", "payload": {} }`
 using the finished match ID. The results snapshot exposes `rematchReadySeats`.
-A disconnect or live socket replacement clears the current votes. The fourth
-consent starts the second match with a new match ID, reshuffled round order
-and cleared scores. The reservation and original expiry still apply. The
+A disconnect or live socket replacement clears the current votes. The last
+person's consent starts the next match with a new match ID, reshuffled round order
+and cleared scores. CPU seats need no vote. The reservation and original expiry still apply. The
 server refuses a rematch when the remaining time cannot fit the scheduled
-rounds or the room has already played two matches.
+rounds or the room has already played five matches.
+
+The room keeps the winning seats of each finished match, and later snapshots
+carry them as `series`. The result screen shows them as ○, ● and △. They are
+kept nowhere else and go when the room closes.
 
 Run the single-room integration from the repository root:
 

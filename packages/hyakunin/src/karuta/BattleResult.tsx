@@ -9,7 +9,11 @@ import type { Card } from './engine.ts';
 import { ProfileCat } from './ProfileCat.tsx';
 import { readRecords } from './records.ts';
 
-export type ResultPlayer = { key: string; name: string; cat: number; score: number; me?: boolean; badge?: string; word?: string; intrusion?: 'up' | 'down' };
+export type ResultPlayer = { key: string; name: string; cat: number; score: number; me?: boolean; badge?: string; word?: string; intrusion?: 'up' | 'down';
+  /** How each match in the room went, oldest first; empty until there is more than one. */ stars?: readonly ('win' | 'lose' | 'draw')[] };
+
+const STAR = { win: '○', lose: '●', draw: '△' };
+const count = (stars: NonNullable<ResultPlayer['stars']>, kind: 'win' | 'lose' | 'draw') => stars.filter((star) => star === kind).length;
 
 const Crown = () => <svg class="karuta-podium__crown" viewBox="0 0 32 22" aria-hidden="true"><path d="M3 6l7 6 6-10 6 10 7-6-3 14H6z" /></svg>;
 const Clock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 8.5V13l3 2M9.5 2.5h5" /></svg>;
@@ -57,7 +61,8 @@ export function BattleResult({ players, badge, taken, stats, savedId, rootRef, c
       <span class="karuta-podium__stand"><span class="karuta-podium__cat">{player.score === top && top > 0 && <Crown />}<ProfileCat cat={player.cat} /></span>
         <CardStack count={player.score} most={top} /></span>
       <b class="karuta-podium__score">{player.score}<small>枚</small></b>
-      <span class="karuta-podium__name">{player.name}</span>
+      <span class="karuta-podium__name">{player.name}
+        {!!player.stars?.length && <span class="karuta-podium__stars" role="img" aria-label={`${count(player.stars, 'win')}勝${count(player.stars, 'lose')}敗${count(player.stars, 'draw') ? count(player.stars, 'draw') + '分け' : ''}`}>{player.stars.map((star) => STAR[star]).join('')}</span>}</span>
       {(player.badge || player.word || player.intrusion) && <span class="karuta-podium__tags">
         {player.badge && <span class="karuta-level-badge">{player.badge}</span>}
         {player.word && <span class="karuta-cpu-word">{player.word}</span>}

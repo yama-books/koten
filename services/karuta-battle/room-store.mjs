@@ -1,7 +1,8 @@
 import { byteLength, PROTOCOL_VERSION } from './protocol.mjs';
 import { encodeRoomState, restoreRoomState } from './room.mjs';
 
-export const LOCAL_RECEIPTS_PER_SEAT = 96;
+// Five matches of twenty cards take about 210: a tap and an acknowledgement for each card, and the ready calls.
+export const LOCAL_RECEIPTS_PER_SEAT = 240;
 
 function compactReply({ type, revision, serverNow, roundId, epoch, payload, matchId }, firstMatchId) {
   const fields = [type, revision, roundId, epoch, payload.code ?? payload.outcome];
@@ -23,7 +24,7 @@ function inflateReply(row, matchId, requestId) {
 function splitDeck({ game, ...room }) {
   const { slots, order, ...progress } = game;
   // The deck stays immutable. A rematch stores its private order as compact slot indexes.
-  const orderIndexes = room.lifecycle?.previousMatchId
+  const orderIndexes = room.lifecycle?.firstMatchId
     ? order.map((id) => slots.findIndex((slot) => slot.id === id)) : undefined;
   return {
     deck: { order, cards: slots.map(({ id, label, prompt }) => ({ id, label, prompt })) },
@@ -70,7 +71,7 @@ export class RoomStore {
       find: (seat, requestId) => {
         const [row] = this.sql.exec('SELECT command, body, received_at FROM receipt WHERE seat = ? AND member = ? AND request_id = ?',
           seat, state.connections[seat - 1].member, requestId).toArray();
-        return row && { command: row.command, reply: inflateReply(row, state.lifecycle?.previousMatchId ?? state.game.matchId, requestId) };
+        return row && { command: row.command, reply: inflateReply(row, state.lifecycle?.firstMatchId ?? state.game.matchId, requestId) };
       },
       full: (seat) => this.sql.exec('SELECT count(*) AS count FROM receipt WHERE seat = ?', seat).one().count >= LOCAL_RECEIPTS_PER_SEAT,
     };
@@ -99,7 +100,7 @@ export class RoomStore {
       }
       if (receipt) {
         const { seat, id, command, reply } = receipt;
-        const { body, serverNow } = compactReply(reply, state.lifecycle?.previousMatchId ?? state.game.matchId);
+        const { body, serverNow } = compactReply(reply, state.lifecycle?.firstMatchId ?? state.game.matchId);
         this.sql.exec(`INSERT INTO receipt (seat, member, request_id, command, body, received_at)
           VALUES (?, ?, ?, ?, ?, ?)`, seat, state.connections[seat - 1].member, id, command, body, serverNow);
       }

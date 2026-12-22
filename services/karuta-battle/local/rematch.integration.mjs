@@ -163,7 +163,8 @@ test('one Gateway lease and the same four seats play two 20-card matches and clo
       assert.deepEqual(afterTwo.daily, initial.daily);
       assert.ok(afterTwo.perSeat.every(({ count }) => count < LOCAL_RECEIPTS_PER_SEAT));
       for (const peer of peers) {
-        assert.equal((await peer.request(vote(second.results.matchId))).payload.code, 'REMATCH_LIMIT');
+        // Little of the original lease is left by now, so the room refuses a third match.
+        assert.equal((await peer.request(vote(second.results.matchId))).payload.code, 'NOT_ENOUGH_TIME');
       }
 
       await advance(host.expiresAt);

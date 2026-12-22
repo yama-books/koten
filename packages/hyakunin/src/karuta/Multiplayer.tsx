@@ -81,7 +81,7 @@ const errors: Record<string, string> = {
   ROOM_EXPIRED: 'この部屋は終わりました。「新しく部屋を作る」を押して、部屋を作り直してください。',
   RATE_LIMIT: '少し待ってから、もう一度お試しください。',
   CLOCK_UNSTABLE: '通信が不安定で、時間を測れませんでした。少し待ってから「時計を合わせ直す」を押してください。',
-  REMATCH_LIMIT: 'この部屋では2試合までです。',
+  REMATCH_LIMIT: 'この部屋での対戦は5回までです。',
   NOT_ENOUGH_TIME: 'この部屋には再戦に必要な時間が残っていません。',
   NOT_READY: '全員が戻るまでお待ちください。',
   NOT_HOST: 'CPU を入れられるのは、部屋を作った人だけです。',
@@ -353,6 +353,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     <CardSample cards={sampleCards} images={imageCardsEnabled} angles={value === 'random' ? randomSampleAngles : sampleAngles[value]} />
     <span class="karuta-choice-caption">{roomOrientationLabels[value]}</span>
   </>} onChange={(value) => configure('roomOrientation', value)} />;
+  // The matches this room has finished, the one on screen included. A room with one match has nothing to compare yet.
+  const top = Math.max(0, ...view?.payload.players.map(({ score }) => score) ?? []);
+  const series = random || !view?.payload.series ? [] : [...view.payload.series, view.payload.players.filter(({ score }) => score === top).map((player) => player.seat)];
   const mine = (owner: number | null) => owner !== null && owner === seat;
   const takenRef = useRef<string[]>([]);
   takenRef.current = takenOrder(takenRef.current, view?.payload.slots.filter(({ owner }) => owner !== null).map(({ id }) => id) ?? []);
@@ -614,11 +617,11 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     </section>}
     {view && validBoard && phase === 'RESULTS' && <BattleResult badge={capacity === 2 ? '1対1' : capacity + '人'} savedId={savedId}
       players={[...view.payload.players].sort((a, b) => Number(mine(b.seat)) - Number(mine(a.seat))).map((player) => ({ key: String(player.seat), me: mine(player.seat),
-        name: mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat), cat: cat(player.seat), score: player.score,
+        name: mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat), cat: cat(player.seat), score: player.score, stars: series.map((won) => !won.includes(player.seat) ? 'lose' as const : won.length > 1 ? 'draw' as const : 'win' as const),
         badge: botAt(player.seat) && `Lv${botAt(player.seat)!.level}` }))}
       taken={takenIds.filter((id) => mine(view.payload.slots.find((slot) => slot.id === id)?.owner ?? null)).map((id) => cards.get(id)!)}>
         {random && <button type="button" disabled={battle.busy} onClick={search}>別の相手を探す</button>}
-        {view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
+        {!random && view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
           view.payload.rematchReadySeats.includes(seat ?? 0)}
           onClick={() => battle.send('REMATCH_READY', {}, view)}>{view.payload.rematchReadySeats.includes(seat ?? 0) ? '相手を待っています' : '再戦する'}</button>}
         {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
