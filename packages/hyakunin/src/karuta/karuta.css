@@ -1995,7 +1995,7 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .karuta-battle-name { min-width: 0; overflow-wrap: anywhere; }
 
 /* CPU 対戦：2〜3人の CPU の得点と、戦績（2026-12-21）。 */
-.karuta-battle-score.karuta-battle-table { grid-template-columns: repeat(var(--players, 3), minmax(0, 1fr)); }
+.karuta-battle-score.karuta-battle-table { align-items: end; grid-template-columns: repeat(var(--players, 3), minmax(0, 1fr)); }
 .karuta-battle-records { margin-top: var(--space-sm); padding: var(--space-xs) var(--space-sm); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); text-align: start; }
 .karuta-battle-records > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
 .karuta-battle-records-total { font-weight: 400; font-size: var(--text-sm); color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }

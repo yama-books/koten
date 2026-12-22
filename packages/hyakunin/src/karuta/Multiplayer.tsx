@@ -19,8 +19,10 @@ import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrien
 import { MIN_CARDS, rangeContext, rangeNumbers, type BattleRange } from './battle-range.ts';
 import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
-import { myNameCode, playerName } from './player-name.ts';
-import { PlayerName } from './PlayerName.tsx';
+import { playerName } from './player-name.ts';
+import { MyProfile, ProfileCat } from './ProfileCat.tsx';
+import { BattleResult } from './BattleResult.tsx';
+import { catFor, cpuCats, myCat } from './player-cat.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { readingMotionMs } from './reading-motion.ts';
@@ -217,6 +219,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     // Two people with one name are told apart by their seat letters.
     return !own ? names[seat - 1] : Object.values(given!).filter((code) => code === given![seat]).length > 1 ? `${own}（${names[seat - 1]}）` : own;
   };
+  // The player's own cat comes from this device; others send a number, and older apps send none.
+  const cat = (seat: number) => seat === battle.seat?.seat ? myCat() : botAt(seat) ? cpuCats(bots.map(({ id }) => id), myCat())[bots.indexOf(botAt(seat)!)]
+    : view?.payload.cats?.[seat] ?? catFor(view?.payload.names?.[seat] ?? names[seat - 1]);
   const round = view ? roundKey(view) : '';
   const connected = battle.status === 'live';
   const seat = battle.seat?.seat;
@@ -268,14 +273,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     view.payload.slots.filter(({ owner }) => owner !== seat).map(({ id }) => id) : [];
   // 終わった対戦で自分が取った札を残す（2026-12-22 利用者指示）。席に入り直しても、ID が同じなので二重に数えない。
   const finished = phase === 'RESULTS' && validBoard && !!view && !!seat ? view.matchId : '';
+  const [savedId, setSavedId] = useState('');
   useEffect(() => {
+    setSavedId('');
     if (!finished || !view || !seat) return;
+    const id = 'room-' + finished.replace(/[^a-zA-Z0-9-]/g, '-') + '-' + seat;
     const taken = view.payload.slots.filter(({ owner }) => owner === seat).map(({ id }) => cards.get(id)!.poem.poemId);
-    void writeRecord('battle', { id: 'room-' + finished.replace(/[^a-zA-Z0-9-]/g, '-') + '-' + seat, date: new Date().toISOString(), kind: 'room',
-      people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken }).catch(() => { /* The result still shows. */ });
+    void writeRecord('battle', { id, date: new Date().toISOString(), kind: 'room',
+      people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken }).then(() => setSavedId(id), () => { /* The result still shows. */ });
   }, [finished]);
-  const top = view ? Math.max(...view.payload.players.map(({ score }) => score), 0) : 0;
-  const leaders = view?.payload.players.filter(({ score }) => score === top) ?? [];
   // When the connection dropped, so a refused rejoin can say whether the seat timed out.
   const offlineAt = useRef<number | null>(null);
   if (battle.status === 'offline') offlineAt.current ??= performance.now();
@@ -379,6 +385,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       onPractice={onPractice && ((practice) => leave(practice))} />}
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
       <div class="karuta-quick">
+        <MyProfile shown={settings.opponent === 'friend'} />
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
           format={(value) => value === 'cpu' ? 'CPU と対戦' : '人と対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
@@ -413,7 +420,6 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
           <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
-          <p class="karuta-my-name">あなたの名前 <PlayerName code={myNameCode()} /><small>自動で決まり、対戦相手に表示されます</small></p>
           <div class="karuta-battle-modes">
             <button id="karuta-room-create-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'create'} aria-controls="karuta-room-create"
               onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>
@@ -517,12 +523,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     </section>}
     {view && validBoard && phase !== 'RESULTS' && !alone && <section class="karuta-game karuta-battle-game" aria-label="対戦の盤面">
       {opponentSeat ? <BattleScore
-        left={{ name: 'あなた', score: me?.score ?? 0, status: playerStatus(seat!) }}
-        right={{ name: opponent, score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
+        left={{ name: 'あなた', cat: cat(seat!), score: me?.score ?? 0, status: playerStatus(seat!) }}
+        right={{ name: opponent, cat: cat(opponentSeat), score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
         : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((key, i) => {
           const player = view.payload.players.find((item) => item.seat === i + 1);
           // One line a player: name, then a status badge and the count in fixed columns, so rows line up.
           return <li key={key} data-me={i + 1 === seat || undefined} data-cpu={botAt(i + 1) ? 'true' : undefined}>
+            <ProfileCat cat={cat(i + 1)} />
             <strong class="karuta-player-name">{name(i + 1)}{i + 1 === seat ? '（あなた）' : ''}</strong>
             <span class="karuta-player-status">{playerStatus(i + 1)}</span>
             <span class="karuta-player-score">{player?.score ?? 0}<small>枚</small></span>
@@ -605,22 +612,18 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         {onPractice && <button type="button" onClick={() => leave([])}>対戦をやめる</button>}
       </div>
     </section>}
-    {view && validBoard && phase === 'RESULTS' && <section class="karuta-result karuta-battle-result" aria-label="対戦結果と次の操作">
-      <div class="karuta-level-heading"><h2>対戦結果</h2><span class="karuta-level-badge">{capacity === 2 ? '1対1' : capacity + '人'}</span></div>
-      <p class="karuta-battle-verdict" data-result={leaders.length !== 1 ? 'draw' : mine(leaders[0].seat) ? 'win' : 'lose'}>
-        {leaders.length !== 1 ? '引き分け' : mine(leaders[0].seat) ? 'あなたの勝ち' : opponentSeat ? opponent + 'の勝ち' : name(leaders[0].seat) + ' の勝ち'}</p>
-      <dl class="karuta-stats">{view.payload.players.map((player) => <div key={player.seat}>
-        <dt>{mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat)}</dt><dd>{player.score}枚</dd>
-      </div>)}</dl>
-      <div class="karuta-actions">
+    {view && validBoard && phase === 'RESULTS' && <BattleResult badge={capacity === 2 ? '1対1' : capacity + '人'} savedId={savedId}
+      players={[...view.payload.players].sort((a, b) => Number(mine(b.seat)) - Number(mine(a.seat))).map((player) => ({ key: String(player.seat), me: mine(player.seat),
+        name: mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat), cat: cat(player.seat), score: player.score,
+        badge: botAt(player.seat) && `Lv${botAt(player.seat)!.level}` }))}
+      taken={takenIds.filter((id) => mine(view.payload.slots.find((slot) => slot.id === id)?.owner ?? null)).map((id) => cards.get(id)!)}>
         {random && <button type="button" disabled={battle.busy} onClick={search}>別の相手を探す</button>}
         {view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
           view.payload.rematchReadySeats.includes(seat ?? 0)}
           onClick={() => battle.send('REMATCH_READY', {}, view)}>{view.payload.rematchReadySeats.includes(seat ?? 0) ? '相手を待っています' : '再戦する'}</button>}
         {onPractice && <button type="button" disabled={!review.length} onClick={() => leave(review)}>取れなかった札を復習する</button>}
         {onPractice && <button type="button" onClick={() => leave([])}>通常の練習へ</button>}
-      </div>
-    </section>}
+    </BattleResult>}
   </main>;
 
   function playerStatus(target: number) {

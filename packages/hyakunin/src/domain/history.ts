@@ -135,8 +135,9 @@ export function summarizeHistory(input: Readonly<{ events: readonly Event[]; poe
     };
   });
   const supportPoints = input.support?.points ?? 0;
+  // 対戦だけをした人は習熟度がなく、ポイントだけがある。
   const supportEmpty = !input.support || input.support.byPoem.size === 0;
-  return { entries, groups: groupEntries(entries), needsReview: entries.filter((entry) => entry.needsReview), touchedCount: entries.filter((entry) => !entry.untouched).length, isEmpty: input.events.length === 0 && supportEmpty, points: computePoints(input.events).total + supportPoints };
+  return { entries, groups: groupEntries(entries), needsReview: entries.filter((entry) => entry.needsReview), touchedCount: entries.filter((entry) => !entry.untouched).length, isEmpty: input.events.length === 0 && supportEmpty && supportPoints === 0, points: computePoints(input.events).total + supportPoints };
 }
 
 function needsReview(poemId: string, events: readonly Event[]): boolean {

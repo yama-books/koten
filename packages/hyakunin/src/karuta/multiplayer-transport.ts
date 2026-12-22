@@ -1,6 +1,7 @@
 import type { Orientation } from './engine.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { myNameCode } from './player-name.ts';
+import { myCat } from './player-cat.ts';
 import { estimateClock } from '../../../../services/karuta-battle/clock.mjs';
 import { LOCAL_HYAKUNIN_VERSION } from '../../../../services/karuta-battle/hyakunin-local.mjs';
 
@@ -13,7 +14,8 @@ type Phase = 'LOBBY' | 'COUNTDOWN' | 'ROUND_OPEN' | 'ROUND_REVIEW' | 'PAUSED' | 
 export type Snapshot = {
   type: 'SNAPSHOT'; matchId: string; roundId?: string; epoch?: number; revision: number;
   payload: { phase: Phase; capacity: number; bots?: Bot[];
-    /** Name codes by seat, from people whose app sends one. */ names?: Record<string, string>; players: Player[]; slots: Slot[]; connectedSeats: number[];
+    /** Name codes by seat, from people whose app sends one. */ names?: Record<string, string>;
+    /** Cat numbers by seat, likewise. */ cats?: Record<string, number>; players: Player[]; slots: Slot[]; connectedSeats: number[];
     rematchReadySeats?: number[]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
@@ -201,7 +203,7 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
 
   function identity(input: string) {
     if (attempt.current?.input !== input) attempt.current = { input, id: admissionId(), proof: proof() };
-    return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, name: myNameCode(), id: attempt.current.id };
+    return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, name: myNameCode(), cat: myCat(), id: attempt.current.id };
   }
   // capacity counts people, the creator included; CPU seats come on top.
   const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = [], capacity: number = roomCapacity, pool?: string) => run(async () => {

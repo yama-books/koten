@@ -6,6 +6,9 @@ import { StudyCountdown } from './TimingDisplay.tsx';
 import { MemorizeControls } from './StudyCardDialog.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile } from './taken-pile.tsx';
+import { BattleResult } from './BattleResult.tsx';
+import { ProfileCat } from './ProfileCat.tsx';
+import { cpuCats, myCat } from './player-cat.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { readingMotionMs } from './reading-motion.ts';
@@ -62,6 +65,9 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const met = useRef<string[]>([]);
   const opponents = useMemo(() => meetOpponents(board, settings, history, met.current), [board]);
   const { choice } = opponents[0];
+  const [cat] = useState(myCat);
+  const cats = useMemo(() => cpuCats(opponents.map(({ choice: c }) => c.character.id), cat), [opponents, cat]);
+  const [savedId, setSavedId] = useState('');
   const level = choice.level;
   const plans = useRef<CardPlan[]>([]);
   const results = useRef<BattleCard[]>([]);
@@ -100,7 +106,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     decided.current = -1;
     results.current = [];
     setOwners({}); setTakenIds([]); setIndex(0); setShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
-    setCpuFault(null);
+    setCpuFault(null); setSavedId('');
     setPhase('dealing');
     let active = true;
     setDue(performance.now() + DEAL_MS);
@@ -188,7 +194,6 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const values = Object.values(owners);
   const mine = values.filter((o) => o === 'me').length;
   const takes = opponents.map((_, seat) => values.filter((o) => o === seat).length);
-  const strength = cpuLevels[level].label;
   const nameOf = (seat: number) => opponents[seat].choice.character.n;
   const wordOf = (seat: number) => opponents[seat].choice.character.w || '？';
   const several = opponents.length > 1;
@@ -208,44 +213,30 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
       mine: cardsPlayed.filter((card) => card.owner === 'me').length, theirs: cardsPlayed.filter((card) => card.owner === 'cpu').length,
       mistakes, cpuFaults: cardsPlayed.filter((card) => card.cpuFault).length, memorize, cards: cardsPlayed,
     };
-    void writeRecord('battle', record).then(() => onSaved?.(), () => { /* The game still shows its result. */ });
+    void writeRecord('battle', record).then(() => { setSavedId(record.id); onSaved?.(); }, () => { /* The game still shows its result. */ });
   }, [phase]);
 
   if (phase === 'results') {
     const missed = board.filter((card) => owners[card.poem.poemId] !== 'me').map((card) => card.poem.poemId);
     const sorted = [...times].sort((a, b) => a - b);
     const median = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null;
-    const best = Math.max(...takes);
-    const result = mine > best ? 'win' : mine < best ? 'lose' : 'draw';
-    const winners = opponents.map((_, seat) => seat).filter((seat) => takes[seat] === best).map(nameOf).join('と');
-    const cpuFaults = results.current.filter((card) => card.cpuFault).length;
-    return <section class="karuta-result karuta-battle-result" ref={root}>
-      <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">Lv{level} {strength}{several && `・CPU ${opponents.length}人`}</span></div>
-      <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'lose' ? `${winners}の勝ち` : '引き分け'}</p>
-      {opponents.map(({ choice: c }, seat) => <p class="karuta-cpu-profile" key={c.character.id}>相手：<b>{c.character.n}</b><span class="karuta-cpu-word">{wordOf(seat)}</span>
-        {c.intrusion && <span class="karuta-cpu-intrusion">{c.intrusion === 'up' ? '格上の乱入' : '格下の乱入'}</span>}</p>)}
-      <dl class="karuta-stats">
-        <div><dt>あなた</dt><dd>{mine}枚</dd></div>
-        {opponents.map((_, seat) => <div key={seat}><dt>{several ? nameOf(seat) : 'CPU'}</dt><dd>{takes[seat]}枚</dd></div>)}
-        <div><dt>お手つき</dt><dd>{mistakes}回</dd></div>
-        <div><dt>CPU のお手つき</dt><dd>{cpuFaults}回</dd></div>
-        <div><dt>反応の中央値</dt><dd>{median === null ? '—' : `${(median / 1000).toFixed(2)}秒`}</dd></div>
-      </dl>
-      <div class="karuta-actions">
+    return <BattleResult rootRef={root} badge={`Lv${settings.level} ${cpuLevels[settings.level].label}`} savedId={savedId} stats={{ medianMs: median, mistakes }}
+      players={[{ key: 'me', name: 'あなた', cat, score: mine, me: true }, ...opponents.map(({ choice: c }, seat) => ({ key: c.character.id, name: c.character.n,
+        cat: cats[seat], score: takes[seat], badge: `Lv${c.level}`, word: wordOf(seat), intrusion: c.intrusion }))]}
+      taken={takenIds.filter((id) => owners[id] === 'me').map((id) => board.find((card) => card.poem.poemId === id)!)}>
         <button class="primary" type="button" onClick={() => setGame(game + 1)}>もう一度対戦する</button>
         <button type="button" onClick={onSetup}>設定を変える</button>
-        {onPractice && missed.length > 0 && <button type="button" onClick={() => onPractice(missed)}>取れなかった札を練習する</button>}
-      </div>
-    </section>;
+        {onPractice && missed.length > 0 && <button type="button" onClick={() => onPractice(missed)}>取れなかった札を練習</button>}
+    </BattleResult>;
   }
 
   const memorizing = phase === 'memorize';
   const after = phase === 'review';
   const decidedOwner = after && current ? owners[current.poem.poemId] : undefined;
   return <section class="karuta-game karuta-battle-game" ref={root} aria-label="CPU との対戦">
-    {several ? <BattleTable players={[{ name: 'あなた', score: mine, me: true },
-      ...opponents.map(({ choice: c }, seat) => ({ name: c.character.n, score: takes[seat], badge: `Lv${c.level}` }))]} />
-      : <BattleScore left={{ name: 'あなた', score: mine }} right={{ name: nameOf(0), score: takes[0], badge: `Lv${level}` }} />}
+    {several ? <BattleTable players={[{ name: 'あなた', cat, score: mine, me: true },
+      ...opponents.map(({ choice: c }, seat) => ({ name: c.character.n, cat: cats[seat], score: takes[seat], badge: `Lv${c.level}` }))]} />
+      : <BattleScore left={{ name: 'あなた', cat, score: mine }} right={{ name: nameOf(0), cat: cats[0], score: takes[0], badge: `Lv${level}` }} />}
     {(phase === 'dealing' || memorizing) && <p class="karuta-cpu-meet" role="status">
       {opponents.some(({ choice: c }) => c.intrusion) && <span class="karuta-cpu-intrusion">乱入！</span>}
       今日の相手は{opponents.map(({ choice: c }, seat) => <span key={c.character.id}>{seat > 0 && '、'}<b>{c.character.n}</b>（{wordOf(seat)}）</span>)}
@@ -315,9 +306,10 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
 }
 
 /** The player and two or three CPUs with their card counts. */
-export function BattleTable({ players }: { players: { name: string; score: number; badge?: string; me?: boolean }[] }) {
+export function BattleTable({ players }: { players: { name: string; cat: number; score: number; badge?: string; me?: boolean }[] }) {
   return <div class="karuta-battle-score karuta-battle-table" role="group" aria-label="取った札の枚数" style={{ '--players': players.length }}>
     {players.map((player, seat) => <div class="karuta-battle-player" data-side={player.me ? 'left' : undefined} key={seat}>
+      <ProfileCat cat={player.cat} />
       <span class="karuta-battle-name">{player.name}{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
       <b class="karuta-battle-count" key={player.score}>{player.score}<small>枚</small></b>
     </div>)}
@@ -326,10 +318,11 @@ export function BattleTable({ players }: { players: { name: string; score: numbe
 
 /** Two players side by side with their card counts; used by both kinds of battle. */
 export function BattleScore({ left, right }: {
-  left: { name: string; score: number; badge?: string; status?: string };
-  right: { name: string; score: number; badge?: string; status?: string };
+  left: { name: string; cat: number; score: number; badge?: string; status?: string };
+  right: { name: string; cat: number; score: number; badge?: string; status?: string };
 }) {
   const side = (player: typeof left, place: string) => <div class="karuta-battle-player" data-side={place}>
+    <ProfileCat cat={player.cat} />
     <span class="karuta-battle-name">{player.name}{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
     <b class="karuta-battle-count" key={player.score}>{player.score}<small>枚</small></b>
     {player.status && <small class="karuta-battle-status">{player.status}</small>}
