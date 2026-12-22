@@ -1,4 +1,4 @@
-import { drawNameCode, playerName } from '../../../../services/karuta-battle/player-names.mjs';
+import { drawNameCode, playerName, playerReading } from '../../../../services/karuta-battle/player-names.mjs';
 
 const KEY = 'hyakunin.karuta.player-name.v1';
 let session = '';
@@ -13,4 +13,4 @@ export function myNameCode(): string {
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, code: session })); } catch { /* The name lasts for this visit. */ }
   return session;
 }
-export { playerName };
+export { playerName, playerReading };

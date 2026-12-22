@@ -20,6 +20,7 @@ import { RecordMetricsPanel } from '../record-view/RecordMetricsPanel.tsx';
 import { recitationMetrics } from '../record-view/record-readers.ts';
 import { useRecordSource } from '../record-view/useRecordSource.ts';
 import type { LoadState, Metric } from '../record-view/record-view-model.ts';
+import { AchievementEntry } from '../../achievements/AchievementPanel.tsx';
 import { ReviewTab } from '../record-view/ReviewTab.tsx';
 import type { PublishedQuestion } from '../../data/question-schema.ts';
 import type { PagePosition } from '../motion/page-position.ts';
@@ -148,14 +149,15 @@ export function History({ summary, onHome, onOpenAlbum, port, onChanged, initial
           <ReviewTab port={port} poems={poems} questions={questions} karutaEnabled={karutaEnabled && poems.length === 100} missionEnabled={missionEnabled}
             onOpen={(poemId) => { const entry = summary.entries.find((row) => row.poemId === poemId); if (entry?.poem) setOpenPoem(entry); }} />
         </>}
-        {tab === '学習記録' && <LearningPanel showKaruta={karutaEnabled && poems.length === 100}
+        {tab === '学習記録' && <><LearningPanel showKaruta={karutaEnabled && poems.length === 100}
           recitation={<RecitationRecords port={port} summary={summary} />}
           karuta={KarutaRecords && karutaEnabled && poems.length === 100 && <Suspense fallback={<p class="rv-message" role="status">記録を読み込んでいます。</p>}>
             <KarutaRecords poems={poems} missionEnabled={missionEnabled} part="karuta" />
           </Suspense>}
           mission={KarutaRecords && karutaEnabled && missionEnabled && poems.length === 100 ? <Suspense fallback={<p class="rv-message" role="status">記録を読み込んでいます。</p>}>
             <KarutaRecords poems={poems} missionEnabled={missionEnabled} part="mission" onOpenAlbum={onOpenAlbum} />
-          </Suspense> : undefined} />}
+          </Suspense> : undefined} />
+          {port && <AchievementEntry port={port} questions={questions} karutaEnabled={karutaEnabled && poems.length === 100} />}</>}
         {tab === 'データ管理' && <div class="data-management">
           {karutaEnabled && <p class="rv-muted">かるたと決まり字の習得の記録は同期の対象外です。ファイルの書き出しで移せます。</p>}
           {onOpenSync && <section class="sync-management-card" aria-labelledby="sync-management-heading">
