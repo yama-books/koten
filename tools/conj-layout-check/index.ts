@@ -279,17 +279,17 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
 
 /**
  * 全問を Lv4・Lv7 で、キーボードだけで解く。空欄を正答で埋めて Enter を押し続けたとき、
- * すべての空欄を一度ずつ回り（二つの列の間を行き来し続けない）、最後の空欄の Enter で採点され
+ * すべての空欄を一度ずつ回り（二つの列の間を行き来し続けない。形容動詞型は表の上から下の順）、最後の空欄の Enter で採点され
  * （全問正解）、次の Enter で次の問題へ進むことを確かめる。
  */
 async function sweepEnterFlow(page: any): Promise<{ total: number; bad: string[] }> {
-  const ids: Array<{ id: string; pos: string }> = await page.evaluate(() => items.map((entry: { id: string; pos: string }) => ({ id: entry.id, pos: entry.pos })));
+  const ids: Array<{ id: string; pos: string; adjv: boolean }> = await page.evaluate(() => items.map((entry: { id: string; pos: string; adjv?: boolean }) => ({ id: entry.id, pos: entry.pos, adjv: !!entry.adjv })));
   const bad: string[] = [];
   let total = 0;
   // 公開ツリーで形容動詞の実行時データが無いと、形容動詞は いたづらなり 1 問だけになり、次の問題も同じ問題になる。
   // そのときだけ「別の問題へ進む」を「新しい（未採点の）問題が出る」に緩める。作業リポジトリでは常に別の問題を求める。
   const singleAdjv = !adjvExpected && ids.filter((entry) => entry.pos === 'adjv').length === 1;
-  for (const { id, pos } of ids) {
+  for (const { id, pos, adjv } of ids) {
     const sameAllowed = singleAdjv && pos === 'adjv';
     for (const level of [4, 7]) {
       total++;
@@ -319,9 +319,12 @@ async function sweepEnterFlow(page: any): Promise<{ total: number; bad: string[]
       const last = await page.evaluate(() => ({ answered, editor: !!document.querySelector('.editor input'), perfect: document.getElementById('perfectResult')!.classList.contains('show'), id: current.id }));
       await page.keyboard.press('Enter');
       const next = await page.evaluate(() => ({ answered, id: current.id }));
-      const ok = setup.open && visited.length === setup.blanks && new Set(visited).size === setup.blanks
+      // 形容動詞型（形容動詞と、なり・たり）は表の上から下へ回る。連用形は本活用（main）、次に「に／と」（sub）。
+      const rank = (key: string) => { const [row, i] = key.split(':'); return Number(i) * 2 + (row.split('@')[0] === 'sub' ? 1 : 0); };
+      const topDown = !adjv || visited.every((key, k) => k === 0 || rank(visited[k - 1]) < rank(key));
+      const ok = setup.open && visited.length === setup.blanks && new Set(visited).size === setup.blanks && topDown
         && last.answered && !last.editor && last.perfect && !next.answered && (next.id !== last.id || sameAllowed);
-      if (!ok) bad.push(`${id} Lv${level}: Enter で解けない（空欄 ${setup.blanks}、回った順 ${visited.join(' ')}、最後の Enter の後 採点=${last.answered} 全問正解=${last.perfect}、次の Enter で次の問題=${next.id !== last.id}）`);
+      if (!ok) bad.push(`${id} Lv${level}: Enter で解けない（空欄 ${setup.blanks}、回った順 ${visited.join(' ')}${topDown ? '' : '（表の上から下の順でない）'}、最後の Enter の後 採点=${last.answered} 全問正解=${last.perfect}、次の Enter で次の問題=${next.id !== last.id}）`);
     }
   }
   return { total, bad };

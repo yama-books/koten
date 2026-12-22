@@ -4538,8 +4538,17 @@ function closeEditor(commit=true){
 // Enter で進む順番：基本形の列（main）を上から下へ、次に第二形の列（sub）を上から下へ、
 // そのほかの列はその後ろ。同じ活用形を二つに分けたマスは続けて進む。最後のマスで止まり、先頭へは戻らない
 // （以前は二つの列の間を行き来し続け、編集が閉じないため Enter で採点へ進めなかった）。
+// 形容動詞型（形容動詞と、なり・たり）は第二形が連用形の「に／と」だけなので、表の上から下へ進む。
+// 連用形は右の本活用、次に左の「に／と」。列ごとに進むと「に」が最後に回り、上から順に打つと一つずつずれて入る。
 function editableOrder(){
   const cells=[...document.querySelectorAll(".card .katsuyo .editable-answer")];
+  if(current?.adjv){
+    const rank=row=>({main:0,sub:1})[baseRow(row)] ?? 2;
+    return cells.sort((a,b)=>
+      (Number(a.dataset.i)-Number(b.dataset.i))
+      || (rank(a.dataset.row)-rank(b.dataset.row))
+      || ((variantIndex(a.dataset.row)??-1)-(variantIndex(b.dataset.row)??-1)));
+  }
   const bases=[...new Set(cells.map(td=>baseRow(td.dataset.row)))];
   const orderedBases=[
     ...["main","sub"].filter(b=>bases.includes(b)),
