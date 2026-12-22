@@ -12,7 +12,7 @@ import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import {
   advance, createGame, currentCard, isLevel, levelSettings, lowerDelay, options,
-  promptLength, remainingCards, reveal, score, showsCardClue, startDealing,
+  promptLength, readsLower, remainingCards, reveal, score, showsCardClue, startDealing,
   type Action, type Attempt, type Card, type Game, type Level, type Settings,
 } from './engine.ts';
 import { loadSettings, readRecords, saveSettings, writeRecord, type PracticeRecord } from './records.ts';
@@ -35,7 +35,7 @@ import { PauseDialogV03 } from '../ui/components/PauseDialogV03.tsx';
 import { loadAcquisitionClock, saveAcquisitionClock } from './timing-display.ts';
 
 const startLabels = { manual: '手動', countdown: 'カウントダウン', immediate: 'すぐに開始' };
-const readingLabels = { full: '上の句全部', prefix: '決まり字まで', instant: '一括表示' };
+const readingLabels = { full: '歌の全部', prefix: '決まり字まで', instant: '一括表示' };
 const highlightLabels = { none: 'なし', reached: 'そろったら', visible: '一字ごと', after: '回答後' };
 const cardClueLabels = { none: '表示なし', memorize: '暗記中のみ', always: 'いつも表示' };
 const levelNames = ['入門', '初級', '中級', '上級', '達人'];
@@ -327,7 +327,7 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
       const current = gameRef.current;
       if (current?.due === due && current.round.id === game.round.id && current.phase === game.phase &&
         current.generation === game.generation && current.index === game.index && !document.hidden) dispatch(nowAction('timer'));
-    }, game.phase === 'question' && game.round.level !== undefined);
+    }, game.phase === 'question' && (game.round.level !== undefined || game.readingStage !== 'upper'));
     return cancel;
   }, [game?.due, game?.round.id, game?.phase, game?.generation, game?.index]);
 
@@ -457,7 +457,7 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
             format={value => cardClueLabels[value]} onChange={value => configure('cardClue', value)} />
           {settings.start === 'immediate' && settings.cardClue === 'memorize' &&
             <p>「すぐに開始」では札を覚える時間がありません。暗記中に表示するには、手動かカウントダウンを選んでください。</p>}
-          <Choices label="表示後の回答時間" value={settings.limit} values={options.limit} format={n => n ? `${n}秒` : '制限なし'} onChange={value => configure('limit', value)} />
+          <Choices label="読み終わってからの回答時間" value={settings.limit} values={options.limit} format={n => n ? `${n}秒` : '制限なし'} onChange={value => configure('limit', value)} />
         </div>
         <div class="karuta-checks">
           <SettingToggle checked={settings.lastOnly} onChange={value => configure('lastOnly', value)}>最後の一字だけ強調</SettingToggle>
@@ -538,6 +538,7 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
   const availableIds = new Set(remainingCards(game).map(item => item.poem.poemId));
   const last = game.attempts.at(-1);
   const standard = game.round.level !== undefined;
+  const fullPoem = standard || readsLower(game.round);
   const showAnswer = after && last && (!standard || last.outcome === 'taken' || last.outcome === 'revealed');
   if (showAnswer) availableIds.add(last.poemId);
   const playing = !paused && view.phase === 'question' && game.shown > 0;
@@ -566,9 +567,9 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
       <div class="karuta-reader">
         <ReadingConventionBubbleV02 {...readingNotice} />
         <div class="karuta-reading karuta-reading-layout" role="group" aria-label={memorizing ? '札を覚える時間' : '読み札'} key={game.generation}
-          data-memorizing={memorizing || undefined} data-full-poem={standard || undefined} data-feedback={after || undefined} style={{ '--karuta-character-fade': `${readingMotionMs(game.round.settings.speed)}ms` }}>
+          data-memorizing={memorizing || undefined} data-full-poem={fullPoem || undefined} data-feedback={after || undefined} style={{ '--karuta-character-fade': `${readingMotionMs(game.round.settings.speed)}ms` }}>
           <div class="karuta-reader-verse" data-part="upper" aria-hidden={memorizing || undefined}>{renderLines(card.lines, true)}</div>
-          {standard && <div class="karuta-reader-verse" data-part="lower" aria-hidden={memorizing || undefined}>{renderLines(card.lowerLines, false)}</div>}
+          {fullPoem && <div class="karuta-reader-verse" data-part="lower" aria-hidden={memorizing || undefined}>{renderLines(card.lowerLines, false)}</div>}
           {memorizing && <div class="karuta-memorize-inline">
             <p class="karuta-memorize-label">暗記時間</p>
             {(countdown !== null || frozenLeft !== null) && <StudyCountdown deadline={countdown} frozenMs={frozenLeft} totalMs={(game.round.settings.memorize + (game.study?.extensions ?? 0) * 10) * 1000} />}
@@ -628,7 +629,7 @@ export function Practice({ startGate, restored, interrupt, registerInterrupt, ca
       <button type="button" disabled={paused} onClick={() => dispatch(nowAction('pause'))}>一時停止</button>
       {manualLower && <button class="karuta-lower-button" type="button" disabled={!playing || game.readingStage !== 'waiting'}
         onClick={() => dispatch(nowAction('hint'))}><span class="karuta-play-icon" aria-hidden="true" />下の句</button>}
-      {playing && game.readingStage === 'complete' && <button class="karuta-action-wide" type="button" onClick={() => dispatch(nowAction('answer'))}>正しい札を確認する</button>}
+      {standard && playing && game.readingStage === 'complete' && <button class="karuta-action-wide" type="button" onClick={() => dispatch(nowAction('answer'))}>正しい札を確認する</button>}
       <button class="karuta-action-wide" type="button" disabled={!playing} onClick={() => dispatch(nowAction('skip'))}>とばす</button>
     </div>
     {!busy && failed.size > 0 && <p role="status">保存できていない記録があります。</p>}

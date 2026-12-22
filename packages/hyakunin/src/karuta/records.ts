@@ -154,7 +154,7 @@ function parsePractice(row: unknown): PracticeRecord {
     !isInt(shown, 0, 100) || (readable !== undefined && !isInt(readable, 0, shown)) || !isInt(fixedLength, 1, 100) ||
     (fieldLength !== null && !isInt(fieldLength, 1, fixedLength)) || !isInt(remaining, 1, 20) ||
     (level !== undefined && !isLevel(level)) ||
-    (usedHint !== undefined && (usedHint !== true || level === undefined || elapsed !== null || afterPrefix !== null)) ||
+    (usedHint !== undefined && (usedHint !== true || elapsed !== null || afterPrefix !== null)) ||
     !isTime(elapsed) || !isTime(afterPrefix) || !isDate(date) || !isObject(settings) ||
     typeof range !== 'string' || !/^(all|selection|[1-6]|(?:[1-9][0-9]?|100)-(?:[1-9][0-9]?|100))$/.test(range)) return invalid();
 

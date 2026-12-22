@@ -10,12 +10,13 @@ import { BattleRecords } from './BattleRecords.tsx';
 import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
 import { readRecords, writeRecord } from './records.ts';
 import { recentCharacters, recommendLevel } from './cpu/recommend.ts';
+import { CardClue, ClueCat } from './CardClue.tsx';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
-import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { countChoices, cpuLevels, cpuWaits, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
 import { MIN_CARDS, rangeContext, rangeNumbers, type BattleRange } from './battle-range.ts';
 import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
@@ -223,6 +224,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const cat = (seat: number) => seat === battle.seat?.seat ? myCat() : botAt(seat) ? cpuCats(bots.map(({ id }) => id), myCat())[bots.indexOf(botAt(seat)!)]
     : view?.payload.cats?.[seat] ?? catFor(view?.payload.names?.[seat] ?? names[seat - 1]);
   const round = view ? roundKey(view) : '';
+  // The clues can be seen once a game, for the card being read; the choice stays on this screen.
+  const [clueUsed, setClueUsed] = useState({ match: '', round: '' });
   const connected = battle.status === 'live';
   const seat = battle.seat?.seat;
   const me = view?.payload.players.find((player) => player.seat === seat);
@@ -398,7 +401,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.level}</span></div>
             <LevelSlider level={settings.level} recommended={recommendation.basis === 'none' ? undefined : recommendation.level}
               onChange={(value) => configure('level', value)} />
-            <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuLevels[settings.level].note}</p>
+            <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuWaits[settings.level]?.note ?? cpuLevels[settings.level].note}</p>
             <p class="karuta-cpu-recommend">
               {recommendation.basis === 'none' ? '対戦や練習をすると、おすすめの強さが出ます。'
                 : <>おすすめは<b>Lv{recommendation.level}</b>です（{recommendation.basis === 'battle' ? '最近の対戦から' : '練習の記録から'}）。</>}
@@ -583,6 +586,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             {decided && (mine(decided.owner) ? <FeedbackMark kind="correct" label="取りました" />
               : decided.owner !== null ? (opponentSeat ? opponent + 'が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
           </div>
+          {phase !== 'LOBBY' && <ClueCat cat={cat(seat!)} used={clueUsed.match === view.matchId} open={phase === 'ROUND_OPEN'} onUse={() => setClueUsed({ match: view.matchId, round })} />}
         </div>
         <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={layout && layout.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
           {view.payload.slots.map(({ id, owner, missed }, slot) => {
@@ -598,6 +602,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                     {imageCardsEnabled ? <img class="karuta-card-image" src={cardImage(card)} alt="" draggable={false} />
                       : <span class="karuta-card-lines" aria-hidden="true">{card.fudaLines.map((line, i) => <span key={i}>{line}</span>)}</span>}
                   </span>
+                  {clueUsed.round === round && phase === 'ROUND_OPEN' && <CardClue text={card.prefix} />}
                 </button>}
             </div>;
           })}

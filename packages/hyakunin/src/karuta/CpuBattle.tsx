@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Card } from './engine.ts';
+import { LOWER_PAUSE_MS, type Card } from './engine.ts';
 import { cardImage, imageCardsEnabled, prepareCardSet } from './cards.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { StudyCountdown } from './TimingDisplay.tsx';
@@ -7,6 +7,7 @@ import { MemorizeControls } from './StudyCardDialog.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile } from './taken-pile.tsx';
 import { BattleResult } from './BattleResult.tsx';
+import { CardClue, ClueCat } from './CardClue.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
 import { cpuCats, myCat } from './player-cat.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
@@ -14,12 +15,13 @@ import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { readingMotionMs } from './reading-motion.ts';
 import { boardAngles, cpuLevels, drawCards, type BattleSettings } from './battle-settings.ts';
 import { rangeContext } from './battle-range.ts';
-import { calibrate, chooseCharacter, CpuMind, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
+import { calibrate, chooseCharacter, CpuMind, lowerSpan, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
 import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
 
 // A battle against the computer runs only on this screen; nothing is sent to the battle service.
-const AFTER_UPPER_MS = 3000;
+// The lower verse follows the upper one after a breath; a card nobody takes ends a little after it.
+const AFTER_READING_MS = 3000;
 const REVIEW_MS = 1600;
 const DEAL_MS = 1200;
 const MAX_EXTENSIONS = 3;
@@ -36,7 +38,7 @@ const localDay = () => { const now = new Date(); return `${now.getFullYear()}-${
 function meetOpponents(board: readonly Card[], settings: BattleSettings, history: BattleHistory, played: readonly string[]): Opponent[] {
   const recent = [...played, ...recentCharacters(history.battle)].slice(0, 5);
   const narrowed = rangeContext(settings, Math.random);
-  const opts = { restricted: narrowed.range !== undefined, unitMs: settings.speed, memorize: settings.memorize, hour: new Date().getHours(), day: localDay(),
+  const opts = { restricted: narrowed.range !== undefined, unitMs: settings.speed, lowerPauseMs: LOWER_PAUSE_MS, seats: settings.cpuCount, memorize: settings.memorize, hour: new Date().getHours(), day: localDay(),
     playerStrong: playerStrongCards(history.battle, history.practice) };
   const opponents: Opponent[] = [];
   const seated = new Set<string>();
@@ -66,6 +68,8 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const [cat] = useState(myCat);
   const cats = useMemo(() => cpuCats(opponents.map(({ choice: c }) => c.character.id), cat), [opponents, cat]);
   const [savedId, setSavedId] = useState('');
+  /** The question at which this game's one look at the clues was used. */
+  const [clueAt, setClueAt] = useState<number | null>(null);
   const level = choice.level;
   const plans = useRef<CardPlan[]>([]);
   const results = useRef<BattleCard[]>([]);
@@ -79,6 +83,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('dealing');
   const [shown, setShown] = useState(0);
+  const [lowerShown, setLowerShown] = useState(0);
   const [wrong, setWrong] = useState('');
   const [mistakes, setMistakes] = useState(0);
   const [times, setTimes] = useState<number[]>([]);
@@ -95,7 +100,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   function begin() {
     started.current = performance.now();
     cardMistakes.current = 0;
-    setShown(0); setWrong(''); setCpuFault(null);
+    setShown(0); setLowerShown(0); setWrong(''); setCpuFault(null);
     setPhase('reading');
   }
 
@@ -103,8 +108,8 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   useEffect(() => {
     decided.current = -1;
     results.current = [];
-    setOwners({}); setTakenIds([]); setIndex(0); setShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
-    setCpuFault(null); setSavedId('');
+    setOwners({}); setTakenIds([]); setIndex(0); setShown(0); setLowerShown(0); setWrong(''); setMistakes(0); setTimes([]); setExtensions(0);
+    setCpuFault(null); setSavedId(''); setClueAt(null);
     setPhase('dealing');
     let active = true;
     setDue(performance.now() + DEAL_MS);
@@ -136,9 +141,11 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     plans.current = opponents.map(({ mind }, seat) => mind.plan(current, { index, total: order.length,
       mine, theirs: values.filter((o) => o === seat).length }));
     const shownFault = new Set<number>();
+    const lower = lowerSpan(current, speed, LOWER_PAUSE_MS);
     const tick = setInterval(() => {
       const elapsed = performance.now() - started.current;
       setShown(Math.min(units, Math.floor(elapsed / speed) + 1));
+      if (elapsed >= lower.start) setLowerShown(Math.min(current.lowerLength, Math.floor((elapsed - lower.start) / speed) + 1));
       plans.current.forEach(({ faultAt }, seat) => {
         if (faultAt !== null && !shownFault.has(seat) && elapsed >= faultAt) { shownFault.add(seat); setCpuFault(seat); }
       });
@@ -148,7 +155,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
         if (takeAt !== null && elapsed >= takeAt && (taker < 0 || takeAt < plans.current[taker].takeAt!)) taker = seat;
       });
       if (taker >= 0) finish(taker);
-      else if (elapsed >= units * speed + AFTER_UPPER_MS) finish('none');
+      else if (elapsed >= lower.end + AFTER_READING_MS) finish('none');
     }, 40);
     return () => clearInterval(tick);
   }, [phase, index, current]);
@@ -244,9 +251,13 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     <div class="karuta-play">
       <div class="karuta-reader">
         <div class="karuta-reading karuta-reading-layout" role="group" aria-label={memorizing ? '札を覚える時間' : '読み札'} key={index}
-          data-memorizing={memorizing || undefined} data-feedback={after || undefined} style={{ '--karuta-character-fade': `${readingMotionMs(speed)}ms` }}>
+          data-memorizing={memorizing || undefined} data-feedback={after || undefined} data-full-poem style={{ '--karuta-character-fade': `${readingMotionMs(speed)}ms` }}>
           <div class="karuta-reader-verse" data-part="upper" aria-hidden={memorizing || phase === 'dealing' || undefined}>
             {current && (phase === 'reading' || after) && <ReadingLines lines={current.lines} shown={shown} settled={Math.max(0, shown - 1)}
+              showAnswer={after} animate={phase === 'reading'} />}
+          </div>
+          <div class="karuta-reader-verse" data-part="lower" aria-hidden={memorizing || phase === 'dealing' || undefined}>
+            {current && (phase === 'reading' || after) && <ReadingLines lines={current.lowerLines} shown={lowerShown} settled={Math.max(0, lowerShown - 1)}
               showAnswer={after} animate={phase === 'reading'} />}
           </div>
           {memorizing && <div class="karuta-memorize-inline">
@@ -263,6 +274,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
           {typeof decidedOwner === 'number' && `${nameOf(decidedOwner)}が取りました。`}
           {decidedOwner === 'none' && '時間切れです。'}
         </div>
+        {!memorizing && phase !== 'dealing' && <ClueCat cat={cat} used={clueAt !== null} open={phase === 'reading'} onUse={() => setClueAt(index)} />}
       </div>
       <div class="karuta-board karuta-battle-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={orientation !== 'upright' ? 'true' : undefined}
         data-dealing={phase === 'dealing' ? 'true' : undefined} aria-label="取り札">
@@ -284,6 +296,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
                   {state !== 'answer' && <span class="karuta-card-mark-glyph">{state === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
+              {clueAt === index && phase === 'reading' && <CardClue text={card.prefix} />}
             </button>}
             {showing && typeof owner === 'number' && <small class="karuta-battle-owner" aria-hidden="true">{several ? nameOf(owner) : 'CPU'}</small>}
           </div>;

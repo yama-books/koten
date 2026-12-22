@@ -284,6 +284,13 @@ function usesLayeredReading(round: Round): boolean {
   return round.level !== undefined || round.mission === true;
 }
 
+/** Rounds with the player's own settings read the lower verse as well, a breath after the whole upper one (2026-12-23). */
+export const LOWER_PAUSE_MS = 1000;
+export const readsLower = (round: Round) => !usesLayeredReading(round) && round.settings.reading === 'full';
+/** The answer time starts once everything has been read. */
+const afterReading = (round: Round, now: number) =>
+  !usesLayeredReading(round) && round.settings.limit > 0 ? now + round.settings.limit * 1000 : null;
+
 export function readableUpper(game: Game, now: number): number {
   const fading = game.readingStage === 'upper' && game.lastShown !== null && now < game.lastShown + game.fadeMs;
   return Math.max(0, game.shown - Number(fading));
@@ -317,7 +324,7 @@ export function currentCard(state: Game): Card {
 
 export function reveal(game: Game, now: number): Game {
   if (game.phase !== 'question') return game;
-  const { reading, speed, limit } = game.round.settings;
+  const { reading, speed } = game.round.settings;
   const card = currentCard(game);
   const total = promptLength(card, reading);
   if (game.shown >= total) return game;
@@ -325,9 +332,9 @@ export function reveal(game: Game, now: number): Game {
   const timingValid = game.timingValid && (game.lastShown === null || now - game.lastShown <= speed + 100);
   return {
     ...game, shown, started: game.started ?? now, prefixAt: shown >= card.length ? game.prefixAt ?? now : null,
-    lastShown: now, timingValid,
+    lastShown: now, timingValid, ...(shown === total && readsLower(game.round) && { readingStage: 'waiting' as const }),
     due: usesLayeredReading(game.round) ? now + (shown < total ? speed : game.fadeMs)
-      : shown === total && limit > 0 ? now + limit * 1000 : null,
+      : shown < total ? null : readsLower(game.round) ? now + LOWER_PAUSE_MS : afterReading(game.round, now),
   };
 }
 
@@ -345,11 +352,14 @@ function readNext(game: Game, now: number, level: Level | undefined): Game {
     return { ...game, readingStage: 'waiting', due: delay === null ? null : (game.due ?? now) + delay };
   }
   if (game.readingStage === 'waiting') return startLower(game, now, 'automatic');
-  if (game.lowerShown >= currentCard(game).lowerLength) return { ...game, readingStage: 'complete', due: null };
+  if (game.lowerShown >= currentCard(game).lowerLength) return { ...game, readingStage: 'complete', due: afterReading(game.round, now) };
   const lowerShown = game.lowerShown + 1;
   const delay = lowerShown === currentCard(game).lowerLength ? game.fadeMs : game.round.settings.speed;
-  return { ...game, lowerShown, readingStage: delay === 0 ? 'complete' : 'lower', due: delay === 0 ? null : now + delay };
+  return { ...game, lowerShown, readingStage: delay === 0 ? 'complete' : 'lower', due: delay === 0 ? afterReading(game.round, now) : now + delay };
 }
+
+/** Whether the timer moves the reading on; otherwise it ends the answer time. */
+const readingOn = (game: Game) => usesLayeredReading(game.round) || game.readingStage === 'waiting' || game.readingStage === 'lower';
 
 function resolve(game: Game, outcome: Outcome, now: number, date: string): Game {
   const card = currentCard(game);
@@ -437,7 +447,7 @@ export function advance(game: Game, action: Action): Game {
   if (type === 'timer' && game.due !== null && now >= game.due) {
     if (game.phase === 'dealing') return afterDeal(game, now);
     if (game.phase === 'memorize') return beginQuestion(game, now, game.due);
-    if (game.phase === 'question') return usesLayeredReading(game.round) ? readNext(game, now, level) : resolve(game, 'timeout', now, date);
+    if (game.phase === 'question') return readingOn(game) ? readNext(game, now, level) : resolve(game, 'timeout', now, date);
     if (game.phase === 'feedback') {
       if (game.index + 1 === game.round.questions.length) return { ...game, phase: 'results', due: null };
       return beginQuestion({ ...game, index: game.index + 1, mistakes: 0, timingValid: true }, now);
@@ -453,7 +463,7 @@ export function advance(game: Game, action: Action): Game {
   }
   if (type === 'skip' || type === 'tap' || type === 'answer') {
     if (game.due !== null && now >= game.due) {
-      if (!usesLayeredReading(game.round)) return resolve(game, 'timeout', now, date);
+      if (!readingOn(game)) return resolve(game, 'timeout', now, date);
       const finishingUpper = game.readingStage === 'upper' && game.shown === promptLength(currentCard(game), game.round.settings.reading);
       const finishingLower = game.readingStage === 'lower' && game.lowerShown === currentCard(game).lowerLength;
       if (finishingUpper || finishingLower || game.readingStage === 'waiting') {
@@ -461,7 +471,7 @@ export function advance(game: Game, action: Action): Game {
         if (finishingUpper && game.due !== null && now >= game.due) game = readNext(game, now, level);
       }
     }
-    if (type === 'answer') return game.readingStage === 'complete' ? resolve(game, 'revealed', now, date) : game;
+    if (type === 'answer') return usesLayeredReading(game.round) && game.readingStage === 'complete' ? resolve(game, 'revealed', now, date) : game;
     if (action.type === 'skip') return resolve(game, 'skipped', now, date);
     if (action.type !== 'tap') return game;
     if (now < game.cooldown || !remainingCards(game).some(card => card.poem.poemId === action.poemId)) return game;
