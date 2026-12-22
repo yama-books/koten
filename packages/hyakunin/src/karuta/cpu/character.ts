@@ -1,7 +1,7 @@
 import type { Card } from '../engine.ts';
 import rawCharacters from './characters.json' with { type: 'json' };
 import rawTags from './tags.json' with { type: 'json' };
-import { clampLevel, cpuLevels, type CpuLevel } from './strength.ts';
+import { clampLevel, cpuLevels, cpuWaits, type CpuLevel, type Wait } from './strength.ts';
 
 /**
  * CPU personalities for APP-007. A character only shapes *how* the CPU plays (when it is quick, when it
@@ -125,7 +125,26 @@ export type MindOptions = {
   /** Cards the player is good at, from the records (for characters that go after them). */
   playerStrong?: ReadonlySet<string>;
   restricted?: boolean;
+  /** Set when the lower verse is read as well: the pause before it. Easy steps then wait for it. */
+  lowerPauseMs?: number;
+  /** CPUs at the table. The quickest takes the card, so each goes early less often to keep the table at the step's share. */
+  seats?: number;
 };
+const upperShare = (wait: Wait, seats = 1) => 1 - Math.pow(1 - wait.upper, 1 / seats);
+/** The slowest a waiting CPU takes a card once the whole poem has been read. */
+export const AFTER_POEM_MS = 2000;
+/** When the lower verse starts and ends, from the start of the reading. */
+export const lowerSpan = (card: Card, unitMs: number, pauseMs: number) => {
+  const start = card.lines.flat().length * unitMs + pauseMs;
+  return { start, end: start + card.lowerLength * unitMs };
+};
+/** The moment a waiting CPU takes a card: within the lower verse, or after it. `m` is its pace (1 is plain). */
+function waitedTake(wait: Wait, card: Card, opts: MindOptions, late: boolean, m: number, roll: number): number {
+  const { start, end } = lowerSpan(card, opts.unitMs, opts.lowerPauseMs!);
+  if (late) return end + Math.min(AFTER_POEM_MS, (300 + 1200 * roll) * m);
+  const at = Math.min(1, (wait.from + (wait.to - wait.from) * roll) * m);
+  return Math.max(start + opts.unitMs, start + (end - start) * at);
+}
 export type CardTurn = { index: number; total: number; mine: number; theirs: number };
 export type CardPlan = { takeAt: number | null; faultAt: number | null };
 
@@ -210,6 +229,11 @@ export class CpuMind {
     if (t.me) m *= 1 - t.me * Math.max(-1, Math.min(1, (this.opts.memorize - 15) / 45));
     const spread = t.va ?? 0.25;
     let delay = params.delayMs * m * Math.max(0.15, 1 - spread + 2 * spread * r());
+    const wait = this.opts.lowerPauseMs === undefined ? undefined : cpuWaits[this.level];
+    if (wait) {
+      const part = r();
+      if (part >= upperShare(wait, this.opts.seats)) return { takeAt: waitedTake(wait, card, this.opts, part >= 1 - wait.end, m, r()), faultAt: null };
+    }
     if (t.mi && this.lastOpponent !== null) delay = delay * (1 - t.mi) + this.lastOpponent * t.mi;
     if (t.bu && r() < t.bu) delay *= 0.3;
     if (t.an && r() < t.an) return { takeAt: Math.max(unit, read - unit * 0.5), faultAt: null };
@@ -229,7 +253,7 @@ const PLAIN: CpuCharacter = { id: 'plain', n: '', w: '', b: 'all', r: 0 };
 
 /** Plays quick simulated games against a reference player of the same step and returns the CPU's share of cards. */
 export function simulatedShare(character: CpuCharacter, level: CpuLevel, board: readonly Card[], opts: MindOptions, k: number, games = 160, seed = 7): number {
-  const ref = cpuLevels[level];
+  const ref = cpuLevels[level], refWait = opts.lowerPauseMs === undefined ? undefined : cpuWaits[level];
   let cpu = 0, total = 0;
   for (let g = 0; g < games; g++) {
     const mind = new CpuMind(character, level, board, seed + g * 7919, opts, k);
@@ -239,7 +263,11 @@ export function simulatedShare(character: CpuCharacter, level: CpuLevel, board: 
       const card = board[i];
       const plan = mind.plan(card, { index: i, total: board.length, mine: theirs, theirs: mine });
       const read = card.length * opts.unitMs;
-      const playerAt = player() < ref.missRate ? null : read + ref.delayMs * (0.75 + player() * 0.5);
+      let playerAt = player() < ref.missRate ? null : read + ref.delayMs * (0.75 + player() * 0.5);
+      if (playerAt !== null && refWait) {
+        const part = player();
+        if (part >= upperShare(refWait, opts.seats)) playerAt = waitedTake(refWait, card, opts, part >= 1 - refWait.end, 1, player());
+      }
       const cpuAt = plan.takeAt;
       let winner: 'cpu' | 'me' | 'none' = 'none';
       if (cpuAt !== null && (playerAt === null || cpuAt < playerAt)) winner = 'cpu';

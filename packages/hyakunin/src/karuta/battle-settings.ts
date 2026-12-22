@@ -2,7 +2,7 @@ import { angleFor, defaults, options, speedLimits, type Orientation } from './en
 import { readCpuLevel, type CpuLevel } from './cpu/strength.ts';
 import { themeKeys, type ThemeKey } from './battle-range.ts';
 
-export { cpuLevels, levelOrder, type CpuLevel } from './cpu/strength.ts';
+export { cpuLevels, cpuWaits, levelOrder, type CpuLevel } from './cpu/strength.ts';
 
 // Settings for the battle screen, kept on this device only.
 export type Opponent = 'cpu' | 'friend';

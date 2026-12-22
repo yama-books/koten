@@ -70,6 +70,35 @@ test('deadline wins against a simultaneous tap and records timeout once', () => 
   assert.equal(score(game.attempts).taken, 0);
 });
 
+test('with free settings the lower verse is read after the upper one, and the answer time starts after both', () => {
+  let game = make({ start: 'immediate', speed: 400, limit: 5 });
+  const card = currentCard(game);
+  let now = 0;
+  while (game.shown < card.reading.length) game = reveal(game, now += 400);
+  assert.equal(game.readingStage, 'waiting');
+  assert.equal(game.due, now + 1000);
+  const early = advance(game, tap(card.poem.poemId, now + 500)).attempts[0];
+  assert.equal(early.usedHint, undefined);
+  while (game.readingStage !== 'complete') { now = game.due!; game = advance(game, at('timer', now)); assert.equal(game.phase, 'question'); }
+  assert.equal(game.lowerShown, card.lowerLength);
+  assert.equal(game.due, now + 5000);
+  const late = advance(game, tap(card.poem.poemId, now + 100));
+  assert.equal(late.attempts[0].usedHint, true);
+  assert.equal(late.attempts[0].elapsed, null);
+  // The record survives a backup.
+  const rows = late.attempts.map(attempt => ({ ...attempt, settings: late.round.settings, range: 'selection' }));
+  assert.equal(parseArchive(archiveText({ practice: rows, recall: [] })).practice[0].usedHint, true);
+  assert.equal(advance(game, at('answer', now + 100)), game);
+  assert.equal(advance(game, at('timer', now + 5000)).attempts[0].outcome, 'timeout');
+  // Reading only the deciding syllables, or showing them at once, stays as it was.
+  for (const reading of ['prefix', 'instant'] as const) {
+    let short = make({ start: 'immediate', reading });
+    for (let i = 1; i < 12; i++) short = reveal(short, i * 400);
+    assert.equal(short.readingStage, 'upper');
+    assert.equal(short.due, null);
+  }
+});
+
 test('resuming a question restarts the reading and excludes the speed observation', () => {
   let game = reveal(make({ start: 'immediate' }), 20);
   const target = currentCard(game).poem.poemId;

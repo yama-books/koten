@@ -134,3 +134,30 @@ describe('filling empty seats with CPUs', () => {
       cards: [slots[0].id, slots[2].id] }));
   });
 });
+
+describe('the one look at the clues in a game with people', () => {
+  const open = (matchId: string, roundId: string) => {
+    lobby(1, [{ seat: 1, ready: true }, { seat: 2, ready: true }]);
+    const battle = fake.battle as { snapshot: { matchId: string; roundId?: string; epoch?: number; payload: Record<string, unknown> } };
+    Object.assign(battle.snapshot, { matchId, roundId, epoch: 1 });
+    Object.assign(battle.snapshot.payload, { capacity: 2, phase: 'ROUND_OPEN', prompt: slots[0].id, startAt: Date.now(), deadlineAt: Date.now() + 20_000 });
+  };
+  const cat = () => root.querySelector<HTMLButtonElement>('.karuta-clue-cat')!;
+  const clues = () => root.querySelectorAll('.karuta-card-clue').length;
+
+  it('shows the clues for one round only, and comes back in the next game', async () => {
+    open('m1', 'r1');
+    await show();
+    expect(cat().disabled).toBe(false);
+    await act(async () => { cat().click(); });
+    expect(clues()).toBe(slots.length);
+    expect(cat().disabled).toBe(true);
+    open('m1', 'r2');
+    await show();
+    expect(clues()).toBe(0);
+    expect(cat().disabled).toBe(true);
+    open('m2', 'r1');
+    await show();
+    expect(cat().disabled).toBe(false);
+  });
+});

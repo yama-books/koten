@@ -6,7 +6,7 @@ import { makeCards } from '../../packages/hyakunin/src/karuta/engine.ts';
 import { archiveText, parseArchive, parseBattle, type BattleRecord } from '../../packages/hyakunin/src/karuta/records.ts';
 import { readBattleSettings } from '../../packages/hyakunin/src/karuta/battle-settings.ts';
 import { cpuLevels, levelOrder, readCpuLevel } from '../../packages/hyakunin/src/karuta/cpu/strength.ts';
-import { calibrate, characterById, characters, characterWeights, chooseCharacter, CpuMind, seeded, simulatedShare,
+import { calibrate, characterById, characters, characterWeights, chooseCharacter, CpuMind, lowerSpan, seeded, simulatedShare,
   type CpuCharacter } from '../../packages/hyakunin/src/karuta/cpu/character.ts';
 import { battleThemes, MIN_CARDS, rangeContext, rangeNumbers } from '../../packages/hyakunin/src/karuta/battle-range.ts';
 import { BOT_LEVELS, botPlan } from '../../tools/karuta-battle/room.mjs';
@@ -69,6 +69,49 @@ test('after tuning, each character takes about the same share of cards as the pl
       assert.ok(Math.abs(share - base) <= 0.06, `${character.id} at ${level}: ${share.toFixed(3)} vs ${base.toFixed(3)}`);
     }
   }
+  // A waiting CPU cannot hurry past the verse to make up for cards it lets go, so a forgetful one may be weaker, never stronger.
+  const full = { ...opts, lowerPauseMs: 1000 };
+  for (const level of [1, 3] as const) {
+    const base = simulatedShare(plain, level, board, full, 1, 400, 11);
+    for (const character of characters.filter((c, i) => i % 25 === level && !c.x)) {
+      const share = simulatedShare(character, level, board, full, calibrate(character, level, board, full), 400, 11);
+      assert.ok(share <= base + 0.08 && share >= 0.25, `${character.id} at ${level} with the lower verse: ${share.toFixed(3)} vs ${base.toFixed(3)}`);
+    }
+  }
+});
+
+test('when the lower verse is read, steps 1 to 3 mostly wait for it and step 4 does not', () => {
+  const full = { ...opts, unitMs: 400, lowerPauseMs: 1000 };
+  const people = characters.filter((c, i) => (c.b === 'low' || c.b === 'all') && !c.c && i % 6 === 0);
+  const parts = (level: 1 | 2 | 3 | 4) => {
+    let upper = 0, end = 0, all = 0;
+    for (const [i, character] of people.entries()) {
+      const mind = new CpuMind(character, level, board, i, full, calibrate(character, level, board, full));
+      for (const [index, card] of board.entries()) {
+        const { takeAt } = mind.plan(card, { index, total: board.length, mine: 0, theirs: 0 });
+        const span = lowerSpan(card, 400, 1000);
+        if (takeAt === null) continue;
+        // Every waiting take lands before the card is given up (3 seconds after the poem).
+        assert.ok(takeAt < span.end + 3000);
+        all++; if (takeAt < span.start) upper++; else if (takeAt >= span.end) end++;
+      }
+    }
+    return { upper: upper / all, end: end / all };
+  };
+  const [one, two, three, four] = [parts(1), parts(2), parts(3), parts(4)];
+  assert.ok(one.upper < 0.2 && one.end > 0.25, JSON.stringify(one));
+  assert.ok(two.upper > one.upper && two.upper < 0.3, JSON.stringify(two));
+  assert.ok(three.upper > two.upper && three.upper < 0.5, JSON.stringify(three));
+  assert.ok(four.upper > 0.95, JSON.stringify(four));
+  // Three CPUs together go early no more often than one does.
+  const trio = [0, 1, 2].map(seed => new CpuMind(plain, 3, board, seed, { ...full, seats: 3 }, 1));
+  let early = 0;
+  for (let i = 0; i < 2000; i++) {
+    const card = board[i % board.length];
+    const first = Math.min(...trio.map(mind => mind.plan(card, { index: i % board.length, total: board.length, mine: 0, theirs: 0 }).takeAt ?? Infinity));
+    if (first < lowerSpan(card, 400, 1000).start) early++;
+  }
+  assert.ok(early / 2000 < 0.45, `early ${early / 2000}`);
 });
 
 test('the cat appears only at the top step and beats every other CPU there', () => {
