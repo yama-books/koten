@@ -83,7 +83,7 @@
 .karuta-battle-player { display: grid; justify-items: center; gap: 2px; min-inline-size: 0; }
 .karuta-battle-name { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 700; }
 .karuta-battle-name .karuta-level-badge { font-size: .7rem; }
-.karuta-battle-count { font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; animation: support-pop .32s ease-out; }
+.karuta-battle-count { white-space: nowrap; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; animation: support-pop .32s ease-out; }
 .karuta-battle-count small { font-size: var(--text-sm); font-weight: 400; margin-inline-start: 2px; }
 .karuta-battle-status { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
 .karuta-battle-vs { color: var(--color-ink-muted); font-size: var(--text-sm); }
@@ -238,7 +238,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium li[data-top] .karuta-podium__cat { animation: karuta-podium-hop .5s ease-out .5s 2; }
 .karuta-podium__score { margin-block-start: .2rem; font-size: 1.4rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .karuta-podium li[data-me] :is(.karuta-podium__score, .karuta-podium__name) { color: var(--color-focus); }
-.karuta-podium__name { align-self: start; font-size: var(--text-xs, .75rem); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.karuta-podium__name { align-self: start; text-wrap: balance; font-size: var(--text-xs, .75rem); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
 .karuta-podium__stars { display: block; margin-block-start: .1rem; font-size: .95rem; letter-spacing: .1em; text-indent: .1em; line-height: 1.3; }
 .karuta-podium__tags { display: flex; flex-wrap: wrap; justify-content: center; align-self: start; gap: 2px; }
 .karuta-podium__tags > span { margin: 0; padding: 1px 6px; font-size: .7rem; }
@@ -268,7 +268,9 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-battle-gains__none i { border: 1.5px dashed var(--color-rule); }
 /* The next game first, on its own row; the other choices share the row below. */
 .karuta-invite .karuta-battle-result .karuta-actions { display: flex; flex-wrap: wrap; align-items: stretch; }
-.karuta-invite .karuta-battle-result .karuta-actions > button { flex: 1 1 8rem; inline-size: auto; }
+/* Labels stay on one line: equal widths where they fit, wider for the longer label where they do not. */
+.karuta-invite .karuta-battle-result .karuta-actions > button { flex: 1 1 0; inline-size: auto; min-inline-size: max-content; padding-inline: .5rem; white-space: nowrap; }
+.karuta-invite .karuta-battle-result .karuta-actions > button:not(.primary) { font-size: var(--text-sm, .875rem); }
 .karuta-invite .karuta-battle-result .karuta-actions > .primary { flex-basis: 100%; order: -1; }
 @keyframes karuta-podium-up { from { transform: scaleY(0); } }
 @keyframes karuta-podium-hop { 40% { transform: translateY(-.6rem); } }
