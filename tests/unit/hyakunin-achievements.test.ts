@@ -47,3 +47,10 @@ test('published name master holds approved fields only, and nothing yet',()=>{
 test('a real practice record becomes strong evidence for its poem',()=>{
  const record={id:'k1',date:'2026-12-09T16:00:00.000Z',poemId:'p005',outcome:'taken',remaining:10,mistakes:0,readable:3,shown:3,fieldLength:2,fixedLength:2,acquiredAt:'upper',usedHint:false,elapsed:900,settings:{cardClue:'none',readingClue:false,reading:'timed'}};
  const [e]=adaptKaruta([classifyPractice(record)]);assert.deepEqual([e.poemId,e.day,e.strong,e.full],['p005','2026-12-10',true,false])});
+import { titleView } from '../../packages/hyakunin/src/achievements/title-view.ts';
+test('titles show a short word, and reviewer notes only where they tell two titles apart',()=>{
+ const show=(tagId,label,category)=>Object.values(titleView({tagId,label,category}));
+ assert.deepEqual(show('literal.shika','鹿（本文表記）','文学・作者'),['鹿','鹿の歌','歌のことば']);
+ assert.deepEqual(show('author.label.hoshi','法師（作者名表記）','文学・作者'),['法師','法師の歌','歌人']);
+ assert.deepEqual(show('kimariji.length.1','1字決まり','学習技能'),['1字','1字決まり','決まり字']);
+ assert.deepEqual(show('aux.nari.assert','なり（断定・存在）','文法・語彙'),['なり','なり（断定・存在）','文法・語彙'])});

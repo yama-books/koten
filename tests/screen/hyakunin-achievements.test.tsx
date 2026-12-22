@@ -43,13 +43,18 @@ test('称号: 承認済みの分類がないあいだは、学習記録に何も
 
 test('称号: 承認済みの分類があれば、実際の回答から獲得した称号だけが出る', async () => {
   vi.doMock('../../packages/hyakunin/src/achievements/master.generated.json', () => ({ default: { schemaVersion: 1, rulesVersion: 1, tags: [
-    { tagId: 'test.earned', label: '見本の歌', category: '文学・作者', poemIds: ['p005'] },
-    { tagId: 'test.other', label: '別の歌', category: '文学・作者', poemIds: ['p006'] }] } }));
+    { tagId: 'test.earned', label: '見本（本文表記）', category: '文学・作者', poemIds: ['p005'] },
+    { tagId: 'test.other', label: '別（本文表記）', category: '文学・作者', poemIds: ['p006'] }] } }));
   await openLearning();
   const panel = root.querySelector('.ha-panel')!;
-  expect(panel.textContent).toContain('見本の歌');
-  expect(panel.textContent).toContain('正答 10回');
-  expect(panel.textContent).not.toContain('別の歌');
+  expect([...panel.querySelectorAll('.ha-medal')].map((medal) => medal.textContent)).toEqual(['見本']);
+  expect(panel.textContent).toBe('称号帳歌のことば見本');
+  const medal = panel.querySelector('button')!;
+  expect(medal.getAttribute('aria-label')).toBe('見本の歌、3段のうち1段');
+  await act(async () => { medal.click(); });
+  expect(panel.querySelector('.ha-detail')!.textContent).toBe('見本の歌1 / 1首10回正解');
+  await act(async () => { medal.click(); });
+  expect(panel.querySelector('.ha-detail')!.textContent).toBe('');
 });
 
 test('名前: 読みのある名前は押すと読みが出て、もう一度押すか Escape で閉じる', async () => {
