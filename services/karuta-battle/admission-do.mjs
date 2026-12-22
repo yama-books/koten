@@ -185,7 +185,7 @@ export class AdmissionDO extends DurableObject {
     });
   }
 
-  async #makeMember(row, seat, { key, proof, locator, origin }, now) {
+  async #makeMember(row, seat, { key, proof, locator, origin, name }, now) {
     const id = randomId();
     const resumeSecret = await digest('resume-v1', proof, row.id, id);
     const ticket = await digest('first-ticket-v1', proof, row.id, id);
@@ -193,7 +193,7 @@ export class AdmissionDO extends DurableObject {
       id, seat, key, proofDigest: await digest('proof-v1', proof), locator, origin,
       resumeDigest: await digest('resume-check', resumeSecret), ticketDigest: await digest('ticket-check', ticket),
       ticketUntil: Math.min(now + TICKET_MS, row.expires_at), initialUntil: Math.min(now + PENDING_MS, row.expires_at),
-      bound: false,
+      bound: false, ...(name ? { name } : {}),
     };
   }
 
@@ -223,7 +223,7 @@ export class AdmissionDO extends DurableObject {
       const state = await this.#inspect(row, now);
       const seat = state && state.phase === 'LOBBY' && state.waiting && state.data.requests.length < 64 && this.#freeSeat(row, state.data);
       if (!seat) continue;
-      const member = await this.#makeMember(row, seat, { key, proof: body.requestProof, locator: 'match', origin }, now);
+      const member = await this.#makeMember(row, seat, { key, proof: body.requestProof, locator: 'match', origin, name: body.name }, now);
       state.data.members.push(member);
       state.data.host ??= member.id;
       state.data.requests.push(key);
@@ -234,7 +234,7 @@ export class AdmissionDO extends DurableObject {
     if (today >= ADMISSION_LIMITS.dailyRooms - ROOMS_KEPT_FOR_FRIENDS) return fail(429, 'DAILY_LIMIT');
     const { burst, refillPerSecond } = PUBLIC_LIMITS.match;
     if (client && !this.clientMatches.take(client, now, refillPerSecond, burst)) return fail(429, 'RATE_LIMIT');
-    return this.#open({ key, proof: body.requestProof, origin, capacity: 2, locator: 'match', options: { orientation: 'upright', random: true } }, now);
+    return this.#open({ key, proof: body.requestProof, origin, name: body.name, capacity: 2, locator: 'match', options: { orientation: 'upright', random: true } }, now);
   }
 
   async #create(body, origin, now) {
@@ -257,12 +257,12 @@ export class AdmissionDO extends DurableObject {
     }
     if (this.#mode() !== 'open') return unavailable();
     const { cpus, pool, orientation = 'upright' } = body.settings;
-    return this.#open({ key, proof: body.requestProof, origin, capacity, locator: 'create',
+    return this.#open({ key, proof: body.requestProof, origin, name: body.name, capacity, locator: 'create',
       options: { orientation, ...(cpus ? { cpus } : {}), ...(pool ? { pool } : {}) } }, now);
   }
 
   /** Reserves a new room for its first member. */
-  async #open({ key, proof, origin, capacity, locator, options }, now) {
+  async #open({ key, proof, origin, name, capacity, locator, options }, now) {
     const expires = now + ADMISSION_LIMITS.ttlMs;
     const days = reservationDays(now, expires);
     const id = randomId();
@@ -273,7 +273,7 @@ export class AdmissionDO extends DurableObject {
     const invitation = await digest('invite-v1', proof, id, inviteNonce);
     const invitationHash = await digest('invite-check', invitation);
     const row = { id, code, capacity, expires_at: expires };
-    const member = await this.#makeMember(row, 1, { key, proof, locator, origin }, now);
+    const member = await this.#makeMember(row, 1, { key, proof, locator, origin, name }, now);
     const data = { host: member.id, inviteNonce, members: [member], pending: [], requests: [], ...options };
     await this.#arm(now + LOBBY_MS);
     // All reservation dimensions, the lease and the retry index commit together.
@@ -340,7 +340,7 @@ export class AdmissionDO extends DurableObject {
       if (member) return this.#memberReply(row, member, body.requestProof, now);
       if (phase !== 'LOBBY' || now >= row.created_at + LOBBY_MS) return unknown();
       if (!pending.seat) return waitingApproval();
-      const admitted = await this.#makeMember(row, pending.seat, { key, proof: body.requestProof, locator, origin }, now);
+      const admitted = await this.#makeMember(row, pending.seat, { key, proof: body.requestProof, locator, origin, name: body.name }, now);
       data.pending = data.pending.filter(({ id }) => id !== pending.id);
       data.members.push(admitted);
       data.host ??= admitted.id;
@@ -357,7 +357,7 @@ export class AdmissionDO extends DurableObject {
         expiresAt: Math.min(now + PENDING_MS, row.created_at + LOBBY_MS) });
     } else {
       if (!seat) return fail(409, 'ROOM_FULL');
-      const member = await this.#makeMember(row, seat, { key, proof: body.requestProof, locator, origin }, now);
+      const member = await this.#makeMember(row, seat, { key, proof: body.requestProof, locator, origin, name: body.name }, now);
       data.members.push(member);
       data.host ??= member.id;
     }
@@ -437,6 +437,7 @@ export class AdmissionDO extends DurableObject {
         'X-Seat': String(member.seat), 'X-Created': String(located.created_at), 'X-Capacity': String(located.capacity),
         'X-Orientation': JSON.parse(located.body).orientation ?? 'upright',
         ...(JSON.parse(located.body).cpus ? { 'X-Cpus': JSON.stringify(JSON.parse(located.body).cpus) } : {}),
+        ...(member.name ? { 'X-Name': member.name } : {}),
         ...(JSON.parse(located.body).pool ? { 'X-Pool': JSON.parse(located.body).pool } : {}) };
       if (this.env.M4_B_DIRECT_STOP && !this.#currentGrant()) {
         return Response.json(unavailable().body, { status: 503 });

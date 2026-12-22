@@ -19,6 +19,7 @@ import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrien
 import { MIN_CARDS, rangeContext, rangeNumbers, type BattleRange } from './battle-range.ts';
 import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
+import { myNameCode, playerName } from './player-name.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
 import { readingMotionMs } from './reading-motion.ts';
@@ -206,10 +207,14 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const capacity = view?.payload.capacity ?? roomCapacity;
   const bots = view?.payload.bots ?? [];
   const botAt = (seat: number) => bots.find((bot) => bot.seat === seat);
-  // People keep their letters; a CPU seat shows its character, or a plain label for one this app does not know.
+  // A person shows the name their device was given, or a seat letter without one; a CPU seat shows its character.
   const name = (seat: number) => {
     const bot = botAt(seat);
-    return bot ? characterById.get(bot.id)?.n ?? 'CPU' : names[seat - 1];
+    if (bot) return characterById.get(bot.id)?.n ?? 'CPU';
+    const given = view?.payload.names;
+    const own = playerName(given?.[seat]);
+    // Two people with one name are told apart by their seat letters.
+    return !own ? names[seat - 1] : Object.values(given!).filter((code) => code === given![seat]).length > 1 ? `${own}（${names[seat - 1]}）` : own;
   };
   const round = view ? roundKey(view) : '';
   const connected = battle.status === 'live';
@@ -346,6 +351,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   takenRef.current = takenOrder(takenRef.current, view?.payload.slots.filter(({ owner }) => owner !== null).map(({ id }) => id) ?? []);
   const takenIds = takenRef.current;
   const opponentSeat = capacity === 2 && seat ? (seat === 1 ? 2 : 1) : null;
+  const opponent = opponentSeat && (botAt(opponentSeat) || playerName(view?.payload.names?.[opponentSeat])) ? name(opponentSeat) : '相手';
   // The person in the lowest seat leads the room; the server checks the same before filling seats.
   const people = view?.payload.players.filter((player) => !botAt(player.seat)) ?? [];
   const seated = view?.payload.players.length ?? 0;
@@ -406,6 +412,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
           <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
+          <p class="karuta-my-name">あなたの名前 <b>{playerName(myNameCode())}</b><small>自動で決まり、対戦相手に表示されます</small></p>
           <div class="karuta-battle-modes">
             <button id="karuta-room-create-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'create'} aria-controls="karuta-room-create"
               onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>
@@ -461,7 +468,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           {fullDeck && <MotionDisclosure open={friendMode === 'match'} id="karuta-room-match" triggerId="karuta-room-match-trigger" lazy>
           <section class="karuta-battle-step" aria-label="相手を探す">
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={search}>相手を探し始める</button>
-            <p class="karuta-level-note">百首から選ばれた20枚で対戦します。相手に名前は表示されません。相手が見つからないときは、CPU と対戦できます。</p>
+            <p class="karuta-level-note">百首から選ばれた20枚で対戦します。相手が見つからないときは、CPU と対戦できます。</p>
           </section>
           </MotionDisclosure>}
         </div>}
@@ -510,7 +517,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {view && validBoard && phase !== 'RESULTS' && !alone && <section class="karuta-game karuta-battle-game" aria-label="対戦の盤面">
       {opponentSeat ? <BattleScore
         left={{ name: 'あなた', score: me?.score ?? 0, status: playerStatus(seat!) }}
-        right={{ name: '相手', score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
+        right={{ name: opponent, score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
         : <ul class="karuta-invite__players" aria-label="参加者と取得枚数">{names.slice(0, capacity).map((key, i) => {
           const player = view.payload.players.find((item) => item.seat === i + 1);
           // One line a player: name, then a status badge and the count in fixed columns, so rows line up.
@@ -563,7 +570,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             {pendingTap === round && phase === 'ROUND_OPEN' && !me?.attempted && '取得を判定しています。'}
             {me?.attempted && phase === 'ROUND_OPEN' && '次の問題をお待ちください。'}
             {decided && (mine(decided.owner) ? <FeedbackMark kind="correct" label="取りました" />
-              : decided.owner !== null ? (opponentSeat ? '相手が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
+              : decided.owner !== null ? (opponentSeat ? opponent + 'が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
           </div>
         </div>
         <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={layout && layout.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
@@ -571,7 +578,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             const card = cards.get(id)!;
             const taken = owner !== null || missed;
             const state = mine(owner) ? 'taken' : taken ? 'answer' : undefined;
-            const label = owner === null ? '未取得' : mine(owner) ? 'あなたが取得' : opponentSeat ? '相手が取得' : name(owner) + ' が取得';
+            const label = owner === null ? '未取得' : mine(owner) ? 'あなたが取得' : opponentSeat ? opponent + 'が取得' : name(owner) + ' が取得';
             return <div class="karuta-slot" data-outcome={state} key={id} style={{ '--delay': `${slot * 40}ms` }}>
               {taken ? <span class="karuta-battle-taken" data-poem-id={id} data-mine={mine(owner) || undefined}><span class="sr-only">{label}</span></span>
                 : <button type="button" class="karuta-card" data-poem-id={id} aria-disabled={!canTap} style={{ '--angle': `${angleOf(id)}deg` }}
@@ -587,7 +594,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       </div>
       {phase !== 'LOBBY' && <TakenPile rows={(opponentSeat ? [seat!, opponentSeat] : names.slice(0, capacity).map((_, i) => i + 1)).map((who) => ({
         key: String(who), mine: mine(who),
-        label: mine(who) ? 'あなたが取った札' : opponentSeat ? '相手が取った札' : name(who) + ' が取った札',
+        label: mine(who) ? 'あなたが取った札' : opponentSeat ? opponent + 'が取った札' : name(who) + ' が取った札',
         cards: takenIds.filter((id) => view.payload.slots.find((slot) => slot.id === id)?.owner === who).map((id) => cards.get(id)!),
       }))} />}
       <div class="karuta-actions karuta-game-actions">
@@ -600,9 +607,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {view && validBoard && phase === 'RESULTS' && <section class="karuta-result karuta-battle-result" aria-label="対戦結果と次の操作">
       <div class="karuta-level-heading"><h2>対戦結果</h2><span class="karuta-level-badge">{capacity === 2 ? '1対1' : capacity + '人'}</span></div>
       <p class="karuta-battle-verdict" data-result={leaders.length !== 1 ? 'draw' : mine(leaders[0].seat) ? 'win' : 'lose'}>
-        {leaders.length !== 1 ? '引き分け' : mine(leaders[0].seat) ? 'あなたの勝ち' : opponentSeat ? '相手の勝ち' : name(leaders[0].seat) + ' の勝ち'}</p>
+        {leaders.length !== 1 ? '引き分け' : mine(leaders[0].seat) ? 'あなたの勝ち' : opponentSeat ? opponent + 'の勝ち' : name(leaders[0].seat) + ' の勝ち'}</p>
       <dl class="karuta-stats">{view.payload.players.map((player) => <div key={player.seat}>
-        <dt>{mine(player.seat) ? 'あなた' : opponentSeat ? '相手' : name(player.seat)}</dt><dd>{player.score}枚</dd>
+        <dt>{mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat)}</dt><dd>{player.score}枚</dd>
       </div>)}</dl>
       <div class="karuta-actions">
         {random && <button type="button" disabled={battle.busy} onClick={search}>別の相手を探す</button>}
