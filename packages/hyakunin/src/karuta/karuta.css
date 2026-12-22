@@ -13,9 +13,6 @@
 .karuta-screen :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
 .karuta-screen :is(button, summary) { -webkit-user-select: none; user-select: none; }
 .karuta-screen button { white-space: normal; }
-.karuta-preview-note { font-size: var(--text-sm); color: var(--color-ink-muted); }
-.karuta-practice-footer { display: grid; gap: var(--space-2xs); }
-.karuta-practice-footer a { color: inherit; text-underline-offset: 0.15em; }
 .karuta-setup, .karuta-game, .karuta-result, .karuta-kimariji, .karuta-recall, .karuta-paused, .karuta-compare {
   display: grid;
   gap: var(--space-md);
@@ -213,7 +210,8 @@
 .karuta-screen :is(.karuta-result, .karuta-paused) button {
   min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere;
 }
-.karuta-quick { max-inline-size: 32rem; }
+/* 広い画面では中央に置く（2026-12-22 利用者指示）。 */
+.karuta-quick { inline-size: 100%; max-inline-size: 32rem; margin-inline: auto; }
 .karuta-screen .karuta-custom > button {
   min-width: 0; width: fit-content; padding: var(--space-xs) var(--space-sm);
 }
@@ -1956,7 +1954,10 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .support-points > span { margin-inline-end: auto; }
 /* 追従ボタンが設定の最後まで付いてくるよう、詳しい設定のときは入れ物をほどいて画面全体を基準にする。 */
 .karuta-quick[data-follow] { display: contents; }
-.karuta-quick[data-follow] > * { max-inline-size: 32rem; }
+.karuta-quick[data-follow] > * { max-inline-size: 32rem; margin-inline: auto; }
+.karuta-quick[data-follow] > :not(.karuta-range-bubble) { box-sizing: border-box; inline-size: 100%; }
+.karuta-setup > .karuta-scope-intro { inline-size: 100%; max-inline-size: 32rem; margin-inline: auto; }
+.karuta-screen .karuta-setup > .karuta-guide-button { justify-self: center; padding-inline: var(--space-xs); }
 .karuta-start-follow { inset-block-start: .5rem; }
 
 /* 出題方向は1行に2つ並べ、（札流し）は小さく添える（2026-12-04）。 */

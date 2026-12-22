@@ -27,7 +27,7 @@ export default function KarutaRecords({ poems, missionEnabled, part, onOpenAlbum
   const confirmed = collection.status === 'ready' ? collectionCounts(poems.map(poem => ({ poemId: poem.poemId, cardNo: poem.cardNo, title: '' })), collection.data).confirmed : null;
   return <div class="rv-karuta-records" aria-busy={refreshing || undefined}>
     {refreshing && <p class="rv-muted" role="status">更新中</p>}
-    {part === 'karuta' && <LearningSection title="かるたの記録" note="かるた練習で取った札と、決まり字の確認の回数です。">
+    {part === 'karuta' && <LearningSection title="かるたの記録" note="取った札の累計には、対戦で取った札も入ります。ほかは、かるた練習と決まり字の確認の記録です。">
       <PracticePanel state={pick(state, 'practiceStats')} onRetry={retry} />
     </LearningSection>}
     {part === 'mission' && missionEnabled && <LearningSection title="決まり字の習得" note="課題のクリアと、ヒントなしで取れた札の数です。">

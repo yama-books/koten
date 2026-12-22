@@ -10,10 +10,10 @@ export async function readReviewSources<R,P,M>(loaders:{recite:Loader<R>;practic
  const [recite,practice,mission]=await Promise.all([readSource(loaders.recite),readSource(loaders.practice),readSource(loaders.mission)]);
  return {recite,practice,mission};
 }
-/** View-only adapter for existing engine.score and readRecords. Never reimplement score. */
-export function practiceMetrics<P,R>(records:{practice:readonly P[];recall:readonly R[]},score:(attempts:readonly P[])=>{taken:number;total:number;first:number;mistakes:number}){
+/** View-only adapter for existing engine.score and readRecords. Never reimplement score. Cards taken in battles add to taken only. */
+export function practiceMetrics<P,R>(records:{practice:readonly P[];recall:readonly R[]},battleTaken:number,score:(attempts:readonly P[])=>{taken:number;total:number;first:number;mistakes:number}){
  const {taken,total,first,mistakes}=score(records.practice);
- return {taken,total,first,mistakes,recallCount:records.recall.length};
+ return {taken:taken+battleTaken,total,first,mistakes,recallCount:records.recall.length};
 }
 /** Use missionProgress.confirmed/retained verbatim. Q12/Q15 rules belong to missionProgress. */
 export function missionCollection(progress:{confirmed:ReadonlySet<number>;retained:ReadonlySet<number>}){

@@ -33,6 +33,19 @@ export type BattleRecord = {
   cards: BattleCard[];
 };
 
+/**
+ * 友だちとの部屋で終わった対戦 1 回分（2026-12-22 利用者指示）。この端末の人が取った札だけを持つ。
+ * CPU 対戦と同じ保存先に置き、戦績やおすすめの強さには使わない。
+ */
+export type RoomRecord = { id: string; date: string; kind: 'room'; people: number; cpus: number; total: number; cards: string[] };
+
+/** 対戦で取った札を、かるた練習の記録と同じ形に並べる。取った札の数え方をここだけに置く。 */
+export function battleTakes(battle: readonly BattleRecord[] = [], room: readonly RoomRecord[] = []): { poemId: string; outcome: 'taken'; date: string }[] {
+  const take = (poemId: string, date: string) => ({ poemId, outcome: 'taken' as const, date });
+  return [...battle.flatMap(game => game.cards.filter(card => card.owner === 'me').map(card => take(card.poemId, game.date))),
+    ...room.flatMap(game => game.cards.map(poemId => take(poemId, game.date)))];
+}
+
 export function loadSettings(): Settings {
   try { return readSettings(JSON.parse(localStorage.getItem(SETTINGS) ?? 'null')); }
   catch { return readSettings(null); }
@@ -56,7 +69,7 @@ function openRecords(): Promise<IDBDatabase> {
   });
 }
 
-type AnyRecord = PracticeRecord | RecallRecord | BattleRecord;
+type AnyRecord = PracticeRecord | RecallRecord | BattleRecord | RoomRecord;
 function putNew(store: IDBObjectStore, record: AnyRecord) {
   const prior = store.get(record.id);
   prior.onsuccess = () => {
@@ -80,7 +93,7 @@ export async function writeRecord(store: 'practice' | 'recall' | 'battle', recor
   } finally { database.close(); }
 }
 
-export async function readRecords(): Promise<{ practice: PracticeRecord[]; recall: RecallRecord[]; battle: BattleRecord[] }> {
+export async function readRecords(): Promise<{ practice: PracticeRecord[]; recall: RecallRecord[]; battle: BattleRecord[]; room: RoomRecord[] }> {
   const database = await openRecords();
   try {
     return await new Promise((resolve, reject) => {
@@ -91,14 +104,15 @@ export async function readRecords(): Promise<{ practice: PracticeRecord[]; recal
       tx.oncomplete = () => resolve({
         practice: practice.result.filter(record => record?.settings?.cardClue !== undefined),
         recall: recall.result,
-        battle: battle.result,
+        battle: battle.result.filter(record => record?.kind !== 'room'),
+        room: battle.result.filter(record => record?.kind === 'room'),
       });
       tx.onabort = () => reject(tx.error ?? new Error('Record read failed.'));
     });
   } finally { database.close(); }
 }
 
-type ArchiveRecords = { practice: PracticeRecord[]; recall: RecallRecord[]; battle?: BattleRecord[] };
+type ArchiveRecords = { practice: PracticeRecord[]; recall: RecallRecord[]; battle?: BattleRecord[]; room?: RoomRecord[] };
 const FORMAT = 'koten-hyakunin-karuta-preview';
 const VERSION = 5;
 const MAX_RECORDS = 50_000;
@@ -107,7 +121,8 @@ export const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024;
 export function archiveText(records: ArchiveRecords): string {
   return JSON.stringify({ format: FORMAT, version: VERSION, practice: records.practice, recall: records.recall,
     // Battles were added in version 5; an archive without any keeps the older shape.
-    ...(records.battle?.length && { battle: records.battle }) });
+    ...(records.battle?.length && { battle: records.battle }),
+    ...(records.room?.length && { room: records.room }) });
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -223,14 +238,25 @@ export function parseBattle(row: unknown): BattleRecord {
     ...(rivals.length > 0 && { others: rivals }), mine, theirs, mistakes, cpuFaults, memorize, cards: parsed };
 }
 
+export function parseRoom(row: unknown): RoomRecord {
+  if (!isObject(row)) return invalid();
+  const { id, date, kind, people, cpus, total, cards } = row;
+  if (!isId(id) || !isDate(date) || kind !== 'room' || !isInt(people, 1, 4) || !isInt(cpus, 0, 3) || people + cpus < 2 || people + cpus > 4 ||
+    !isInt(total, 1, 100) || !Array.isArray(cards) || cards.length > total || !cards.every(isPoem) || new Set(cards).size !== cards.length) return invalid();
+  return { id, date, kind, people, cpus, total, cards: [...cards] };
+}
+const parseStoredBattle = (row: unknown): BattleRecord | RoomRecord => isObject(row) && row.kind === 'room' ? parseRoom(row) : parseBattle(row);
+
 export function parseArchive(text: string): ArchiveRecords {
   const decoded: unknown = JSON.parse(text);
   if (!isObject(decoded) || decoded.format !== FORMAT || (decoded.version !== 2 && decoded.version !== 3 && decoded.version !== 4 && decoded.version !== VERSION) ||
     !Array.isArray(decoded.practice) || !Array.isArray(decoded.recall) ||
     (decoded.battle !== undefined && (decoded.version !== VERSION || !Array.isArray(decoded.battle) || decoded.battle.length > MAX_RECORDS)) ||
+    (decoded.room !== undefined && (decoded.version !== VERSION || !Array.isArray(decoded.room) || decoded.room.length > MAX_RECORDS)) ||
     decoded.practice.length > MAX_RECORDS || decoded.recall.length > MAX_RECORDS) return invalid();
   return { practice: decoded.practice.map(parsePractice), recall: decoded.recall.map(parseRecall),
-    battle: Array.isArray(decoded.battle) ? decoded.battle.map(parseBattle) : [] };
+    battle: Array.isArray(decoded.battle) ? decoded.battle.map(parseBattle) : [],
+    room: Array.isArray(decoded.room) ? decoded.room.map(parseRoom) : [] };
 }
 
 /**
@@ -240,7 +266,7 @@ export function parseArchive(text: string): ArchiveRecords {
 export async function mergeSyncedRecords(practiceRows: readonly unknown[], recallRows: readonly unknown[], battleRows: readonly unknown[] = []): Promise<number> {
   const valid = <T extends { id: string },>(rows: readonly unknown[], parse: (row: unknown) => T): T[] =>
     [...new Map(rows.flatMap(row => { try { const value = parse(row); return [[value.id, value] as const]; } catch { return []; } })).values()];
-  const practice = valid(practiceRows, parsePractice), recall = valid(recallRows, parseRecall), battle = valid(battleRows, parseBattle);
+  const practice = valid(practiceRows, parsePractice), recall = valid(recallRows, parseRecall), battle = valid(battleRows, parseStoredBattle);
   if (!practice.length && !recall.length && !battle.length) return 0;
   const database = await openRecords();
   let added = 0;
@@ -263,7 +289,7 @@ export async function mergeSyncedRecords(practiceRows: readonly unknown[], recal
 }
 
 export async function importArchive(text: string): Promise<void> {
-  const { practice, recall, battle = [] } = parseArchive(text);
+  const { practice, recall, battle = [], room = [] } = parseArchive(text);
   const database = await openRecords();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -272,7 +298,7 @@ export async function importArchive(text: string): Promise<void> {
       tx.onabort = () => reject(tx.error ?? new Error('Conflicting record ID.'));
       for (const row of practice) putNew(tx.objectStore('practice'), row);
       for (const row of recall) putNew(tx.objectStore('recall'), row);
-      for (const row of battle) putNew(tx.objectStore('battle'), row);
+      for (const row of [...battle, ...room]) putNew(tx.objectStore('battle'), row);
     });
   } finally { database.close(); }
 }

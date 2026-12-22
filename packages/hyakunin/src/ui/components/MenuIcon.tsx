@@ -8,6 +8,7 @@ const sources = {
   two: new URL('./menu-icons/two.webp', import.meta.url).href,
   three: new URL('./menu-icons/three.webp', import.meta.url).href,
   karuta: new URL('./menu-icons/karuta.webp', import.meta.url).href,
+  battle: new URL('./menu-icons/battle.webp', import.meta.url).href,
 } as const;
 
 export type MenuIconName = keyof typeof sources;

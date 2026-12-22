@@ -910,6 +910,8 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 /* 版だけを静かに名乗る。テスト公開の断り書きと既知の制約は README と変更履歴が持つ（発注074 工程3）。 */
 .app-version { font-variant-numeric: tabular-nums; }
+/* 文中のリンクはブラウザの青を使わず、地の文の色と下線で示す（2026-12-22 利用者指示）。 */
+:where(a[href]) { color: inherit; text-underline-offset: 0.15em; }
 
 /*
  * WCAG 1.4.4（文字 200%）と APP_SPEC §15 項目 11。
@@ -1289,8 +1291,7 @@ a[href]:active { background-color: var(--color-wisteria-soft); }
 .mission-launch__go > small { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
 .home .mission-launch__sub { min-height: 40px; border: 0; border-radius: var(--home-radius-button); background: color-mix(in srgb, var(--color-ink) 7%, var(--color-surface)); color: var(--color-ink); font-size: var(--text-sm); }
 .home .mission-launch__sub:hover, .home .mission-launch__sub:not(:disabled):hover { background: color-mix(in srgb, var(--color-ink) 11%, var(--color-surface)); }
-.home .home-karuta-practice { position: relative; }
-.home-karuta-count { position: absolute; top: 10px; right: 12px; padding: 2px 10px; border-radius: 999px; background: var(--color-wisteria-soft); color: var(--color-ink); font-size: 0.75rem; line-height: 1.6; }
+.home-karuta-count { padding: 2px 10px; border-radius: 999px; background: var(--color-wisteria-soft); color: var(--color-ink); font-size: 0.75rem; line-height: 1.6; }
 .home-karuta-count strong { margin-inline: 1px; color: var(--color-focus); font-size: 0.9rem; }
 
 /*
@@ -1462,9 +1463,11 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 .mission-launch__grid { display: contents; }
 
 /* 札一覧への入口（2026-12-04 利用者指示）：累計の札と習得の輪を押せるように。 */
-.home-karuta-practice-wrap { position: relative; display: grid; grid-column: 1 / -1; }
-.home-karuta-practice-wrap > .home-karuta-practice { grid-column: auto; }
-button.home-karuta-count { z-index: 1; min-block-size: 0; border: 0; cursor: pointer; font: inherit; font-size: 0.75rem; box-shadow: none; }
+.home-karuta-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.home button.home-karuta-count { flex: none; inline-size: auto; max-inline-size: 100%; border-radius: 999px; }
+/* 見た目は小さいまま、押せる範囲だけ広げる。 */
+button.home-karuta-count::after { content: ''; position: absolute; inset: -8px 0; }
+button.home-karuta-count { position: relative; min-block-size: 0; border: 0; cursor: pointer; font: inherit; font-size: 0.75rem; box-shadow: none; }
 button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; cursor: pointer; min-block-size: 0; color: inherit; }
 /* 2重目・3重目は同じ系統の別の色。 */
 .mission-launch__ring[data-rings="2"] circle, .mission-launch__ring[data-rings="3"] circle { stroke-width: 5.5; }

@@ -32,7 +32,7 @@ import { MissionStudyPreview } from './MissionStudyPreview.tsx';
 import { StageClearDialog } from './StageClearDialog.tsx';
 import { studyAssessmentVersion } from './tomofuda-model.ts';
 import { readMissionEvents, saveMissionEvents } from './tomofuda-records.ts';
-import { readRecords } from './records.ts';
+import { battleTakes, readRecords } from './records.ts';
 import { masteryRings, takeCounts, type MasteryRing } from './mastery-rings.ts';
 import { missionBoardSize, moreBoardSize, pickExtras, takeStagesWithExtras } from './mission-board.ts';
 
@@ -109,7 +109,7 @@ export function MissionLaunch({ cards, onOpen, onFree, onList, onFlow, onAlbum }
     void readMissionEvents().then(events => {
       if (!live) return;
       setProgress(missionProgress(events, byNumber));
-      void readRecords().then(records => { if (live) setCounts(takeCounts(records.practice, events)); }, () => undefined);
+      void readRecords().then(records => { if (live) setCounts(takeCounts([...records.practice, ...battleTakes(records.battle, records.room)], events)); }, () => undefined);
     }, () => { if (live) setProgress(null); });
     return () => { live = false; };
   }, [cards]);

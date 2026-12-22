@@ -40,6 +40,7 @@ import { PoemToolbar, PoemNumber } from "../components/PoemToolbar.tsx";
 import { SyncInstallGuide } from '../components/SyncInstallGuide.tsx';
 import { MotionDisclosure } from '../motion/MotionDisclosure.tsx';
 import { MenuIcon } from "../components/MenuIcon.tsx";
+import { imageCardsEnabled, imageSource } from "../../karuta/cards.ts";
 import { CatMascot } from "../components/CatMascot.tsx";
 import { HomeRangePickerV02 } from "../components/HomeRangePickerV02.tsx";
 
@@ -198,6 +199,8 @@ export function Home({
   const activePort = port ?? memoryPort;
   const initialRange = parseRange(window.location.search);
   const [poems, setPoems] = useState<Poem[] | null>(suppliedPoems ?? loadedData?.poems ?? null);
+  // 練習と対戦がそろうときだけ横に並べ、片方だけなら幅いっぱいの1枚にする。
+  const karutaPair = !!tomofudaPreview && !!onOpenMultiplayer;
   useEffect(() => {
     if (openBattleInvite && poems?.length === 100) onOpenMultiplayer?.(poems);
   }, [openBattleInvite, poems, onOpenMultiplayer]);
@@ -665,21 +668,21 @@ export function Home({
         </div>
         {onOpenKaruta && poems?.length === 100 && (
           <div class="entry-secondary menu-grid" aria-label="札で学ぶ">
-            <span class="menu-section-title">かるたで学ぶ</span>
+            {/* 累計の札は札一覧への入口（2026-12-04 利用者指示）。対戦の札も数えるので、見出しの横に置く（2026-12-22 利用者指示）。 */}
+            <div class="menu-section-title home-karuta-head">
+              <span>かるたで学ぶ</span>
+              {tomofudaPreview && <Suspense fallback={null}><HomeKarutaCount onOpen={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} /></Suspense>}
+            </div>
             {!tomofudaPreview && <button class="menu-icon-button" type="button" aria-label="決まり字を覚える" onClick={() => onOpenKaruta("kimariji", poems, normalizeRange(from, to))}>
               <MenuIcon name="kimariji" /><span class="home-menu-label">決まり字を覚える</span>
               {tomofudaPreview && <small class="menu-icon-hint">友札・暗記</small>}
             </button>}
-            <div class="home-karuta-practice-wrap">
-              <button class="menu-icon-button home-karuta-practice" type="button" aria-label="かるた練習" onClick={() => onOpenKaruta("practice", poems, normalizeRange(from, to))}>
-                <MenuIcon name="karuta" /><span class="home-menu-label">かるた練習</span>
-                {tomofudaPreview && <small class="menu-icon-hint">札を取って力試し</small>}
-              </button>
-              {/* 累計の札は札一覧への入口（2026-12-04 利用者指示）。ボタンの中に入れ子にしないよう、隣に重ねる。 */}
-              {tomofudaPreview && <Suspense fallback={null}><HomeKarutaCount onOpen={() => onOpenKaruta("tomofuda", poems, normalizeRange(from, to), false, 'album')} /></Suspense>}
-            </div>
-            {onOpenMultiplayer && <button class="menu-icon-button home-karuta-practice home-karuta-battle" type="button" aria-label="かるた対戦" onClick={() => onOpenMultiplayer(poems)}>
-              <MenuIcon name="karuta" /><span class="home-menu-label">かるた対戦</span>
+            <button class={karutaPair ? "menu-icon-button" : "menu-icon-button home-karuta-practice"} type="button" aria-label="かるた練習" onClick={() => onOpenKaruta("practice", poems, normalizeRange(from, to))}>
+              <MenuIcon name="karuta" /><span class="home-menu-label">かるた練習</span>
+              {tomofudaPreview && <small class="menu-icon-hint">札を取って力試し</small>}
+            </button>
+            {onOpenMultiplayer && <button class={karutaPair ? "menu-icon-button" : "menu-icon-button home-karuta-practice"} type="button" aria-label="かるた対戦" onClick={() => onOpenMultiplayer(poems)}>
+              <MenuIcon name="battle" /><span class="home-menu-label">かるた対戦</span>
               <small class="menu-icon-hint">CPU や友だちと対戦</small>
             </button>}
             <div class="home-mission">
@@ -724,6 +727,8 @@ export function Home({
         )}
         {/* 版は名乗る。テスト公開の断り書きと既知の制約は README と変更履歴が持つ（発注074 工程3）。 */}
         <p class="app-version">{appConfig.appVersion}</p>
+        {/* 札画像の出典は、各画面ではなくここだけに出す（2026-12-22 利用者指示）。 */}
+        {onOpenKaruta && imageCardsEnabled && <p class="image-credit">札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
       </footer>
     </main>
   );

@@ -11,7 +11,6 @@ import { makeCards, type Card } from './engine.ts';
 import { Kimariji, type KimarijiView, type KimarijiSelection } from './Kimariji.tsx';
 import { Practice } from './Practice.tsx';
 import { Tomofuda } from './Tomofuda.tsx';
-import { imageCardsEnabled, imageSource } from './cards.ts';
 import './karuta.css';
 
 export type KarutaMode = 'practice' | 'kimariji' | 'tomofuda';
@@ -81,10 +80,6 @@ export function Karuta({ startGate, interrupt, restored, poems, initialMode, ini
       onInterrupt={interrupt && (inPractice || inRecall) ? () => activeExit.current?.() : undefined} />}
     {mode === 'practice' && <Practice restored={initialResume?.kind === 'practice' ? initialResume : undefined} interrupt={interrupt} registerInterrupt={handler => { activeExit.current = handler; }} startGate={startGate} routeMotion={modeMotion} returnPosition={returnPosition} cards={cards} scope={scope} initialRange={initialRange}
       onReview={openReview} onPracticeState={setInPractice} />}
-    {mode === 'practice' && !inPractice && imageCardsEnabled &&
-      <footer class="karuta-preview-note karuta-practice-footer">
-        {imageCardsEnabled && <p>札画像の出典 <a href={imageSource} target="_blank" rel="noreferrer">百人一首工房（2020年版）</a></p>}
-      </footer>}
     {mode === 'kimariji' && <Kimariji restored={initialResume?.kind === 'recall' ? initialResume.recall : undefined} interrupt={interrupt} registerInterrupt={handler => { activeExit.current = handler; }} startGate={startGate} routeMotion={modeMotion} returnPosition={returnPosition} cards={cards} selected={review} onPractice={openPractice}
       remembered={remembered.current} onRemember={value => { remembered.current = value; }} onRecallState={setInRecall}
       key={view ?? 'menu'} view={initialResume?.kind === 'recall' ? undefined : view} initialRange={initialRange} onDone={goBack} />}
