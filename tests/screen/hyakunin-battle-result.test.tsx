@@ -23,12 +23,12 @@ async function show(node: ComponentChild) {
 const me = (score: number) => ({ key: 'me', name: 'あなた', cat: 1, score, me: true });
 const rival = (key: string, score: number) => ({ key, name: key, cat: 2, score });
 
-test('対戦結果: 取った札が画像で並び、柱の高さと王冠が枚数に合う', async () => {
+test('対戦結果: 取った札が画像で並び、座布団の数と王冠が枚数に合う', async () => {
   await show(<BattleResult badge="Lv1" players={[me(4), rival('番長', 2)]} taken={cards.slice(0, 4)} stats={{ medianMs: 1234, mistakes: 0 }}><button type="button">もう一度</button></BattleResult>);
   const pictures = [...root.querySelectorAll<HTMLImageElement>('.karuta-battle-gains li img')];
   expect(pictures.map((image) => image.src.slice(-12))).toEqual(cards.slice(0, 4).map((card) => `f1s1_${String(card.poem.cardNo).padStart(3, '0')}.jpg`));
   const columns = [...root.querySelectorAll<HTMLElement>('.karuta-podium li')];
-  expect(columns.map((column) => column.style.getPropertyValue('--share'))).toEqual(['1', '0.5']);
+  expect(columns.map((column) => column.querySelectorAll('.karuta-podium__cushions g').length)).toEqual([4, 2]);
   expect(columns.map((column) => !!column.querySelector('.karuta-podium__crown'))).toEqual([true, false]);
   expect(root.textContent).toContain('あなたの勝ち');
   expect(root.querySelector('[data-points] dd')!.textContent).toBe('+8');
@@ -39,6 +39,7 @@ test('対戦結果: 1枚も取れなくても崩れず、負けと引き分け�
   await show(<BattleResult badge="Lv1" players={[me(0), rival('番長', 0), rival('日食', 7)]} taken={[]} stats={{ medianMs: null, mistakes: 0 }}><i /></BattleResult>);
   expect(root.textContent).toContain('日食の勝ち');
   expect(root.querySelector('.karuta-battle-gains__none')).not.toBeNull();
+  expect([...root.querySelectorAll('.karuta-podium li')].map((column) => column.querySelectorAll('.karuta-podium__cushions g').length)).toEqual([0, 0, 7]);
   expect(root.querySelector('[data-points] dd')!.textContent).toBe('+0');
   await show(<BattleResult badge="1対1" players={[me(0), rival('相手', 0)]} taken={[]}><i /></BattleResult>);
   expect(root.textContent).toContain('引き分け');

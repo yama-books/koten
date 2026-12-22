@@ -15,7 +15,21 @@ const Crown = () => <svg class="karuta-podium__crown" viewBox="0 0 32 22" aria-h
 const Clock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 8.5V13l3 2M9.5 2.5h5" /></svg>;
 const Slip = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 9l6 6M15 9l-6 6" /></svg>;
 
-/** The end of a battle, for both kinds: cats on columns as tall as their cards, then the cards the player took. */
+/** One cushion for each card taken. Everyone's cushions have the same thickness, so the heights compare as a bar chart does. */
+const LEAN = [0, 1.6, -1.2, .8, -1.8, 1.2, -.6, 1.8, -1.4, .4];
+function Cushions({ count, most }: { count: number; most: number }) {
+  if (!count) return null;
+  const thick = Math.min(11, 104 / most);
+  const height = count * thick + 3;
+  return <svg class="karuta-podium__cushions" viewBox={`0 0 100 ${height}`} aria-hidden="true">{Array.from({ length: count }, (_, i) => {
+    const x = 5 + LEAN[i % LEAN.length]!;
+    const y = height - 1.5 - (i + 1) * thick;
+    return <g key={i} data-shade={i % 2} stroke-width={Math.min(1.4, thick / 5)}><rect x={x} y={y} width="90" height={thick} rx={thick / 2} />
+      {thick > 6 && <path d={`M${x + 2} ${y + thick * .6}l-4 3M${x + 88} ${y + thick * .6}l4 3`} />}</g>;
+  })}</svg>;
+}
+
+/** The end of a battle, for both kinds: cats on as many cushions as they took cards, then the cards the player took. */
 export function BattleResult({ players, badge, taken, stats, savedId, rootRef, children }: {
   players: readonly ResultPlayer[]; badge: string; /** The player's cards, in the order they were taken. */ taken: readonly Card[];
   stats?: { medianMs: number | null; mistakes: number };
@@ -38,10 +52,9 @@ export function BattleResult({ players, badge, taken, stats, savedId, rootRef, c
   return <section class="karuta-result karuta-battle-result" ref={rootRef} aria-label="対戦結果と次の操作">
     <div class="karuta-level-heading"><h2>対戦の結果</h2><span class="karuta-level-badge">{badge}</span></div>
     <p class="karuta-battle-verdict" data-result={result}>{result === 'win' ? 'あなたの勝ち' : result === 'draw' ? '引き分け' : `${winners.map(({ name }) => name).join('と')}の勝ち`}</p>
-    <ul class="karuta-podium" aria-label="取った札の枚数">{players.map((player) => <li key={player.key} data-me={player.me || undefined} data-top={(player.score === top && top > 0) || undefined}
-      style={{ '--share': top ? player.score / top : 0 }}>
+    <ul class="karuta-podium" aria-label="取った札の枚数">{players.map((player) => <li key={player.key} data-me={player.me || undefined} data-top={(player.score === top && top > 0) || undefined}>
       <span class="karuta-podium__stand"><span class="karuta-podium__cat">{player.score === top && top > 0 && <Crown />}<ProfileCat cat={player.cat} /></span>
-        <span class="karuta-podium__bar" /></span>
+        <Cushions count={player.score} most={top} /></span>
       <b class="karuta-podium__score">{player.score}<small>枚</small></b>
       <span class="karuta-podium__name">{player.name}</span>
       {(player.badge || player.word || player.intrusion) && <span class="karuta-podium__tags">
