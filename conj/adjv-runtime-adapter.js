@@ -301,6 +301,14 @@
   }
 
   // 助動詞の用例ごとの意味（§6.5）。形の検証だけを行い、問題データとの照合は index.html 側で行う。
+  // 助動詞の用例の現代語訳（aux-example-translations.json）。用例の横の吹き出しに出す。
+  async function loadAuxExampleTranslations(options={}){
+    const base=options.base||DEFAULT_BASE;
+    const data=await fetchJson(base+"aux-example-translations.json");
+    if(!Array.isArray(data?.records)) throw new Error("aux example translations missing");
+    return data.records.filter(r=>r && typeof r.id==="string" && typeof r.text==="string" && r.text.trim()
+      && typeof r.target==="string" && Number.isInteger(r.occurrence));
+  }
   async function loadAuxExampleMeanings(options={}){
     const base=options.base||DEFAULT_BASE;
     const data=await fetchJson(base+"aux-example-meanings.json");
@@ -373,6 +381,7 @@
     validateGlosses,
     glossForExample,
     loadAuxExampleMeanings,
+    loadAuxExampleTranslations,
     publicExampleMap,
     validateRuntime,
     buildTableItems,

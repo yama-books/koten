@@ -33,6 +33,8 @@ declare function chooseBlankSlots(): void;
 declare function render(): void;
 declare function grade(revealOnly?: boolean): Promise<void>;
 declare function assignAuxExample(item: unknown): void;
+declare function renderCurrentGloss(): void;
+declare function syncStudyHeights(): void;
 declare function placePerfectStamp(): Promise<void>;
 declare function targetFor(row: string | undefined, index: number): string[] | undefined;
 declare function key(row: string | undefined, index: number): string;
@@ -57,7 +59,7 @@ const auxExpected = auxExamplesExpected(conjDir);
 const baseUrl = `http://127.0.0.1:${port}/conj/`;
 const started = Date.now();
 
-const viewports: Viewport[] = [
+const allViewports: Viewport[] = [
   { name: 'phone375', width: 375, height: 812, mobile: true },
   { name: 'phone360', width: 360, height: 740, mobile: true },
   { name: 'phoneSE375', width: 375, height: 667, mobile: true },
@@ -66,6 +68,10 @@ const viewports: Viewport[] = [
   { name: 'ipad768', width: 768, height: 1024, mobile: false },
   { name: 'pc1440', width: 1440, height: 900, mobile: false },
 ];
+// 手元で画面ごとに分けて並行に回すとき用（例：CONJ_LAYOUT_VIEWPORTS=phone375,pc1440）。CI では指定せず、全画面を見る。
+const viewportFilter = process.env.CONJ_LAYOUT_VIEWPORTS?.split(',').filter(Boolean);
+const viewports = viewportFilter ? allViewports.filter((viewport) => viewportFilter.includes(viewport.name)) : allViewports;
+if (viewportFilter && viewports.length !== viewportFilter.length) fail(`CONJ_LAYOUT_VIEWPORTS に無い画面名があります: ${viewportFilter.join(',')}`);
 // 形容動詞（ルビあり・「この用例では」あり／なし・2行の語釈・百人一首）、助動詞（意味の強調・接続の行・
 // 表の上の見出し）、語釈帯の無い動詞・形容詞。§30・§31 で下端に近かった問題を含める。
 const checkedItems: Item[] = [
@@ -91,6 +97,7 @@ const emphasisItems = ['beshi_aux', 'mu_aux', 'ramu_aux', 'meri_aux'];
 // はなまるが学習用の文字と交差しないことは、形容動詞の全問をこの画面で確かめる（§30）。
 const stampSweepViewports = new Set(['phoneSE375', 'ipad820']);
 const minimumAdjvItems = 100;
+const minimumTranslations = 440;
 // 12 問 × 7 画面。過不足とも検査不全である。
 const activeItems = adjvExpected ? checkedItems : checkedItems.filter((item) => !item.id.startsWith('adjv-lemma-'));
 const expectedCases = viewports.length * activeItems.length;
@@ -102,6 +109,9 @@ let stampSweepCount = 0;
 // Enter だけで全問を解く走査（PC。二つの列を持つ表でも空欄を一度ずつ回り、最後の Enter で採点される）。
 const keyboardSweepViewports = new Set(['pc1440']);
 let keyboardSweepCount = 0;
+// 用例の訳の吹き出し（HANDOFF §58）を、助動詞の全用例で置いてみる画面。
+const translationSweepViewports = new Set(['phone375', 'phoneSE375', 'phone360s', 'ipad820', 'ipad768', 'pc1440']);
+let translationSweepCount = 0;
 const check = (ok: boolean, message: string): boolean => { if (!ok) failures.push(message); return ok; };
 
 try { await stat(path.join(conjDir, 'index.html')); } catch {
@@ -215,6 +225,10 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
         }
       }
 
+      // 用例の訳の吹き出し：助動詞だけ。答えの前は出さない。
+      check(!before.translation, `${tag}: 答えの前に訳の吹き出しが出ている`);
+      check(after.translation === (item.pos === 'aux' && auxExpected), `${tag}: 答えの後の訳の吹き出し ${after.translation ? 'あり' : 'なし'}`);
+
       // 「この用例では」は、形容動詞で用例ごとの注記があり、用例を表示しているときだけ。
       const hasNote = after.glossDt.includes('この用例では');
       if (item.id === 'adjv-lemma-030' && chjExpected) check(hasNote, `${tag}: しづかなり に「この用例では」が無い（${after.glossDt.join('/')}）`);
@@ -263,6 +277,14 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
       for (const bad of sweep.bad) failures.push(`${vp} ${bad.id}: はなまる（全問走査）${JSON.stringify(bad)}`);
       notes.push(`${vp}: はなまるの全問走査 形容動詞 ${sweep.total} 問、交差あり ${sweep.bad.filter((entry) => entry.hits > 0).length} 問`);
     }
+    if (translationSweepViewports.has(vp) && auxExpected) {
+      const sweep = await sweepTranslations(page);
+      translationSweepCount += sweep.total;
+      check(sweep.total >= minimumTranslations, `${vp}: 訳の吹き出しが ${sweep.total} 件しかない（${minimumTranslations} 件以上のはず）`);
+      for (const bad of sweep.bad.slice(0, 20)) failures.push(`${vp} ${bad}`);
+      if (sweep.bad.length > 20) failures.push(`${vp}: 訳の吹き出し ほか ${sweep.bad.length - 20} 件`);
+      notes.push(`${vp}: 訳の吹き出し ${sweep.total} 件（用例の左 ${sweep.left}、表の右 ${sweep.right}、最小の文字 ${sweep.minFont}px）、不合格 ${sweep.bad.length} 件`);
+    }
     if (keyboardSweepViewports.has(vp)) {
       const sweep = await sweepEnterFlow(page);
       keyboardSweepCount += sweep.total;
@@ -275,6 +297,69 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
   } finally {
     await context.close();
   }
+}
+
+/**
+ * 助動詞の全用例で訳の吹き出しを出し、カードの内側・切れなし・12px 以上で、用例・出典・表・語釈と重ならず、
+ * ボタンが動かないことを確かめる。用例を隠したときは出ない。
+ */
+async function sweepTranslations(page: any): Promise<{ total: number; left: number; right: number; minFont: number; bad: string[] }> {
+  return page.evaluate(() => {
+    const bad: string[] = [];
+    let total = 0, left = 0, right = 0, minFont = Infinity;
+    const toggle = document.getElementById('showExample') as HTMLInputElement;
+    const card = document.querySelector('main.card') as HTMLElement;
+    const bubble = document.getElementById('exampleTranslation') as HTMLElement;
+    (document.getElementById('pos') as HTMLSelectElement).value = 'aux';
+    updateLevelUI();
+    toggle.checked = true;
+    const ink = (id: string): DOMRect[] => {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById(id)!);
+      return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    };
+    const actionsTop = () => document.querySelector('.card .actions')!.getBoundingClientRect().top;
+    bubble.style.animation = 'none';
+    for (const item of items.filter((entry: { pos: string }) => entry.pos === 'aux')) {
+      const all = item.auxExamples || [];
+      for (const example of all) {
+        item.auxExamples = [example];
+        assignAuxExample(item);
+        item.auxExamples = all;
+        current = item; answered = false; answers = {}; selected = null;
+        chooseBlankSlots();
+        render();
+        syncStudyHeights();
+        const before = actionsTop();
+        card.classList.add('is-answered');
+        renderCurrentGloss();
+        const tag = `訳の吹き出し ${example.id}`;
+        if (bubble.hidden || !bubble.textContent) { bad.push(`${tag}: 出ない`); continue; }
+        total++;
+        if (bubble.classList.contains('is-left')) left++; else right++;
+        const b = bubble.getBoundingClientRect(), c = card.getBoundingClientRect();
+        const font = parseFloat(getComputedStyle(bubble).fontSize);
+        minFont = Math.min(minFont, font);
+        const hit = (r: DOMRect) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 0.5 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 0.5;
+        if (getComputedStyle(bubble).visibility !== 'visible') bad.push(`${tag}: 見えない`);
+        if (b.left < c.left || b.right > c.right || b.bottom > c.bottom) bad.push(`${tag}: カードからはみ出す`);
+        const text = ink('exampleTranslation');
+        if (text.some((r) => r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) bad.push(`${tag}: 文字が切れる`);
+        if (font < 12) bad.push(`${tag}: 文字が ${font}px`);
+        if (ink('exampleText').some(hit)) bad.push(`${tag}: 用例と重なる`);
+        if (ink('exampleFoot').some(hit)) bad.push(`${tag}: 出典と重なる`);
+        if (hit(document.querySelector('.card .katsuyo')!.getBoundingClientRect())) bad.push(`${tag}: 表と重なる`);
+        if (hit(document.getElementById('gloss')!.getBoundingClientRect())) bad.push(`${tag}: 語釈と重なる`);
+        if (Math.abs(actionsTop() - before) > 0.5) bad.push(`${tag}: ボタンが動く`);
+      }
+    }
+    toggle.checked = false;
+    renderCurrentGloss();
+    if (!bubble.hidden) bad.push('訳の吹き出し: 用例を隠しても出る');
+    toggle.checked = true;
+    bubble.style.animation = '';
+    return { total, left, right, minFont, bad };
+  });
 }
 
 /**
@@ -411,7 +496,7 @@ async function fillAndGrade(): Promise<void> {
 
 function measure(page: any): Promise<{
   lemmaTop: number; tableTop: number; tableBottom: number; tableRight: number; actionsTop: number; actionsBottom: number; cardHeight: number;
-  transform: string; card: Rect; cardPadR: number; gloss: Rect | null; glossHidden: boolean; glossVisibility: string; glossDt: string[]; glossEm: string[];
+  transform: string; card: Rect; cardPadR: number; gloss: Rect | null; glossHidden: boolean; glossVisibility: string; glossDt: string[]; glossEm: string[]; translation: boolean;
   rt: string[]; minRow: number; vh: number;
   stamp: (Rect & { z: string; blend: string; hits: number; placed: boolean; visibility: string }) | null;
 }> {
@@ -432,6 +517,7 @@ function measure(page: any): Promise<{
       card: rect(card), cardPadR: parseFloat(getComputedStyle(card).paddingRight),
       gloss: gloss && !gloss.hidden ? rect(gloss) : null, glossHidden: !gloss || gloss.hidden,
       glossVisibility: gloss ? getComputedStyle(gloss).visibility : 'none',
+      translation: !(document.getElementById('exampleTranslation') as HTMLElement).hidden,
       glossDt: gloss ? [...gloss.querySelectorAll('dt')].map((dt) => dt.textContent ?? '') : [],
       glossEm: gloss ? [...gloss.querySelectorAll('.gloss-em')].map((em) => em.textContent ?? '') : [],
       rt: [...lemma.querySelectorAll('rt')].map((rt) => getComputedStyle(rt).visibility),

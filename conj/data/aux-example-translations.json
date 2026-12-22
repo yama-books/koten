@@ -1,0 +1,2671 @@
+{
+  "schemaVersion": "1.0",
+  "source": "用例の本文から書き下ろした現代語訳（自作）。注釈書・全集の訳は転載していない",
+  "policy": "id は aux-examples.json の用例 id。答え合わせの後、用例の横の吹き出しに出す。target・occurrence が用例と一致しない記録は使わない。用例の一部だけを訳した記録もある。（ ）は本文にない語の補い。",
+  "records": [
+    {
+      "id": "aux-ru-001",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "生きながらえたら、今のことも自然と懐かしく思い出されるのだろうか。"
+    },
+    {
+      "id": "aux-ru-007",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "どうして、だれとも知られまいとお隠しになったのか。"
+    },
+    {
+      "id": "aux-ru-008",
+      "target": "れ",
+      "occurrence": 1,
+      "text": "近い所との別れより軽く思われるとしたら、それが悔しい。"
+    },
+    {
+      "id": "aux-ru-009",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "気づかれまいと思う人がいるので、前の人に教えて言わせている。"
+    },
+    {
+      "id": "aux-ru-002",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "家は壊されて淀川に浮かび、土地は見る間に畑になる。"
+    },
+    {
+      "id": "aux-ru-010",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "「ああ情けない」と、自然とお思いになって、"
+    },
+    {
+      "id": "aux-ru-011",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "硯に髪の毛が入って、一緒に磨られているの。"
+    },
+    {
+      "id": "aux-ru-012",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "「その時代はこうでございました」とおっしゃった。"
+    },
+    {
+      "id": "aux-ru-003",
+      "target": "る",
+      "occurrence": 1,
+      "text": "冬はどんな所にも住むことができる。"
+    },
+    {
+      "id": "aux-ru-013",
+      "target": "る",
+      "occurrence": 0,
+      "text": "「やはりそうだった」と、自然とお思いになる。"
+    },
+    {
+      "id": "aux-ru-014",
+      "target": "る",
+      "occurrence": 0,
+      "text": "千里の浜は、広々とした様子が自然と思いやられる。"
+    },
+    {
+      "id": "aux-ru-004",
+      "target": "るる",
+      "occurrence": 0,
+      "text": "また、姑にかわいがられるお嫁さん。"
+    },
+    {
+      "id": "aux-ru-015",
+      "target": "るる",
+      "occurrence": 0,
+      "text": "何かに襲われる気がして目をお覚ましになると、灯も消えていた。"
+    },
+    {
+      "id": "aux-ru-016",
+      "target": "るる",
+      "occurrence": 0,
+      "text": "自然と気がゆるんでしまうもの。"
+    },
+    {
+      "id": "aux-ru-017",
+      "target": "るる",
+      "occurrence": 0,
+      "text": "人に軽く見られるもの。"
+    },
+    {
+      "id": "aux-ru-018",
+      "target": "るる",
+      "occurrence": 0,
+      "text": "焼かれるのはどんなにか耐えがたいが、どうしようもない。"
+    },
+    {
+      "id": "aux-ru-005",
+      "target": "るれ",
+      "occurrence": 0,
+      "text": "だいたいは、住まいによって、人柄が自然と推しはかられる。"
+    },
+    {
+      "id": "aux-ru-019",
+      "target": "るれ",
+      "occurrence": 0,
+      "text": "女御とさえ呼ばせずに終わったのが、残念に思われてならないので、"
+    },
+    {
+      "id": "aux-ru-020",
+      "target": "るれ",
+      "occurrence": 0,
+      "text": "褒美をお出しになると、肩に掛けて、拝礼して退出する。"
+    },
+    {
+      "id": "aux-ru-006",
+      "target": "れよ",
+      "occurrence": 0,
+      "text": "何事だ、事情をくわしくお話しください。"
+    },
+    {
+      "id": "aux-ru-021",
+      "target": "れよ",
+      "occurrence": 0,
+      "text": "「だれか一人、参上なさい」とおっしゃると、"
+    },
+    {
+      "id": "aux-ru-022",
+      "target": "れよ",
+      "occurrence": 0,
+      "text": "「私に頼られてくれ（味方になってくれ）」"
+    },
+    {
+      "id": "aux-ru-023",
+      "target": "れよ",
+      "occurrence": 0,
+      "text": "「必ず参上なさい」と、きびしくお召しがあったので、"
+    },
+    {
+      "id": "aux-raru-001",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "変わっていく姿やありさまは、目も当てられないことが多い。"
+    },
+    {
+      "id": "aux-raru-007",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "口ずさみなさると、いつものように涙も抑えることができない。"
+    },
+    {
+      "id": "aux-raru-008",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "人に愛されないで人の中に交わるのは、恥である。"
+    },
+    {
+      "id": "aux-raru-009",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "亀山殿をお建てになろうとして、地ならしをなさったところ、"
+    },
+    {
+      "id": "aux-raru-002",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "（定頼が）局の前を通り過ぎなさったところ、"
+    },
+    {
+      "id": "aux-raru-010",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "いつものように月が沈むころ、（旅立つ君に）自然と重ねられて、"
+    },
+    {
+      "id": "aux-raru-011",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "「よく答えた」とおっしゃった。"
+    },
+    {
+      "id": "aux-raru-012",
+      "target": "られ",
+      "occurrence": 0,
+      "text": "道も、祭のころが自然と思い出されておもしろい。"
+    },
+    {
+      "id": "aux-raru-003",
+      "target": "らる",
+      "occurrence": 0,
+      "text": "灯火の光で見た顔を、自然とお思い出しになる。"
+    },
+    {
+      "id": "aux-raru-013",
+      "target": "らる",
+      "occurrence": 0,
+      "text": "「見たか」とおっしゃる。"
+    },
+    {
+      "id": "aux-raru-014",
+      "target": "らる",
+      "occurrence": 0,
+      "text": "帝のご病気のときなどは、五条の天神に靫をお掛けになる。"
+    },
+    {
+      "id": "aux-raru-004",
+      "target": "らるる",
+      "occurrence": 0,
+      "text": "舅にほめられる婿。"
+    },
+    {
+      "id": "aux-raru-015",
+      "target": "らるる",
+      "occurrence": 0,
+      "text": "尼君が、ましてこのようなことなどをおいさめになるので、"
+    },
+    {
+      "id": "aux-raru-016",
+      "target": "らるる",
+      "occurrence": 0,
+      "text": "これに教えられるのも、おもしろい。"
+    },
+    {
+      "id": "aux-raru-017",
+      "target": "らるる",
+      "occurrence": 0,
+      "text": "身分の低い者にほめられるのは、女でさえひどくよくない。"
+    },
+    {
+      "id": "aux-raru-018",
+      "target": "らるる",
+      "occurrence": 0,
+      "text": "持っている道具でも、自然と見劣りして感じられることはきっとある。"
+    },
+    {
+      "id": "aux-raru-005",
+      "target": "らるれ",
+      "occurrence": 0,
+      "text": "そういう所でこそ、何事にも自然と気を配るものだ。"
+    },
+    {
+      "id": "aux-raru-019",
+      "target": "らるれ",
+      "occurrence": 0,
+      "text": "「とても気がかりだ」とおっしゃるので、御前にも出ない。"
+    },
+    {
+      "id": "aux-raru-020",
+      "target": "らるれ",
+      "occurrence": 0,
+      "text": "「それだけでも見て帰ろう」とおっしゃると、"
+    },
+    {
+      "id": "aux-raru-021",
+      "target": "らるれ",
+      "occurrence": 0,
+      "text": "することもないままに、自然と恋しく思い出されるので、"
+    },
+    {
+      "id": "aux-raru-006",
+      "target": "られよ",
+      "occurrence": 0,
+      "text": "「霊験のあるお坊さまたち、ためしに祈ってごらんなさい」"
+    },
+    {
+      "id": "aux-raru-022",
+      "target": "られよ",
+      "occurrence": 0,
+      "text": "これをおっしゃってください。"
+    },
+    {
+      "id": "aux-raru-023",
+      "target": "られよ",
+      "occurrence": 0,
+      "text": "「役人だ、（道を）お開けなさい」"
+    },
+    {
+      "id": "aux-su-001",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "「子孫をいさせまいと思うのだ」とあったとかいうことだ。"
+    },
+    {
+      "id": "aux-su-007",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "やはり、人づてでなく、（思いを）知らせ申し上げたい。"
+    },
+    {
+      "id": "aux-su-008",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "ここに「侍り」などという言葉を置かせたいと、聞くことが多い。"
+    },
+    {
+      "id": "aux-su-002",
+      "target": "せ",
+      "occurrence": 1,
+      "text": "いつもの声を出させて、随身に歌わせなさる。"
+    },
+    {
+      "id": "aux-su-009",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "いつものひちりき吹きの随身や、笙の笛を持たせた風流人などがいる。"
+    },
+    {
+      "id": "aux-su-010",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "網代車は、走らせているのがよい。"
+    },
+    {
+      "id": "aux-su-011",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "人を不本意な気持ちにさせて、自分の心を慰めるのは、徳に背いている。"
+    },
+    {
+      "id": "aux-su-003",
+      "target": "す",
+      "occurrence": 0,
+      "text": "妻である老女に預けて養わせる。"
+    },
+    {
+      "id": "aux-su-012",
+      "target": "す",
+      "occurrence": 0,
+      "text": "この人が心細く思っているのを助けながら、おそばに仕えさせる。"
+    },
+    {
+      "id": "aux-su-013",
+      "target": "す",
+      "occurrence": 0,
+      "text": "門を開けて惟光朝臣が出て来たのに頼んで、差し上げさせる。"
+    },
+    {
+      "id": "aux-su-014",
+      "target": "す",
+      "occurrence": 0,
+      "text": "薬玉などを持ち歩く者にも、やはり必ず（祝儀を）取らせるべきだ。"
+    },
+    {
+      "id": "aux-su-004",
+      "target": "する",
+      "occurrence": 0,
+      "text": "人に食べさせることはない。"
+    },
+    {
+      "id": "aux-su-015",
+      "target": "する",
+      "occurrence": 0,
+      "text": "食べさせる人も、とても憎らしい。"
+    },
+    {
+      "id": "aux-su-016",
+      "target": "する",
+      "occurrence": 0,
+      "text": "幼い子を遊ばせている所の前を通る。"
+    },
+    {
+      "id": "aux-su-005",
+      "target": "すれ",
+      "occurrence": 0,
+      "text": "「いつの間に何があったのか」と尋ねさせると、主殿司であった。"
+    },
+    {
+      "id": "aux-su-017",
+      "target": "すれ",
+      "occurrence": 0,
+      "text": "「そんなものは決していない」と言わせると、"
+    },
+    {
+      "id": "aux-su-018",
+      "target": "すれ",
+      "occurrence": 0,
+      "text": "親が（ほかの人と）結婚させようとするが、聞き入れずにいた。"
+    },
+    {
+      "id": "aux-su-006",
+      "target": "せよ",
+      "occurrence": 0,
+      "text": "馬に鞍を置かせよ。"
+    },
+    {
+      "id": "aux-su-019",
+      "target": "せよ",
+      "occurrence": 0,
+      "text": "「果物や酒のさかななどを召し上がらせよ。"
+    },
+    {
+      "id": "aux-su-020",
+      "target": "せよ",
+      "occurrence": 0,
+      "text": "「女主人に、杯を取らせよ。"
+    },
+    {
+      "id": "aux-sasu-001",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "この若い子たちを大人らしくさせようと思うほかはないのに、"
+    },
+    {
+      "id": "aux-sasu-007",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "身分の高い人にもさせたい仕事のようだ。"
+    },
+    {
+      "id": "aux-sasu-008",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "寝殿に鳶をとまらせまいとして、縄をお張りになっていたのを、"
+    },
+    {
+      "id": "aux-sasu-002",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "「これは気の立った馬だ」と言って、鞍を置き換えさせた。"
+    },
+    {
+      "id": "aux-sasu-009",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "父君は大切に育てて、年に二度、住吉に参詣させた。"
+    },
+    {
+      "id": "aux-sasu-010",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "暗いうちに起きて、折櫃などを（供に）持たせて、"
+    },
+    {
+      "id": "aux-sasu-011",
+      "target": "させ",
+      "occurrence": 0,
+      "text": "殺した鳥を首に掛けさせて、牢にお入れになった。"
+    },
+    {
+      "id": "aux-sasu-003",
+      "target": "さす",
+      "occurrence": 0,
+      "text": "あの贈り物を（帝に）お目にかける。"
+    },
+    {
+      "id": "aux-sasu-012",
+      "target": "さす",
+      "occurrence": 0,
+      "text": "人を（中に）入れて、取り次ぎを頼ませる。"
+    },
+    {
+      "id": "aux-sasu-013",
+      "target": "さす",
+      "occurrence": 0,
+      "text": "白い鶏七羽と赤い鶏七羽を、権現の御前で勝負させる。"
+    },
+    {
+      "id": "aux-sasu-004",
+      "target": "さする",
+      "occurrence": 0,
+      "text": "法師たちを帰して捜させると、"
+    },
+    {
+      "id": "aux-sasu-014",
+      "target": "さする",
+      "occurrence": 0,
+      "text": "祓いをさせている人も、あっけにとられて座っていた。"
+    },
+    {
+      "id": "aux-sasu-005",
+      "target": "さすれ",
+      "occurrence": 0,
+      "text": "源氏が三十騎を出して射させると、平家も三十騎を出して射返す。"
+    },
+    {
+      "id": "aux-sasu-015",
+      "target": "さすれ",
+      "occurrence": 0,
+      "text": "（手紙を）お目にかけると、幼いお心にも真剣でいらっしゃる。"
+    },
+    {
+      "id": "aux-sasu-016",
+      "target": "さすれ",
+      "occurrence": 0,
+      "text": "「めずらしいことだ」などと驚いて、（車を）寄せさせると、"
+    },
+    {
+      "id": "aux-sasu-006",
+      "target": "させよ",
+      "occurrence": 0,
+      "text": "人にはそうと知らせないで、私に（その子を）得させてくれ。"
+    },
+    {
+      "id": "aux-sasu-017",
+      "target": "させよ",
+      "occurrence": 0,
+      "text": "「尼君のお見舞いに行くついでに、のぞき見をさせてくれ」"
+    },
+    {
+      "id": "aux-sasu-018",
+      "target": "させよ",
+      "occurrence": 0,
+      "text": "「馬の口取りの男に、まず一杯飲ませてやれ」と言って、"
+    },
+    {
+      "id": "aux-sasu-019",
+      "target": "させよ",
+      "occurrence": 0,
+      "text": "「私に、少しの間のいとまを得させてくれ。"
+    },
+    {
+      "id": "aux-shimu-001",
+      "target": "しめ",
+      "occurrence": 0,
+      "text": "芸は下手だが、人の耳を喜ばせようというのではない。"
+    },
+    {
+      "id": "aux-shimu-007",
+      "target": "しめ",
+      "occurrence": 0,
+      "text": "負けて人を喜ばせようと思うなら、遊びのおもしろみはないだろう。"
+    },
+    {
+      "id": "aux-shimu-008",
+      "target": "しめ",
+      "occurrence": 0,
+      "text": "何かにつけて、お心を痛ませないということはない。"
+    },
+    {
+      "id": "aux-shimu-002",
+      "target": "しめ",
+      "occurrence": 0,
+      "text": "本当に出家させ申し上げてしまったのでございます。"
+    },
+    {
+      "id": "aux-shimu-009",
+      "target": "しめ",
+      "occurrence": 1,
+      "text": "人を苦しめ、法を犯させて、それを罰するのは、かわいそうなことだ。"
+    },
+    {
+      "id": "aux-shimu-010",
+      "target": "しめ",
+      "occurrence": 0,
+      "text": "仏師たちに食べ物を供養して、自分の像を造らせた。"
+    },
+    {
+      "id": "aux-shimu-003",
+      "target": "しむ",
+      "occurrence": 0,
+      "text": "めでたい祝いの中で、涙を流し、心を痛ませる。"
+    },
+    {
+      "id": "aux-shimu-011",
+      "target": "しむ",
+      "occurrence": 0,
+      "text": "平相国という者がいて、天下を支配し、万民を悩み乱れさせる。"
+    },
+    {
+      "id": "aux-shimu-012",
+      "target": "しむ",
+      "occurrence": 0,
+      "text": "奈良の僧を講師として、御斎会を行わせる。"
+    },
+    {
+      "id": "aux-shimu-004",
+      "target": "しむる",
+      "occurrence": 0,
+      "text": "生き物を苦しめて目を喜ばせるのは、桀や紂の心である。"
+    },
+    {
+      "id": "aux-shimu-013",
+      "target": "しむる",
+      "occurrence": 0,
+      "text": "后の呂太后が、良い医者を迎えて診させると、"
+    },
+    {
+      "id": "aux-shimu-014",
+      "target": "しむる",
+      "occurrence": 0,
+      "text": "馬に乗った随身を、左右に四人お供させることも、"
+    },
+    {
+      "id": "aux-shimu-005",
+      "target": "しむれ",
+      "occurrence": 0,
+      "text": "口を鼻のようにさせておけば、死ぬまで何事もない。"
+    },
+    {
+      "id": "aux-shimu-006",
+      "target": "しめよ",
+      "occurrence": 0,
+      "text": "「さあ、その子を返して、（私に）得させよ」"
+    },
+    {
+      "id": "aux-zu-001",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "わが身のせいと思わなかったら、どれほど冷たさを恨んだだろう。"
+    },
+    {
+      "id": "aux-zu-002",
+      "target": "ざら",
+      "occurrence": 0,
+      "text": "咲かないはずはないのに、桜はなぜ面影にばかり早く立つのだろう。"
+    },
+    {
+      "id": "aux-zu-023",
+      "target": "ざら",
+      "occurrence": 0,
+      "text": "来なかったら残念にお思いになっただろうと、心苦しい。"
+    },
+    {
+      "id": "aux-zu-024",
+      "target": "ざら",
+      "occurrence": 0,
+      "text": "本当に、そうはしていられないのだろうか。"
+    },
+    {
+      "id": "aux-zu-025",
+      "target": "ざら",
+      "occurrence": 0,
+      "text": "求めないのに及ぶことはないだろう。"
+    },
+    {
+      "id": "aux-zu-003",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "空薫きをする様子も、並々でなく、大げさである。"
+    },
+    {
+      "id": "aux-zu-011",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "だれのせいでもなく、悲しくお思いになる。"
+    },
+    {
+      "id": "aux-zu-012",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "夏は、（これまで）知らないほど暑いのがよい。"
+    },
+    {
+      "id": "aux-zu-013",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "言うほどのこともなく、願うほどのこともない。"
+    },
+    {
+      "id": "aux-zu-004",
+      "target": "ざり",
+      "occurrence": 0,
+      "text": "夏の衣に着替えて、春の形見も（手元に）残らないのだなあ。"
+    },
+    {
+      "id": "aux-zu-026",
+      "target": "ざり",
+      "occurrence": 0,
+      "text": "女も、そうはいってもやはり眠らなかったので、"
+    },
+    {
+      "id": "aux-zu-027",
+      "target": "ざり",
+      "occurrence": 0,
+      "text": "けれども、燃え移りはしなかった。"
+    },
+    {
+      "id": "aux-zu-028",
+      "target": "ざり",
+      "occurrence": 0,
+      "text": "どうして頭だけが見えなかったのだろう。"
+    },
+    {
+      "id": "aux-zu-005",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "この歌が思い出せない。"
+    },
+    {
+      "id": "aux-zu-014",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "大臣は、お立ち上がりになれない。"
+    },
+    {
+      "id": "aux-zu-015",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "「そうでもございません。"
+    },
+    {
+      "id": "aux-zu-016",
+      "target": "ず",
+      "occurrence": 0,
+      "text": "南ではない。"
+    },
+    {
+      "id": "aux-zu-006",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "袖は引き潮にも見えない沖の石で、人は知らないが乾く間もない。"
+    },
+    {
+      "id": "aux-zu-017",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "深くはない御事でございます。"
+    },
+    {
+      "id": "aux-zu-018",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "「どうしたのか、これを差し上げていないのは。"
+    },
+    {
+      "id": "aux-zu-019",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "造花は差し支えないのだろうか。"
+    },
+    {
+      "id": "aux-zu-007",
+      "target": "ざる",
+      "occurrence": 0,
+      "text": "世の中に作り話が多いので、本当とも思わないのだろうか。"
+    },
+    {
+      "id": "aux-zu-029",
+      "target": "ざる",
+      "occurrence": 0,
+      "text": "「悪くはございませんでしょう。"
+    },
+    {
+      "id": "aux-zu-030",
+      "target": "ざる",
+      "occurrence": 0,
+      "text": "「花の心は開かないのか。"
+    },
+    {
+      "id": "aux-zu-031",
+      "target": "ざる",
+      "occurrence": 0,
+      "text": "この道理を知らないのである。"
+    },
+    {
+      "id": "aux-zu-008",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "帝も、特別な過ちもおありにならないけれども、"
+    },
+    {
+      "id": "aux-zu-020",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "「どうしても心を静めることができません」と申し上げなさった。"
+    },
+    {
+      "id": "aux-zu-021",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "返歌をしないと情がないし、できない人はきまりが悪いだろう。"
+    },
+    {
+      "id": "aux-zu-022",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "（後産が）滞りなさらないので、この事は行わない。"
+    },
+    {
+      "id": "aux-zu-009",
+      "target": "ざれ",
+      "occurrence": 0,
+      "text": "外に表れた姿が（道に）背かなければ、内の悟りは必ず熟す。"
+    },
+    {
+      "id": "aux-zu-032",
+      "target": "ざれ",
+      "occurrence": 0,
+      "text": "「人は木や石ではないので、みな情がある」"
+    },
+    {
+      "id": "aux-zu-033",
+      "target": "ざれ",
+      "occurrence": 0,
+      "text": "人と交わらないので、姿を恥じる悔いもない。"
+    },
+    {
+      "id": "aux-zu-010",
+      "target": "ざれ",
+      "occurrence": 0,
+      "text": "刑の疑わしいものは、行わないでおけ。"
+    },
+    {
+      "id": "aux-zu-034",
+      "target": "ざれ",
+      "occurrence": 0,
+      "text": "心の師とはなっても、心を師とはしないようにせよ。"
+    },
+    {
+      "id": "aux-mu-001",
+      "target": "む",
+      "occurrence": 0,
+      "text": "とても薄情に見えるが、お礼はしようと思う。"
+    },
+    {
+      "id": "aux-mu-004",
+      "target": "む",
+      "occurrence": 0,
+      "text": "さあ、お目を覚まし申し上げよう。"
+    },
+    {
+      "id": "aux-mu-005",
+      "target": "む",
+      "occurrence": 0,
+      "text": "それでは、題を出そう。"
+    },
+    {
+      "id": "aux-mu-006",
+      "target": "む",
+      "occurrence": 0,
+      "text": "「どうしよう」"
+    },
+    {
+      "id": "aux-mu-002",
+      "target": "む",
+      "occurrence": 0,
+      "text": "山鳥の尾のように長い長い夜を、ひとりで寝るのだろうか。"
+    },
+    {
+      "id": "aux-mu-007",
+      "target": "む",
+      "occurrence": 0,
+      "text": "その恨みは、まして晴らすような方法もない。"
+    },
+    {
+      "id": "aux-mu-008",
+      "target": "む",
+      "occurrence": 0,
+      "text": "見る人がいたら、その心にきっとしみるような（絵の）さまである。"
+    },
+    {
+      "id": "aux-mu-009",
+      "target": "む",
+      "occurrence": 0,
+      "text": "雨が降るような時は、そうあるだろうか。"
+    },
+    {
+      "id": "aux-mu-010",
+      "target": "む",
+      "occurrence": 0,
+      "text": "近寄っていらっしゃるような時に、決して口をきくまい。"
+    },
+    {
+      "id": "aux-mu-003",
+      "target": "め",
+      "occurrence": 0,
+      "text": "春に鳴くわけが、あるのだろう。"
+    },
+    {
+      "id": "aux-mu-011",
+      "target": "め",
+      "occurrence": 0,
+      "text": "文字に書くわけはあるのだろうが、納得できないもの。"
+    },
+    {
+      "id": "aux-mu-012",
+      "target": "め",
+      "occurrence": 0,
+      "text": "月を見る人は多いだろうが、だれが山奥にまで思いを寄せようか。"
+    },
+    {
+      "id": "aux-muzu-001",
+      "target": "むず",
+      "occurrence": 0,
+      "text": "無理にお仕えさせなさるなら、消えてしまうだろう。"
+    },
+    {
+      "id": "aux-muzu-002",
+      "target": "むずる",
+      "occurrence": 0,
+      "text": "そこに建てるつもりだぞ。"
+    },
+    {
+      "id": "aux-muzu-003",
+      "target": "んずれ",
+      "occurrence": 0,
+      "text": "ここで鶏が鳴いたら、六波羅へは真昼に攻め寄せることになるだろう。"
+    },
+    {
+      "id": "aux-ji-001",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "勝とうと打ってはならない。負けまいと打つべきである。"
+    },
+    {
+      "id": "aux-ji-003",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "腹を立てて、「（あなたには）お分かりになるまい。"
+    },
+    {
+      "id": "aux-ji-004",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "今は（もう）言うまい。"
+    },
+    {
+      "id": "aux-ji-005",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "約束も守るまい。"
+    },
+    {
+      "id": "aux-ji-002",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "負けまいという気持ちで、また、"
+    },
+    {
+      "id": "aux-ji-006",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "波は（末の松山を）越えないだろうと、疑わずに信じていたなあ。"
+    },
+    {
+      "id": "aux-ji-007",
+      "target": "じ",
+      "occurrence": 0,
+      "text": "「本当に、それは知らないだろうね」などとおっしゃる。"
+    },
+    {
+      "id": "aux-mashi-001",
+      "target": "ましか",
+      "occurrence": 0,
+      "text": "鏡に色や形があったなら、（何も）映らないだろうに。"
+    },
+    {
+      "id": "aux-mashi-002",
+      "target": "ませ",
+      "occurrence": 0,
+      "text": "落ち穂を拾うと聞いていたら、私も田のほとりへ行っただろうに。"
+    },
+    {
+      "id": "aux-mashi-006",
+      "target": "ましか",
+      "occurrence": 0,
+      "text": "「こうなると存じておりましたら（よかったのに）」"
+    },
+    {
+      "id": "aux-mashi-007",
+      "target": "ましか",
+      "occurrence": 0,
+      "text": "尾だけでもなかったなら、なおさら（よいだろうに）。"
+    },
+    {
+      "id": "aux-mashi-008",
+      "target": "ましか",
+      "occurrence": 0,
+      "text": "やはり春のうちに鳴くのだったら、どんなに趣があるだろうに。"
+    },
+    {
+      "id": "aux-mashi-003",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "逢うことがまったくなかったら、人も自分も恨まないだろうに。"
+    },
+    {
+      "id": "aux-mashi-009",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "仲間とはぐれたら、どうしましょう。"
+    },
+    {
+      "id": "aux-mashi-010",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "それならおもしろいだろうに。"
+    },
+    {
+      "id": "aux-mashi-011",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "どんなに情けなく、つらかっただろうに。"
+    },
+    {
+      "id": "aux-mashi-004",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "紅葉が流れなかったら、竜田川の水の秋をだれが知っただろう。"
+    },
+    {
+      "id": "aux-mashi-012",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "（つらい目を見ずに）伊勢の人がこぐ小舟に乗ればよかったのに。"
+    },
+    {
+      "id": "aux-mashi-013",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "「（来たという）様子を見せればよかったのに」など言うのもおもしろい。"
+    },
+    {
+      "id": "aux-mashi-014",
+      "target": "まし",
+      "occurrence": 0,
+      "text": "跡形もなく燃えると知っていたら、皮衣は火にくべずに見ていたのに。"
+    },
+    {
+      "id": "aux-mashi-005",
+      "target": "ましか",
+      "occurrence": 0,
+      "text": "その聞いたという所で、すぐに詠めばよかったのに。"
+    },
+    {
+      "id": "aux-mahoshi-001",
+      "target": "まほしく",
+      "occurrence": 0,
+      "text": "もし本当に最後までお聞きになりたいなら、駄馬一頭をください。"
+    },
+    {
+      "id": "aux-mahoshi-002",
+      "target": "まほしから",
+      "occurrence": 0,
+      "text": "一生のうちで、主としてそうありたいことの中で、"
+    },
+    {
+      "id": "aux-mahoshi-020",
+      "target": "まほしから",
+      "occurrence": 0,
+      "text": "くつわ虫などのような感じで、いやで、近くでは聞きたくない。"
+    },
+    {
+      "id": "aux-mahoshi-003",
+      "target": "まほしく",
+      "occurrence": 0,
+      "text": "色合いも仕立ても、まったくこうありたいと思うほどで、"
+    },
+    {
+      "id": "aux-mahoshi-009",
+      "target": "まほしく",
+      "occurrence": 0,
+      "text": "人は、残りも聞きたいとばかり思い申し上げていた。"
+    },
+    {
+      "id": "aux-mahoshi-010",
+      "target": "まほしく",
+      "occurrence": 0,
+      "text": "だれに約束しているのかと思うと、聞きたくておもしろい。"
+    },
+    {
+      "id": "aux-mahoshi-011",
+      "target": "まほしく",
+      "occurrence": 0,
+      "text": "習いとなったことなので、やはり聞きたいのですよ。"
+    },
+    {
+      "id": "aux-mahoshi-004",
+      "target": "まほしかり",
+      "occurrence": 0,
+      "text": "「ここにいる」と言って、進み出たかった。"
+    },
+    {
+      "id": "aux-mahoshi-021",
+      "target": "まほしかり",
+      "occurrence": 0,
+      "text": "この生絹でさえ暑苦しくて、脱ぎ捨ててしまいたかったのに、"
+    },
+    {
+      "id": "aux-mahoshi-022",
+      "target": "まほしかり",
+      "occurrence": 0,
+      "text": "もう一度聞きたかったけれど、そうもできずに終わったのが、"
+    },
+    {
+      "id": "aux-mahoshi-005",
+      "target": "まほし",
+      "occurrence": 0,
+      "text": "人が子を産んだとき、男か女か早く聞きたい。"
+    },
+    {
+      "id": "aux-mahoshi-012",
+      "target": "まほし",
+      "occurrence": 0,
+      "text": "灯火に映るお姿はとても美しく、女として拝見したいほどだ。"
+    },
+    {
+      "id": "aux-mahoshi-013",
+      "target": "まほし",
+      "occurrence": 0,
+      "text": "どのような人だったのだろう、尋ねて聞きたい。"
+    },
+    {
+      "id": "aux-mahoshi-006",
+      "target": "まほしき",
+      "occurrence": 0,
+      "text": "「（袖を）干さない恨みも、人のせいにするな」と言いたい。"
+    },
+    {
+      "id": "aux-mahoshi-014",
+      "target": "まほしき",
+      "occurrence": 0,
+      "text": "身分の高い人にもさせたい仕事のようだ。"
+    },
+    {
+      "id": "aux-mahoshi-015",
+      "target": "まほしき",
+      "occurrence": 0,
+      "text": "大勢いる中でも、気立てを見て連れて歩きたい。"
+    },
+    {
+      "id": "aux-mahoshi-016",
+      "target": "まほしき",
+      "occurrence": 0,
+      "text": "ちょっとしたことにも、案内者はいてほしいものだ。"
+    },
+    {
+      "id": "aux-mahoshi-007",
+      "target": "まほしかる",
+      "occurrence": 0,
+      "text": "人は、容姿や様子がすぐれているのが、望ましいだろう。"
+    },
+    {
+      "id": "aux-mahoshi-023",
+      "target": "まほしかる",
+      "occurrence": 0,
+      "text": "女に軽く見られないのが、望ましいあり方だろう。"
+    },
+    {
+      "id": "aux-mahoshi-008",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "text": "会えないまでも、見に行きたいけれど、"
+    },
+    {
+      "id": "aux-mahoshi-017",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "text": "と言いたいけれど、これもまた聞き入れそうもない。"
+    },
+    {
+      "id": "aux-mahoshi-018",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "text": "どのように思い直したのだろうと、とても知りたい。"
+    },
+    {
+      "id": "aux-mahoshi-019",
+      "target": "まほしけれ",
+      "occurrence": 0,
+      "text": "「この世に生きる思い出は、こうありたいものだ」と言われた。"
+    },
+    {
+      "id": "aux-ki-001",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "この世に桜がまったくなかったら、春の心はのどかだろうに。"
+    },
+    {
+      "id": "aux-ki-005",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "偽りを正す糺の神がいなかったら、どうやって知ろうか。"
+    },
+    {
+      "id": "aux-ki-002",
+      "target": "き",
+      "occurrence": 0,
+      "text": "そのそばに、松もあった。"
+    },
+    {
+      "id": "aux-ki-006",
+      "target": "き",
+      "occurrence": 0,
+      "text": "私はそのように隔てる心もなかった。"
+    },
+    {
+      "id": "aux-ki-007",
+      "target": "き",
+      "occurrence": 0,
+      "text": "「ひてつ車に」と言った人もいた。"
+    },
+    {
+      "id": "aux-ki-008",
+      "target": "き",
+      "occurrence": 0,
+      "text": "そのようなことがございました。"
+    },
+    {
+      "id": "aux-ki-003",
+      "target": "し",
+      "occurrence": 0,
+      "text": "空をはるかに見渡すと、春日の三笠の山に出た月だなあ。"
+    },
+    {
+      "id": "aux-ki-009",
+      "target": "し",
+      "occurrence": 0,
+      "text": "契った人の煙が（あの）雲だと思うと、夕空も慕わしいなあ。"
+    },
+    {
+      "id": "aux-ki-010",
+      "target": "し",
+      "occurrence": 0,
+      "text": "先日の手紙にあったことなどをお話しになる。"
+    },
+    {
+      "id": "aux-ki-011",
+      "target": "し",
+      "occurrence": 0,
+      "text": "このほかにもあったことは、思い出せない。"
+    },
+    {
+      "id": "aux-ki-004",
+      "target": "しか",
+      "occurrence": 0,
+      "text": "昨日年が暮れたのに、春日山に早くも春霞が立ったなあ。"
+    },
+    {
+      "id": "aux-ki-012",
+      "target": "しか",
+      "occurrence": 0,
+      "text": "「初夜（の勤め）」と言ったけれど、夜もたいそう更けてしまった。"
+    },
+    {
+      "id": "aux-ki-013",
+      "target": "しか",
+      "occurrence": 0,
+      "text": "「つらいことがございましたので」と言う。"
+    },
+    {
+      "id": "aux-keri-001",
+      "target": "けり",
+      "occurrence": 0,
+      "text": "嵐が吹き散らす三室山の紅葉は、竜田川の錦であるなあ。"
+    },
+    {
+      "id": "aux-keri-004",
+      "target": "けり",
+      "occurrence": 0,
+      "text": "見る人も、そのようにばかり思った。"
+    },
+    {
+      "id": "aux-keri-005",
+      "target": "けり",
+      "occurrence": 0,
+      "text": "女は、薄情だと思い申し上げた。"
+    },
+    {
+      "id": "aux-keri-006",
+      "target": "けり",
+      "occurrence": 0,
+      "text": "すばらしいことだなあ。"
+    },
+    {
+      "id": "aux-keri-002",
+      "target": "ける",
+      "occurrence": 0,
+      "text": "などと思われたのは、私にも通う心が生じてきたのだろうか。"
+    },
+    {
+      "id": "aux-keri-007",
+      "target": "ける",
+      "occurrence": 0,
+      "text": "今日に限って、端近くにいらっしゃったのだなあ。"
+    },
+    {
+      "id": "aux-keri-008",
+      "target": "ける",
+      "occurrence": 0,
+      "text": "おもしろかった所は、声高く口ずさんでいるのも、とても趣がある。"
+    },
+    {
+      "id": "aux-keri-009",
+      "target": "ける",
+      "occurrence": 0,
+      "text": "昔から言ったことなのだろうか。"
+    },
+    {
+      "id": "aux-keri-003",
+      "target": "けれ",
+      "occurrence": 0,
+      "text": "男が、伊勢の国にいた女に二度と逢えず、隣の国へ行くと言って、"
+    },
+    {
+      "id": "aux-keri-010",
+      "target": "けれ",
+      "occurrence": 0,
+      "text": "「小さい子だけ、わざわざ参れ」とあったので、"
+    },
+    {
+      "id": "aux-keri-011",
+      "target": "けれ",
+      "occurrence": 0,
+      "text": "その根があったので、「きりくいの僧正」と言った。"
+    },
+    {
+      "id": "aux-tsu-001",
+      "target": "て",
+      "occurrence": 1,
+      "text": "「おれが蹴ってしまったら、決して生きてはいまいのに。"
+    },
+    {
+      "id": "aux-tsu-007",
+      "target": "て",
+      "occurrence": 1,
+      "text": "やはり、あちらにきっとお移し申し上げよう。"
+    },
+    {
+      "id": "aux-tsu-008",
+      "target": "て",
+      "occurrence": 1,
+      "text": "馬の命婦もしかって、「世話係をきっと替えてしまおう。"
+    },
+    {
+      "id": "aux-tsu-009",
+      "target": "て",
+      "occurrence": 1,
+      "text": "（堂の）完成を待って、（雪仏を）きっと据えておけるだろうか。"
+    },
+    {
+      "id": "aux-tsu-002",
+      "target": "て",
+      "occurrence": 0,
+      "text": "この男は、（姉妹を）のぞき見てしまった。"
+    },
+    {
+      "id": "aux-tsu-010",
+      "target": "て",
+      "occurrence": 0,
+      "text": "半蔀は下ろしてしまった。"
+    },
+    {
+      "id": "aux-tsu-011",
+      "target": "て",
+      "occurrence": 1,
+      "text": "家の主人なので、様子を知っていて開けてしまった。"
+    },
+    {
+      "id": "aux-tsu-012",
+      "target": "て",
+      "occurrence": 2,
+      "text": "腹の中を開けて見ないというだけで、捜し出して殺してしまった。"
+    },
+    {
+      "id": "aux-tsu-003",
+      "target": "つ",
+      "occurrence": 1,
+      "text": "なよ竹のかぐや姫と名づけた。"
+    },
+    {
+      "id": "aux-tsu-013",
+      "target": "つ",
+      "occurrence": 0,
+      "text": "「それでは、その人の子であるなあ」と、お思い合わせになった。"
+    },
+    {
+      "id": "aux-tsu-014",
+      "target": "つ",
+      "occurrence": 0,
+      "text": "と書いて送った。"
+    },
+    {
+      "id": "aux-tsu-015",
+      "target": "つ",
+      "occurrence": 0,
+      "text": "六塵の楽しみや欲は多いが、みなきっと捨て去ることができる。"
+    },
+    {
+      "id": "aux-tsu-004",
+      "target": "つる",
+      "occurrence": 0,
+      "text": "だれがしたのか。"
+    },
+    {
+      "id": "aux-tsu-016",
+      "target": "つる",
+      "occurrence": 0,
+      "text": "元結に固く結んだ心も、濃い紫の色があせなければ（よいが）。"
+    },
+    {
+      "id": "aux-tsu-017",
+      "target": "つる",
+      "occurrence": 0,
+      "text": "若草のような人を見てから、旅寝の袖も（涙の）露で乾かない。"
+    },
+    {
+      "id": "aux-tsu-018",
+      "target": "つる",
+      "occurrence": 0,
+      "text": "日々過ぎていく様子は、前から思っていたのとは違う。"
+    },
+    {
+      "id": "aux-tsu-005",
+      "target": "つれ",
+      "occurrence": 0,
+      "text": "お車を立て並べてしまったので、奥に押しやられて何も見えない。"
+    },
+    {
+      "id": "aux-tsu-019",
+      "target": "つれ",
+      "occurrence": 0,
+      "text": "ずっと先のように言ったけれど、まもなくお帰りになる。"
+    },
+    {
+      "id": "aux-tsu-020",
+      "target": "つれ",
+      "occurrence": 0,
+      "text": "身分の低い者のしわざも、（歌に）詠んでしまうとおもしろく、"
+    },
+    {
+      "id": "aux-tsu-006",
+      "target": "てよ",
+      "occurrence": 0,
+      "text": "今はもう、（私を）下ろしてしまえ。"
+    },
+    {
+      "id": "aux-tsu-021",
+      "target": "てよ",
+      "occurrence": 0,
+      "text": "一方では、（恨みを）お心から消してしまってください。"
+    },
+    {
+      "id": "aux-tsu-022",
+      "target": "てよ",
+      "occurrence": 0,
+      "text": "「門をしっかり閉めてしまえよ。"
+    },
+    {
+      "id": "aux-nu-001",
+      "target": "な",
+      "occurrence": 0,
+      "text": "植えなくても、きっとよいだろう。"
+    },
+    {
+      "id": "aux-nu-007",
+      "target": "な",
+      "occurrence": 0,
+      "text": "すぐに（海へ）落ち込んでしまうだろうに。"
+    },
+    {
+      "id": "aux-nu-008",
+      "target": "な",
+      "occurrence": 0,
+      "text": "「退出してしまおう」と言って、立ち去る。"
+    },
+    {
+      "id": "aux-nu-002",
+      "target": "に",
+      "occurrence": 1,
+      "text": "思いがけず、旧都に不似合いな様子でいたので、心が乱れてしまった。"
+    },
+    {
+      "id": "aux-nu-009",
+      "target": "に",
+      "occurrence": 0,
+      "text": "宮はお休みになってしまった。"
+    },
+    {
+      "id": "aux-nu-010",
+      "target": "に",
+      "occurrence": 0,
+      "text": "夜がすっかり明けてしまった。"
+    },
+    {
+      "id": "aux-nu-011",
+      "target": "に",
+      "occurrence": 0,
+      "text": "「今は忘れてしまった」と言っているのがきっとよいだろう。"
+    },
+    {
+      "id": "aux-nu-003",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "別れにくく思い、あれこれして騒ぐうちに、夜が更けてしまった。"
+    },
+    {
+      "id": "aux-nu-012",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "月も沈んでしまった。"
+    },
+    {
+      "id": "aux-nu-013",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "秋にもなってしまった。"
+    },
+    {
+      "id": "aux-nu-014",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "短いほうがきっとよいはずのもの。"
+    },
+    {
+      "id": "aux-nu-015",
+      "target": "ぬ",
+      "occurrence": 0,
+      "text": "二匹は逃げてしまった。"
+    },
+    {
+      "id": "aux-nu-004",
+      "target": "ぬる",
+      "occurrence": 0,
+      "text": "昔の奈良の都の八重桜が、今日は宮中で美しく咲いたなあ。"
+    },
+    {
+      "id": "aux-nu-016",
+      "target": "ぬる",
+      "occurrence": 0,
+      "text": "人々がみな寝静まったときに、特別に親しくお話しになる。"
+    },
+    {
+      "id": "aux-nu-017",
+      "target": "ぬる",
+      "occurrence": 0,
+      "text": "新年なのに降るものは、老いてしまった人の涙であるなあ。"
+    },
+    {
+      "id": "aux-nu-018",
+      "target": "ぬる",
+      "occurrence": 0,
+      "text": "その（墓の）形さえなくなってしまうのが悲しい。"
+    },
+    {
+      "id": "aux-nu-005",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "text": "今は和泉の国に来てしまったので、海賊など問題ではない。"
+    },
+    {
+      "id": "aux-nu-019",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "text": "日が暮れてしまうと、雷は少し鳴りやんで、風が夜も吹く。"
+    },
+    {
+      "id": "aux-nu-020",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "text": "日が暮れてしまったので、参上した。"
+    },
+    {
+      "id": "aux-nu-021",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "text": "ここまで来てしまったのだから、このことをまず言ってしまおう。"
+    },
+    {
+      "id": "aux-nu-006",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "元のお姿におなりください。"
+    },
+    {
+      "id": "aux-nu-022",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "「まずこの院をお出になってしまってください」と言う。"
+    },
+    {
+      "id": "aux-nu-023",
+      "target": "ね",
+      "occurrence": 0,
+      "text": "開けようというなら、さっさと入ってしまえよ。"
+    },
+    {
+      "id": "aux-tari-comp-001",
+      "target": "たら",
+      "occurrence": 0,
+      "text": "言うなら、商人がよい着物を着ているようなものだ。"
+    },
+    {
+      "id": "aux-tari-comp-007",
+      "target": "たら",
+      "occurrence": 0,
+      "text": "海面は、夜具を張っているように一面に光り、雷が鳴りひらめく。"
+    },
+    {
+      "id": "aux-tari-comp-008",
+      "target": "たら",
+      "occurrence": 0,
+      "text": "そのように引きこもってばかりいようとするのか。"
+    },
+    {
+      "id": "aux-tari-comp-009",
+      "target": "たら",
+      "occurrence": 0,
+      "text": "こんなつらい目にあった人が、残念だと思わないだろうか。"
+    },
+    {
+      "id": "aux-tari-comp-002",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "朝に死に、夕方に生まれるならいは、水の泡に似ているなあ。"
+    },
+    {
+      "id": "aux-tari-comp-010",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "亡き尼君の（字）に似ているなあ。"
+    },
+    {
+      "id": "aux-tari-comp-011",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "ゆうべのことに感心して行ったのである。"
+    },
+    {
+      "id": "aux-tari-comp-012",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "剣で試し切りをしたのだろうか。"
+    },
+    {
+      "id": "aux-tari-comp-003",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "「くらもちの皇子がいらっしゃった」と告げる。"
+    },
+    {
+      "id": "aux-tari-comp-013",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "人柄のせいだと見えている。"
+    },
+    {
+      "id": "aux-tari-comp-014",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "帥が、お手紙を差し上げた。"
+    },
+    {
+      "id": "aux-tari-comp-015",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "大きな欲は、欲がないのに似ている。"
+    },
+    {
+      "id": "aux-tari-comp-004",
+      "target": "たる",
+      "occurrence": 0,
+      "text": "山川に風が掛けているしがらみは、流れきれない紅葉であるなあ。"
+    },
+    {
+      "id": "aux-tari-comp-016",
+      "target": "たる",
+      "occurrence": 0,
+      "text": "人けのない所で、気を許して寝ているものか。"
+    },
+    {
+      "id": "aux-tari-comp-017",
+      "target": "たる",
+      "occurrence": 0,
+      "text": "年をとっている物乞い。"
+    },
+    {
+      "id": "aux-tari-comp-018",
+      "target": "たる",
+      "occurrence": 0,
+      "text": "私は酔ったことがございません。"
+    },
+    {
+      "id": "aux-tari-comp-005",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "人はみなまだ寝ているので、海の様子も見えない。"
+    },
+    {
+      "id": "aux-tari-comp-019",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "参上したので、お呼び寄せになって、様子をお尋ねになる。"
+    },
+    {
+      "id": "aux-tari-comp-020",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "障子がとても広く開いているので、たいそうよく見える。"
+    },
+    {
+      "id": "aux-tari-comp-021",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "薪ですすけているので、黒戸というそうだ。"
+    },
+    {
+      "id": "aux-tari-comp-006",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "男は、どんな色の着物でも着ていよ。"
+    },
+    {
+      "id": "aux-tari-comp-022",
+      "target": "たれ",
+      "occurrence": 0,
+      "text": "「車の支度はそのままで、随身を一、二人、言いつけておいてくれ」"
+    },
+    {
+      "id": "aux-ri-001",
+      "target": "ら",
+      "occurrence": 0,
+      "text": "水夫や船頭は舟唄を歌って、何とも思っていない。"
+    },
+    {
+      "id": "aux-ri-007",
+      "target": "ら",
+      "occurrence": 0,
+      "text": "「やはり、この辺りの事情を知っている者を呼んで尋ねよ」"
+    },
+    {
+      "id": "aux-ri-008",
+      "target": "ら",
+      "occurrence": 1,
+      "text": "楠の木は、木立の多い所でも、特にまじって立ってはいない。"
+    },
+    {
+      "id": "aux-ri-009",
+      "target": "ら",
+      "occurrence": 0,
+      "text": "生きている間は、武勇を誇ってはならない。"
+    },
+    {
+      "id": "aux-ri-010",
+      "target": "ら",
+      "occurrence": 1,
+      "text": "生きているうちに譲るのがよい。"
+    },
+    {
+      "id": "aux-ri-002",
+      "target": "り",
+      "occurrence": 0,
+      "text": "と（歌に）詠んだので、"
+    },
+    {
+      "id": "aux-ri-011",
+      "target": "り",
+      "occurrence": 0,
+      "text": "「とおっしゃった（そうだ）」と、人が語った。"
+    },
+    {
+      "id": "aux-ri-012",
+      "target": "り",
+      "occurrence": 0,
+      "text": "「京極殿にもお造らせになった」などと言うと、"
+    },
+    {
+      "id": "aux-ri-003",
+      "target": "り",
+      "occurrence": 0,
+      "text": "「品物がないなら、使いに託して金をお返ししよう」と言った。"
+    },
+    {
+      "id": "aux-ri-013",
+      "target": "り",
+      "occurrence": 0,
+      "text": "まず急いで参上した。"
+    },
+    {
+      "id": "aux-ri-014",
+      "target": "り",
+      "occurrence": 0,
+      "text": "とお書きになった。"
+    },
+    {
+      "id": "aux-ri-015",
+      "target": "り",
+      "occurrence": 0,
+      "text": "迷いの上に酔っている。"
+    },
+    {
+      "id": "aux-ri-004",
+      "target": "る",
+      "occurrence": 0,
+      "text": "「あとに残って泣く私の声が、（白波に）まさるだろう」と詠んだ。"
+    },
+    {
+      "id": "aux-ri-016",
+      "target": "る",
+      "occurrence": 0,
+      "text": "これによって、とどまっていらっしゃるのだろう。"
+    },
+    {
+      "id": "aux-ri-017",
+      "target": "る",
+      "occurrence": 0,
+      "text": "大納言殿が参上なさったのであるなあ。"
+    },
+    {
+      "id": "aux-ri-018",
+      "target": "る",
+      "occurrence": 0,
+      "text": "そのことは、（どれと）定まっていることがない。"
+    },
+    {
+      "id": "aux-ri-005",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "たいそう意外な人が詠んだので、人々は不思議がる。"
+    },
+    {
+      "id": "aux-ri-019",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "院へ参上なさったところ、「たいそうひどく面やせしたなあ。"
+    },
+    {
+      "id": "aux-ri-020",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "長い間立っているので、「歌などを詠むのだろうか。"
+    },
+    {
+      "id": "aux-ri-021",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "端に立っていると、"
+    },
+    {
+      "id": "aux-ri-006",
+      "target": "れ",
+      "occurrence": 0,
+      "text": "上京しないうちは、こうしていらっしゃってください。"
+    },
+    {
+      "id": "aux-kemu-001",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "どんな底の心を見て、そんな名をつけたのだろうと、おもしろい。"
+    },
+    {
+      "id": "aux-kemu-004",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "きたなかったことだろう。"
+    },
+    {
+      "id": "aux-kemu-002",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "いつ（うわさを）聞いたのだろうか、大声で騒ぎ立てた。"
+    },
+    {
+      "id": "aux-kemu-005",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "ただ、人に見られたというのが悔しい。"
+    },
+    {
+      "id": "aux-kemu-006",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "御前にお仕えしていたという人までが、うらやましい。"
+    },
+    {
+      "id": "aux-kemu-007",
+      "target": "けむ",
+      "occurrence": 0,
+      "text": "荒れてしまったなあ。住んでいたという人が訪れもしない。"
+    },
+    {
+      "id": "aux-kemu-003",
+      "target": "けめ",
+      "occurrence": 0,
+      "text": "この国に神として現れるはずの、前世からの縁があったのだろう。"
+    },
+    {
+      "id": "aux-kemu-008",
+      "target": "けめ",
+      "occurrence": 0,
+      "text": "源氏は三千余艘の舟なので、軍勢の数は多かっただろうが、"
+    },
+    {
+      "id": "aux-kemu-009",
+      "target": "けめ",
+      "occurrence": 0,
+      "text": "後になっても、お思い出しになることもあっただろうが、"
+    },
+    {
+      "id": "aux-ramu-001",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "吹くとすぐ草木がしおれるから、なるほど山風を嵐というのだろう。"
+    },
+    {
+      "id": "aux-ramu-004",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "親などは、どのように聞いているだろう。"
+    },
+    {
+      "id": "aux-ramu-002",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "そういう方面のことは、覚えているだろうよ。"
+    },
+    {
+      "id": "aux-ramu-005",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "残る身も死んだ身も同じ露の世に、執着するようなのははかない。"
+    },
+    {
+      "id": "aux-ramu-006",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "人が言うようなことを、まねるそうだよ。"
+    },
+    {
+      "id": "aux-ramu-007",
+      "target": "らむ",
+      "occurrence": 0,
+      "text": "葉守りの神がいらっしゃるようなのも、恐れ多い。"
+    },
+    {
+      "id": "aux-ramu-003",
+      "target": "らめ",
+      "occurrence": 0,
+      "text": "「本当に、そのようにお思いになっているだろう。"
+    },
+    {
+      "id": "aux-ramu-008",
+      "target": "らめ",
+      "occurrence": 0,
+      "text": "こっそりと思って言っているのだろうが、"
+    },
+    {
+      "id": "aux-ramu-009",
+      "target": "らめ",
+      "occurrence": 0,
+      "text": "自分ではすばらしいと思っているのだろうが、とても残念だ。"
+    },
+    {
+      "id": "aux-ramu-010",
+      "target": "らめ",
+      "occurrence": 0,
+      "text": "（私を）思っていないのだろうが、折々の言葉に期待してしまうなあ。"
+    },
+    {
+      "id": "aux-beshi-001",
+      "target": "べく",
+      "occurrence": 0,
+      "text": "蛍よ、雲の上まで行けるなら、秋風が吹くと雁に告げておくれ。"
+    },
+    {
+      "id": "aux-beshi-002",
+      "target": "べから",
+      "occurrence": 0,
+      "text": "一つも欠けてはならない。"
+    },
+    {
+      "id": "aux-beshi-020",
+      "target": "べから",
+      "occurrence": 0,
+      "text": "「返事はどうしたらよいだろう。"
+    },
+    {
+      "id": "aux-beshi-021",
+      "target": "べから",
+      "occurrence": 0,
+      "text": "すばらしいと拝見したご様子には、これはまた、比べられなかった。"
+    },
+    {
+      "id": "aux-beshi-022",
+      "target": "べから",
+      "occurrence": 0,
+      "text": "とがめてはならない。"
+    },
+    {
+      "id": "aux-beshi-003",
+      "target": "べく",
+      "occurrence": 0,
+      "text": "蔵人などの装束にできそうで。"
+    },
+    {
+      "id": "aux-beshi-009",
+      "target": "べく",
+      "occurrence": 0,
+      "text": "学才のある法師は、（すばらしくて）まったく言い表せない。"
+    },
+    {
+      "id": "aux-beshi-010",
+      "target": "べく",
+      "occurrence": 0,
+      "text": "自ら戒めて、恐れ慎まなければならないのは、この迷いである。"
+    },
+    {
+      "id": "aux-beshi-004",
+      "target": "べかり",
+      "occurrence": 0,
+      "text": "恐ろしいものの中で特に恐れるべきは、ただ地震であるなあ。"
+    },
+    {
+      "id": "aux-beshi-023",
+      "target": "べかり",
+      "occurrence": 0,
+      "text": "橘が香る辺りでは、ほととぎすは気をつけて鳴くべきだったなあ。"
+    },
+    {
+      "id": "aux-beshi-024",
+      "target": "べかり",
+      "occurrence": 0,
+      "text": "薄を知りたがったように、仏道の一大事を思うべきだったなあ。"
+    },
+    {
+      "id": "aux-beshi-005",
+      "target": "べし",
+      "occurrence": 0,
+      "text": "上の品にさえめったにいないのに、と源氏の君はお思いだろう。"
+    },
+    {
+      "id": "aux-beshi-011",
+      "target": "べし",
+      "occurrence": 0,
+      "text": "これを第一の欠点とするべきだ。"
+    },
+    {
+      "id": "aux-beshi-012",
+      "target": "べし",
+      "occurrence": 0,
+      "text": "このことは、やめるべきだ。"
+    },
+    {
+      "id": "aux-beshi-013",
+      "target": "べし",
+      "occurrence": 0,
+      "text": "必ず灸をするのがよい。"
+    },
+    {
+      "id": "aux-beshi-006",
+      "target": "べき",
+      "occurrence": 0,
+      "text": "一夜の仮寝のために、身を尽くして恋い続けなければならないのか。"
+    },
+    {
+      "id": "aux-beshi-014",
+      "target": "べき",
+      "occurrence": 0,
+      "text": "いいかげんに思ってよいことではないことよ。"
+    },
+    {
+      "id": "aux-beshi-015",
+      "target": "べき",
+      "occurrence": 0,
+      "text": "短いほうがきっとよいはずのもの。"
+    },
+    {
+      "id": "aux-beshi-016",
+      "target": "べき",
+      "occurrence": 0,
+      "text": "きっとそうあるはずのことである。"
+    },
+    {
+      "id": "aux-beshi-007",
+      "target": "べかる",
+      "occurrence": 0,
+      "text": "だれが信頼（のぶより）を滅ぼそうというのだろう。"
+    },
+    {
+      "id": "aux-beshi-025",
+      "target": "べかる",
+      "occurrence": 0,
+      "text": "露にばかり色づくので、言の葉が幾度染まったか、どうして分かろうか。"
+    },
+    {
+      "id": "aux-beshi-026",
+      "target": "べかる",
+      "occurrence": 0,
+      "text": "「東の門へ向かうのがよいのだろうか」"
+    },
+    {
+      "id": "aux-beshi-027",
+      "target": "べかる",
+      "occurrence": 0,
+      "text": "「その子がすぐに昇殿を許されるのは、どうあるべきだろうか」"
+    },
+    {
+      "id": "aux-beshi-008",
+      "target": "べけれ",
+      "occurrence": 0,
+      "text": "ここにいらっしゃる方が、そのようになさるのがよい。"
+    },
+    {
+      "id": "aux-beshi-017",
+      "target": "べけれ",
+      "occurrence": 0,
+      "text": "今日は雨がきっと降るでしょうから。"
+    },
+    {
+      "id": "aux-beshi-018",
+      "target": "べけれ",
+      "occurrence": 0,
+      "text": "端に立つのがよい。"
+    },
+    {
+      "id": "aux-beshi-019",
+      "target": "べけれ",
+      "occurrence": 0,
+      "text": "長くても四十に足りないくらいで死ぬのが、見苦しくなくてよい。"
+    },
+    {
+      "id": "aux-maji-001",
+      "target": "まじく",
+      "occurrence": 0,
+      "text": "「あの左衛門督がなれそうもないのなら、しかたがない。"
+    },
+    {
+      "id": "aux-maji-002",
+      "target": "まじから",
+      "occurrence": 0,
+      "text": "中でも、あってはならないような振る舞いは、よくよく慎むべきだ。"
+    },
+    {
+      "id": "aux-maji-019",
+      "target": "まじから",
+      "occurrence": 0,
+      "text": "手の届きそうもない身分の人でも、すばらしいと思うなら、"
+    },
+    {
+      "id": "aux-maji-020",
+      "target": "まじから",
+      "occurrence": 0,
+      "text": "人がたやすく通えそうもない所に、"
+    },
+    {
+      "id": "aux-maji-003",
+      "target": "まじく",
+      "occurrence": 0,
+      "text": "長く争ってはならず、この人の領地であるべきだと、"
+    },
+    {
+      "id": "aux-maji-009",
+      "target": "まじく",
+      "occurrence": 0,
+      "text": "（長く）連れ添えそうもなく、頼りない方であるなあ。"
+    },
+    {
+      "id": "aux-maji-010",
+      "target": "まじく",
+      "occurrence": 0,
+      "text": "最上の人を選び出しても、まだ満足しそうもなくお見えになる。"
+    },
+    {
+      "id": "aux-maji-004",
+      "target": "まじかり",
+      "occurrence": 0,
+      "text": "手に入れられそうもなかった女を、何年も求め続けていたが、"
+    },
+    {
+      "id": "aux-maji-021",
+      "target": "まじかり",
+      "occurrence": 0,
+      "text": "浮気なお心では、この人も思い捨てられそうもないのだった。"
+    },
+    {
+      "id": "aux-maji-022",
+      "target": "まじかり",
+      "occurrence": 0,
+      "text": "昔、男が、手に入れられそうもない人を恋い慕って苦しみ、"
+    },
+    {
+      "id": "aux-maji-023",
+      "target": "まじかり",
+      "occurrence": 0,
+      "text": "そうかといって、（行かずに）いられそうもなかった。"
+    },
+    {
+      "id": "aux-maji-005",
+      "target": "まじ",
+      "occurrence": 0,
+      "text": "中国の物は、薬のほかは、なくても不自由しないだろう。"
+    },
+    {
+      "id": "aux-maji-011",
+      "target": "まじ",
+      "occurrence": 0,
+      "text": "まったく隠し申し上げられそうもない。"
+    },
+    {
+      "id": "aux-maji-012",
+      "target": "まじ",
+      "occurrence": 0,
+      "text": "緑の袍であっても、雪にさえ濡れたなら、憎らしくはないだろう。"
+    },
+    {
+      "id": "aux-maji-013",
+      "target": "まじ",
+      "occurrence": 0,
+      "text": "中国の物は、薬のほかは、なくても不自由しないだろう。"
+    },
+    {
+      "id": "aux-maji-006",
+      "target": "まじき",
+      "occurrence": 0,
+      "text": "「行ってはならない所へいらっしゃるのでもない」など、"
+    },
+    {
+      "id": "aux-maji-014",
+      "target": "まじき",
+      "occurrence": 0,
+      "text": "気を許してはならないもの。"
+    },
+    {
+      "id": "aux-maji-015",
+      "target": "まじき",
+      "occurrence": 0,
+      "text": "まったくあってはならないことだ。"
+    },
+    {
+      "id": "aux-maji-016",
+      "target": "まじき",
+      "occurrence": 0,
+      "text": "妻というものは、男が持たないほうがよいものだ。"
+    },
+    {
+      "id": "aux-maji-007",
+      "target": "まじかん",
+      "occurrence": 0,
+      "text": "だいたい、これだけには限らないだろう。"
+    },
+    {
+      "id": "aux-maji-008",
+      "target": "まじけれ",
+      "occurrence": 0,
+      "text": "「やはり（この歌は）捨てておけそうもない」と言って、"
+    },
+    {
+      "id": "aux-maji-017",
+      "target": "まじけれ",
+      "occurrence": 0,
+      "text": "そのような主君をお残し申し上げて、とても行けそうもない。"
+    },
+    {
+      "id": "aux-maji-018",
+      "target": "まじけれ",
+      "occurrence": 0,
+      "text": "冬枯れの景色は、秋にはほとんど劣らないだろう。"
+    },
+    {
+      "id": "aux-rashi-001",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "春が過ぎて夏が来たらしい。白い衣を干すという天の香具山よ。"
+    },
+    {
+      "id": "aux-rashi-004",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "山奥ではあられが降っているらしい。里山のかずらが色づいたなあ。"
+    },
+    {
+      "id": "aux-rashi-005",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "白雲が重なる立田山の、小倉の峰に花が咲きにおっているらしい。"
+    },
+    {
+      "id": "aux-rashi-006",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "季節のない波まで色づく泉川。ははその森に嵐が吹くらしい。"
+    },
+    {
+      "id": "aux-rashi-002",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "川に紅葉が流れる。奥山の雪解け水が、今まさっているらしい。"
+    },
+    {
+      "id": "aux-rashi-003",
+      "target": "らし",
+      "occurrence": 0,
+      "text": "氷が今張るらしいなあ。吉野の山の急流の音も聞こえない。"
+    },
+    {
+      "id": "aux-meri-001",
+      "target": "めり",
+      "occurrence": 0,
+      "text": "それからは、局のすだれをくぐったりなさるようだった。"
+    },
+    {
+      "id": "aux-meri-002",
+      "target": "めり",
+      "occurrence": 0,
+      "text": "約束の言葉を命と頼んで、ああ、今年の秋も過ぎてしまうようだ。"
+    },
+    {
+      "id": "aux-meri-005",
+      "target": "めり",
+      "occurrence": 0,
+      "text": "すだれを少し上げて、花をお供えするようだ。"
+    },
+    {
+      "id": "aux-meri-006",
+      "target": "めり",
+      "occurrence": 0,
+      "text": "供に侍が三、四人ほど、履物もはかずに走るようだ。"
+    },
+    {
+      "id": "aux-meri-007",
+      "target": "めり",
+      "occurrence": 0,
+      "text": "「これに薄を入れないのは、とても変だ」と、人は言うようだ。"
+    },
+    {
+      "id": "aux-meri-003",
+      "target": "める",
+      "occurrence": 0,
+      "text": "尾を上げて、七回まわって、（卵を）産み落とすようです。"
+    },
+    {
+      "id": "aux-meri-008",
+      "target": "める",
+      "occurrence": 0,
+      "text": "少納言の乳母と人が言うような人は、この子の世話役なのだろう。"
+    },
+    {
+      "id": "aux-meri-009",
+      "target": "める",
+      "occurrence": 0,
+      "text": "身分の低い女でさえ、熱心に聞くようなのになあ。"
+    },
+    {
+      "id": "aux-meri-010",
+      "target": "める",
+      "occurrence": 0,
+      "text": "「（船が）寄るようだ、寄るようだ。"
+    },
+    {
+      "id": "aux-meri-004",
+      "target": "めれ",
+      "occurrence": 0,
+      "text": "袍を染めるときだけ、葉だけでも人が見るようなので、"
+    },
+    {
+      "id": "aux-meri-011",
+      "target": "めれ",
+      "occurrence": 0,
+      "text": "「決しておいでになれまい」と言って笑うようなので、"
+    },
+    {
+      "id": "aux-meri-012",
+      "target": "めれ",
+      "occurrence": 0,
+      "text": "「しみじみした趣は秋がまさる」と、だれもが言うようだが、"
+    },
+    {
+      "id": "aux-nari-hearsay-001",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "「固くて、たくさんあった」などと言ったそうなので、"
+    },
+    {
+      "id": "aux-nari-hearsay-002",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "私の庵は都の東南。世を憂えて住む宇治山だと、人は言うそうだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-005",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "「火の用心」と言いながら、詰所のほうへ去っていくようだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-006",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "「丑四つ」と（時刻を）申し上げているようだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-007",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "大原の里の甑をお取り寄せになるそうだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-003",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "唐綾一つを、唐では美濃の絹五疋ほどの値に使うそうだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-008",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "時が来て一度だけ咲くという花は、めったに見られないのに。"
+    },
+    {
+      "id": "aux-nari-hearsay-009",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "歌にも漢詩にも作るそうなのは、"
+    },
+    {
+      "id": "aux-nari-hearsay-010",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "経や仏と言うのを避け、「染紙」などと言うそうなのもおもしろい。"
+    },
+    {
+      "id": "aux-nari-hearsay-004",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "思いのほかの、納得できないご様子でいらっしゃるそうだ。"
+    },
+    {
+      "id": "aux-nari-hearsay-011",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "そういう気持ちを見せるそうだが、まったく承知しない。"
+    },
+    {
+      "id": "aux-nari-hearsay-012",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "「御門は閉めたか」などと尋ねているようなので、"
+    },
+    {
+      "id": "aux-nari-hearsay-013",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "一年の運勢は、この行事の間の様子に現れるそうなので、"
+    },
+    {
+      "id": "aux-nari-assert-001",
+      "target": "なら",
+      "occurrence": 0,
+      "text": "男子であるなら、忠盛の子として、武士に育てよ。"
+    },
+    {
+      "id": "aux-nari-assert-007",
+      "target": "なら",
+      "occurrence": 0,
+      "text": "どれほど心が狭く、憎らしい人であるのだろうと思われる。"
+    },
+    {
+      "id": "aux-nari-assert-002",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "花を誘う嵐の庭の雪ではなくて、古りゆくものはわが身であるなあ。"
+    },
+    {
+      "id": "aux-nari-assert-008",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "急ぐ船を悩ませるのは、私にとって水の心が浅いのであるなあ。"
+    },
+    {
+      "id": "aux-nari-assert-009",
+      "target": "なり",
+      "occurrence": 1,
+      "text": "梅の花の香りが深く感じられたのは、春の隣が近いのであるなあ。"
+    },
+    {
+      "id": "aux-nari-assert-003",
+      "target": "に",
+      "occurrence": 0,
+      "text": "私の身は、この国の人でもない。"
+    },
+    {
+      "id": "aux-nari-assert-004",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "男も書くという日記を、女も書いてみようとして書くのである。"
+    },
+    {
+      "id": "aux-nari-assert-010",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "人を死なせた非難をきっと負いそうなのが、とてもつらいのである。"
+    },
+    {
+      "id": "aux-nari-assert-011",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "おもだかは、名前がおもしろいのである。"
+    },
+    {
+      "id": "aux-nari-assert-012",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "世の中には、納得できないことが多いのである。"
+    },
+    {
+      "id": "aux-nari-assert-005",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "駿河にある宇津の山で、現実にも夢にも人に会わないのであるなあ。"
+    },
+    {
+      "id": "aux-nari-assert-006",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "（親がかりの）子であるので、まだ意志を通す力がなかったから、"
+    },
+    {
+      "id": "aux-nari-assert-013",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "同じ若い人であるけれど、"
+    },
+    {
+      "id": "aux-tari-assert-001",
+      "target": "たら",
+      "occurrence": 0,
+      "text": "君主が君主でなくても、臣下は臣下でなければならない。"
+    },
+    {
+      "id": "aux-tari-assert-002",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "昨日は、雲の上で雨を降らす神竜であった。"
+    },
+    {
+      "id": "aux-tari-assert-004",
+      "target": "たり",
+      "occurrence": 0,
+      "text": "今日は人の身の上であっても、明日はわが身の上であるはずだ。"
+    },
+    {
+      "id": "aux-tari-assert-005",
+      "target": "たる",
+      "occurrence": 0,
+      "text": "清盛が、嫡男であるので、その跡を継ぐ。"
+    },
+    {
+      "id": "aux-tashi-001",
+      "target": "たく",
+      "occurrence": 0,
+      "text": "屋島へ帰りたければ、三種の神器を都へお返し申し上げよ。"
+    },
+    {
+      "id": "aux-tashi-002",
+      "target": "たから",
+      "occurrence": 0,
+      "text": "敵に会って死にたい。険しい所に落ちては死にたくない。"
+    },
+    {
+      "id": "aux-tashi-003",
+      "target": "たく",
+      "occurrence": 0,
+      "text": "亡き人にお聞かせ申し上げたくて、また涙にぬれてしまった。"
+    },
+    {
+      "id": "aux-tashi-008",
+      "target": "たく",
+      "occurrence": 0,
+      "text": "ますます上手になりたいと思って励んでいるうちに、"
+    },
+    {
+      "id": "aux-tashi-004",
+      "target": "たかり",
+      "occurrence": 0,
+      "text": "近くへ参って、お目にもかかりたかったけれども、"
+    },
+    {
+      "id": "aux-tashi-014",
+      "target": "たかり",
+      "occurrence": 0,
+      "text": "近くへ参って、お目にもかかりたかったけれども、"
+    },
+    {
+      "id": "aux-tashi-015",
+      "target": "たかり",
+      "occurrence": 0,
+      "text": "道中の名所なども、立ち止まって見たかったけれども、"
+    },
+    {
+      "id": "aux-tashi-005",
+      "target": "たし",
+      "occurrence": 0,
+      "text": "「相撲は見たいが、相手はいない。"
+    },
+    {
+      "id": "aux-tashi-006",
+      "target": "たき",
+      "occurrence": 0,
+      "text": "言い残しておきたいこともあったのに、"
+    },
+    {
+      "id": "aux-tashi-009",
+      "target": "たき",
+      "occurrence": 0,
+      "text": "家にあってほしい木は、松と桜。"
+    },
+    {
+      "id": "aux-tashi-010",
+      "target": "たき",
+      "occurrence": 0,
+      "text": "いつも聞きたいのは、琵琶と和琴。"
+    },
+    {
+      "id": "aux-tashi-011",
+      "target": "たき",
+      "occurrence": 0,
+      "text": "ただ思うことといえば、出家がしたい。"
+    },
+    {
+      "id": "aux-tashi-007",
+      "target": "たけれ",
+      "occurrence": 0,
+      "text": "帰りたいので、一人でさっと立って行った。"
+    },
+    {
+      "id": "aux-tashi-012",
+      "target": "たけれ",
+      "occurrence": 0,
+      "text": "それでは舞も見たいけれども、今日は取り紛れることができた。"
+    },
+    {
+      "id": "aux-tashi-013",
+      "target": "たけれ",
+      "occurrence": 0,
+      "text": "敵に会って死にたい。険しい所に落ちては死にたくない。"
+    },
+    {
+      "id": "aux-gotoshi-001",
+      "target": "ごとく",
+      "occurrence": 0,
+      "text": "主君のように、神のように恐れ敬って、従わせ使ってはならない。"
+    },
+    {
+      "id": "aux-gotoshi-004",
+      "target": "ごとく",
+      "occurrence": 0,
+      "text": "仏法がないかのようで、仏神の加護の力もたびたび衰える。"
+    },
+    {
+      "id": "aux-gotoshi-005",
+      "target": "ごとく",
+      "occurrence": 0,
+      "text": "さまざまな財物を、片端から捨てるようにするけれども、"
+    },
+    {
+      "id": "aux-gotoshi-002",
+      "target": "ごとし",
+      "occurrence": 0,
+      "text": "おごる人も長くは続かない。まるで春の夜の夢のようだ。"
+    },
+    {
+      "id": "aux-gotoshi-006",
+      "target": "ごとし",
+      "occurrence": 0,
+      "text": "人が従いつくことは、吹く風が草木をなびかせるようだ。"
+    },
+    {
+      "id": "aux-gotoshi-007",
+      "target": "ごとし",
+      "occurrence": 0,
+      "text": "屋根の檜皮や板などは、冬の木の葉が風に乱れ飛ぶようだ。"
+    },
+    {
+      "id": "aux-gotoshi-008",
+      "target": "ごとし",
+      "occurrence": 0,
+      "text": "いわば旅人が一夜の宿を作り、老いた蚕が繭を作るようなものだ。"
+    },
+    {
+      "id": "aux-gotoshi-003",
+      "target": "ごとき",
+      "occurrence": 0,
+      "text": "目に見えても手に取れない、月の桂のようなあなたであるなあ。"
+    }
+  ]
+}

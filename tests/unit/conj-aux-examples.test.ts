@@ -287,3 +287,28 @@ dataTest('aux examples: the app itself accepts every record with its meaning (no
   }
   assert.equal(withAlt, 11);
 });
+
+test('aux example translations: short, own-worded records keyed by example id, without the quoted text', () => {
+  const file = read('aux-example-translations.json');
+  assert.equal(file.schemaVersion, '1.0');
+  const list = file.records as { id: string; target: string; occurrence: number; text: string }[];
+  assert.equal(new Set(list.map((t) => t.id)).size, list.length);
+  for (const t of list) {
+    assert.deepEqual(Object.keys(t).sort(), ['id', 'occurrence', 'target', 'text'], t.id);
+    assert.ok(t.text === t.text.trim() && t.text.length > 0 && t.text.length <= 34, `${t.id}: ${t.text.length}字`);
+    assert.doesNotMatch(t.text, /[<>#…]/, t.id);
+  }
+});
+
+dataTest('aux example translations: every example has one, and it belongs to that example', () => {
+  const list = read('aux-example-translations.json').records as { id: string; target: string; occurrence: number; text: string }[];
+  const problem = fn<(record: unknown, example: unknown) => string>('auxExampleTranslationProblem');
+  assert.deepEqual(list.map((t) => t.id).sort(), records.map((r) => r.id).sort());
+  for (const t of list) {
+    const r = byId.get(t.id)!;
+    assert.equal(problem(t, r), '', t.id);
+    assert.notEqual(t.text, r.example, `${t.id}: 用例のままで訳になっていない`);
+    assert.equal(problem({ ...t, target: '無い' }, r), 'target mismatch');
+    assert.equal(problem({ ...t, occurrence: 9 }, r), 'occurrence mismatch');
+  }
+});

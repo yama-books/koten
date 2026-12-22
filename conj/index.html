@@ -3154,6 +3154,24 @@ body.review-modal-open{overflow:hidden}
   .gloss .note-bubble{bottom:auto;top:calc(100% + 10px);transform-origin:22px -8px}
   .gloss .note-bubble::after{bottom:auto;top:-7px;transform:rotate(225deg)}
 }
+/* ===== v56: 用例の訳の吹き出し（縦書き） ===== */
+/* 答え合わせの後に、用例の左へ出す。左に入らないスマホでは表の右へ出す。位置と文字の大きさは placeExampleTranslation() が決める。
+   カードの上に重ねるだけなので、表・語釈帯・ボタンは動かない。 */
+.example-translation{position:absolute;left:0;top:0;z-index:6;box-sizing:border-box;width:max-content;padding:12px 6px;writing-mode:vertical-rl;text-orientation:upright;font-size:15px;font-weight:500;line-height:1.45;letter-spacing:.02em;line-break:strict;color:var(--ink);background:var(--card);border-radius:18px;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--ink) 5%,transparent),0 2px 0 color-mix(in srgb,var(--ink) 4%,transparent),0 6px 18px color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
+.example-translation[hidden]{display:none}
+.example-translation:not(.is-placed){visibility:hidden}
+.example-translation.is-left::before,.example-translation.is-left::after,.example-translation.is-right::before,.example-translation.is-right::after{content:"";position:absolute;border-radius:50%;background:var(--card);box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 20%,transparent)}
+.example-translation::before{top:26px;width:9px;height:9px}
+.example-translation::after{top:22px;width:5px;height:5px}
+.example-translation.is-left{transform-origin:calc(100% + 12px) 28px}
+.example-translation.is-right{transform-origin:-12px 28px}
+.example-translation.is-left::before{right:-7px}
+.example-translation.is-left::after{right:-13px}
+.example-translation.is-right::before{left:-7px}
+.example-translation.is-right::after{left:-13px}
+.example-translation.is-placed{animation:example-translation-pop .36s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
@@ -3292,6 +3310,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <div class="lemma-aid" id="lemmaAid" hidden></div>
     <div class="kind" id="kind"></div>
 
+    <div class="example-translation" id="exampleTranslation" role="note" aria-label="用例の訳" hidden></div>
     <div class="study-layout">
       <section class="example-panel" id="examplePanel">
         <div class="example-body">
@@ -3618,7 +3637,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   </section>
 </div>
 
-<script src="./adjv-runtime-adapter.js?v=20261212-word-examples"></script>
+<script src="./adjv-runtime-adapter.js?v=20261222-aux-translations"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
 <script src="./conj-quiz-ui.js?v=kotodama-trial-01"></script>
@@ -4889,6 +4908,72 @@ const STUDY_ZOOM_MAX=1.7;
 const GLOSS_SIDE_MIN_EM=8;
 let mobileRowFitKey="";
 function syncStudyHeights(){
+  fitStudyLayout();
+  placeExampleTranslation();
+}
+// 用例の訳の吹き出し：答え合わせの後、用例を出しているときだけ。活用判別の問題には出さない。
+function currentExampleTranslation(){
+  if(!current || !current.translation || isIdentificationMode()) return "";
+  if(!document.querySelector("main.card").classList.contains("is-answered")) return "";
+  return currentExampleShowing() ? current.translation : "";
+}
+function renderExampleTranslation(){
+  const bubble=document.getElementById("exampleTranslation");
+  const text=currentExampleTranslation();
+  if(bubble.textContent!==text || !text) bubble.classList.remove("is-placed");
+  bubble.textContent=text;
+  bubble.hidden=!text;
+  placeExampleTranslation();
+}
+const TRANSLATION_FONT_SIZES=[15,14,13,12];
+const TRANSLATION_GAP=15;
+const TRANSLATION_WIDE_MAX_HEIGHT=300;
+const TRANSLATION_MAX_SCALE=1.35;
+// 用例と出典の文字の左端から、カードの左端までに入る最大の文字で置く。スマホで入らないときは表の右へ置く。
+function placeExampleTranslation(){
+  const bubble=document.getElementById("exampleTranslation");
+  if(bubble.hidden) return;
+  const card=bubble.closest(".card");
+  const cardRect=card.getBoundingClientRect();
+  const tableElement=document.querySelector(".card .katsuyo");
+  const table=tableElement.getBoundingClientRect();
+  let left=Infinity;
+  for(const id of ["exampleText","exampleFoot"]){
+    const range=document.createRange();
+    range.selectNodeContents(document.getElementById(id));
+    for(const r of range.getClientRects()) if(r.width && r.height) left=Math.min(left,r.left);
+  }
+  if(!Number.isFinite(left) || table.height<=0){ bubble.classList.remove("is-placed"); return; }
+  const mobile=window.innerWidth<STUDY_ZOOM_MIN_WIDTH;
+  // iPad・PC では、拡大した用例に合わせて文字も大きくする。
+  const scale=mobile ? 1 : Math.min(TRANSLATION_MAX_SCALE,table.width/tableElement.offsetWidth);
+  const maxHeight=mobile ? table.height : Math.min(table.height,TRANSLATION_WIDE_MAX_HEIGHT*scale);
+  bubble.classList.remove("is-left","is-right");
+  bubble.style.left="0px";
+  bubble.style.maxHeight=maxHeight+"px";
+  // 出てくる動きの途中でも正しく測れるよう、transform の影響を受けない offsetWidth を使う。
+  const fit=(room)=>{
+    for(const size of TRANSLATION_FONT_SIZES){
+      bubble.style.fontSize=size*scale+"px";
+      if(bubble.offsetWidth<=room && bubble.scrollWidth<=bubble.clientWidth+1 && bubble.scrollHeight<=bubble.clientHeight+1) return true;
+    }
+    return false;
+  };
+  const onLeft=fit(left-TRANSLATION_GAP-cardRect.left-3) || !mobile || !fit(cardRect.right-3-table.right-TRANSLATION_GAP);
+  // 最後の列に1、2字だけ残らないよう、列の数が増えない範囲で高さを詰めて、列の長さをそろえる。
+  const width=bubble.offsetWidth;
+  const step=parseFloat(bubble.style.fontSize)/2;
+  for(let height=bubble.offsetHeight-step;height>step*8;height-=step){
+    const previous=bubble.style.maxHeight;
+    bubble.style.maxHeight=height+"px";
+    if(bubble.offsetWidth>width || bubble.scrollWidth>bubble.clientWidth+1 || bubble.scrollHeight>bubble.clientHeight+1){ bubble.style.maxHeight=previous; break; }
+  }
+  const x=onLeft ? Math.max(cardRect.left+3,left-TRANSLATION_GAP-bubble.offsetWidth) : table.right+TRANSLATION_GAP;
+  bubble.classList.add(onLeft?"is-left":"is-right","is-placed");
+  bubble.style.left=(x-cardRect.left-card.clientLeft)+"px";
+  bubble.style.top=(table.top-cardRect.top-card.clientTop)+"px";
+}
+function fitStudyLayout(){
   const layout=document.querySelector(".card .study-layout");
   if(!layout) return;
   const card=layout.closest(".card");
@@ -5428,6 +5513,7 @@ function currentExampleShowing(){
 function renderCurrentGloss(){
   if(!current) return;
   renderGloss(document.getElementById("gloss"),current,currentExampleShowing());
+  renderExampleTranslation();
 }
 // 答え合わせの後：ルビと語釈帯を見せる。語釈帯の場所は出題時から確保してあるので、表も見出しも動かない。
 function revealGlossWithAnswers(){
@@ -6866,7 +6952,7 @@ function attachAdjvGlosses(list,glosses){
     item.lemmaReading=reading && reading.heading===lemmaHeadingText(item) ? reading : null;
   }
 }
-// 助動詞の用例（aux-examples.json）と用例ごとの意味（aux-example-meanings.json）。HANDOFF §30。
+// 助動詞の用例（aux-examples.json）と、用例ごとの意味（aux-example-meanings.json）・訳（aux-example-translations.json）。HANDOFF §30・§58。
 // 1語に活用形ごとの用例を持ち、出題のたびに1つ選ぶ。表のセルに合わない用例、用例と食い違う意味の記録は使わない。
 function auxExampleCellProblem(example,item){
   if(!item) return "unknown item";
@@ -6884,8 +6970,13 @@ function auxExampleMeaningProblem(record,item){
   if(!(record.altMeanings||[]).every(m=>list.includes(m) && !record.exampleMeanings.includes(m))) return "alternative meaning not in list";
   return "";
 }
+function auxExampleTranslationProblem(record,example){
+  if(record.target!==example.target) return "target mismatch";
+  if(record.occurrence!==(Number.isInteger(example.occurrence)?example.occurrence:0)) return "occurrence mismatch";
+  return "";
+}
 async function loadAuxExamples(){
-  const status={loaded:false,examples:0,meanings:0,error:null};
+  const status={loaded:false,examples:0,meanings:0,translations:0,error:null};
   try{
     const data=await window.ConjAdjvRuntime.loadAuxExamples({base:"./data/"});
     const byId=new Map(items.filter(x=>x.pos==="aux").map(x=>[x.id,x]));
@@ -6895,7 +6986,14 @@ async function loadAuxExamples(){
     }catch(error){
       console.warn("助動詞の用例ごとの意味を読み込めませんでした。意味の一覧だけを表示します。",error);
     }
+    let translations=[];
+    try{
+      translations=await window.ConjAdjvRuntime.loadAuxExampleTranslations({base:"./data/"});
+    }catch(error){
+      console.warn("助動詞の用例の訳を読み込めませんでした。訳の吹き出しは出しません。",error);
+    }
     const meaningById=new Map(meanings.map(r=>[r.id,r]));
+    const translationById=new Map(translations.map(r=>[r.id,r]));
     const accepted=[];
     for(const example of data.records){
       const item=byId.get(example.itemId);
@@ -6909,8 +7007,16 @@ async function loadAuxExamples(){
         else exampleMeanings={meanings:record.exampleMeanings.slice(),alt:(record.altMeanings||[]).slice(),status:record.status};
       }
       if(!item.auxExamples) item.auxExamples=[];
-      item.auxExamples.push({...example,exampleMeanings});
+      const translationRecord=translationById.get(example.id);
+      let translation=null;
+      if(translationRecord){
+        const translationProblem=auxExampleTranslationProblem(translationRecord,example);
+        if(translationProblem) console.warn("conj: aux example translation "+example.id+" ignored: "+translationProblem);
+        else translation=translationRecord.text;
+      }
+      item.auxExamples.push({...example,exampleMeanings,translation});
       accepted.push(example);
+      if(translation) status.translations++;
       if(exampleMeanings) status.meanings++;
     }
     auxExampleData={records:accepted,sources:data.sources||{}};
@@ -6966,7 +7072,7 @@ const auxExampleShown=new Map();
 function assignAuxExample(item){
   const list=item.auxExamples||[];
   if(!list.length){
-    Object.assign(item,{example:"",target:"",occurrence:0,poem:null,source:"活用表ドリル",exampleId:null,exampleMeanings:null,pattern:null,exampleAvailable:false});
+    Object.assign(item,{example:"",target:"",occurrence:0,poem:null,source:"活用表ドリル",exampleId:null,exampleMeanings:null,translation:null,pattern:null,exampleAvailable:false});
     return;
   }
   const pool=list.length>1 ? list.filter(x=>x.id!==item.exampleId) : list;
@@ -6983,6 +7089,7 @@ function assignAuxExample(item){
     source:chosen.source||chosen.work,
     exampleId:chosen.id,
     exampleMeanings:chosen.exampleMeanings,
+    translation:chosen.translation||null,
     pattern:chosen.pattern||null,
     exampleAvailable:true
   });
