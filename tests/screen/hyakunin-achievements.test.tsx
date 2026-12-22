@@ -65,8 +65,8 @@ test('称号: 承認済みの分類があれば、実際の回答から獲得し
 });
 
 test('名前: 読みのある名前は押すと読みが出て、もう一度押すか Escape で閉じる', async () => {
-  vi.doMock('../../services/karuta-battle/name-master.json', () => ({ default: { schemaVersion: 1, lexiconVersion: 'test',
-    names: [{ nameId: 'kfb1:test-001:test-002', displayName: '見本の名前', reading: 'みほんのなまえ' }] } }));
+  vi.doMock('../../services/karuta-battle/name-master.json', () => ({ default: { schemaVersion: 2, lexiconVersion: 'test',
+    suffixes: [['test-002', '名前', 'なまえ']], prefixes: [['test-001', '見本', 'みほん', '1']] } }));
   const { PlayerName } = await import('../../packages/hyakunin/src/karuta/PlayerName.tsx');
   await show(<PlayerName code="kfb1:test-001:test-002" />);
   const button = root.querySelector('button')!;

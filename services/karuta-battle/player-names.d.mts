@@ -1,7 +1,13 @@
-export type NameMaster = { schemaVersion: number; lexiconVersion: string | null; names: readonly { nameId: string; displayName: string; reading: string }[] };
+export type NameMaster = { schemaVersion: number; lexiconVersion: string | null;
+  /** id, word, reading */ suffixes: readonly (readonly string[])[];
+  /** id, word, reading, and one 0 or 1 for each suffix */ prefixes: readonly (readonly string[])[] };
 export const NAME_ANIMALS: readonly string[];
 export const NAME_RANKS: readonly string[];
 export function playerName(code: unknown): string | null;
 export function playerReading(code: unknown): string | null;
 export function drawNameCode(): string;
-export function nameBook(master: Pick<NameMaster, 'names'>): { playerName: typeof playerName; playerReading: typeof playerReading; drawNameCode: typeof drawNameCode };
+export function isProvisional(code: unknown): boolean;
+export const CAT_COUNT: number;
+export function validCat(cat: unknown): cat is number;
+export function nameBook(master: Pick<NameMaster, 'prefixes' | 'suffixes'>): { playerName: typeof playerName; playerReading: typeof playerReading;
+  drawNameCode: typeof drawNameCode; isProvisional: typeof isProvisional };

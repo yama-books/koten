@@ -1,6 +1,6 @@
 import { trialObjectStub } from './trial-do-stub.mjs';
 import { ROOM_ORIENTATIONS } from './layout.mjs';
-import { playerName } from './player-names.mjs';
+import { playerName, validCat } from './player-names.mjs';
 import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
@@ -39,6 +39,11 @@ function validate(action, body, datasetVersion) {
     if (Object.hasOwn(body ?? {}, 'name')) {
       if (!playerName(body.name)) return 'INVALID_REQUEST';
       common.push('name');
+    }
+    // The same goes for the number of the player's cat.
+    if (Object.hasOwn(body ?? {}, 'cat')) {
+      if (!validCat(body.cat)) return 'INVALID_REQUEST';
+      common.push('cat');
     }
     if (action === 'create') {
       if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||

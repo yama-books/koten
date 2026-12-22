@@ -389,6 +389,8 @@ test('strangers meet in a random match without a passphrase, and a friend room p
   await until(() => first.frames.at(-1)?.connectedSeats.length === 1, 'the first player waits');
   assert.equal(await first.page.locator('.karuta-board').count(), 0, 'no early look at the cards');
   await shot(first.page, 'm2-waiting');
+  await second.page.locator('.karuta-profile__cat').click();
+  await second.page.locator('.karuta-cat-choices').getByRole('button', { name: '三毛', exact: true }).click();
   await friendSide(second.page, '相手を探す');
   await search(second);
   for (const player of [first, second]) {
@@ -401,6 +403,9 @@ test('strangers meet in a random match without a passphrase, and a friend room p
     assert.ok(shown);
     await player.page.getByText(shown, { exact: false }).first().waitFor();
   }
+  // The cat the second player chose is the one the first player sees.
+  assert.equal(first.frames.at(-1).cats[2], 17);
+  assert.match(await first.page.locator('.karuta-battle-player:not([data-side="left"]) .karuta-cat').getAttribute('src'), /\/17-/);
   assert.deepEqual(first.frames.at(-1).slots, second.frames.at(-1).slots);
   await first.page.waitForTimeout(1500);
   await shot(first.page, 'm3-memorize');

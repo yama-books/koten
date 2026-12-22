@@ -2,6 +2,7 @@ import poemsJson from '../data/generated/poems.json' with { type: 'json' };
 import { parsePoems } from '../data/schema.ts';
 import { makeCards, type Card } from './engine.ts';
 import { readRecords } from './records.ts';
+import { battlePoints } from './battle-points.ts';
 import { readMissionEvents } from './tomofuda-records.ts';
 import { jstDay } from './tomofuda-model.ts';
 import { computeSupport, supportEvidences, type Evidence, type SupportComputation } from './support-evidence.ts';
@@ -37,5 +38,10 @@ export async function loadSupportEvidences(): Promise<Evidence[]> {
 export const todayJst = () => jstDay(new Date().toISOString());
 
 export async function loadSupport(masteredText?: Readonly<Record<string, number>>): Promise<SupportComputation> {
-  return computeSupport({ evidences: await loadSupportEvidences(), today: todayJst(), masteredText });
+  const today = todayJst();
+  const [evidences, battles] = await Promise.all([loadSupportEvidences(),
+    readRecords().then(({ battle, room }) => battlePoints(battle, room, today), () => 0)]);
+  const support = computeSupport({ evidences, today, masteredText });
+  // 対戦の分はポイントにだけ足す。習熟度（byPoem）には入れない。
+  return { ...support, points: support.points + battles };
 }

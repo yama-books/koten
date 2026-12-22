@@ -163,12 +163,14 @@ export function publicSnapshot(state, requestId) {
   const active = phase === 'COUNTDOWN' || phase === 'ROUND_OPEN';
   const startAt = active ? state.createdAt + state.game.roundStartAt : null;
   const deadlineAt = active ? Math.min(startAt + ROUND_DURATION, state.expiresAt) : null;
-  const names = Object.fromEntries(players.flatMap(({ seat }) => {
-    const { name } = state.connections[seat - 1];
-    return name ? [[seat, name]] : [];
-  }));
+  const sent = (key) => {
+    const found = players.flatMap(({ seat }) => state.connections[seat - 1][key] ? [[seat, state.connections[seat - 1][key]]] : []);
+    return found.length ? Object.fromEntries(found) : undefined;
+  };
+  const names = sent('name');
+  const cats = sent('cat');
   const message = envelope(state, 'SNAPSHOT', {
-    phase, capacity, ...(Object.keys(names).length ? { names } : {}), ...(bots ? { bots } : {}), players, slots, prompt, startAt, deadlineAt,
+    phase, capacity, ...(names ? { names } : {}), ...(cats ? { cats } : {}), ...(bots ? { bots } : {}), players, slots, prompt, startAt, deadlineAt,
     nextDeadlineAt: nextDeadline(state), expiresAt: state.expiresAt, datasetVersion: state.datasetVersion,
     ...(state.layout ? { layout: state.layout } : {}),
     ...(state.lifecycle ? {

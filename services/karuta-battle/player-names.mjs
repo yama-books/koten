@@ -2,9 +2,9 @@ import nameMaster from './name-master.json' with { type: 'json' };
 
 // Names other players see. A device is given one at random and sends only its code, so no text a player
 // typed can ever reach an opponent. Codes come from two books:
-// - name-master.json: names a person has approved, each with its reading. Empty until some are approved.
-// - the two lists below: used for drawing only while that book is empty. Their codes stay valid
-//   afterwards, so a device keeps the name it was given. Add entries only at the end.
+// - name-master.json: names a person has approved, each with its reading.
+// - the two lists below: the provisional names from before. Their codes stay valid so that a device
+//   running an older client can still play; a current client trades one for an approved name.
 // The entry Worker looks codes up here too: deploy it before publishing a client with new names.
 export const NAME_ANIMALS = Object.freeze(['猫', '犬', 'うさぎ', 'きつね', 'りす', 'くま', 'しか', 'かわうそ', 'はりねずみ', 'ひつじ',
   'ペンギン', 'らっこ', 'いるか', 'つる', 'すずめ', 'つばめ', 'ふくろう', 'うぐいす', '千鳥', 'かもめ',
@@ -26,16 +26,30 @@ function listed(code) {
   return animal && rank ? animal + 'の' + rank : null;
 }
 
-export function nameBook({ names }) {
-  const approved = new Map(names.map((entry) => [entry.nameId, entry]));
+/** Reads name-master.json. A name is a first word, の and a last word; each first word lists the last words it may take. */
+export function nameBook({ prefixes, suffixes }) {
+  const first = new Map(prefixes.map(([id, word, reading, pairs]) => [id, { word, reading, pairs }]));
+  const last = new Map(suffixes.map(([id, word, reading], index) => [id, { word, reading, index }]));
+  const codes = prefixes.flatMap(([id, , , pairs]) => suffixes.flatMap(([end], index) => pairs[index] === '1' ? [`kfb1:${id}:${end}`] : []));
+  const approved = (code) => {
+    const parts = typeof code === 'string' && /^kfb1:([a-z]+-\d{3}):([a-z]+-\d{3})$/.exec(code);
+    const [start, end] = parts ? [first.get(parts[1]), last.get(parts[2])] : [];
+    return start && end && start.pairs[end.index] === '1' ? [start, end] : null;
+  };
   return {
     /** The name of a code, or null when it is in neither book. */
-    playerName: (code) => typeof code !== 'string' ? null : approved.get(code)?.displayName ?? listed(code),
+    playerName: (code) => typeof code !== 'string' ? null : approved(code)?.map(({ word }) => word).join('の') ?? listed(code),
     /** How an approved name is read, or null when no reading is recorded. */
-    playerReading: (code) => approved.get(code)?.reading ?? null,
-    drawNameCode: () => names.length ? names[pick(names.length)].nameId
+    playerReading: (code) => approved(code)?.map(({ reading }) => reading).join('の') ?? null,
+    drawNameCode: () => codes.length ? codes[pick(codes.length)]
       : String(pick(NAME_ANIMALS.length)).padStart(2, '0') + String(pick(NAME_RANKS.length)).padStart(2, '0'),
+    /** A code from the two lists below the approved book, given before that book was filled. */
+    isProvisional: (code) => codes.length > 0 && typeof code === 'string' && listed(code) !== null,
   };
 }
 
-export const { playerName, playerReading, drawNameCode } = nameBook(nameMaster);
+export const { playerName, playerReading, drawNameCode, isProvisional } = nameBook(nameMaster);
+
+/** Profile cats are numbered 1 to 30; a device sends only the number. Never reuse or renumber one. */
+export const CAT_COUNT = 30;
+export const validCat = (cat) => Number.isInteger(cat) && cat >= 1 && cat <= CAT_COUNT;

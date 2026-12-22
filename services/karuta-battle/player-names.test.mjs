@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { drawNameCode, NAME_ANIMALS, NAME_RANKS, nameBook, playerName } from './player-names.mjs';
+import { drawNameCode, isProvisional, NAME_ANIMALS, NAME_RANKS, nameBook, playerName, validCat } from './player-names.mjs';
 import { bindSeat, createRoomState, encodeRoomState, publicSnapshot, restoreRoomState } from './room.mjs';
 
 test('only codes from the lists are names, whatever is sent', () => {
@@ -36,7 +36,7 @@ test('a snapshot carries the names of seated people, and nothing for those witho
 });
 
 test('approved names are drawn once there are any, and names given earlier stay valid', () => {
-  const book = nameBook({ names: [{ nameId: 'kfb1:test-001:test-002', displayName: '見本の名前', reading: 'みほんのなまえ' }] });
+  const book = nameBook({ suffixes: [['test-002', '名前', 'なまえ'], ['test-003', '控え', 'ひかえ']], prefixes: [['test-001', '見本', 'みほん', '10']] });
   assert.equal(book.drawNameCode(), 'kfb1:test-001:test-002');
   assert.equal(book.playerName('kfb1:test-001:test-002'), '見本の名前');
   assert.equal(book.playerReading('kfb1:test-001:test-002'), 'みほんのなまえ');
@@ -44,4 +44,18 @@ test('approved names are drawn once there are any, and names given earlier stay 
   assert.equal(book.playerReading('0000'), null);
   assert.equal(book.playerName('kfb1:test-001:test-003'), null);
   assert.equal(playerName('kfb1:test-001:test-002'), null);
+  assert.deepEqual(['0000', 'kfb1:test-001:test-002', '9999', null].map(book.isProvisional), [true, false, false, false]);
+  // Without any approved name the provisional ones are all there is.
+  assert.equal(nameBook({ prefixes: [], suffixes: [] }).isProvisional('0000'), false);
+  assert.equal(isProvisional(drawNameCode()), false);
+});
+
+test('a snapshot carries cat numbers the same way, and only 1 to 30 are cats', () => {
+  const cards = ['a', 'b'].map((id) => ({ id, label: id, prompt: id }));
+  let state = createRoomState({ roomId: 'r', datasetVersion: 'd', createdAt: 1000, capacity: 2, cards, order: ['a', 'b'], matchId: 'm', requireRoundAck: true });
+  state = bindSeat(state, 1, 1000).state;
+  assert.equal('cats' in publicSnapshot(state).payload, false);
+  state.connections[0].cat = 17;
+  assert.deepEqual(publicSnapshot(restoreRoomState(encodeRoomState(state))).payload.cats, { 1: 17 });
+  assert.deepEqual([1, 30, 0, 31, 1.5, '1', null, undefined].map(validCat), [true, true, false, false, false, false, false, false]);
 });

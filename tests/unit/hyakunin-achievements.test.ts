@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { makeCards } from '../../packages/hyakunin/src/karuta/engine.ts';
 import { parsePoems } from '../../packages/hyakunin/src/data/schema.ts';
 import { classifyPractice } from '../../packages/hyakunin/src/karuta/support-evidence.ts';
+import { playerName, playerReading } from '../../services/karuta-battle/player-names.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {parseMaster,projectAchievements,earnedAchievements,validDay} from '../../packages/hyakunin/src/achievements/model.ts';
 import {adaptLearning,adaptKaruta} from '../../packages/hyakunin/src/achievements/evidence.ts';
@@ -47,12 +48,15 @@ test('every published title covers exactly the poems its rule gives today',()=>{
    :t.tagId==='author.label.hoshi'?poems.filter(p=>p.author.canonical.includes('法師')).map(p=>p.poemId)
    :poems.filter(p=>p.text.includes(t.label[0])).map(p=>p.poemId);
   assert.deepEqual([...t.poemIds].sort(),want.sort(),t.label)}});
-test('published name master holds approved fields only, and nothing yet',()=>{
- const m=read('../../services/karuta-battle/name-master.json');assert.deepEqual(keys(m),['lexiconVersion','names','schemaVersion']);
- for(const n of m.names){assert.deepEqual(keys(n),['displayName','nameId','reading']);assert.match(n.nameId,/^kfb1:[a-z]+-\d+:[a-z]+-\d+$/);assert.match(n.displayName,/^.+の.+$/);assert.ok([...n.displayName].length<=12);assert.match(n.reading,/^[ぁ-ゖー]+$/)}
- assert.equal(new Set(m.names.map(n=>n.nameId)).size,m.names.length);assert.equal(new Set(m.names.map(n=>n.displayName)).size,m.names.length);
- const cpus=new Set(read('../../packages/hyakunin/src/karuta/cpu/characters.json').map(c=>c.n));assert.ok(cpus.size>500);assert.equal(m.names.filter(n=>cpus.has(n.displayName)).length,0);
- assert.equal(m.names.length,0)});
+test('published name master holds the 7,410 names approved on 2026-12-22, and approved fields only',()=>{
+ const m=read('../../services/karuta-battle/name-master.json');assert.deepEqual(keys(m),['lexiconVersion','prefixes','schemaVersion','suffixes']);
+ for(const [id,word,reading,...rest] of [...m.prefixes,...m.suffixes]){assert.match(id,/^[a-z]+-\d{3}$/);assert.ok(word);assert.match(reading,/^[ぁ-ゖー]+$/);assert.ok(rest.length<=1)}
+ for(const p of m.prefixes)assert.match(p[3],new RegExp(`^[01]{${m.suffixes.length}}$`));
+ const names=m.prefixes.flatMap(p=>m.suffixes.filter((_,i)=>p[3][i]==='1').map(s=>({code:`kfb1:${p[0]}:${s[0]}`,name:p[1]+'の'+s[1],reading:p[2]+'の'+s[2]})));
+ for(const n of names){assert.equal(playerName(n.code),n.name);assert.equal(playerReading(n.code),n.reading);assert.ok([...n.name].length<=12)}
+ assert.equal(new Set(names.map(n=>n.name)).size,names.length);
+ const cpus=new Set(read('../../packages/hyakunin/src/karuta/cpu/characters.json').map(c=>c.n));assert.ok(cpus.size>500);assert.equal(names.filter(n=>cpus.has(n.name)).length,0);
+ assert.equal(names.length,7410)});
 test('a real practice record becomes strong evidence for its poem',()=>{
  const record={id:'k1',date:'2026-12-09T16:00:00.000Z',poemId:'p005',outcome:'taken',remaining:10,mistakes:0,readable:3,shown:3,fieldLength:2,fixedLength:2,acquiredAt:'upper',usedHint:false,elapsed:900,settings:{cardClue:'none',readingClue:false,reading:'timed'}};
  const [e]=adaptKaruta([classifyPractice(record)]);assert.deepEqual([e.poemId,e.day,e.strong,e.full],['p005','2026-12-10',true,false])});
