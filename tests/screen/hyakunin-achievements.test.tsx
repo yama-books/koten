@@ -34,7 +34,14 @@ async function openLearning() {
   await show(<History summary={summary} onHome={() => {}} port={port} questions={catalogue} initialTab="学習記録" />);
 }
 
+test('称号: 公開中の名簿で、鹿の歌に10回正解すると「鹿」のメダルが並ぶ', async () => {
+  await openLearning();
+  expect([...root.querySelectorAll('.ha-medal')].map((medal) => medal.textContent)).toEqual(['鹿', '秋', '山', '2字']);
+  expect(root.querySelector('.ha-panel')!.textContent).not.toContain('表記');
+});
+
 test('称号: 承認済みの分類がないあいだは、学習記録に何も増えない', async () => {
+  vi.doMock('../../packages/hyakunin/src/achievements/master.generated.json', () => ({ default: { schemaVersion: 1, rulesVersion: 1, tags: [] } }));
   await openLearning();
   expect(root.textContent).toContain('暗唱の記録');
   expect(root.querySelector('.ha-panel')).toBeNull();

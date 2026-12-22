@@ -1,5 +1,34 @@
 {
   "schemaVersion": 1,
   "rulesVersion": 1,
-  "tags": []
+  "tags": [
+    {"tagId": "literal.shika", "label": "鹿（本文表記）", "category": "文学・作者", "poemIds": ["p005", "p083"]},
+    {"tagId": "literal.6708", "label": "月（本文表記）", "category": "文学・作者", "poemIds": ["p007", "p021", "p023", "p031", "p036", "p057", "p059", "p068", "p079", "p081", "p086"]},
+    {"tagId": "literal.79cb", "label": "秋（本文表記）", "category": "文学・作者", "poemIds": ["p001", "p005", "p022", "p023", "p037", "p047", "p070", "p071", "p075", "p079", "p087", "p094"]},
+    {"tagId": "literal.6625", "label": "春（本文表記）", "category": "文学・作者", "poemIds": ["p002", "p007", "p015", "p033", "p067"]},
+    {"tagId": "literal.590f", "label": "夏（本文表記）", "category": "文学・作者", "poemIds": ["p002", "p036", "p098"]},
+    {"tagId": "literal.51ac", "label": "冬（本文表記）", "category": "文学・作者", "poemIds": ["p028"]},
+    {"tagId": "literal.96ea", "label": "雪（本文表記）", "category": "文学・作者", "poemIds": ["p004", "p015", "p031", "p096"]},
+    {"tagId": "literal.82b1", "label": "花（本文表記）", "category": "文学・作者", "poemIds": ["p009", "p029", "p033", "p035", "p066", "p096"]},
+    {"tagId": "literal.5c71", "label": "山（本文表記）", "category": "文学・作者", "poemIds": ["p002", "p003", "p005", "p007", "p008", "p016", "p022", "p024", "p025", "p026", "p028", "p032", "p042", "p058", "p060", "p066", "p069", "p073", "p074", "p083", "p094"]},
+    {"tagId": "literal.5ddd", "label": "川（本文表記）", "category": "文学・作者", "poemIds": ["p013", "p017", "p027", "p032", "p064", "p069", "p077", "p098"]},
+    {"tagId": "literal.8896", "label": "袖（本文表記）", "category": "文学・作者", "poemIds": ["p042", "p065", "p072", "p090", "p092", "p095"]},
+    {"tagId": "literal.9732", "label": "露（本文表記）", "category": "文学・作者", "poemIds": ["p001", "p037", "p075", "p087"]},
+    {"tagId": "literal.6ce2", "label": "波（本文表記）", "category": "文学・作者", "poemIds": ["p018", "p019", "p020", "p042", "p048", "p072", "p076", "p088"]},
+    {"tagId": "literal.604b", "label": "恋（本文表記）", "category": "文学・作者", "poemIds": ["p027", "p039", "p040", "p041", "p046", "p065", "p068", "p084", "p088"]},
+    {"tagId": "literal.98a8", "label": "風（本文表記）", "category": "文学・作者", "poemIds": ["p012", "p022", "p032", "p037", "p048", "p058", "p071", "p079", "p094", "p098"]},
+    {"tagId": "literal.971c", "label": "霜（本文表記）", "category": "文学・作者", "poemIds": ["p006", "p029", "p091"]},
+    {"tagId": "literal.685c", "label": "桜（本文表記）", "category": "文学・作者", "poemIds": ["p061", "p066", "p073"]},
+    {"tagId": "literal.677e", "label": "松（本文表記）", "category": "文学・作者", "poemIds": ["p034", "p042"]},
+    {"tagId": "literal.96f2", "label": "雲（本文表記）", "category": "文学・作者", "poemIds": ["p012", "p036", "p057", "p076", "p079"]},
+    {"tagId": "literal.9ce5", "label": "鳥（本文表記）", "category": "文学・作者", "poemIds": ["p003", "p062", "p078"]},
+    {"tagId": "literal.591c", "label": "夜（本文表記）", "category": "文学・作者", "poemIds": ["p003", "p006", "p036", "p049", "p053", "p057", "p059", "p062", "p067", "p068", "p078", "p085", "p091", "p094"]},
+    {"tagId": "kimariji.length.1", "label": "1字決まり", "category": "学習技能", "poemIds": ["p018", "p022", "p057", "p070", "p077", "p081", "p087"]},
+    {"tagId": "kimariji.length.2", "label": "2字決まり", "category": "学習技能", "poemIds": ["p003", "p004", "p005", "p006", "p010", "p013", "p014", "p016", "p017", "p020", "p023", "p024", "p026", "p033", "p034", "p036", "p037", "p040", "p041", "p043", "p046", "p047", "p051", "p052", "p055", "p059", "p061", "p062", "p065", "p066", "p071", "p072", "p073", "p074", "p082", "p085", "p089", "p090", "p091", "p094", "p097", "p100"]},
+    {"tagId": "kimariji.length.3", "label": "3字決まり", "category": "学習技能", "poemIds": ["p001", "p002", "p007", "p008", "p009", "p012", "p021", "p025", "p027", "p028", "p030", "p032", "p035", "p038", "p039", "p044", "p045", "p048", "p049", "p053", "p054", "p056", "p058", "p060", "p063", "p067", "p069", "p078", "p079", "p080", "p084", "p086", "p092", "p095", "p096", "p098", "p099"]},
+    {"tagId": "kimariji.length.4", "label": "4字決まり", "category": "学習技能", "poemIds": ["p019", "p029", "p042", "p068", "p075", "p088"]},
+    {"tagId": "kimariji.length.5", "label": "5字決まり", "category": "学習技能", "poemIds": ["p083", "p093"]},
+    {"tagId": "kimariji.length.6", "label": "6字決まり", "category": "学習技能", "poemIds": ["p011", "p015", "p031", "p050", "p064", "p076"]},
+    {"tagId": "author.label.hoshi", "label": "法師（作者名表記）", "category": "文学・作者", "poemIds": ["p008", "p021", "p047", "p069", "p070", "p082", "p085", "p086", "p087"]}
+  ]
 }

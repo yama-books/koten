@@ -1,5 +1,7 @@
 // @ts-nocheck -- plain fixtures from the reviewed M1 delivery, run as is.
 import { readFileSync } from 'node:fs';
+import { makeCards } from '../../packages/hyakunin/src/karuta/engine.ts';
+import { parsePoems } from '../../packages/hyakunin/src/data/schema.ts';
 import { classifyPractice } from '../../packages/hyakunin/src/karuta/support-evidence.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {parseMaster,projectAchievements,earnedAchievements,validDay} from '../../packages/hyakunin/src/achievements/model.ts';
@@ -32,12 +34,19 @@ test('profile exposes only earned title and drops it after learning reset',()=>{
 
 const keys=(x)=>Object.keys(x).sort();
 const read=(path)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-// Both masters are written only from items a person has approved. Nothing is approved yet: when that changes,
-// replace the two length checks with the approved counts in the same commit.
-test('published title master holds approved fields only, and nothing yet',()=>{
+// Both masters are written only from items a person has approved. The two length checks hold the approved counts:
+// change them in the same commit as an approval.
+test('published title master holds the 28 titles approved on 2026-12-22, and approved fields only',()=>{
  const m=read('../../packages/hyakunin/src/achievements/master.generated.json');assert.deepEqual(keys(m),['rulesVersion','schemaVersion','tags']);
  for(const t of parseMaster(m).tags)assert.ok(t.poemIds.length);for(const t of m.tags)assert.deepEqual(keys(t),['category','label','poemIds','tagId']);
- assert.equal(m.tags.length,0)});
+ assert.equal(m.tags.length,28)});
+test('every published title covers exactly the poems its rule gives today',()=>{
+ const poems=parsePoems(read('../../packages/hyakunin/src/data/generated/poems.json'));const cards=makeCards(poems);
+ for(const t of read('../../packages/hyakunin/src/achievements/master.generated.json').tags){
+  const want=t.tagId.startsWith('kimariji.length.')?cards.filter(c=>c.length===Number(t.tagId.at(-1))).map(c=>c.poem.poemId)
+   :t.tagId==='author.label.hoshi'?poems.filter(p=>p.author.canonical.includes('法師')).map(p=>p.poemId)
+   :poems.filter(p=>p.text.includes(t.label[0])).map(p=>p.poemId);
+  assert.deepEqual([...t.poemIds].sort(),want.sort(),t.label)}});
 test('published name master holds approved fields only, and nothing yet',()=>{
  const m=read('../../services/karuta-battle/name-master.json');assert.deepEqual(keys(m),['lexiconVersion','names','schemaVersion']);
  for(const n of m.names){assert.deepEqual(keys(n),['displayName','nameId','reading']);assert.match(n.nameId,/^kfb1:[a-z]+-\d+:[a-z]+-\d+$/);assert.match(n.displayName,/^.+の.+$/);assert.ok([...n.displayName].length<=12);assert.match(n.reading,/^[ぁ-ゖー]+$/)}
