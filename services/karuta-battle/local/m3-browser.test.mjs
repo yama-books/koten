@@ -176,7 +176,7 @@ test('local app connects four invitations, restores a seat, rematches and enters
     assert.ok(baseline.practice.length > 0);
 
     await button(a.page, 'かるた対戦').press('Enter');
-    await a.page.getByRole('radio', { name: '友だちと対戦' }).check();
+    await a.page.getByRole('radio', { name: '人と対戦' }).check();
     await button(a.page, '4人の部屋を作る').click();
     const link = a.page.getByLabel('招待リンク', { exact: true });
     await link.waitFor();
@@ -190,7 +190,7 @@ test('local app connects four invitations, restores a seat, rematches and enters
       await button(guest.page, '参加する').click();
     }
     await button(c.page, 'かるた対戦').click();
-    await c.page.getByRole('radio', { name: '友だちと対戦' }).check();
+    await c.page.getByRole('radio', { name: '人と対戦' }).check();
     await c.page.getByLabel('招待リンクまたは6桁の番号').fill(code);
     await button(c.page, '参加する').click();
     await c.page.getByRole('alert').filter({ hasText: 'ホストの承認' }).waitFor();
@@ -258,7 +258,7 @@ test('local app connects four invitations, restores a seat, rematches and enters
     await openHome(unavailable);
     await unavailable.page.route(endpoint + '/v1/**', (route) => route.abort());
     await button(unavailable.page, 'かるた対戦').click();
-    await unavailable.page.getByRole('radio', { name: '友だちと対戦' }).check();
+    await unavailable.page.getByRole('radio', { name: '人と対戦' }).check();
     await button(unavailable.page, '4人の部屋を作る').click();
     await unavailable.page.getByRole('alert').filter({ hasText: '対戦サービスにつながりません' }).waitFor();
     await button(unavailable.page, '通常の練習へ').click();

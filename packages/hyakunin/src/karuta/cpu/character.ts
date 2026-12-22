@@ -35,6 +35,7 @@ export type Traits = {
 export type CpuCharacter = {
   id: string; n: string; w: string; b: Band; r: 0 | 1 | 2 | 3;
   t?: Traits; l?: [string, number][]; c?: string; o?: 1;
+  /** The strongest of all: its strength is not evened out against its step. */ x?: 1;
 };
 export const characters = rawCharacters as CpuCharacter[];
 export const CHARACTER_VERSION = 1;
@@ -253,7 +254,7 @@ export function simulatedShare(character: CpuCharacter, level: CpuLevel, board: 
 
 /** The reaction-time scale that makes this character as strong as a plain CPU of the step, for this board. */
 export function calibrate(character: CpuCharacter, level: CpuLevel, board: readonly Card[], opts: MindOptions): number {
-  if (!character.t && !character.l) return 1;
+  if (character.x || (!character.t && !character.l)) return 1;
   const target = simulatedShare(PLAIN, level, board, opts, 1);
   let lo = Math.log(0.25), hi = Math.log(4);
   for (let i = 0; i < 12; i++) {

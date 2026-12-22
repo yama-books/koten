@@ -8,6 +8,8 @@ import { readBattleSettings } from '../../packages/hyakunin/src/karuta/battle-se
 import { cpuLevels, levelOrder, readCpuLevel } from '../../packages/hyakunin/src/karuta/cpu/strength.ts';
 import { calibrate, characterById, characters, characterWeights, chooseCharacter, CpuMind, seeded, simulatedShare,
   type CpuCharacter } from '../../packages/hyakunin/src/karuta/cpu/character.ts';
+import { battleThemes, MIN_CARDS, rangeContext, rangeNumbers } from '../../packages/hyakunin/src/karuta/battle-range.ts';
+import { BOT_LEVELS, botPlan } from '../../tools/karuta-battle/room.mjs';
 import { battleOutcome, cpuTakes, recentCharacters, recommendLevel, summarizeBattles } from '../../packages/hyakunin/src/karuta/cpu/recommend.ts';
 
 const poems = parsePoems(JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/poems.json', import.meta.url), 'utf8')));
@@ -67,6 +69,44 @@ test('after tuning, each character takes about the same share of cards as the pl
       assert.ok(Math.abs(share - base) <= 0.06, `${character.id} at ${level}: ${share.toFixed(3)} vs ${base.toFixed(3)}`);
     }
   }
+});
+
+test('the cat appears only at the top step and beats every other CPU there', () => {
+  const cat = characters.find(c => c.n === '猫')!;
+  const met = (level: 9 | 10) => characterWeights({ level, random: Math.random, intrusions: false }, level);
+  assert.equal(met(9).has(cat), false);
+  const weights = met(10);
+  const share = weights.get(cat)! / [...weights.values()].reduce((a, b) => a + b, 0);
+  assert.ok(share > 0.05 && share < 0.15, `share ${share}`);
+  assert.equal(calibrate(cat, 10, board, opts), 1);
+  const strength = simulatedShare(cat, 10, board, opts, 1, 200, 11);
+  for (const other of weights.keys()) if (other.c === 'level:10' && other !== cat) {
+    assert.ok(strength > simulatedShare(other, 10, board, opts, calibrate(other, 10, board, opts), 200, 11) + 0.1, other.n);
+  }
+  // In a room the server gives the cat its own timing, at the top step only.
+  const at = (id: string, level: number) => Array.from({ length: 200 }, (_, i) => botPlan({ botSeed: i, matchId: 'm', roundIndex: 0, roundStartAt: 0,
+    order: ['a'], slots: [{ id: 'a', readAt: 1000 }] }, { seat: 2, id, level })?.after ?? Infinity);
+  assert.ok(Math.max(...at('c504', 10)) <= 1130);
+  assert.ok(Math.min(...at('c001', 10).filter(Number.isFinite)) > 400);
+  assert.deepEqual(at('c504', 4), at('c001', 4));
+  assert.equal(BOT_LEVELS[10][0], 220);
+});
+
+test('a battle range holds the chosen numbers or theme, and tells the characters only when it is narrowed', () => {
+  const base = { scope: 'number' as const, rangeFrom: 1, rangeTo: 100, theme: 'haru' as const };
+  assert.equal(rangeNumbers(base).length, 100);
+  assert.deepEqual(rangeContext(base, Math.random), {});
+  assert.deepEqual(rangeContext({ ...base, rangeFrom: 3, rangeTo: 6 }, Math.random), { range: [3, 4, 5, 6] });
+  // A poem's number is the digits of its id, which the pool of a room relies on.
+  for (const card of cards) assert.equal(Number(card.poem.poemId.slice(1)), card.poem.cardNo);
+  for (const { key } of battleThemes) {
+    const numbers = rangeNumbers({ ...base, scope: 'theme', theme: key });
+    assert.ok(numbers.length >= MIN_CARDS && new Set(numbers).size === numbers.length, key);
+  }
+  assert.deepEqual(rangeContext({ ...base, scope: 'theme', theme: 'tabi' }, () => 0.9).theme, 'theme.wakare');
+  const saved = readBattleSettings({ scope: 'theme', theme: 'koi', rangeFrom: 20, rangeTo: 10 });
+  assert.deepEqual([saved.scope, saved.theme, saved.rangeFrom, saved.rangeTo], ['theme', 'koi', 1, 100]);
+  assert.deepEqual([readBattleSettings({ theme: 'x' }).theme, readBattleSettings({ rangeFrom: 11, rangeTo: 30 }).rangeTo], ['haru', 30]);
 });
 
 test('a CPU fault means it does not take that card', () => {

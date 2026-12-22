@@ -1,5 +1,6 @@
 import { angleFor, defaults, options, speedLimits, type Orientation } from './engine.ts';
 import { readCpuLevel, type CpuLevel } from './cpu/strength.ts';
+import { themeKeys, type ThemeKey } from './battle-range.ts';
 
 export { cpuLevels, levelOrder, type CpuLevel } from './cpu/strength.ts';
 
@@ -11,6 +12,8 @@ export const roomOrientations: readonly RoomOrientation[] = [...options.orientat
 export type BattleSettings = {
   opponent: Opponent; level: CpuLevel; intrusions: boolean; cpuCount: number; count: number; orientation: Orientation; memorize: number; speed: number;
   roomOrientation: RoomOrientation; roomFriends: number; roomCpus: number; roomLevel: CpuLevel;
+  /** Which poems are played, in both kinds of battle: a run of poem numbers, or one theme from all hundred. */
+  scope: 'number' | 'theme'; rangeFrom: number; rangeTo: number; theme: ThemeKey;
 };
 
 export const countChoices = [10, 15, 20] as const;
@@ -25,6 +28,7 @@ export const roomFriendChoices = [1, 2, 3] as const;
 export const battleDefaults: BattleSettings = {
   opponent: 'cpu', level: 4, intrusions: true, cpuCount: 1, count: 10, orientation: 'upright', memorize: 15, speed: defaults.speed,
   roomOrientation: 'upright', roomFriends: 1, roomCpus: 0, roomLevel: 4,
+  scope: 'number', rangeFrom: 1, rangeTo: 100, theme: 'haru',
 };
 
 const KEY = 'hyakunin.karuta.battle.v1';
@@ -34,6 +38,8 @@ export function readBattleSettings(value: unknown): BattleSettings {
   const pick = <T,>(item: unknown, allowed: readonly T[], fallback: T): T => allowed.includes(item as T) ? item as T : fallback;
   const speed = typeof raw.speed === 'number' && raw.speed >= speedLimits.fastest && raw.speed <= speedLimits.slowest
     ? Math.round(raw.speed) : battleDefaults.speed;
+  const isNumber = (item: unknown): item is number => Number.isInteger(item) && (item as number) >= 1 && (item as number) <= 100;
+  const ranged = isNumber(raw.rangeFrom) && isNumber(raw.rangeTo) && raw.rangeFrom <= raw.rangeTo;
   return {
     opponent: pick(raw.opponent, ['cpu', 'friend'] as const, battleDefaults.opponent),
     level: readCpuLevel(raw.level, battleDefaults.level),
@@ -46,6 +52,10 @@ export function readBattleSettings(value: unknown): BattleSettings {
     orientation: pick(raw.orientation, options.orientation, battleDefaults.orientation),
     memorize: pick(raw.memorize, memorizeChoices, battleDefaults.memorize),
     speed,
+    scope: pick(raw.scope, ['number', 'theme'] as const, battleDefaults.scope),
+    rangeFrom: ranged ? raw.rangeFrom as number : battleDefaults.rangeFrom,
+    rangeTo: ranged ? raw.rangeTo as number : battleDefaults.rangeTo,
+    theme: pick(raw.theme, themeKeys, battleDefaults.theme),
     roomOrientation: pick(raw.roomOrientation, roomOrientations, battleDefaults.roomOrientation),
   };
 }

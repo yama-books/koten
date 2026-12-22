@@ -15,7 +15,8 @@ export type Snapshot = {
     rematchReadySeats?: number[]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
-type Seat = { roomId: string; seat: number; resumeSecret: string; expiresAt: number };
+type Seat = { roomId: string; seat: number; resumeSecret: string; expiresAt: number;
+  /** The other player is whoever was looking for a match, not a friend with the passphrase. */ random?: true };
 type Grant = Seat & { ticket?: string; invitation?: string; code?: string };
 type Pending = { id: string; expiresAt: number };
 type Sample = { c0: number; c1: number; s0: number; s1: number };
@@ -176,7 +177,7 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
 
   function remember(grant: Grant) {
     const { roomId, seat: number, resumeSecret, expiresAt } = grant;
-    const accepted = { roomId, seat: number, resumeSecret, expiresAt };
+    const accepted: Seat = { roomId, seat: number, resumeSecret, expiresAt, ...(grant.random && { random: true as const }) };
     setSeat(accepted);
     try { sessionStorage.setItem(storageKey, JSON.stringify(accepted)); } catch { /* In-memory resume remains available. */ }
     return accepted;
@@ -201,13 +202,28 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
     return { protocolVersion: 1, datasetVersion, requestProof: attempt.current.proof, id: attempt.current.id };
   }
   // capacity counts people, the creator included; CPU seats come on top.
-  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = [], capacity: number = roomCapacity) => run(async () => {
-    const { id, ...input } = identity('create:' + capacity + ':' + JSON.stringify(cpus));
+  const create = (orientation: Orientation | 'random' = 'upright', cpus: readonly RoomCpu[] = [], capacity: number = roomCapacity, pool?: string) => run(async () => {
+    const { id, ...input } = identity('create:' + capacity + ':' + JSON.stringify(cpus) + ':' + (pool ?? ''));
     const grant = await post<Grant>('rooms', { ...input, createRequestId: id,
-      settings: { capacity, orientation, ...(cpus.length ? { cpus } : {}) } });
+      settings: { capacity, orientation, ...(cpus.length ? { cpus } : {}), ...(pool ? { pool } : {}) } });
     if (!active.current) return;
     remember(grant);
     if (grant.code && grant.invitation) setHost({ code: grant.code, invitation: grant.invitation });
+    if (grant.ticket) connect(grant.ticket);
+  });
+  /** Sits down with someone who is waiting for a match, or waits for the next one. */
+  const match = () => run(async () => {
+    const { id, ...input } = identity('match');
+    let grant: Grant;
+    try { grant = await post<Grant>('match', { ...input, matchRequestId: id }); }
+    catch (failure) {
+      // The seat this request once got is gone; the next press asks for a new one.
+      if (failure instanceof Error && failure.message === 'REQUEST_CONFLICT') attempt.current = undefined;
+      throw failure;
+    }
+    attempt.current = undefined;
+    if (!active.current) return;
+    remember(grant);
     if (grant.ticket) connect(grant.ticket);
   });
   const join = (input: string) => run(async () => {
@@ -249,11 +265,12 @@ export function useBattle(endpoint: string, trialVersion?: string, roomCapacity:
   function restart() {
     stop();
     try { sessionStorage.removeItem(storageKey); } catch { /* No persistent copy. */ }
+    attempt.current = undefined;
     version.current = -1;
     samples.current = [];
     setSeat(null); setHost(null); setPending([]); setSnapshot(null);
     setStatus('idle'); setError(''); setClock(null);
   }
   return { seat, host, pending, snapshot, status, clock, clockChecking, busy, error, send,
-    create, join, resume, reviewRequests, approve, leave, restart, syncClock };
+    create, match, join, resume, reviewRequests, approve, leave, restart, syncClock };
 }

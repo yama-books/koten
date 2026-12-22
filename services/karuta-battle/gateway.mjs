@@ -7,7 +7,7 @@ import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
 import { LOCAL_HYAKUNIN_VERSION } from './hyakunin-local.mjs';
-import { admissionName, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
+import { admissionName, decodePool, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
 export { admissionName };
 
 export { AdmissionDO, RoomDO };
@@ -15,23 +15,30 @@ export { AdmissionDO, RoomDO };
 const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
+  ['/v1/match', 'match'],
 ]);
 // The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
 // The capacity counts people; CPU seats come on top, up to four seats in all.
-const validSettings = (settings) => (strict(settings, ['capacity']) ||
-  (strict(settings, ['capacity', 'orientation']) && ROOM_ORIENTATIONS.includes(settings.orientation)) ||
-  (strict(settings, ['capacity', 'orientation', 'cpus']) && ROOM_ORIENTATIONS.includes(settings.orientation) &&
-    validBots(settings.cpus) && settings.cpus.length > 0 && settings.capacity + settings.cpus.length <= 4)) &&
-  [2, 3, 4].includes(settings.capacity);
+// A pool narrows the poems a room draws from.
+const validSettings = (settings) => {
+  if (strict(settings, ['capacity'])) return [2, 3, 4].includes(settings.capacity);
+  const extra = ['cpus', 'pool'].filter((key) => Object.hasOwn(settings ?? {}, key));
+  return strict(settings, ['capacity', 'orientation', ...extra]) && [2, 3, 4].includes(settings.capacity) &&
+    ROOM_ORIENTATIONS.includes(settings.orientation) &&
+    (!extra.includes('cpus') || (validBots(settings.cpus) && settings.cpus.length > 0 && settings.capacity + settings.cpus.length <= 4)) &&
+    (!extra.includes('pool') || decodePool(settings.pool) !== null);
+};
 const strict = (value, fields) => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.keys(value).length === fields.length && fields.every((key) => Object.hasOwn(value, key));
 
 function validate(action, body, datasetVersion) {
-  if (action === 'create' || action === 'join') {
+  if (['create', 'join', 'match'].includes(action)) {
     const common = ['protocolVersion', 'datasetVersion', 'requestProof'];
     if (action === 'create') {
       if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||
           !validSettings(body.settings)) return 'INVALID_REQUEST';
+    } else if (action === 'match') {
+      if (!strict(body, [...common, 'matchRequestId']) || !capability(body.matchRequestId)) return 'INVALID_REQUEST';
     } else {
       const lookup = Object.hasOwn(body ?? {}, 'code') ? 'code' : 'invitation';
       if (!strict(body, [...common, 'joinRequestId', lookup]) || !capability(body.joinRequestId) ||

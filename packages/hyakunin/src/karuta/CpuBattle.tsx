@@ -10,6 +10,7 @@ import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { readingMotionMs } from './reading-motion.ts';
 import { boardAngles, cpuLevels, drawCards, type BattleSettings } from './battle-settings.ts';
+import { rangeContext } from './battle-range.ts';
 import { calibrate, chooseCharacter, CpuMind, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
 import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
@@ -31,15 +32,16 @@ const localDay = () => { const now = new Date(); return `${now.getFullYear()}-${
 /** Picks this game's characters, all different, and tunes each to its step; the plain CPU stays the reference for strength. */
 function meetOpponents(board: readonly Card[], settings: BattleSettings, history: BattleHistory, played: readonly string[]): Opponent[] {
   const recent = [...played, ...recentCharacters(history.battle)].slice(0, 5);
-  const opts = { unitMs: settings.speed, memorize: settings.memorize, hour: new Date().getHours(), day: localDay(),
+  const narrowed = rangeContext(settings, Math.random);
+  const opts = { restricted: narrowed.range !== undefined, unitMs: settings.speed, memorize: settings.memorize, hour: new Date().getHours(), day: localDay(),
     playerStrong: playerStrongCards(history.battle, history.practice) };
   const opponents: Opponent[] = [];
   const seated = new Set<string>();
   for (let seat = 0; seat < settings.cpuCount; seat++) {
     let choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions,
-      recent: [...seated, ...recent], hasRecords: history.battle.length >= 5 });
+      recent: [...seated, ...recent], hasRecords: history.battle.length >= 5, ...narrowed });
     for (let tries = 0; seated.has(choice.character.id) && tries < 20; tries++) {
-      choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions, recent: [...seated, ...recent], hasRecords: history.battle.length >= 5 });
+      choice = chooseCharacter({ level: settings.level, random: Math.random, intrusions: settings.intrusions, recent: [...seated, ...recent], hasRecords: history.battle.length >= 5, ...narrowed });
     }
     seated.add(choice.character.id);
     const k = calibrate(choice.character, choice.level, board, opts);
@@ -247,7 +249,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     {(phase === 'dealing' || memorizing) && <p class="karuta-cpu-meet" role="status">
       {opponents.some(({ choice: c }) => c.intrusion) && <span class="karuta-cpu-intrusion">乱入！</span>}
       今日の相手は{opponents.map(({ choice: c }, seat) => <span key={c.character.id}>{seat > 0 && '、'}<b>{c.character.n}</b>（{wordOf(seat)}）</span>)}
-      {opponents.some(({ choice: c }) => c.intrusion) && `。乱入した CPU も Lv${settings.level}の強さで戦います`}
+      {opponents.some(({ choice: c }) => c.intrusion) && `。乱入した CPU は${opponents.filter(({ choice: c }) => c.intrusion).map(({ choice: c }) => `Lv${c.level}`).join('と')}の強さで戦います`}
     </p>}
     <div class="karuta-progress"><span>出題 {Math.min(index + 1, order.length)} / {order.length}</span><span>お手つき {mistakes}回</span></div>
     <div class="karuta-play">

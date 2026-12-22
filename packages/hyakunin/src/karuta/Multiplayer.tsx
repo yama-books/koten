@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
-import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
+import { encodePool, HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
@@ -16,6 +16,8 @@ import { TakenPile, takenOrder } from './taken-pile.tsx';
 import { useRouteArrival } from '../ui/motion/route-arrival.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
 import { countChoices, cpuLevels, loadBattleSettings, memorizeChoices, roomOrientations, saveBattleSettings, type BattleSettings } from './battle-settings.ts';
+import { MIN_CARDS, rangeContext, rangeNumbers, type BattleRange } from './battle-range.ts';
+import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
 import { ReadingLines } from './ReadingLines.tsx';
@@ -29,12 +31,13 @@ import './multiplayer.css';
 const names = ['A', 'B', 'C', 'D'];
 
 /** The host's device picks distinct characters; the server plays them at the chosen step. */
-function pickRoomCpus(count: number, level: BattleSettings['roomLevel'], recent: readonly string[]): RoomCpu[] {
+function pickRoomCpus(count: number, level: BattleSettings['roomLevel'], recent: readonly string[], range?: BattleRange): RoomCpu[] {
+  const narrowed = range ? rangeContext(range, Math.random) : {};
   const seated: string[] = [];
   for (let i = 0; i < count; i++) {
-    let choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent] });
+    let choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent], ...narrowed });
     for (let tries = 0; seated.includes(choice.character.id) && tries < 20; tries++) {
-      choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent] });
+      choice = chooseCharacter({ level, random: Math.random, intrusions: false, recent: [...seated, ...recent], ...narrowed });
     }
     if (!seated.includes(choice.character.id)) seated.push(choice.character.id);
   }
@@ -54,6 +57,15 @@ const passphraseErrors: Record<string, string> = {
   BAD_INVITE: '6桁の合言葉を入れてください。',
   ROOM_NOT_FOUND_OR_INVALID_INVITE: 'この合言葉の部屋が見つかりません。数字と、部屋が作られてから15分以内かを確かめてください。',
   RATE_LIMIT: '合言葉の入力が続いたため、少し待ってからもう一度入れてください。',
+};
+// A random match has no passphrase and no friend to call, so its messages point elsewhere.
+const matchErrors: Record<string, string> = {
+  RATE_LIMIT: '相手を探す操作が続いたため、少し待ってからもう一度押してください。',
+  DAILY_LIMIT: '今日はこれ以上、相手を探せません。CPU との対戦か、合言葉での対戦を選んでください。',
+  SERVICE_BUSY: 'いま部屋がいっぱいです。少し待ってからもう一度押してください。',
+  REQUEST_CONFLICT: '相手を探せませんでした。もう一度押してください。',
+  RECONNECT_REQUIRED: 'この対戦には戻れません。「もう一度相手を探す」を押してください。',
+  ROOM_EXPIRED: 'この対戦は終わりました。「もう一度相手を探す」を押してください。',
 };
 const errors: Record<string, string> = {
   BAD_INVITE: '招待リンクか6桁の番号を入力してください。',
@@ -75,7 +87,23 @@ const errors: Record<string, string> = {
 
 // The room keeps a dropped seat this long (RECONNECT_WINDOW in services/karuta-battle/lifecycle.mjs).
 const SEAT_HOLD_MS = 20_000;
+// A random match: when to offer the CPU, how long a waiting room can still be found, and the memorizing time.
+const MATCH_OFFER_MS = 30_000;
+const MATCH_FRESH_MS = 120_000;
+const MATCH_MEMORIZE_MS = 60_000;
 const lateRejoin = '接続が切れてから20秒を過ぎたため、この席には戻れません。「新しく部屋を作る」を押して、部屋を作り直してください。';
+
+/** Whole seconds left until a moment on this screen's clock. */
+function SecondsLeft({ until }: { until: number }) {
+  const left = () => Math.max(0, Math.ceil((until - performance.now()) / 1000));
+  const [seconds, setSeconds] = useState(left);
+  useEffect(() => {
+    setSeconds(left());
+    const timer = setInterval(() => setSeconds(left()), 250);
+    return () => clearInterval(timer);
+  }, [until]);
+  return <b>{seconds}</b>;
+}
 
 /** The upper verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
 function RoomReading({ lines, startAt, offset, open }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean }) {
@@ -129,7 +157,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   // The host may put off the offer to fill empty seats until someone else comes or leaves.
   const [fillDeferred, setFillDeferred] = useState(-1);
   // The friend side opens on two choices; an invitation link opens straight on joining.
-  const [friendMode, setFriendMode] = useState<'create' | 'join' | null>(initialInvite ? 'join' : null);
+  const [friendMode, setFriendMode] = useState<'create' | 'join' | 'match' | null>(initialInvite ? 'join' : null);
   // Past CPU games and practice, for the suggested step and for characters that know the player's cards.
   const [history, setHistory] = useState<BattleHistory>({ battle: [], practice: [] });
   const [historyKey, setHistoryKey] = useState(0);
@@ -145,7 +173,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const acknowledged = useRef('');
   const cards = useMemo(() => new Map(makeCards(poems).map((card) => [card.poem.poemId, card])), [poems]);
   // One array for the CPU game, so a re-render here (a saved record, say) does not deal a new board.
-  const cpuCards = useMemo(() => ids.map((id: string) => cards.get(id)!), [ids, cards]);
+  // The range applies to the full deck; the small preview decks are always played whole.
+  const chosen = useMemo(() => fullDeck ? rangeNumbers(settings) : [], [fullDeck, settings.scope, settings.rangeFrom, settings.rangeTo, settings.theme]);
+  const cpuCards = useMemo(() => {
+    const all = ids.map((id: string) => cards.get(id)!);
+    return fullDeck ? all.filter((card) => chosen.includes(card.poem.cardNo)) : all;
+  }, [ids, cards, fullDeck, chosen]);
+  const tooFew = fullDeck && chosen.length < MIN_CARDS;
+  const rangePicker = (boardSize: number) => fullDeck && <RangePicker value={settings} boardSize={boardSize}
+    onChange={(value) => setSettings((current) => { const next = { ...current, ...value }; saveBattleSettings(next); return next; })} />;
 
   useEffect(() => {
     let active = true;
@@ -179,6 +215,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const connected = battle.status === 'live';
   const seat = battle.seat?.seat;
   const me = view?.payload.players.find((player) => player.seat === seat);
+  const random = !!battle.seat?.random;
   const ready = connected && battle.clock !== null && deckState === 'ready';
   const boardSize = view?.payload.slots.length ?? 0;
   const validBoard = !!view && (fullDeck ? boardSize >= 1 && boardSize <= HYAKUNIN_DECK_SIZE : boardSize === ids.length) &&
@@ -240,9 +277,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const seatLost = battle.error === 'RECONNECT_REQUIRED' || battle.error === 'ROOM_EXPIRED';
   const socketNotice = battle.status === 'connecting' ? '部屋につないでいます' :
     battle.status === 'offline' && phase !== 'CLOSED' && !seatLost ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
-  const errorText = fullDeck ? { ...errors, ...passphraseErrors } : errors;
+  const errorText = random || (!battle.seat && friendMode === 'match') ? { ...errors, ...matchErrors } : fullDeck ? { ...errors, ...passphraseErrors } : errors;
   const displayedError = !battle.error ? '' :
-    battle.error === 'RECONNECT_REQUIRED' && offlineAt.current !== null && performance.now() - offlineAt.current >= SEAT_HOLD_MS ? lateRejoin :
+    battle.error === 'RECONNECT_REQUIRED' && !random && offlineAt.current !== null && performance.now() - offlineAt.current >= SEAT_HOLD_MS ? lateRejoin :
     errorText[battle.error] ?? '対戦サービスにつながりません。';
   const invitation = battle.host ? location.origin + location.pathname + '#karuta-invite=' + battle.host.invitation : '';
   const enter = connected && validBoard && (phase === 'LOBBY' || phase === 'PAUSED');
@@ -252,10 +289,49 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const layout = view?.payload.layout;
   const angleOf = (id: string) => layout?.angles[id] ?? 0;
   const inRoom = !!battle.seat;
+  // In a random match the cards stay hidden until the opponent sits down, so nobody memorizes longer.
+  const alone = random && (view?.payload.players.length ?? 0) < 2;
+  const searching = alone && phase === 'LOBBY' && connected;
+  const searchedAt = useRef(-Infinity);
+  const [offerCpu, setOfferCpu] = useState(false);
+  const [offerRound, setOfferRound] = useState(0);
+  useEffect(() => {
+    setOfferCpu(false);
+    if (!searching) return;
+    const timer = setTimeout(() => setOfferCpu(true), MATCH_OFFER_MS);
+    return () => clearTimeout(timer);
+  }, [searching, offerRound]);
+  function search() {
+    battle.restart();
+    searchedAt.current = performance.now();
+    void battle.match();
+  }
+  function keepSearching() {
+    // A room that has waited long is no longer offered to newcomers, so start a new search.
+    if (performance.now() - searchedAt.current > MATCH_FRESH_MS) search();
+    else setOfferRound((n) => n + 1);
+  }
+  // A failed clock check must not leave a stranger waiting for a button press.
+  useEffect(() => {
+    if (!random || !connected || battle.clock !== null || battle.clockChecking) return;
+    const timer = setTimeout(battle.syncClock, 1500);
+    return () => clearTimeout(timer);
+  }, [random, connected, battle.clock, battle.clockChecking]);
+  // Strangers cannot urge each other on: once both are here, a shared limit ends the memorizing.
+  const memorizing = random && ready && validBoard && phase === 'LOBBY' && view?.payload.connectedSeats.length === 2;
+  const [memorizeUntil, setMemorizeUntil] = useState<number | null>(null);
+  const readyRef = useRef(false);
+  readyRef.current = !!me?.ready;
+  useEffect(() => {
+    if (!memorizing) { setMemorizeUntil(null); return; }
+    setMemorizeUntil(performance.now() + MATCH_MEMORIZE_MS);
+    const timer = setTimeout(() => { if (!readyRef.current) battle.send('READY'); }, MATCH_MEMORIZE_MS);
+    return () => clearTimeout(timer);
+  }, [memorizing]);
   // Deal the cards once when a board first appears on this screen, as practice does.
   useLayoutEffect(() => {
-    if (boardKey && validBoard && phase === 'LOBBY') return animateDeal(boardRef.current, performance.now() + 1000);
-  }, [boardKey, validBoard]);
+    if (boardKey && validBoard && phase === 'LOBBY' && !alone) return animateDeal(boardRef.current, performance.now() + 1000);
+  }, [boardKey, validBoard, alone]);
   useRouteArrival(setupRoot, !inRoom && !cpuPlaying ? 'setup' : null, 'forward', ':scope > *');
   const orientationChoice = <Choices label="札の向き" value={settings.orientation} values={options.orientation} illustrated format={(value) => <>
     <CardSample cards={sampleCards} images={imageCardsEnabled} angles={sampleAngles[value]} />
@@ -275,7 +351,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const seated = view?.payload.players.length ?? 0;
   const missingSeats = capacity - seated;
   const peopleReady = people.every((player) => player.ready);
-  const fillOffer = phase === 'LOBBY' && !!me?.ready && people[0]?.seat === seat && missingSeats > 0;
+  const fillOffer = !random && phase === 'LOBBY' && !!me?.ready && people[0]?.seat === seat && missingSeats > 0;
   function fillWithCpus() {
     // CPUs already in the room set the strength; otherwise the host's chosen strength.
     const level = bots[0]?.level ?? settings.roomLevel;
@@ -297,7 +373,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
       <div class="karuta-quick">
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
-          format={(value) => value === 'cpu' ? 'CPU と対戦' : '友だちと対戦'} onChange={(value) => configure('opponent', value)} />
+          format={(value) => value === 'cpu' ? 'CPU と対戦' : '人と対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
           <SeatPicker seats={cpuSeats} kinds={['cpu', 'empty']} valid={(seats) => seatCounts(seats).cpus > 0}
             onChange={(seats) => { setCpuSeats(seats); configure('cpuCount', seatCounts(seats).cpus); }} />
@@ -314,9 +390,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             </p>
             <Choices label="乱入" value={settings.intrusions ? 'on' : 'off'} values={['on', 'off'] as const} oneLine
               format={(value) => value === 'on' ? '乱入あり' : '乱入なし'} onChange={(value) => configure('intrusions', value === 'on')} />
-            <p class="karuta-level-note">CPU にも性格があり、戦略や得意な札などに傾向があるかも？</p>
           </section>
           <div class="karuta-setting-panel">
+            {rangePicker(settings.count)}
             <Choices label="札の枚数" value={settings.count} values={countChoices} illustrated format={(n) => <>
               <CardSample cards={sampleCards} images={imageCardsEnabled} angles={Array.from({ length: n / 5 }, () => 0)} stack />
               <span class="karuta-choice-caption">{n}枚</span>
@@ -326,7 +402,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               format={(n) => n ? `${n}秒` : 'なし'} onChange={(value) => configure('memorize', value)} />
             <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
           </div>
-          <button class="primary" type="button" disabled={deckState !== 'ready'} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
+          <button class="primary" type="button" disabled={deckState !== 'ready' || tooFew} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
           <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
           <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
@@ -335,6 +411,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
               onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>
             <button id="karuta-room-join-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'join'} aria-controls="karuta-room-join"
               onClick={() => setFriendMode((mode) => mode === 'join' ? null : 'join')}><b>部屋に入る</b><small>相手の合言葉を入れます</small></button>
+            {fullDeck && <button id="karuta-room-match-trigger" type="button" class="karuta-battle-mode karuta-battle-mode--wide" aria-expanded={friendMode === 'match'} aria-controls="karuta-room-match"
+              onClick={() => setFriendMode((mode) => mode === 'match' ? null : 'match')}><b>相手を探す</b><small>知らない人と1対1で対戦します</small></button>}
           </div>
           <MotionDisclosure open={friendMode === 'create'} id="karuta-room-create" triggerId="karuta-room-create-trigger" lazy>
           <section class="karuta-battle-step" aria-label="部屋を作る">
@@ -346,15 +424,17 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                 const { friends, cpus } = seatCounts(seats);
                 setSettings((current) => { const next = { ...current, roomFriends: friends, roomCpus: cpus }; saveBattleSettings(next); return next; });
               }} />
+            {rangePicker(HYAKUNIN_DECK_SIZE)}
             {roomOrientationChoice}
             {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
               <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.roomLevel}</span></div>
               <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
               <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
             </section>}
-            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'}
+            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready' || tooFew}
               onClick={() => battle.create(settings.roomOrientation,
-                pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle)), settings.roomFriends + 1)}>部屋を作る</button>
+                pickRoomCpus(settings.roomCpus, settings.roomLevel, recentCharacters(history.battle), fullDeck ? settings : undefined), settings.roomFriends + 1,
+                fullDeck && chosen.length < 100 ? encodePool(chosen) : undefined)}>部屋を作る</button>
             <p class="karuta-level-note">札が並んだら、全員が「準備できました」を押すまで札を覚えられます。{settings.roomCpus > 0 && 'CPU は、部屋を作った人が選んだ強さで札を取りに来ます。'}</p>
           </section>
           </MotionDisclosure>
@@ -378,11 +458,31 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             </form>
           </section>
           </MotionDisclosure>
+          {fullDeck && <MotionDisclosure open={friendMode === 'match'} id="karuta-room-match" triggerId="karuta-room-match-trigger" lazy>
+          <section class="karuta-battle-step" aria-label="相手を探す">
+            <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={search}>相手を探し始める</button>
+            <p class="karuta-level-note">百首から選ばれた20枚で対戦します。相手に名前は表示されません。相手が見つからないときは、CPU と対戦できます。</p>
+          </section>
+          </MotionDisclosure>}
         </div>}
         {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
     </section>}
-    {inRoom && !connected && phase !== 'CLOSED' && battle.status !== 'connecting' &&
+    {random && (phase === 'CLOSED' || seatLost) && <div class="karuta-battle-resume">
+      {phase === 'CLOSED' && alone && <p role="status">相手が見つからないまま、待ち時間が終わりました。</p>}
+      <button class="primary" type="button" disabled={battle.busy} onClick={search}>もう一度相手を探す</button>
+      <button type="button" onClick={battle.restart}>対戦の設定に戻る</button>
+    </div>}
+    {searching && <section class="karuta-fill" aria-label="相手探し">
+      <p role="status">{offerCpu ? 'まだ相手が見つかりません。CPU と対戦しますか？' : '相手を探しています'}</p>
+      <p class="karuta-fill__note">相手が来ると、札が並びます。</p>
+      <div class="karuta-fill__actions">
+        {offerCpu && <button class="primary" type="button" disabled={tooFew} onClick={() => { battle.restart(); setCpuPlaying(true); }}>CPU と対戦する</button>}
+        {offerCpu && <button type="button" onClick={keepSearching}>もう少し待つ</button>}
+        <button type="button" onClick={battle.restart}>探すのをやめる</button>
+      </div>
+    </section>}
+    {inRoom && !connected && !(random && seatLost) && phase !== 'CLOSED' && battle.status !== 'connecting' &&
       <div class="karuta-battle-resume">
         {seatLost ? <button class="primary" type="button" onClick={battle.restart}>新しく部屋を作る</button>
           : <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={battle.resume}>同じ席に戻る</button>}
@@ -392,7 +492,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       <strong class="karuta-battle-code-display">{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong>
       <ol class="karuta-invite__steps">
         <li>相手にこの数字を伝えます。</li>
-        <li>相手は「かるた対戦」で「友だちと対戦」を選びます。</li>
+        <li>相手は「かるた対戦」で「人と対戦」の「部屋に入る」を選びます。</li>
         <li>相手は合言葉を入れて「参加する」を押します。</li>
       </ol>
       <p>合言葉は15分間使えます。</p>
@@ -407,7 +507,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       </li>)}</ul>
       {battle.pending.length === 0 && <p>表示できる申請はありません。</p>}
     </section>}
-    {view && validBoard && phase !== 'RESULTS' && <section class="karuta-game karuta-battle-game" aria-label="対戦の盤面">
+    {view && validBoard && phase !== 'RESULTS' && !alone && <section class="karuta-game karuta-battle-game" aria-label="対戦の盤面">
       {opponentSeat ? <BattleScore
         left={{ name: 'あなた', score: me?.score ?? 0, status: playerStatus(seat!) }}
         right={{ name: '相手', score: view.payload.players.find((item) => item.seat === opponentSeat)?.score ?? 0, status: playerStatus(opponentSeat) }} />
@@ -452,6 +552,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                   <button class="primary karuta-begin" type="button" onClick={battle.syncClock}>時計を合わせ直す</button>
                 </> : <>
                   <p class="karuta-memorize-guide">{me?.ready ? '全員がそろうと始まります' : '札の位置を覚えたら「準備できました」を押します'}</p>
+                  {memorizeUntil !== null && !me?.ready && <p class="karuta-memorize-guide">あと<SecondsLeft until={memorizeUntil} />秒で始まります</p>}
                   <button class="primary karuta-begin" type="button" disabled={!ready || !!me?.ready ||
                     (phase === 'PAUSED' && view.payload.connectedSeats.length !== capacity)}
                     onClick={() => battle.send('READY')}>{me?.ready ? opponentSeat ? '相手を待っています' : 'ほかの人を待っています' : '準備できました'}</button>
@@ -504,6 +605,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         <dt>{mine(player.seat) ? 'あなた' : opponentSeat ? '相手' : name(player.seat)}</dt><dd>{player.score}枚</dd>
       </div>)}</dl>
       <div class="karuta-actions">
+        {random && <button type="button" disabled={battle.busy} onClick={search}>別の相手を探す</button>}
         {view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
           view.payload.rematchReadySeats.includes(seat ?? 0)}
           onClick={() => battle.send('REMATCH_READY', {}, view)}>{view.payload.rematchReadySeats.includes(seat ?? 0) ? '相手を待っています' : '再戦する'}</button>}
