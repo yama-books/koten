@@ -25,7 +25,8 @@ function CardStack({ count, most }: { count: number; most: number }) {
   return <svg class="karuta-podium__cards" viewBox={`0 0 100 ${height}`} aria-hidden="true">
     {Array.from({ length: count }, (_, i) => <rect key={i} x={8 + LEAN[i % LEAN.length]!} y={height - 2 - (i + 1) * thick} width="84" height={thick}
       rx={Math.min(1.5, thick / 3)} stroke-width={Math.min(1.8, thick / 3)} />)}
-    <path d={`M${top} .6L${top + 9} -13H${top + 75}L${top + 84} .6Z`} stroke-width="2.4" />
+    <path d={`M${top} .6L${top + 10} -17H${top + 74}L${top + 84} .6Z`} stroke-width="2.4" />
+    <ellipse cx={top + 43} cy="-6" rx="34" ry="4.5" />
   </svg>;
 }
 
