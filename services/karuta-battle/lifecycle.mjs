@@ -4,6 +4,8 @@ const ACK_LEAD = 300;
 const RECONNECT_WINDOW = 20_000;
 const RESERVATION_LEAD = 1_000;
 const MAX_INTERRUPTS = 2;
+// A room's fifteen minutes hold about four matches; the cap also bounds the stored receipts.
+export const MAX_MATCHES = 5;
 
 export const initialLifecycle = () => ({ epoch: 1, acks: [], pausedFrom: null, interruptions: 0 });
 
@@ -127,6 +129,14 @@ function reshuffle(order) {
   return shuffled;
 }
 
+// The seats with the most cards; more than one is a draw between them.
+function winners({ players }) {
+  const top = Math.max(...players.map(({ score }) => score));
+  return players.filter(({ score }) => score === top).map(({ seat }) => seat);
+}
+
+export const matchesPlayed = ({ lifecycle }) => (lifecycle.series?.length ?? 0) + 1;
+
 export function readyForRematch(state, seat) {
   const { game, lifecycle, observedAt, createdAt } = state;
   const ready = lifecycle.rematchReady ?? [];
@@ -145,6 +155,7 @@ export function readyForRematch(state, seat) {
   };
   return {
     ...state, game: startCountdown(next, players, at),
-    lifecycle: { ...initialLifecycle(), previousMatchId: game.matchId },
+    // The series lives in the room alone and goes when the room closes.
+    lifecycle: { ...initialLifecycle(), firstMatchId: lifecycle.firstMatchId ?? game.matchId, series: [...lifecycle.series ?? [], winners(game)] },
   };
 }

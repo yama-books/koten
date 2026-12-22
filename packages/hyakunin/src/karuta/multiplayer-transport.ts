@@ -16,7 +16,7 @@ export type Snapshot = {
   payload: { phase: Phase; capacity: number; bots?: Bot[];
     /** Name codes by seat, from people whose app sends one. */ names?: Record<string, string>;
     /** Cat numbers by seat, likewise. */ cats?: Record<string, number>; players: Player[]; slots: Slot[]; connectedSeats: number[];
-    rematchReadySeats?: number[]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
+    rematchReadySeats?: number[]; /** The winning seats of each earlier match in this room. */ series?: number[][]; layout?: { orientation: Orientation; angles: Record<string, number> }; prompt: string | null; startAt: number | null; deadlineAt: number | null;
     datasetVersion: string; expiresAt: number };
 };
 type Seat = { roomId: string; seat: number; resumeSecret: string; expiresAt: number;

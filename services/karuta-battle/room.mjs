@@ -1,7 +1,7 @@
 import { createRoom, fillWithBots, isBotSeat, MAX_FILLED_BOTS, nextBotAt, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
 import { validLayout } from './layout.mjs';
-import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, readyAfterPause, readyForRematch } from './lifecycle.mjs';
+import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, matchesPlayed, MAX_MATCHES, readyAfterPause, readyForRematch } from './lifecycle.mjs';
 
 const STORAGE_VERSION = 1;
 const MAX_CARDS = 20;
@@ -175,7 +175,8 @@ export function publicSnapshot(state, requestId) {
     ...(state.layout ? { layout: state.layout } : {}),
     ...(state.lifecycle ? {
       connectedSeats: state.connections.flatMap((entry, index) => entry.connected ? [index + 1] : []),
-      ...(phase === 'RESULTS' && capacity === 4 ? { rematchReadySeats: state.lifecycle.rematchReady ?? [] } : {}),
+      ...(phase === 'RESULTS' ? { rematchReadySeats: state.lifecycle.rematchReady ?? [] } : {}),
+      ...(state.lifecycle.series ? { series: state.lifecycle.series } : {}),
       ackBy: Number.isFinite(ackDeadline(state)) ? state.createdAt + ackDeadline(state) : null,
     } : {}),
   }, requestId);
@@ -209,8 +210,8 @@ function applyAction(state, message, seat) {
   const fail = (code) => ({ state, reply: envelope(state, 'ERROR', { code }, requestId) });
   if (type === 'REMATCH_READY') {
     if (message.matchId !== game.matchId) return fail('STALE_MATCH');
-    if (!state.lifecycle || game.capacity !== 4 || game.phase !== 'RESULTS') return fail('INVALID_PHASE');
-    if (state.lifecycle.previousMatchId) return fail('REMATCH_LIMIT');
+    if (!state.lifecycle || game.phase !== 'RESULTS') return fail('INVALID_PHASE');
+    if (matchesPlayed(state) >= MAX_MATCHES) return fail('REMATCH_LIMIT');
     if (state.observedAt + worstCaseMatchDuration(game.order.length) >= state.expiresAt) return fail('NOT_ENOUGH_TIME');
     if (game.players.length !== game.capacity || !state.connections.every(({ connected }) => connected)) {
       return fail('NOT_READY');

@@ -357,7 +357,7 @@ test('in public play anyone joins by passphrase, the board shows card pictures, 
   assert.deepEqual(errors, []);
 });
 
-test('strangers meet in a random match without a passphrase, and a friend room plays only its theme', { timeout: 120_000 }, async (t) => {
+test('strangers meet in a random match without a passphrase, and a friend room plays only its theme, three times', { timeout: 180_000 }, async (t) => {
   const { origin } = await runtime(t, { KARUTA_PUBLIC: 'open' });
   const browser = await chromium.launch({ args: ['--no-proxy-server', '--disable-background-networking',
     '--host-resolver-rules=MAP ' + hostname + ' 127.0.0.1'] });
@@ -424,5 +424,38 @@ test('strangers meet in a random match without a passphrase, and a friend room p
   await until(() => host.frames.at(-1)?.slots.length === 4, 'a four-card room');
   assert.deepEqual(host.frames.at(-1).slots.map(({ id }) => id).sort(), ['p002', 'p036', 'p081', 'p098']);
   await shot(host.page, 'm5-theme-board');
+
+  // Two friends play the same room three times, and the result screen shows how each match went.
+  const code = await host.page.getByRole('region', { name: '合言葉' }).locator('strong').innerText();
+  const guest = await visitor('192.0.2.41');
+  await friendSide(guest.page, '部屋に入る');
+  await guest.page.getByLabel('合言葉（6桁の数字）').fill(code);
+  await button(guest.page, '参加する').click();
+  const pair = [host, guest];
+  await until(() => pair.every(({ frames }) => frames.at(-1)?.connectedSeats.length === 2), 'both friends seated');
+  for (const { page } of pair) await prepare(page);
+  async function playMatch(takers) {
+    for (const [round, taker] of takers.entries()) {
+      const { prompt } = await until(() => {
+        const frame = taker.frames.at(-1);
+        return frame.phase === 'ROUND_OPEN' && frame.slots.filter(({ owner, missed }) => owner !== null || missed).length === round && frame;
+      }, 'round ' + round + ' opens', 20_000);
+      await taker.page.locator('.karuta-card[data-poem-id="' + prompt + '"][aria-disabled="false"]').click();
+    }
+    for (const { page } of pair) await page.locator('.karuta-podium').waitFor({ timeout: 15_000 });
+  }
+  const stars = ({ page }) => page.locator('.karuta-podium__stars').allInnerTexts();
+  await playMatch([host, host, guest, host]);
+  assert.deepEqual(await stars(host), []);
+  for (const { page } of pair) await button(page, '再戦する').click();
+  await playMatch([guest, guest, host, guest]);
+  // Each player sees their own row first.
+  assert.deepEqual(await stars(host), ['○●', '●○']);
+  assert.deepEqual(await stars(guest), ['●○', '○●']);
+  for (const { page } of pair) await button(page, '再戦する').click();
+  await playMatch([host, guest, guest, host]);
+  assert.deepEqual(await stars(host), ['○●△', '●○△']);
+  await host.page.waitForTimeout(1200);
+  await shot(host.page, 'm6-series');
   assert.deepEqual(errors, []);
 });

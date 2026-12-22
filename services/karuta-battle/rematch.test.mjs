@@ -51,3 +51,37 @@ test('results consent survives serialization but clears after a disconnect or a 
   assert.equal(vote(replacement.state, b, persisted.observedAt, 'retired').reply.payload.code, 'RECONNECT_REQUIRED');
   assert.equal(vote(replacement.state, a, persisted.observedAt, 'stale', 'older').reply.payload.code, 'STALE_MATCH');
 });
+
+for (const capacity of [2, 3]) {
+  test(`${capacity} people play five matches in one room, and the room counts who won each`, () => {
+    let state = createRoomState({ roomId: 'room', datasetVersion: 'fiction', matchId: 'first', createdAt: 1000, capacity,
+      cards, order: cards.map(({ id }) => id), requireRoundAck: true });
+    const connections = [];
+    for (let seat = 1; seat <= capacity; seat++) {
+      const bound = bindSeat(state, seat, state.createdAt);
+      state = bound.state;
+      connections.push(bound.connection);
+    }
+    const finish = (scores) => {
+      state = { ...state, game: { ...state.game, phase: 'RESULTS', until: null, roundIndex: 19,
+        players: Array.from({ length: capacity }, (_, i) => ({ seat: i + 1, ready: true, score: scores[i], attempted: false, requestIds: [] })) } };
+    };
+    const results = [[12, 8, 0], [5, 15, 0], [10, 10, 0], [0, 0, 0]];
+    const wins = [[1], [2], [1, 2], capacity === 2 ? [1, 2] : [1, 2, 3]];
+    for (const [index, scores] of results.entries()) {
+      finish(scores);
+      assert.deepEqual(publicSnapshot(state).payload.series, index ? wins.slice(0, index) : undefined);
+      for (const connection of connections) {
+        const voted = vote(state, connection, state.observedAt, `vote-${index}-${connection.seat}`);
+        assert.equal(voted.reply.type, 'PLAYER_STATE');
+        state = voted.state;
+      }
+      assert.equal(state.game.phase, 'COUNTDOWN');
+      assert.equal(state.lifecycle.firstMatchId, 'first');
+      state = restoreRoomState(encodeRoomState(state));
+    }
+    finish([1, 2, 3]);
+    assert.deepEqual(publicSnapshot(state).payload.series, wins);
+    assert.equal(vote(state, connections[0], state.observedAt, 'sixth').reply.payload.code, 'REMATCH_LIMIT');
+  });
+}
