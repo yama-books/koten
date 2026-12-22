@@ -13,6 +13,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_VERSION } from '../hyakunin-deck.mjs';
+import { playerName } from '../player-names.mjs';
 
 const use = createRequire(new URL('../package.json', import.meta.url));
 const { Miniflare, convertV4MiniflareOptions } = use('miniflare');
@@ -144,6 +145,15 @@ const openBattle = (page) => page.getByRole('button', { name: /^かるた対戦|
 async function friendSide(page, mode) {
   await page.getByRole('radio', { name: '人と対戦' }).check();
   await page.locator('.karuta-battle-mode').filter({ hasText: mode }).click();
+}
+// A slow answer brings the button back; pressing it again returns the seat the first request got.
+async function search({ page, frames }) {
+  for (let i = 0; i < 4; i++) {
+    await button(page, '相手を探し始める').click();
+    const seated = await until(() => frames.length ? 'yes' : page.getByRole('alert').isVisible().then((shown) => shown && 'no'), 'an answer to the search', 20_000);
+    if (seated === 'yes') return;
+  }
+  assert.fail('No seat after four searches');
 }
 async function prepare(page) {
   const ready = button(page, '準備できました');
@@ -374,17 +384,22 @@ test('strangers meet in a random match without a passphrase, and a friend room p
   await friendSide(first.page, '相手を探す');
   await first.page.waitForTimeout(500);
   await shot(first.page, 'm1-mode');
-  await button(first.page, '相手を探し始める').click();
+  await search(first);
   await first.page.getByText('相手を探しています').waitFor();
   await until(() => first.frames.at(-1)?.connectedSeats.length === 1, 'the first player waits');
   assert.equal(await first.page.locator('.karuta-board').count(), 0, 'no early look at the cards');
   await shot(first.page, 'm2-waiting');
   await friendSide(second.page, '相手を探す');
-  await button(second.page, '相手を探し始める').click();
+  await search(second);
   for (const player of [first, second]) {
     await until(() => player.frames.at(-1)?.connectedSeats.length === 2, 'both strangers seated');
     await player.page.getByText('秒で始まります', { exact: false }).waitFor({ timeout: 15_000 }).catch(async (error) => { t.diagnostic(await player.page.locator('main').innerText()); throw error; });
     assert.equal(await player.page.getByRole('region', { name: '合言葉' }).count(), 0);
+  }
+  for (const [player, opponentSeat] of [[first, 2], [second, 1]]) {
+    const shown = playerName(player.frames.at(-1).names[opponentSeat]);
+    assert.ok(shown);
+    await player.page.getByText(shown, { exact: false }).first().waitFor();
   }
   assert.deepEqual(first.frames.at(-1).slots, second.frames.at(-1).slots);
   await first.page.waitForTimeout(1500);

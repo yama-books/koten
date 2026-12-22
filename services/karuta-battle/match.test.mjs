@@ -100,6 +100,25 @@ test('the gateway accepts a match and a pool, and refuses anything else in them'
   assert.deepEqual(seen, ['match', 'create', 'create', 'create', 'create']);
 });
 
+test('a name code reaches the seat of whoever sent it, and anything else is refused', async (t) => {
+  const s = setup(t);
+  const send = async (action, body) => dispatchBattle(new Request(origin + '/v1/x', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ protocolVersion: 1, datasetVersion: HYAKUNIN_VERSION, ...body }) }),
+  { HYAKUNIN_DECK: 'full', ADMISSION: { getByName: () => s.admission } }, action, origin);
+  const named = await (await send('match', { matchRequestId: hex(1, 32), requestProof: hex(1, 64), name: '0101' })).json();
+  const older = await (await send('match', { matchRequestId: hex(2, 32), requestProof: hex(2, 64) })).json();
+  assert.equal(named.roomId, older.roomId);
+  await s.enter(named.ticket);
+  await s.enter(older.ticket);
+  assert.deepEqual(s.connected.map((headers) => headers['x-name']), ['0101', undefined]);
+  for (const name of ['猫の少将', '9999', '', 101, null]) {
+    assert.equal((await send('match', { matchRequestId: hex(3, 32), requestProof: hex(3, 64), name })).status, 400);
+  }
+  const host = await (await send('create', { createRequestId: hex(4, 32), requestProof: hex(4, 64), name: '0203', settings: { capacity: 2 } })).json();
+  await s.enter(host.ticket);
+  assert.equal(s.connected.at(-1)['x-name'], '0203');
+});
+
 test('two strangers meet in one room, the third waits in another, and no code is shown', async (t) => {
   const s = setup(t);
   const [first, second, third] = [await s.match(1), await s.match(2), await s.match(3)];

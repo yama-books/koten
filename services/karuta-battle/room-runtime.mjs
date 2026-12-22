@@ -33,7 +33,7 @@ export class RoomRuntime extends DurableObject {
     return true;
   }
 
-  async connect(before, state, seat, now, member) {
+  async connect(before, state, seat, now, member, name) {
     const entry = state.connections[seat - 1];
     if (member) {
       const occupied = state.game.players.some((player) => player.seat === seat);
@@ -55,6 +55,9 @@ export class RoomRuntime extends DurableObject {
     }
     state = bound.state;
     if (member) state.connections[seat - 1].admissionId = member;
+    // The seat's last player may have left a name behind.
+    if (name) state.connections[seat - 1].name = name;
+    else delete state.connections[seat - 1].name;
     const [client, server] = Object.values(new WebSocketPair());
     const tag = `seat-${seat}`;
     const replacedSockets = this.ctx.getWebSockets(tag);

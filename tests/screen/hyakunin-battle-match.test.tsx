@@ -108,6 +108,41 @@ describe('the range of poems', () => {
   });
 });
 
+describe('the names players see', () => {
+  const named = (names?: Record<string, string>) => {
+    room(2);
+    Object.assign((fake.battle.snapshot as { payload: object }).payload, { names });
+  };
+  it('shows the name this device was given and keeps it', async () => {
+    setBattle({});
+    await show();
+    await click(radio('人と対戦'));
+    const mine = root.querySelector('.karuta-my-name b')!.textContent;
+    expect(mine).toMatch(/^.+の.+$/);
+    expect(root.querySelector('.karuta-my-name input')).toBeNull();
+    act(() => render(null, root));
+    await show();
+    await click(radio('人と対戦'));
+    expect(root.querySelector('.karuta-my-name b')!.textContent).toBe(mine);
+  });
+  it('shows the opponent by name, and as 相手 when their app sends none or an unknown code', async () => {
+    named({ 1: '0000', 2: '0101' });
+    await show();
+    expect(text()).toContain('犬の中将');
+    for (const names of [undefined, { 2: '9999' }]) {
+      named(names);
+      await show();
+      expect(text()).not.toContain('犬の中将');
+      expect(text()).toContain('相手');
+    }
+  });
+  it('tells two players with the same name apart', async () => {
+    named({ 1: '0101', 2: '0101' });
+    await show();
+    expect(text()).toContain('犬の中将（B）');
+  });
+});
+
 describe('a random match', () => {
   it('starts from its own choice beside the friend room', async () => {
     setBattle({});
