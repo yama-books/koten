@@ -199,7 +199,12 @@ test('gloss §8-10: 百人一首 itadura shows only the basic gloss and いた[�
   const byId2 = Object.fromEntries(recs.map((r) => [r.id, r]));
   assert.deepEqual([byId2['aux-beshi-007'].exampleMeanings, byId2['aux-beshi-007'].altMeanings], [['意志'], ['推量', '可能']]);
   assert.deepEqual([byId2['aux-maji-003'].exampleMeanings, byId2['aux-maji-003'].altMeanings], [['禁止'], ['打消当然', '不適当']]);
-  assert.deepEqual([byId2['aux-maji-008'].exampleMeanings, byId2['aux-maji-008'].altMeanings], [['打消意志'], ['不可能']]);
+  assert.deepEqual([byId2['aux-maji-008'].exampleMeanings, byId2['aux-maji-008'].altMeanings], [['打消推量'], ['不可能']]);
+  // 「え〜まじ」：不可能は「え」が担うので、「まじ」は打消推量を主、不可能を別解にそろえる（2026-12-22）。
+  for (const n of ['004', '008', '009', '011', '017', '021', '022', '023']) {
+    const r = byId2[`aux-maji-${n}`];
+    assert.deepEqual([r.exampleMeanings, r.altMeanings], [['打消推量'], ['不可能']], r.id);
+  }
   // まほし・たし は「願望」（桐原書店の文法書に準拠）
   assert.match(html, /\{id:"tashi_aux",[\s\S]*?meaning:"願望"/);
   assert.doesNotMatch(html, /meaning:"希望"/);

@@ -4523,8 +4523,10 @@
       "exampleMeanings": [
         "打消推量"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "altMeanings": [
+        "不可能"
+      ],
+      "basis": "「えたもつまじく」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },
@@ -4563,10 +4565,12 @@
       "target": "まじかり",
       "occurrence": 0,
       "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [
         "不可能"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "basis": "「え思し放つまじかりけり」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },
@@ -4576,10 +4580,12 @@
       "target": "まじかり",
       "occurrence": 0,
       "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [
         "不可能"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "basis": "「え得まじかりける」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },
@@ -4589,10 +4595,12 @@
       "target": "まじかり",
       "occurrence": 0,
       "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [
         "不可能"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "basis": "「えあるまじかりけり」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },
@@ -4616,10 +4624,12 @@
       "target": "まじ",
       "occurrence": 0,
       "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [
         "不可能"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "basis": "「え隠し申すまじ」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },
@@ -4725,12 +4735,12 @@
       "target": "まじけれ",
       "occurrence": 0,
       "exampleMeanings": [
-        "打消意志"
+        "打消推量"
       ],
       "altMeanings": [
         "不可能"
       ],
-      "basis": "「なほえこそ思ひ捨つまじけれ」。不可能は副詞「え」が担うとみて、「まじ」は打消意志を主、不可能を別解とする",
+      "basis": "「なほえこそ思ひ捨つまじけれ」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする。絶交した相手（清少納言）を思い捨てることはできないだろう、の意",
       "confidence": "高",
       "status": "audited",
       "decision": "changed"
@@ -4741,10 +4751,12 @@
       "target": "まじけれ",
       "occurrence": 0,
       "exampleMeanings": [
+        "打消推量"
+      ],
+      "altMeanings": [
         "不可能"
       ],
-      "altMeanings": [],
-      "basis": "Claude 案（2026-12 増補。ユーザー監査前）",
+      "basis": "「え行くまじけれ」。不可能は副詞「え」が担うとみて、「まじ」は打消推量を主、不可能を別解とする（2026-12 増補。ユーザー監査前）",
       "confidence": "中",
       "status": "candidate"
     },

@@ -285,7 +285,8 @@ dataTest('aux examples: the app itself accepts every record with its meaning (no
     assert.deepEqual(alt(shown), audited && list.length >= 2 ? m.altMeanings : [], r.id);
     if (m.altMeanings.length) withAlt++;
   }
-  assert.equal(withAlt, 11);
+  // 監査済み11件＋「え〜まじ」の増補6件（2026-12-22）
+  assert.equal(withAlt, 17);
 });
 
 test('aux example translations: short, own-worded records keyed by example id, without the quoted text', () => {
