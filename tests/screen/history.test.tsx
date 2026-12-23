@@ -21,12 +21,13 @@ summary.needsReview = summary.entries.slice(0, 2);
  * 試験でも `summarizeHistory` と同じ形（`from`・`to`・平均）を置く。
  */
 summary.groups = [{ from: 12, to: 99, percent: 30, color: 'red', entries: summary.entries }];
-function mount(value = summary, onHome = () => {}) { root = document.createElement('div'); document.body.append(root); render(<History summary={value} onHome={onHome} />, root); return root; }
+function mount(value = summary, onHome = () => {}) { root = document.createElement('div'); document.body.append(root); act(() => { render(<History summary={value} onHome={onHome} />, root!); }); return root; }
 /** 一覧のまとまりを開く。開くまで 100 首の行は出ない。 */
 function openGroup(view: HTMLElement) { act(() => { view.querySelector<HTMLButtonElement>('.history-group')!.click(); }); return view; }
 /** タブを切り替える。 */
 function switchTo(view: HTMLElement, label: string) { act(() => { Array.from(view.querySelectorAll<HTMLButtonElement>('.rv-tabs button')).find((item) => item.textContent === label)!.click(); }); return view; }
-afterEach(() => { root?.remove(); root = undefined; });
+// 画面を外してから終える。残った effect が jsdom の片付けのあとに動くと、CI がときどき落ちる。
+afterEach(() => { if (root) render(null, root); root?.remove(); root = undefined; });
 test('history: まとまりを開くと全首の記録を表示する', () => { const view = openGroup(mount()); // 「番」は見出しが持つ。行には番号だけが出る。
   for (const card of ['12', '45', '99']) expect(view.querySelector('.history-list')?.textContent).toContain(card); });
 test('history: メーターと数値を表示する', () => {
