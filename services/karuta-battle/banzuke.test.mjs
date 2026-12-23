@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { boutResult, MAX_BOUTS, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { boutResult, COURT, CPU_RATING, MAX_BOUTS, ranked, ratings, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { drawNameCode } from './player-names.mjs';
 import { bindSeat, createRoomState, forceCloseRoom, handleMessage, nextDeadline, tickRoom, unbindSeat } from './room.mjs';
 
@@ -28,46 +28,81 @@ test('a week runs from Monday 0:00 to the next in Japan', () => {
   assert.equal(weekOf(monday + WEEK_MS - 1), weekOf(monday));
 });
 
-const entry = (n, record) => ({ id: 'id' + n, name, cat: 1, record });
+const cpu = (level, results) => Array.from(results, (result) => [null, result, level]);
+const entry = (n, bouts) => ({ id: 'id' + n, name, cat: 1, record: bouts.map(([, result]) => result).join(''), bouts });
+const table = (entries, ownId) => standings(ranked(entries), ownId);
+/** Someone who beat a person who is not on the table, `level` setting how strong they turn out. */
+const beater = (n, level) => entry(n, [['guest' + n, 'W'], ...cpu(level, 'WWWW')]);
+const strength = (bouts) => ratings([entry(0, bouts)]).get('id0');
 
 test('fewer than five people make no table, and the own record still comes back', () => {
-  const four = Array.from({ length: 4 }, (_, i) => entry(i, 'W'));
-  assert.deepEqual(standings(four, 'id3'), { open: false, rows: [], me: { rank: null, record: 'W' } });
-  assert.equal(standings(four).me, null);
-  assert.equal(standings([...four, entry(4, 'L')]).rows.length, 4);
+  const four = Array.from({ length: 4 }, (_, i) => entry(i, cpu(4, 'W')));
+  assert.deepEqual(table(four, 'id3'), { open: false, rows: [], me: { rank: null, record: 'W' } });
+  assert.equal(table(four).me, null);
+  assert.equal(table([...four, entry(4, cpu(4, 'L'))]).rows.length, 4);
 });
 
-test('equal stars share an office, and the next group takes the office of its own place', () => {
-  const people = [entry(0, 'WWW'), entry(1, 'WWLDD'), entry(2, 'WWD'), entry(3, 'WL'), entry(4, 'D'), entry(5, 'LDL'), ...Array.from({ length: 6 }, (_, i) => entry(6 + i, 'L'))];
-  const { rows, me, open } = standings(people, 'id5');
+test('a strong opponent counts for more, and beating a weak one again hardly counts', () => {
+  assert.deepEqual([...CPU_RATING].sort((a, b) => a - b), [...CPU_RATING]);
+  for (let level = 2; level <= 10; level++) assert.ok(strength(cpu(level, 'WWW')) > strength(cpu(level - 1, 'WWW')));
+  assert.ok(strength(cpu(1, 'W'.repeat(15))) < strength(cpu(4, 'W')), 'fifteen wins at the first step against one at the fourth');
+  assert.ok(strength(cpu(4, 'W'.repeat(15))) < strength(cpu(7, 'WWWL')));
+  assert.ok(strength(cpu(10, 'LLL')) > strength(cpu(1, 'LLL')), 'losing to a strong one costs less');
+  assert.equal(strength(cpu(5, 'WLWLL')), strength(cpu(5, 'LLLWW')), 'the order does not matter');
+  assert.equal(strength(cpu(5, 'WL')), strength(cpu(5, 'DD')));
+  assert.ok(strength([['g', 'W']]) > strength(cpu(3, 'W')), 'a person weighs more than a CPU of the same strength');
+});
+
+test('a person counts as strong as their own matches show', () => {
+  const [strong, weak] = [cpu(9, 'WWW'), cpu(1, 'LLL')].map((bouts, i) => ratings([entry(1, [['id' + (2 + i), 'W']]), entry(2 + i, [['id1', 'L'], ...bouts])]).get('id1'));
+  assert.ok(strong > weak + 1, `${strong} ${weak}`);
+  // Two who play each other and never settle would show here.
+  const won = (i, k) => (Math.min(i, k) * 7 + Math.max(i, k) * 3) % 5 < 2 === i < k;
+  const many = Array.from({ length: 60 }, (_, i) => entry(i, Array.from({ length: 14 }, (_, k) => (i + (k < 7 ? k + 1 : 52 + k + 1 - 7)) % 60).map((other) => ['id' + other, won(i, other) ? 'W' : 'L'])));
+  assert.ok([...ratings(many).values()].every((value) => Math.abs(value) < 15));
+});
+
+test('results kept before opponents were, or sent without a step, still count a little', () => {
+  const old = { ...entry(0, []), record: 'WW' };
+  assert.equal(ratings([old]).get('id0'), strength([[null, 'W', null], [null, 'W', null]]));
+  assert.ok(ratings([old]).get('id0') > strength([]) && ratings([old]).get('id0') < strength(cpu(4, 'WW')));
+});
+
+test('equal people share an office, the next takes the office of their own place, and no strength is told', () => {
+  const people = [beater(0, 9), beater(1, 9), beater(2, 7), beater(3, 5), entry(4, cpu(4, 'W')), ...Array.from({ length: 6 }, (_, i) => entry(5 + i, cpu(3, 'L')))];
+  const { rows, me, open } = table(people, 'id4');
   assert.equal(open, true);
-  assert.deepEqual(rows.map(({ rank, stars }) => [rank, stars]), [['太政大臣', 3], ['太政大臣', 3], ['右大臣', 2.5], ['内大臣', 1], ['大納言', 0.5], ['大納言', 0.5]]);
+  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '太政大臣', '右大臣', '内大臣', '大納言']);
   assert.equal(me.rank, '大納言');
-  assert.equal(standings(people, 'id9').me.rank, '歌人');
-  assert.ok(rows.every((row) => !('id' in row)));
+  assert.equal(table(people, 'id9').me.rank, '歌人');
+  assert.ok(rows.every((row) => Object.keys(row).sort().join() === 'cat,name,rank'));
+});
+
+test('only someone who beat a person becomes a minister', () => {
+  const people = [entry(0, cpu(10, 'W'.repeat(15))), entry(1, cpu(9, 'WWW')), beater(2, 6), entry(3, [['g', 'L'], ...cpu(5, 'W')]), entry(4, cpu(2, 'L'))];
+  assert.deepEqual(table(people).rows.map(({ rank }) => rank), ['太政大臣', '大納言', '大納言', '中納言']);
+  assert.deepEqual(table([entry(5, [['h', 'W'], ...cpu(5, 'W')]), ...people]).rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '大納言', '大納言', '中納言'], 'made-up wins against the CPU keep nobody from the top');
 });
 
 test('every office holds as many as it did at court, and only the upper half is named', () => {
-  // Fifteen wins at most make 31 different totals, so the lower places come in pairs of equal stars.
-  const record = (halves) => 'W'.repeat(Math.floor(halves / 2)) + (halves % 2 ? 'D' : '');
-  const people = Array.from({ length: 34 }, (_, i) => entry(i, record(i < 17 ? 30 - i : 5)));
-  const { rows } = standings(people);
-  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '右大臣', '内大臣', ...Array(2).fill('大納言'), ...Array(3).fill('中納言'), ...Array(8).fill('参議')]);
-  assert.equal(standings(people, 'id16').me.rank, '参議');
-  assert.equal(standings(people, 'id20').me.rank, '歌人');
-  const ten = standings(people.slice(0, 12), 'id11');
-  assert.equal(ten.rows.length, 10);
-  assert.equal(ten.me.rank, '歌人');
-  const crowd = standings(Array.from({ length: 200 }, (_, i) => entry(i, record(i < 28 ? 30 - i : 1))));
-  assert.equal(crowd.rows.length, 28);
-  assert.deepEqual(crowd.rows.slice(17).map(({ rank }) => rank), ['蔵人頭', '蔵人頭', '大弁', '大弁', '中将', '中将', '中将', '中将', '中弁', '中弁', '少将']);
+  // A different number of draws and wins makes everyone's strength their own.
+  const own = (i) => entry(i, [...(i % 9 ? [] : [['guest' + i, 'W']]), ...cpu(1 + Math.floor(i / 10), 'W' + 'D'.repeat(i % 10))]);
+  const people = Array.from({ length: 100 }, (_, i) => own(i)).filter((person, i, all) => {
+    const all1 = ratings(all); return all.findIndex(({ id }) => all1.get(id) === all1.get(person.id)) === i; });
+  assert.ok(people.length >= 88, String(people.length));
+  const named = table(people).rows.map(({ rank }) => rank);
+  assert.deepEqual(named, COURT.flatMap(({ offices }) => offices.flatMap(([office, , seats]) => Array(seats).fill(office))).slice(0, 44));
+  assert.equal(named.length, 44);
+  assert.equal(table(people.slice(0, 12)).rows.length, 10);
+  const alone = people.map((person) => entry(person.id.slice(2), person.bouts.filter(([opponent]) => opponent === null)));
+  assert.ok(table(alone).rows.length <= 40 && table(alone).rows.every(({ rank }) => rank && !rank.endsWith('大臣')));
 });
 
 test('a group that would pass ten names is left out whole, with everyone below it', () => {
-  const people = [entry(0, 'WW'), ...Array.from({ length: 11 }, (_, i) => entry(i + 1, 'W')), entry(20, 'D')];
-  assert.deepEqual(standings(people).rows.map(({ rank }) => rank), ['太政大臣']);
-  assert.equal(standings(people, 'id5').me.rank, '左大臣');
-  assert.deepEqual(standings(people.slice(1)).rows, []);
+  const people = [beater(0, 9), ...Array.from({ length: 11 }, (_, i) => entry(i + 1, cpu(5, 'W'))), entry(20, cpu(3, 'D'))];
+  assert.deepEqual(table(people).rows.map(({ rank }) => rank), ['太政大臣']);
+  assert.equal(table(people, 'id5').me.rank, '大納言');
+  assert.deepEqual(table(people.slice(1)).rows, []);
 });
 
 // One random room of two people, played by taps on the engine the service uses.
@@ -176,6 +211,21 @@ test('withdrawing erases the record, and a match that ends later does not bring 
   assert.equal(await s.record(2), 'L');
 });
 
+test('a CPU step raises the place, and those who met someone who left keep the result', async (t) => {
+  const s = setup(t);
+  const cpuBout = (n, level) => s.banzuke.recordCpu({ token: token(n), matchId: n.toString(16).padStart(32, '0'), name, cat: 5, result: 'W', ...(level && { level }) }, 'c');
+  for (const [n, level] of [[1, 2], [2, 9], [3, undefined], [4, 6], [5, 1]]) await cpuBout(n, level);
+  const ranks = await Promise.all([1, 2, 3, 4, 5].map(async (n) => (await s.banzuke.view(token(n))).body.now.me.rank));
+  assert.deepEqual(ranks, ['中納言', '大納言', '中納言', '大納言', '中納言']);
+  await s.bout(1, 6, 'W');
+  assert.equal((await s.banzuke.view(token(1))).body.now.me.rank, '太政大臣');
+  const left = await banzukeId(token(6));
+  await s.banzuke.withdraw(token(6));
+  const kept = s.db.prepare('SELECT list FROM bouts').all().map(({ list }) => list).join();
+  assert.ok(!kept.includes(left) && kept.includes('gone:'));
+  assert.equal((await s.banzuke.view(token(1))).body.now.me.record, 'WW');
+});
+
 test('last week stays in view, the week before is gone, and the alarm clears what is left', async (t) => {
   const s = setup(t);
   for (let n = 0; n < 10; n += 2) await s.bout(n + 1, n + 2, 'W');
@@ -254,6 +304,8 @@ test('the gateway takes a token or nothing, and says so when there is no banzuke
   assert.equal(await ask('banzuke', { token: 'x' }), 400);
   const cpu = { token: token(1), matchId: '1'.repeat(32), name, cat: 5, result: 'W' };
   assert.equal(await ask('banzuke-cpu', cpu), 200);
+  assert.equal(await ask('banzuke-cpu', { ...cpu, level: 10 }), 200);
+  for (const level of [0, 11, 1.5, '3', null]) assert.equal(await ask('banzuke-cpu', { ...cpu, level }), 400);
   for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
   assert.equal(await ask('banzuke', {}, { ADMISSION: env.ADMISSION }), 404);
 });

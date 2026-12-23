@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Buckets, digest, longCapability } from './admission-policy.mjs';
-import { MAX_BOUTS, MIN_PEOPLE, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { MAX_BOUTS, MIN_PEOPLE, ranked, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { playerName, validCat } from './player-names.mjs';
 
 export const BANZUKE_NAME = 'banzuke-v1';
@@ -33,6 +33,9 @@ export class BanzukeDO extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS met (
       week INTEGER NOT NULL, id TEXT NOT NULL, opponent TEXT NOT NULL, PRIMARY KEY (week, id, opponent)
     ) WITHOUT ROWID`);
+    // Whom each result was against, for the strength: [[opponent digest or null for a CPU, result, CPU step], …], oldest first.
+    // A table of its own, so the version before it can still run on this storage.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS bouts (week INTEGER NOT NULL, id TEXT NOT NULL, list TEXT NOT NULL, PRIMARY KEY (week, id)) WITHOUT ROWID');
     // Someone who withdrew stays out even if a match they were in ends later.
     this.sql.exec('CREATE TABLE IF NOT EXISTS withdrawn (id TEXT PRIMARY KEY, week INTEGER NOT NULL) WITHOUT ROWID');
     // For the operator page: how many devices and matches a day, and the digests of today's devices so one counts once.
@@ -66,14 +69,16 @@ export class BanzukeDO extends DurableObject {
   }
 
   #sweep(week) {
-    for (const table of ['entry', 'met', 'withdrawn']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
+    for (const table of ['entry', 'met', 'bouts', 'withdrawn']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
     for (const kept of this.weeks.keys()) if (kept < week - 1) this.weeks.delete(kept);
   }
 
   #entries(week) {
     let entries = this.weeks.get(week);
     if (!entries) {
-      entries = this.sql.exec('SELECT id, name, cat, record FROM entry WHERE week = ?', week).toArray();
+      const lists = new Map(this.sql.exec('SELECT id, list FROM bouts WHERE week = ?', week).toArray().map(({ id, list }) => [id, JSON.parse(list)]));
+      entries = ranked(this.sql.exec('SELECT id, name, cat, record FROM entry WHERE week = ?', week).toArray()
+        .map((entry) => ({ ...entry, bouts: lists.get(entry.id) ?? [] })));
       this.weeks.set(week, entries);
     }
     return entries;
@@ -94,7 +99,7 @@ export class BanzukeDO extends DurableObject {
       players.forEach(({ id, name, cat, result }, index) => {
         const opponent = alias[1 - index];
         if (players.length !== 2 || !longCapability(id) || !playerName(name) || !validCat(cat) || !RESULTS.has(result) || opponent === id) return;
-        this.#add(week, id, name, cat, result, opponent);
+        this.#add(week, id, name, cat, result, opponent, [opponent, result]);
       });
     });
     this.weeks.delete(week);
@@ -104,7 +109,7 @@ export class BanzukeDO extends DurableObject {
   #left(id) { return this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length > 0; }
 
   /** Adds one result unless the person withdrew, met this opponent already, or has their fifteen. */
-  #add(week, id, name, cat, result, opponent) {
+  #add(week, id, name, cat, result, opponent, bout) {
     if (this.#left(id)) return;
     if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
     const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
@@ -113,13 +118,22 @@ export class BanzukeDO extends DurableObject {
     this.sql.exec('INSERT INTO met VALUES (?, ?, ?)', week, id, opponent);
     this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, (record ?? '') + result);
+    this.#keep(week, id, [...this.#bouts(week, id), bout]);
   }
+
+  #bouts(week, id) {
+    const kept = this.sql.exec('SELECT list FROM bouts WHERE week = ? AND id = ?', week, id).toArray()[0];
+    return kept ? JSON.parse(kept.list) : [];
+  }
+
+  #keep(week, id, list) { this.sql.exec('INSERT OR REPLACE INTO bouts VALUES (?, ?, ?)', week, id, JSON.stringify(list)); }
 
   /**
    * A finished match against the CPU, as the device tells it: the service did not see the match and cannot check it.
    * The match id stands in for the opponent, so sending it again changes nothing.
+   * `level` is the strongest CPU at the table; apps before 0.15.0 do not send it.
    */
-  async recordCpu({ token, matchId, name, cat, result }, client) {
+  async recordCpu({ token, matchId, name, cat, result, level }, client) {
     if (!this.cpu.take(client ?? 'all', this.now(), 0.1, 60)) return { status: 429, body: { code: 'RATE_LIMIT' } };
     const id = await banzukeId(token);
     const week = weekOf(this.now());
@@ -128,7 +142,7 @@ export class BanzukeDO extends DurableObject {
     this.storage.transactionSync(() => {
       const sentBefore = this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length;
       if (!sentBefore && !this.#left(id)) this.#tally('cpu', [id]);
-      this.#add(week, id, name, cat, result, opponent);
+      this.#add(week, id, name, cat, result, opponent, [null, result, level ?? null]);
     });
     this.weeks.delete(week);
     await this.#arm(week);
@@ -152,6 +166,12 @@ export class BanzukeDO extends DurableObject {
     const id = await banzukeId(token);
     const week = weekOf(now);
     this.storage.transactionSync(() => {
+      // Their opponents keep the result, against nobody in particular.
+      const gone = 'gone:' + crypto.randomUUID();
+      for (const { week: when, id: other } of this.sql.exec('SELECT week, id FROM met WHERE opponent = ?', id).toArray()) {
+        this.#keep(when, other, this.#bouts(when, other).map((bout) => bout[0] === id ? [gone, ...bout.slice(1)] : bout));
+      }
+      this.sql.exec('DELETE FROM bouts WHERE id = ?', id);
       this.sql.exec('DELETE FROM entry WHERE id = ?', id);
       this.sql.exec('DELETE FROM met WHERE id = ? OR opponent = ?', id, id);
       this.sql.exec('DELETE FROM today WHERE id = ?', id);

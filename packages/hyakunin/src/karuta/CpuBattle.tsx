@@ -59,8 +59,8 @@ function meetOpponents(board: readonly Card[], settings: BattleSettings, history
 export function CpuBattle({ cards, settings, history = { battle: [], practice: [] }, onSetup, onPractice, onSaved, onFinished }: {
   cards: readonly Card[]; settings: BattleSettings; history?: BattleHistory; onSetup: () => void; onPractice?: (ids: string[]) => void;
   onSaved?: () => void;
-  /** Told once a finished game, with the player's cards against the best CPU's. */
-  onFinished?: (result: 'W' | 'L' | 'D') => void;
+  /** Told once a finished game, with the player's cards against the best CPU's and the strongest step at the table. */
+  onFinished?: (result: 'W' | 'L' | 'D', level: number) => void;
 }) {
   const { count, orientation, memorize, speed } = settings;
   const [game, setGame] = useState(0);
@@ -211,7 +211,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     if (phase !== 'results' || saved.current === game || results.current.length !== order.length) return;
     saved.current = game;
     const best = Math.max(...takes);
-    onFinished?.(mine > best ? 'W' : mine < best ? 'L' : 'D');
+    onFinished?.(mine > best ? 'W' : mine < best ? 'L' : 'D', Math.max(...opponents.map(({ choice: c }) => c.level)));
     met.current = [...opponents.map(({ choice: c }) => c.character.id), ...met.current].slice(0, 5);
     const cardsPlayed = results.current;
     const others: BattleRival[] = opponents.slice(1).map(({ choice: c }) => ({ id: c.character.id, v: CHARACTER_VERSION,

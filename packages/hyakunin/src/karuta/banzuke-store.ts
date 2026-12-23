@@ -54,7 +54,7 @@ async function post<T>(endpoint: string, route: string, body: object): Promise<T
   return await response.json() as T;
 }
 
-type Unsent = { matchId: string; result: Bout };
+type Unsent = { matchId: string; result: Bout; level?: number };
 function unsent(): Unsent[] {
   const stored = read(UNSENT_KEY);
   return stored?.v === 1 && stored.week === weekOf(Date.now()) && Array.isArray(stored.bouts) ? stored.bouts as Unsent[] : [];
@@ -65,21 +65,21 @@ let sending: Promise<void> | undefined;
 /** Sends the CPU results still waiting; what fails waits for the next match or the next look at the ranking. */
 function sendCpuBouts(endpoint: string): Promise<void> {
   return sending ??= (async () => {
-    for (const { matchId, result } of unsent()) {
+    for (const { matchId, result, level } of unsent()) {
       const token = banzukeToken();
       if (!token) return;
-      await post(endpoint, 'banzuke/cpu', { token, matchId, name: myNameCode(), cat: myCat(), result });
+      await post(endpoint, 'banzuke/cpu', { token, matchId, name: myNameCode(), cat: myCat(), result, ...(level && { level }) });
       keepUnsent(unsent().filter((bout) => bout.matchId !== matchId));
     }
   })().catch(() => { /* Kept for the next time. */ }).finally(() => { sending = undefined; });
 }
 
-/** A finished match against the CPU: kept in the own week, and sent when this device is on the banzuke. */
-export async function addCpuBout(endpoint: string, result: Bout): Promise<void> {
+/** A finished match against the CPU, with the strongest step at the table: kept in the own week, and sent when this device is on the banzuke. */
+export async function addCpuBout(endpoint: string, result: Bout, level: number): Promise<void> {
   const matchId = random(16);
   addBout(matchId, result);
   if (!banzukeToken()) return;
-  keepUnsent([...unsent(), { matchId, result }]);
+  keepUnsent([...unsent(), { matchId, result, level }]);
   await sending;
   await sendCpuBouts(endpoint);
 }

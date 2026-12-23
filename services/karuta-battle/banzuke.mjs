@@ -26,9 +26,60 @@ export const COURT = Object.freeze([
 const SEATS = COURT.flatMap(({ offices }) => offices.flatMap(([office, , seats]) => Array(seats).fill(office)));
 const REST = '歌人';
 
-const POINTS = { W: 2, D: 1, L: 0 };
-/** Stars in halves: a win is 2, a draw 1. */
-export const starsOf = (record) => Array.from(record).reduce((sum, result) => sum + POINTS[result], 0);
+/**
+ * Strength on one scale for people and CPUs; a gap of 1 is odds of e to 1. The CPU steps come from simulated games
+ * (tools/karuta-battle/rating-anchors.ts), not from real players.
+ */
+export const CPU_RATING = Object.freeze([0, 0.6, 2.1, 5.1, 6, 7.1, 7.9, 8.7, 9.3, 10.6]);
+/** Before any match everyone stands about at the third step, and a few matches move them less than many. */
+const START = 2;
+const START_SPREAD = 3;
+/** The service cannot check a CPU result, so it weighs a quarter of a match between people. */
+const CPU_WEIGHT = 0.5;
+const PERSON_WEIGHT = 2;
+/** Only someone who beat a person this week holds one of the first four offices (the ministers). */
+const MINISTERS = 4;
+const SCORE = { W: 1, D: 0.5, L: 0 };
+
+/**
+ * The strength that explains this week's matches best, by id. A bout is [opponent id or null for a CPU, result, CPU step or null].
+ * All matches are weighed together, so their order does not matter, and beating a weak opponent again hardly changes anything.
+ * Nothing is carried over: every week starts anew.
+ */
+export function ratings(entries) {
+  const nodes = new Map();
+  const node = (id) => nodes.get(id) ?? nodes.set(id, { at: START, bouts: [] }).get(id);
+  const known = new Set(entries.map(({ id }) => id));
+  for (const { id, record, bouts = [] } of entries) {
+    const own = node(id);
+    // Results kept before the opponent was: about a third-step CPU.
+    for (const result of record.slice(0, Math.max(0, record.length - bouts.length))) own.bouts.push({ fixed: START, score: SCORE[result], weight: CPU_WEIGHT });
+    for (const [opponent, result, level] of bouts) {
+      if (opponent === null) own.bouts.push({ fixed: CPU_RATING[level - 1] ?? START, score: SCORE[result], weight: CPU_WEIGHT });
+      else {
+        own.bouts.push({ other: node(opponent), score: SCORE[result], weight: PERSON_WEIGHT });
+        // Someone who is not on the table still has a strength, known only from the people who met them.
+        if (!known.has(opponent)) node(opponent).bouts.push({ other: own, score: 1 - SCORE[result], weight: PERSON_WEIGHT });
+      }
+    }
+  }
+  for (let round = 0, moved = 1; round < 200 && moved > 1e-5; round++) {
+    moved = 0;
+    for (const own of nodes.values()) {
+      let slope = (START - own.at) / START_SPREAD ** 2;
+      let bend = 1 / START_SPREAD ** 2;
+      for (const { other, fixed, score, weight } of own.bouts) {
+        const chance = 1 / (1 + Math.exp((other ? other.at : fixed) - own.at));
+        slope += weight * (score - chance);
+        bend += weight * chance * (1 - chance);
+      }
+      const step = Math.max(-1, Math.min(1, slope / bend));
+      own.at += step;
+      moved = Math.max(moved, Math.abs(step));
+    }
+  }
+  return new Map(entries.map(({ id }) => [id, Math.round(nodes.get(id).at * 100) / 100]));
+}
 
 const playing = new Set(['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW', 'PAUSED']);
 
@@ -50,25 +101,48 @@ export function boutResult(before, after) {
   return connections.map(({ connected }) => connected ? 'W' : 'L');
 }
 
+/** Everyone with their strength and whether they beat a person, strongest first. Worth keeping until a result changes. */
+export function ranked(entries) {
+  const strength = ratings(entries);
+  return entries.map((entry) => ({ ...entry, strength: strength.get(entry.id), won: /[WD]/.test(entry.record),
+    beatPerson: (entry.bouts ?? []).some(([opponent, result]) => opponent !== null && result === 'W') }))
+    .sort((a, b) => b.won - a.won || b.strength - a.strength || b.beatPerson - a.beatPerson);
+}
+
 /**
- * The table people see. Equal stars share an office, and the next group takes the office of its own place: two
- * at the top leave the second office empty. Names stop at the upper half of the people (ten when there are fewer
- * than twenty) and before a group that would pass it, so no low place is shown and no tie-break leaves anyone out.
+ * The table people see, from the strongest. Equal people share an office, and the next ones take the office of their own place: two
+ * at the top leave the second office empty. Names stop at the upper half of the people (ten when there are fewer than twenty) and
+ * before a group that would pass it, so no low place is shown and no tie-break leaves anyone out. Among those, the strongest who
+ * beat a person are the ministers, and everyone else starts below them. No strength leaves the service.
  */
-export function standings(entries, ownId) {
-  const own = entries.find(({ id }) => id === ownId);
-  const open = entries.length >= MIN_PEOPLE;
-  const seats = Math.min(SEATS.length, Math.max(MIN_NAMES, Math.floor(entries.length / 2)));
-  const levels = open ? [...new Set(entries.map(({ record }) => starsOf(record)))].filter((stars) => stars > 0).sort((a, b) => b - a) : [];
-  const officeOf = (stars) => {
-    const place = entries.filter(({ record }) => starsOf(record) > stars).length;
-    return stars > 0 && place < seats ? SEATS[place] : REST;
-  };
-  const rows = [];
-  for (const stars of levels) {
-    const group = entries.filter(({ record }) => starsOf(record) === stars);
-    if (rows.length + group.length > seats) break;
-    rows.push(...group.map(({ name, cat, record }) => ({ rank: officeOf(stars), name, cat, stars: starsOf(record) / 2 })));
+export function standings(people, ownId) {
+  const own = people.find(({ id }) => id === ownId);
+  const open = people.length >= MIN_PEOPLE;
+  const limit = Math.min(SEATS.length, Math.max(MIN_NAMES, Math.floor(people.length / 2)));
+  const groups = [];
+  let count = 0;
+  for (const person of open ? people : []) {
+    const last = groups.at(-1);
+    if (!person.won) break;
+    if (last && last.members[0].strength === person.strength && last.members[0].beatPerson === person.beatPerson) last.members.push(person);
+    else if (count >= limit) break;
+    else groups.push({ members: [person] });
+    count++;
   }
-  return { open, rows, me: own ? { rank: open ? officeOf(starsOf(own.record)) : null, record: own.record } : null };
+  // Only the last group can pass the limit.
+  if (count > limit) groups.at(-1).unnamed = true;
+  const ministers = [];
+  for (let seat = 0; seat < MINISTERS;) {
+    const next = groups.find((group) => group.members[0].beatPerson && !ministers.includes(group));
+    if (!next) break;
+    ministers.push(next);
+    next.office = SEATS[seat];
+    seat += next.members.length;
+  }
+  const others = groups.filter((group) => !ministers.includes(group));
+  others.reduce((seat, group) => { group.office = SEATS[seat]; return seat + group.members.length; }, MINISTERS);
+  // With an empty minister's place the last people may find no office left.
+  const table = [...ministers, ...others].filter(({ office }) => office);
+  return { open, rows: table.filter(({ unnamed }) => !unnamed).flatMap(({ members, office }) => members.map(({ name, cat }) => ({ rank: office, name, cat }))),
+    me: own ? { rank: open ? table.find(({ members }) => members.includes(own))?.office ?? REST : null, record: own.record } : null };
 }

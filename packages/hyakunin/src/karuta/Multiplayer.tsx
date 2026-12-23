@@ -414,7 +414,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {socketNotice && <p class="karuta-battle-note" role="status">{socketNotice}</p>}
     {displayedError && <p class="karuta-battle-alert" role="alert">{displayedError}</p>}
     {!inRoom && deckState === 'ready' && cpuPlaying && <CpuBattle settings={settings} history={history}
-      onSaved={() => setHistoryKey((n) => n + 1)} onFinished={fullDeck ? (result) => void addCpuBout(endpoint, result) : undefined}
+      onSaved={() => setHistoryKey((n) => n + 1)} onFinished={fullDeck ? (result, level) => void addCpuBout(endpoint, result, level) : undefined}
       cards={cpuCards} onSetup={() => setCpuPlaying(false)}
       onPractice={onPractice && ((practice) => leave(practice))} />}
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>

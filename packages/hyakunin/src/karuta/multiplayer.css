@@ -314,11 +314,9 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-actions > .karuta-week { flex: 1 0 100%; grid-column: 1 / -1; }
 .karuta-banzuke { padding-block-start: var(--space-xs); border-block-start: var(--rule-thin) solid var(--color-rule); }
 .karuta-banzuke__rows { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
-.karuta-banzuke__rows li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-block-size: 2.75rem; }
+.karuta-banzuke__rows li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: center; gap: .5rem; min-block-size: 2.75rem; }
 .karuta-banzuke__rows .karuta-cat { inline-size: 2.25rem; }
 .karuta-banzuke__name { overflow-wrap: anywhere; line-height: 1.3; }
-.karuta-banzuke__stars { font-weight: 700; font-variant-numeric: tabular-nums; }
-.karuta-banzuke__stars small { margin-inline-start: 1px; font-weight: 400; }
 .karuta-banzuke__join { margin: 0; padding: 0; border: 0; }
 .karuta-banzuke .karuta-setting { inline-size: 100%; }
 .karuta-banzuke .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -384,7 +382,6 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium__stars .karuta-stamp { font-size: .7rem; }
 .karuta-banzuke__join { inline-size: 100%; }
 .karuta-banzuke__join .karuta-switch > span { justify-content: center; }
-.karuta-banzuke__stars small { color: var(--color-focus); }
 .karuta-invite .karuta-banzuke .karuta-level-note { text-align: center; }
 
 /* Lines end only between phrases, at the <wbr> that Phrases and NameText put in, and are close to even in length. */
