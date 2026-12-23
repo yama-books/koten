@@ -1,12 +1,15 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Buckets, digest, longCapability } from './admission-policy.mjs';
-import { MAX_BOUTS, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { MAX_BOUTS, MIN_PEOPLE, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { playerName, validCat } from './player-names.mjs';
 
 export const BANZUKE_NAME = 'banzuke-v1';
 /** A device keeps the token; the service stores only this digest of it. */
 export const banzukeId = (token) => digest('banzuke-v1', token);
 const MAX_ENTRIES = 5_000;
+/** The operator page looks back over these days; older counts are erased. */
+const TALLY_DAYS = 90;
+const dateInJapan = (now) => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
 const RESULTS = new Set(['W', 'L', 'D']);
 
 /**
@@ -32,9 +35,35 @@ export class BanzukeDO extends DurableObject {
     ) WITHOUT ROWID`);
     // Someone who withdrew stays out even if a match they were in ends later.
     this.sql.exec('CREATE TABLE IF NOT EXISTS withdrawn (id TEXT PRIMARY KEY, week INTEGER NOT NULL) WITHOUT ROWID');
+    // For the operator page: how many devices and matches a day, and the digests of today's devices so one counts once.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS tally (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind)) WITHOUT ROWID');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS today (day TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (day, id)) WITHOUT ROWID');
   }
 
   now() { return Date.now(); }
+
+  #tally(kind, ids) {
+    const now = this.now();
+    const day = dateInJapan(now);
+    const count = (name) => this.sql.exec('INSERT INTO tally VALUES (?, ?, 1) ON CONFLICT(day, kind) DO UPDATE SET n = n + 1', day, name);
+    this.sql.exec('DELETE FROM tally WHERE day < ?', dateInJapan(now - TALLY_DAYS * 86_400_000));
+    this.sql.exec('DELETE FROM today WHERE day < ?', day);
+    count(kind);
+    for (const id of ids) {
+      if (this.sql.exec('SELECT id FROM today WHERE day = ? AND id = ?', day, id).toArray().length) continue;
+      this.sql.exec('INSERT INTO today VALUES (?, ?)', day, id);
+      count('people');
+    }
+  }
+
+  /** Private binding RPC for the operator page. Counts only; no name, token or digest. */
+  operatorCounts() {
+    const week = weekOf(this.now());
+    this.#sweep(week);
+    const days = {};
+    for (const { day, kind, n } of this.sql.exec('SELECT day, kind, n FROM tally').toArray()) (days[day] ??= {})[kind] = n;
+    return { week: this.#entries(week).length, lastWeek: this.#entries(week - 1).length, needed: MIN_PEOPLE, days };
+  }
 
   #sweep(week) {
     for (const table of ['entry', 'met', 'withdrawn']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
@@ -60,6 +89,8 @@ export class BanzukeDO extends DurableObject {
     const week = weekOf(this.now());
     this.#sweep(week);
     this.storage.transactionSync(() => {
+      const present = players.map(({ id }) => id).filter((id) => longCapability(id) && !this.#left(id));
+      if (present.length) this.#tally('random', present);
       players.forEach(({ id, name, cat, result }, index) => {
         const opponent = alias[1 - index];
         if (players.length !== 2 || !longCapability(id) || !playerName(name) || !validCat(cat) || !RESULTS.has(result) || opponent === id) return;
@@ -70,9 +101,11 @@ export class BanzukeDO extends DurableObject {
     await this.#arm(week);
   }
 
+  #left(id) { return this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length > 0; }
+
   /** Adds one result unless the person withdrew, met this opponent already, or has their fifteen. */
   #add(week, id, name, cat, result, opponent) {
-    if (this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length) return;
+    if (this.#left(id)) return;
     if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
     const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
     if (record?.length >= MAX_BOUTS) return;
@@ -91,7 +124,12 @@ export class BanzukeDO extends DurableObject {
     const id = await banzukeId(token);
     const week = weekOf(this.now());
     this.#sweep(week);
-    this.storage.transactionSync(() => this.#add(week, id, name, cat, result, 'cpu:' + matchId));
+    const opponent = 'cpu:' + matchId;
+    this.storage.transactionSync(() => {
+      const sentBefore = this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length;
+      if (!sentBefore && !this.#left(id)) this.#tally('cpu', [id]);
+      this.#add(week, id, name, cat, result, opponent);
+    });
     this.weeks.delete(week);
     await this.#arm(week);
     return { status: 200, body: { recorded: true } };
@@ -116,6 +154,7 @@ export class BanzukeDO extends DurableObject {
     this.storage.transactionSync(() => {
       this.sql.exec('DELETE FROM entry WHERE id = ?', id);
       this.sql.exec('DELETE FROM met WHERE id = ? OR opponent = ?', id, id);
+      this.sql.exec('DELETE FROM today WHERE id = ?', id);
       this.sql.exec('INSERT OR REPLACE INTO withdrawn VALUES (?, ?)', id, week);
     });
     this.weeks.clear();

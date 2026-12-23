@@ -107,6 +107,61 @@ test('operator controls need the operator AUD, the pinned subject, POST and the 
   assert.deepEqual([response.status, (await response.json()).code], [409, 'MODE_NOT_CHANGED']);
 });
 
+test('the operator page opens only for the operator and shows the counts', async () => {
+  const { env, log } = environment();
+  const status = { mode: 'open', activeRooms: 1, activeSeats: 2, roomsToday: 7, limits: { rooms: 10, seats: 40, dailyRooms: 40 } };
+  const page = { ...env, ADMISSION: { getByName: () => ({ operatorStatus: async () => status }) },
+    BANZUKE: { getByName: () => ({ operatorCounts: async () => ({ week: 3, lastWeek: 0, needed: 5, days: {} }) }) } };
+  for (const claims of [{ aud: ['game', 'ops'], sub: 'player' }, { aud: ['game'], sub: 'owner' }]) {
+    assert.equal((await call(page, '/_trial/status', { token: await jwt(claims) })).status, 403);
+  }
+  assert.equal((await call(page, '/_trial/status')).status, 403);
+  const owner = await jwt({ aud: ['ops'], sub: 'owner' });
+  assert.equal((await call(page, '/_trial/status?x=1', { token: owner })).status, 404);
+  const opened = await call(page, '/_trial/status', { token: owner });
+  assert.equal(opened.status, 200);
+  assert.match(opened.headers.get('Content-Security-Policy'), /default-src 'none'/);
+  assert.equal(opened.headers.get('Cache-Control'), 'no-store');
+  const html = await opened.text();
+  for (const text of ['あと2台で開始', '受付中', '鍵を登録すると']) assert.ok(html.includes(text), text);
+  assert.ok(!html.includes('<script'));
+  assert.equal((await call(env, '/_trial/status', { token: owner })).status, 503);
+  assert.match(await (await call({ ...page, KOTEN_STATS_KEY: '{' }, '/_trial/status', { token: owner })).text(), /読み込めませんでした/);
+  assert.deepEqual(log, []);
+});
+
+test('the operator page adds up the year and draws only the last 28 days', async () => {
+  const { adminPage } = await import('./private/admin-page.mjs');
+  const html = adminPage({ now: Date.parse('2026-12-23T03:00:00Z'), status: { mode: 'open', activeRooms: 0, roomsToday: 0, limits: {} },
+    battle: { week: 5, lastWeek: 0, needed: 5, days: {} },
+    app: { devices: 31, days: { '2026-03-01': { devices: 1, views: 1000, answers: 7 }, '2026-12-22': { devices: 2, views: 234, answers: 8 } } } });
+  assert.match(html, /1,234<small>回/);
+  assert.match(html, /直近|234回/);
+  assert.ok(html.includes('title="12/22　234回"') && !html.includes('1,000回"'));
+  assert.ok(html.includes('公開中'));
+});
+
+test('the app statistics are read with the key, added up a day, and kept for ten minutes', async () => {
+  const { appStats } = await import('./private/app-stats.mjs');
+  const pem = Buffer.from(await crypto.subtle.exportKey('pkcs8', pair.privateKey)).toString('base64');
+  const env = { KOTEN_STATS_KEY: JSON.stringify({ project_id: 'demo', client_email: 'a@b.invalid', private_key: '-----BEGIN PRIVATE KEY-----\n' + pem + '\n-----END PRIVATE KEY-----\n' }) };
+  const row = (clientNumber, localDate, pageViews, product = 'hyakunin') => ({ document: { fields: { clientNumber: { stringValue: clientNumber },
+    localDate: { stringValue: localDate }, product: { stringValue: product }, pageViews: { integerValue: String(pageViews) }, attemptCount: { integerValue: '4' } } } });
+  const asked = [];
+  const fetcher = async (url, init) => {
+    asked.push(url);
+    if (url.includes('oauth2')) return Response.json({ access_token: 't' });
+    assert.equal(init.headers.Authorization, 'Bearer t');
+    return Response.json(init.body.includes('stats_days_test') ? [row('x', '2026-12-01', 2), row('y', '2026-12-01', 3), row('x', '2026-12-02', 1), row('z', '2026-12-02', 9, 'kanazukai')] : [{ readTime: 'now' }]);
+  };
+  const expected = { devices: 2, days: { '2026-12-01': { devices: 2, views: 5, answers: 8 }, '2026-12-02': { devices: 1, views: 1, answers: 4 } } };
+  assert.deepEqual(await appStats(env, '2026-12-01', 0, fetcher), expected);
+  assert.deepEqual(await appStats(env, '2026-12-01', 599_999, fetcher), expected);
+  assert.equal(asked.length, 3);
+  await assert.rejects(appStats(env, '2026-12-01', 700_000, async () => new Response('', { status: 403 })));
+  assert.equal(await appStats({}, '2026-12-01'), null);
+});
+
 test('operator status reports counts and today\'s rooms without identifiers', async (t) => {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());

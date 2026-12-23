@@ -2,7 +2,10 @@ import { accessAllowed } from '../m4b-ingress.mjs';
 import { admissionName, battleAction, battleResponse, dispatchBattle } from '../gateway.mjs';
 import { trialObjectStub } from '../trial-do-stub.mjs';
 import { publicPlay } from '../hyakunin-deck.mjs';
+import { BANZUKE_NAME } from '../banzuke-do.mjs';
 import { withAccessKeys } from './access-keys.mjs';
+import { aYearAgo, adminPage } from './admin-page.mjs';
+import { appStats } from './app-stats.mjs';
 
 export { AdmissionDO, BanzukeDO, RoomDO } from '../gateway.mjs';
 
@@ -44,8 +47,20 @@ export function privateConfigured(env) {
     httpsOrigin(env.M4_B_ORIGIN) && clientOrigins(env).every(httpsOrigin);
 }
 
+/** The operator page shares the path of the status call, which the operator Access application already protects. */
+async function operatorPage(env, admission) {
+  const now = Date.now();
+  const [status, battle, app] = await Promise.all([admission.operatorStatus(), trialObjectStub(env, 'BANZUKE', BANZUKE_NAME).operatorCounts(),
+    appStats(env, aYearAgo(now), now).catch(() => 'failed')]);
+  return new Response(adminPage({ status, battle, app, now }), { headers: {
+    'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  } });
+}
+
 async function operate(request, env, url) {
-  if (request.method !== 'POST' || url.search || request.headers.get('Origin') !== url.origin) {
+  const page = request.method === 'GET' && url.pathname === '/_trial/status';
+  if (url.search || (!page && (request.method !== 'POST' || request.headers.get('Origin') !== url.origin))) {
     return battleResponse(404, { code: 'NOT_FOUND' });
   }
   const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
@@ -54,6 +69,7 @@ async function operate(request, env, url) {
     return battleResponse(403, { code: 'OPERATOR_REQUIRED' });
   }
   const admission = trialObjectStub(env, 'ADMISSION', admissionName(env));
+  if (page) return operatorPage(env, admission).catch(() => battleResponse(503, { code: 'OPERATION_NOT_CONFIRMED' }));
   const mode = operations.get(url.pathname);
   try {
     if (mode) await admission.setMode(mode);

@@ -209,6 +209,28 @@ test('a CPU result counts once a match with the others, up to fifteen, and not a
   assert.equal(answers.filter((status) => status === 200).length, 60);
 });
 
+test('the operator sees counts a day: devices once, matches each, and nobody who left', async (t) => {
+  const s = setup(t);
+  const cpu = (n, match) => s.banzuke.recordCpu({ token: token(n), matchId: match.toString(16).padStart(32, '0'), name, cat: 5, result: 'W' }, 'c' + n);
+  await s.bout(1, 2, 'W');
+  await s.bout(1, null, 'W');
+  await s.bout(null, null, 'W');
+  await cpu(1, 1); await cpu(1, 1); await cpu(3, 2);
+  assert.deepEqual(s.banzuke.operatorCounts(), { week: 3, lastWeek: 0, needed: 5, days: { '2026-12-21': { random: 2, people: 3, cpu: 2 } } });
+  await s.banzuke.withdraw(token(3));
+  await cpu(3, 3);
+  assert.equal(s.banzuke.operatorCounts().days['2026-12-21'].cpu, 2);
+  assert.ok(!JSON.stringify(s.banzuke.operatorCounts()).includes(await banzukeId(token(1))));
+  s.clock += WEEK_MS;
+  await cpu(1, 4);
+  const counts = s.banzuke.operatorCounts();
+  assert.deepEqual([counts.week, counts.lastWeek, counts.days['2026-12-28']], [1, 2, { people: 1, cpu: 1 }]);
+  assert.equal(s.db.prepare("SELECT count(*) AS n FROM today WHERE day < '2026-12-28'").get().n, 0);
+  s.clock += 91 * 86_400_000;
+  await cpu(1, 5);
+  assert.equal(Object.keys(s.banzuke.operatorCounts().days).length, 1);
+});
+
 test('one client cannot flood the service', async (t) => {
   const s = setup(t);
   const answers = [];
