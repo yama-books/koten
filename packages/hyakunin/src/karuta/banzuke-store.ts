@@ -1,10 +1,13 @@
 import { MAX_BOUTS, weekOf, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { myCat } from './player-cat.ts';
+import { myNameCode } from './player-name.ts';
 
 export type Bout = 'W' | 'L' | 'D';
 /** What the service answers: this week's table and the last one's. */
 export type BanzukeView = { week: number; now: Standing; last: Standing };
 const WEEK_KEY = 'hyakunin.karuta.week-bouts.v1';
 const TOKEN_KEY = 'hyakunin.karuta.banzuke.v1';
+const UNSENT_KEY = 'hyakunin.karuta.banzuke-unsent.v1';
 
 const read = (key: string) => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, unknown> | null; } catch { return null; } };
 const write = (key: string, value: object) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
@@ -16,7 +19,7 @@ function bouts(now: number): [id: string, result: Bout][] {
     Array.isArray(bout) && typeof bout[0] === 'string' && ['W', 'L', 'D'].includes(bout[1] as string)).slice(0, MAX_BOUTS);
 }
 
-/** This week's random matches on this device, oldest first. Nobody else sees them. */
+/** This week's random and CPU matches on this device, oldest first. Nobody else sees them. */
 export const weekBouts = (now = Date.now()): Bout[] => bouts(now).map(([, result]) => result);
 
 /** Keeps the first fifteen results of a week; a match already kept is not counted twice. */
@@ -26,15 +29,22 @@ export function addBout(matchId: string, result: Bout, now = Date.now()): void {
   write(WEEK_KEY, { v: 1, week: weekOf(now), bouts: [...kept, [matchId, result]] });
 }
 
-/** The random token of a person who chose to be on the banzuke; without one the service hears nothing about them. */
+const random = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (value) => value.toString(16).padStart(2, '0')).join('');
+
+/**
+ * The random token this device is on the banzuke with. Everyone starts on it (2026-12-23 利用者指示), so the first call draws one;
+ * someone who left has none until they choose to come back, and the service hears nothing about them.
+ */
 export function banzukeToken(): string | undefined {
   const stored = read(TOKEN_KEY);
-  return stored?.v === 1 && typeof stored.token === 'string' && /^[0-9a-f]{64}$/.test(stored.token) ? stored.token : undefined;
+  if (stored?.v === 1 && stored.left === true) return undefined;
+  if (stored?.v === 1 && typeof stored.token === 'string' && /^[0-9a-f]{64}$/.test(stored.token)) return stored.token;
+  const token = random(32);
+  return write(TOKEN_KEY, { v: 1, token }) ? token : undefined;
 }
 
 export function joinBanzuke(): boolean {
-  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (value) => value.toString(16).padStart(2, '0')).join('');
-  return banzukeToken() !== undefined || write(TOKEN_KEY, { v: 1, token });
+  return banzukeToken() !== undefined || write(TOKEN_KEY, { v: 1, token: random(32) });
 }
 
 async function post<T>(endpoint: string, route: string, body: object): Promise<T> {
@@ -44,15 +54,47 @@ async function post<T>(endpoint: string, route: string, body: object): Promise<T
   return await response.json() as T;
 }
 
-export function readBanzuke(endpoint: string): Promise<BanzukeView> {
+type Unsent = { matchId: string; result: Bout };
+function unsent(): Unsent[] {
+  const stored = read(UNSENT_KEY);
+  return stored?.v === 1 && stored.week === weekOf(Date.now()) && Array.isArray(stored.bouts) ? stored.bouts as Unsent[] : [];
+}
+const keepUnsent = (list: Unsent[]) => write(UNSENT_KEY, { v: 1, week: weekOf(Date.now()), bouts: list.slice(0, MAX_BOUTS) });
+
+let sending: Promise<void> | undefined;
+/** Sends the CPU results still waiting; what fails waits for the next match or the next look at the ranking. */
+function sendCpuBouts(endpoint: string): Promise<void> {
+  return sending ??= (async () => {
+    for (const { matchId, result } of unsent()) {
+      const token = banzukeToken();
+      if (!token) return;
+      await post(endpoint, 'banzuke/cpu', { token, matchId, name: myNameCode(), cat: myCat(), result });
+      keepUnsent(unsent().filter((bout) => bout.matchId !== matchId));
+    }
+  })().catch(() => { /* Kept for the next time. */ }).finally(() => { sending = undefined; });
+}
+
+/** A finished match against the CPU: kept in the own week, and sent when this device is on the banzuke. */
+export async function addCpuBout(endpoint: string, result: Bout): Promise<void> {
+  const matchId = random(16);
+  addBout(matchId, result);
+  if (!banzukeToken()) return;
+  keepUnsent([...unsent(), { matchId, result }]);
+  await sending;
+  await sendCpuBouts(endpoint);
+}
+
+export async function readBanzuke(endpoint: string): Promise<BanzukeView> {
+  await sendCpuBouts(endpoint);
   const token = banzukeToken();
   return post<BanzukeView>(endpoint, 'banzuke', token ? { token } : {});
 }
 
-/** The service erases its record first; the token is forgotten only after that, so a failure can be tried again. */
+/** The service erases its record first; the token is replaced by the choice to stay out only after that, so a failure can be tried again. */
 export async function leaveBanzuke(endpoint: string): Promise<void> {
   const token = banzukeToken();
   if (!token) return;
   await post(endpoint, 'banzuke/leave', { token });
-  try { localStorage.removeItem(TOKEN_KEY); } catch { /* Nothing is kept for it any more. */ }
+  write(TOKEN_KEY, { v: 1, left: true });
+  try { localStorage.removeItem(UNSENT_KEY); } catch { /* Without a token it is never sent. */ }
 }

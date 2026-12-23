@@ -9,7 +9,9 @@ export const weekStart = (week) => FIRST_MONDAY + week * WEEK_MS;
 /** Only the first fifteen matches of a week count, so playing longer does not decide the order. */
 export const MAX_BOUTS = 15;
 /** Fewer people than this make no banzuke. */
-export const MIN_PEOPLE = 10;
+export const MIN_PEOPLE = 5;
+/** Up to this many names are shown even when they are more than the upper half. */
+const MIN_NAMES = 10;
 /** A match someone left counts only after this many cards were read. */
 export const MIN_CARDS_READ = 10;
 /**
@@ -56,7 +58,7 @@ export function boutResult(before, after) {
 export function standings(entries, ownId) {
   const own = entries.find(({ id }) => id === ownId);
   const open = entries.length >= MIN_PEOPLE;
-  const seats = Math.min(SEATS.length, Math.max(MIN_PEOPLE, Math.floor(entries.length / 2)));
+  const seats = Math.min(SEATS.length, Math.max(MIN_NAMES, Math.floor(entries.length / 2)));
   const levels = open ? [...new Set(entries.map(({ record }) => starsOf(record)))].filter((stars) => stars > 0).sort((a, b) => b - a) : [];
   const officeOf = (stars) => {
     const place = entries.filter(({ record }) => starsOf(record) > stars).length;

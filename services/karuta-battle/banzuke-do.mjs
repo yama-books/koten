@@ -20,6 +20,8 @@ export class BanzukeDO extends DurableObject {
     this.storage = ctx.storage;
     this.clients = new Buckets(4096);
     this.all = new Buckets(1);
+    // A whole class behind one address may finish at the same time; a script may not fill the table.
+    this.cpu = new Buckets(4096, 600_000);
     this.weeks = new Map();
     this.sql.exec(`CREATE TABLE IF NOT EXISTS entry (
       week INTEGER NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, cat INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY (week, id)
@@ -61,18 +63,38 @@ export class BanzukeDO extends DurableObject {
       players.forEach(({ id, name, cat, result }, index) => {
         const opponent = alias[1 - index];
         if (players.length !== 2 || !longCapability(id) || !playerName(name) || !validCat(cat) || !RESULTS.has(result) || opponent === id) return;
-        if (this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length) return;
-        if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
-        const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
-        if (record?.length >= MAX_BOUTS) return;
-        if (record === undefined && this.sql.exec('SELECT count(*) AS n FROM entry WHERE week = ?', week).one().n >= MAX_ENTRIES) return;
-        this.sql.exec('INSERT INTO met VALUES (?, ?, ?)', week, id, opponent);
-        this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, (record ?? '') + result);
+        this.#add(week, id, name, cat, result, opponent);
       });
     });
     this.weeks.delete(week);
     await this.#arm(week);
+  }
+
+  /** Adds one result unless the person withdrew, met this opponent already, or has their fifteen. */
+  #add(week, id, name, cat, result, opponent) {
+    if (this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length) return;
+    if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
+    const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
+    if (record?.length >= MAX_BOUTS) return;
+    if (record === undefined && this.sql.exec('SELECT count(*) AS n FROM entry WHERE week = ?', week).one().n >= MAX_ENTRIES) return;
+    this.sql.exec('INSERT INTO met VALUES (?, ?, ?)', week, id, opponent);
+    this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, (record ?? '') + result);
+  }
+
+  /**
+   * A finished match against the CPU, as the device tells it: the service did not see the match and cannot check it.
+   * The match id stands in for the opponent, so sending it again changes nothing.
+   */
+  async recordCpu({ token, matchId, name, cat, result }, client) {
+    if (!this.cpu.take(client ?? 'all', this.now(), 0.1, 60)) return { status: 429, body: { code: 'RATE_LIMIT' } };
+    const id = await banzukeId(token);
+    const week = weekOf(this.now());
+    this.#sweep(week);
+    this.storage.transactionSync(() => this.#add(week, id, name, cat, result, 'cpu:' + matchId));
+    this.weeks.delete(week);
+    await this.#arm(week);
+    return { status: 200, body: { recorded: true } };
   }
 
   /** This week's table and the last one's, with the caller's own line when they take part. */

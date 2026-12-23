@@ -30,10 +30,11 @@ test('a week runs from Monday 0:00 to the next in Japan', () => {
 
 const entry = (n, record) => ({ id: 'id' + n, name, cat: 1, record });
 
-test('fewer than ten people make no table, and the own record still comes back', () => {
-  const nine = Array.from({ length: 9 }, (_, i) => entry(i, 'W'));
-  assert.deepEqual(standings(nine, 'id3'), { open: false, rows: [], me: { rank: null, record: 'W' } });
-  assert.equal(standings(nine).me, null);
+test('fewer than five people make no table, and the own record still comes back', () => {
+  const four = Array.from({ length: 4 }, (_, i) => entry(i, 'W'));
+  assert.deepEqual(standings(four, 'id3'), { open: false, rows: [], me: { rank: null, record: 'W' } });
+  assert.equal(standings(four).me, null);
+  assert.equal(standings([...four, entry(4, 'L')]).rows.length, 4);
 });
 
 test('equal stars share an office, and the next group takes the office of its own place', () => {
@@ -190,6 +191,24 @@ test('last week stays in view, the week before is gone, and the alarm clears wha
   assert.equal(s.db.prepare('SELECT count(*) AS n FROM entry').get().n, 0);
 });
 
+test('a CPU result counts once a match with the others, up to fifteen, and not after leaving', async (t) => {
+  const s = setup(t);
+  const cpu = (n, match, result = 'W') => s.banzuke.recordCpu({ token: token(n), matchId: match.toString(16).padStart(32, '0'), name, cat: 5, result }, 'c' + n);
+  await s.bout(1, 2, 'L');
+  assert.deepEqual(await cpu(1, 1), { status: 200, body: { recorded: true } });
+  await cpu(1, 1);
+  assert.equal(await s.record(1), 'LW');
+  for (let i = 2; i < 20; i++) await cpu(1, i, 'D');
+  assert.equal(await s.record(1), 'LW' + 'D'.repeat(MAX_BOUTS - 2));
+  assert.equal(s.alarms.length, 1);
+  await s.banzuke.withdraw(token(1));
+  await cpu(1, 30);
+  assert.equal(await s.record(1), undefined);
+  const answers = [];
+  for (let i = 0; i < 65; i++) answers.push((await cpu(3, i)).status);
+  assert.equal(answers.filter((status) => status === 200).length, 60);
+});
+
 test('one client cannot flood the service', async (t) => {
   const s = setup(t);
   const answers = [];
@@ -201,7 +220,7 @@ test('one client cannot flood the service', async (t) => {
 test('the gateway takes a token or nothing, and says so when there is no banzuke', async () => {
   const origin = 'https://play.invalid';
   const seen = [];
-  const banzuke = { view: async (...args) => { seen.push(['view', ...args]); return { status: 200, body: {} }; }, withdraw: async (...args) => { seen.push(['withdraw', ...args]); return { status: 200, body: {} }; } };
+  const banzuke = { view: async (...args) => { seen.push(['view', ...args]); return { status: 200, body: {} }; }, withdraw: async (...args) => { seen.push(['withdraw', ...args]); return { status: 200, body: {} }; }, recordCpu: async () => ({ status: 200, body: {} }) };
   const env = { ADMISSION: { getByName: () => ({}) }, BANZUKE: { getByName: () => banzuke } };
   const ask = async (action, body, over = env) => (await dispatchBattle(new Request(origin + '/v1/x', { method: 'POST',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), over, action, origin, 'c')).status;
@@ -211,5 +230,8 @@ test('the gateway takes a token or nothing, and says so when there is no banzuke
   assert.deepEqual(seen, [['view', undefined, 'c'], ['view', token(1), 'c'], ['withdraw', token(1), 'c']]);
   assert.equal(await ask('banzuke-leave', {}), 400);
   assert.equal(await ask('banzuke', { token: 'x' }), 400);
+  const cpu = { token: token(1), matchId: '1'.repeat(32), name, cat: 5, result: 'W' };
+  assert.equal(await ask('banzuke-cpu', cpu), 200);
+  for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
   assert.equal(await ask('banzuke', {}, { ADMISSION: env.ADMISSION }), 404);
 });

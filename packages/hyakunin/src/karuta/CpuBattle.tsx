@@ -20,7 +20,7 @@ import { calibrate, chooseCharacter, CpuMind, lowerSpan, CHARACTER_VERSION, type
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
 import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
 
-// A battle against the computer runs only on this screen; nothing is sent to the battle service.
+// A battle against the computer runs only on this screen; its caller may tell the ranking who won.
 // The lower verse follows the upper one after a breath; a card nobody takes ends a little after it.
 const AFTER_READING_MS = 3000;
 const REVIEW_MS = 1600;
@@ -56,9 +56,11 @@ function meetOpponents(board: readonly Card[], settings: BattleSettings, history
   return opponents;
 }
 
-export function CpuBattle({ cards, settings, history = { battle: [], practice: [] }, onSetup, onPractice, onSaved }: {
+export function CpuBattle({ cards, settings, history = { battle: [], practice: [] }, onSetup, onPractice, onSaved, onFinished }: {
   cards: readonly Card[]; settings: BattleSettings; history?: BattleHistory; onSetup: () => void; onPractice?: (ids: string[]) => void;
   onSaved?: () => void;
+  /** Told once a finished game, with the player's cards against the best CPU's. */
+  onFinished?: (result: 'W' | 'L' | 'D') => void;
 }) {
   const { count, orientation, memorize, speed } = settings;
   const [game, setGame] = useState(0);
@@ -208,6 +210,8 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   useEffect(() => {
     if (phase !== 'results' || saved.current === game || results.current.length !== order.length) return;
     saved.current = game;
+    const best = Math.max(...takes);
+    onFinished?.(mine > best ? 'W' : mine < best ? 'L' : 'D');
     met.current = [...opponents.map(({ choice: c }) => c.character.id), ...met.current].slice(0, 5);
     const cardsPlayed = results.current;
     const others: BattleRival[] = opponents.slice(1).map(({ choice: c }) => ({ id: c.character.id, v: CHARACTER_VERSION,
