@@ -75,6 +75,10 @@ test('a random match reaches the banzuke: a win, a loss, a leaver, and a withdra
     assert.deepEqual(errors, []);
     assert.equal(/banzuke|"random"/.test(shared) || tokens.some((token) => shared.includes(token)), false);
   }
+  // A CPU match is told by the device, once a match id.
+  const cpu = { token: tokens[0], matchId: hex(16), name: drawNameCode(), cat: 7, result: 'D' };
+  for (let i = 0; i < 2; i++) assert.equal((await post('banzuke/cpu', cpu)).status, 200);
+  assert.equal(await record(tokens[0]), 'WD');
   assert.deepEqual((await post('banzuke', {})).body.now, { open: false, rows: [], me: null });
   assert.equal((await post('banzuke/leave', { token: tokens[0] })).status, 200);
   assert.equal(await record(tokens[0]), undefined);

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { Banzuke } from '../../packages/hyakunin/src/karuta/Banzuke.tsx';
-import { addBout, banzukeToken, joinBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, joinBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
 import { drawNameCode } from '../../services/karuta-battle/player-names.mjs';
 import { WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
 
@@ -28,22 +28,21 @@ it('keeps one result a match, fifteen a week, and starts again on Monday', () =>
   expect(weekBouts(now + WEEK_MS)).toEqual([]);
 });
 
-it('shows the own week without the service, and asks nothing about the player until they choose', async () => {
+it('shows the own week without the service', async () => {
   addBout('a', 'W'); addBout('b', 'L');
   ask.mockRejectedValue(new Error('offline'));
   await show();
   expect(root.querySelector('.karuta-week__stars')!.getAttribute('aria-label')).toBe('1勝1敗');
   expect(root.querySelector('.karuta-week')!.textContent).toContain('1勝1敗');
   expect([...root.querySelectorAll('.karuta-stamp')].slice(0, 3).map((item) => item.textContent)).toEqual(['勝', '負', '3']);
-  expect(root.querySelector('.karuta-banzuke')).toBeNull();
-  expect(sent()).toEqual([['banzuke', {}]]);
+  expect(root.querySelector('.karuta-banzuke__court')).toBeNull();
+  expect(sent()).toEqual([['banzuke', { token: banzukeToken() }]]);
 });
 
-it('joins and leaves by one switch, and keeps the token when leaving fails', async () => {
+it('starts on the ranking, leaves by one switch and stays out until chosen again', async () => {
   answer({ week: 1, now: closed, last: closed });
   await show();
-  expect(toggle().checked).toBe(false);
-  await act(async () => { toggle().click(); }); await settle();
+  expect(toggle().checked).toBe(true);
   const token = banzukeToken();
   expect(token).toMatch(/^[0-9a-f]{64}$/);
   expect(sent().at(-1)).toEqual(['banzuke', { token }]);
@@ -56,6 +55,29 @@ it('joins and leaves by one switch, and keeps the token when leaving fails', asy
   expect(sent().some(([route, body]) => route === 'banzuke/leave' && body.token === token)).toBe(true);
   expect(banzukeToken()).toBeUndefined();
   expect(toggle().checked).toBe(false);
+  ask.mockClear();
+  await addCpuBout('https://battle.invalid', 'W');
+  expect(sent()).toEqual([]);
+  expect(weekBouts()).toEqual(['W']);
+  await act(async () => { toggle().click(); }); await settle();
+  expect(banzukeToken()).toMatch(/^[0-9a-f]{64}$/);
+  expect(banzukeToken()).not.toBe(token);
+});
+
+it('sends a CPU result with the name and the cat, and sends it again later when that fails', async () => {
+  answer({}, false);
+  await addCpuBout('https://battle.invalid', 'W');
+  const [route, body] = sent()[0]!;
+  expect(route).toBe('banzuke/cpu');
+  expect(Object.keys(body).sort()).toEqual(['cat', 'matchId', 'name', 'result', 'token']);
+  ask.mockClear();
+  answer({ week: 1, now: closed, last: closed });
+  await show();
+  expect(sent()).toEqual([['banzuke/cpu', body], ['banzuke', { token: body.token }]]);
+  ask.mockClear();
+  await addCpuBout('https://battle.invalid', 'L');
+  expect(sent().map(([, { result }]) => result)).toEqual(['L']);
+  expect(weekBouts()).toEqual(['W', 'L']);
 });
 
 it('lists ranks, cats, names and stars, with the own rank beside the own week', async () => {

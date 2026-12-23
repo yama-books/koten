@@ -131,7 +131,7 @@ Build the client with `VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGE
 
 ## Weekly banzuke
 
-`BanzukeDO` (binding `BANZUKE`, migration `v2`) counts random matches between two people from Monday 0:00 in Japan. A room reports a result only when someone in it chose to take part; the match does not wait for the answer. It stores, for this week and the last one, a digest of the device token, the name code, the cat number, up to fifteen results, and digests of the opponents met. It stores no address, room or poem. Withdrawing erases the entry; the digest alone stays for up to two weeks so that a match still under way is not recorded.
+`BanzukeDO` (binding `BANZUKE`, migration `v2`) counts random matches between two people and matches against the CPU from Monday 0:00 in Japan. Every device starts on it and can leave by a switch. A room reports a result only when someone in it takes part; the match does not wait for the answer. The device itself reports a CPU match to `/v1/banzuke/cpu`, and the service cannot check that result: it only checks the fields, counts a match id once, and limits how often one network client may report. It stores, for this week and the last one, a digest of the device token, the name code, the cat number, up to fifteen results, and digests of the opponents met or the random ids of the CPU matches. It stores no address, room or poem. Withdrawing erases the entry; the digest alone stays for up to two weeks so that a match still under way is not recorded.
 
 `node --test services/karuta-battle/local/banzuke.integration.mjs` plays two random matches on a local Worker (about a minute).
 

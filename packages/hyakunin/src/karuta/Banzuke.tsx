@@ -9,7 +9,7 @@ import { ResultStamp, type Result } from './ResultStamp.tsx';
 
 const RESULT: Record<Bout, Result> = { W: 'win', L: 'lose', D: 'draw' };
 
-/** One week of random matches as a stamp card, fifteen at most. Only the player sees it. */
+/** One week of random and CPU matches as a stamp card, fifteen at most. Only the player sees it. */
 export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: string | null }) {
   const count = (kind: Bout) => bouts.filter((bout) => bout === kind).length;
   const total = `${count('W')}勝${count('L')}敗${count('D') ? count('D') + '分け' : ''}`;
@@ -46,8 +46,8 @@ function Table({ table }: { table: Standing }) {
   })}</div>;
 }
 
-/** The player's own week, then the week's banzuke, which only those who chose to be on it can enter. */
-export function Banzuke({ endpoint, onMatch }: { endpoint: string; /** Opens the search for an opponent, the only matches that count. */ onMatch?: () => void }) {
+/** The player's own week, then the week's banzuke. Everyone starts on it and can leave by the switch. */
+export function Banzuke({ endpoint, onMatch, onJoined }: { endpoint: string; /** Opens the search for an opponent. */ onMatch?: () => void; onJoined?: () => void }) {
   const [joined, setJoined] = useState(() => !!banzukeToken());
   const [view, setView] = useState<BanzukeView | null>(null);
   const [week, setWeek] = useState<'now' | 'last'>('now');
@@ -61,9 +61,9 @@ export function Banzuke({ endpoint, onMatch }: { endpoint: string; /** Opens the
 
   async function choose(on: boolean) {
     setFailed(false);
-    if (on) { if (joinBanzuke()) setJoined(true); else setFailed(true); return; }
+    if (on) { if (joinBanzuke()) { setJoined(true); onJoined?.(); } else setFailed(true); return; }
     setBusy(true);
-    try { await leaveBanzuke(endpoint); setJoined(false); } catch { setFailed(true); } finally { setBusy(false); }
+    try { await leaveBanzuke(endpoint); setJoined(false); onJoined?.(); } catch { setFailed(true); } finally { setBusy(false); }
   }
 
   const own = joined ? view?.now.me : null;
@@ -75,7 +75,7 @@ export function Banzuke({ endpoint, onMatch }: { endpoint: string; /** Opens the
       {view?.last.open && <Choices label="どの週" value={week} values={['now', 'last'] as const} oneLine format={(value) => value === 'now' ? '今週' : '先週'} onChange={setWeek} />}
       {view && <Table table={view[view.last.open ? week : 'now']} />}
       <fieldset class="karuta-banzuke__join" disabled={busy}><SettingToggle checked={joined} onChange={(on) => void choose(on)}><Phrases>ランキングに載る</Phrases></SettingToggle></fieldset>
-      <p class="karuta-level-note"><Phrases>{joined ? '外すと、ランキングの記録は消えます。' : '載ると、猫・名前・★がほかの人にも見えます。'}</Phrases></p>
+      <p class="karuta-level-note"><Phrases>{joined ? '猫・名前・★がほかの人にも見えます。外すと、記録は消えます。' : '載ると、猫・名前・★がほかの人にも見えます。'}</Phrases></p>
       {onMatch && <button type="button" class="karuta-banzuke__match" onClick={onMatch}><Phrases>相手を探す</Phrases></button>}
       {failed && <p class="karuta-battle-alert" role="alert"><Phrases>切り替えられませんでした。少し待ってから、もう一度押してください。</Phrases></p>}
     </section>}

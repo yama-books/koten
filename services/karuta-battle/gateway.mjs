@@ -17,7 +17,7 @@ export { AdmissionDO, BanzukeDO, RoomDO };
 const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
-  ['/v1/match', 'match'], ['/v1/banzuke', 'banzuke'], ['/v1/banzuke/leave', 'banzuke-leave'],
+  ['/v1/match', 'match'], ['/v1/banzuke', 'banzuke'], ['/v1/banzuke/leave', 'banzuke-leave'], ['/v1/banzuke/cpu', 'banzuke-cpu'],
 ]);
 // The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
 // The capacity counts people; CPU seats come on top, up to four seats in all.
@@ -46,7 +46,7 @@ function validate(action, body, datasetVersion) {
       if (!validCat(body.cat)) return 'INVALID_REQUEST';
       common.push('cat');
     }
-    // Someone who chose to be on the banzuke sends their token with a random match, and only there.
+    // Someone who is on the banzuke sends their token with a random match, and only there.
     if (action === 'match' && Object.hasOwn(body ?? {}, 'banzuke')) {
       if (!longCapability(body.banzuke)) return 'INVALID_REQUEST';
       common.push('banzuke');
@@ -67,6 +67,10 @@ function validate(action, body, datasetVersion) {
     return null;
   }
   if (action === 'banzuke' && strict(body, [])) return null;
+  if (action === 'banzuke-cpu') {
+    return strict(body, ['token', 'matchId', 'name', 'cat', 'result']) && longCapability(body.token) && capability(body.matchId) &&
+      playerName(body.name) && validCat(body.cat) && ['W', 'L', 'D'].includes(body.result) ? null : 'INVALID_REQUEST';
+  }
   if (action.startsWith('banzuke')) return strict(body, ['token']) && longCapability(body.token) ? null : 'INVALID_REQUEST';
   const fields = ['roomId', 'resumeSecret'];
   if (action === 'approve') fields.push('pendingId');
@@ -160,7 +164,8 @@ export async function dispatchBattle(request, env, action, origin, client) {
     if (action.startsWith('banzuke')) {
       if (!env.BANZUKE) return battleResponse(404, { code: 'NOT_FOUND' }, origin);
       const banzuke = trialObjectStub(env, 'BANZUKE', BANZUKE_NAME);
-      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client) : banzuke.withdraw(parsed.body.token, client));
+      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client) :
+        action === 'banzuke-cpu' ? banzuke.recordCpu(parsed.body, client) : banzuke.withdraw(parsed.body.token, client));
       return battleResponse(status, body, origin);
     }
     const { status, body } = await admission.dispatch(action, parsed.body, origin, client);

@@ -24,7 +24,7 @@ import { characterById, chooseCharacter } from './cpu/character.ts';
 import { playerName } from './player-name.ts';
 import { MyProfile, ProfileCat } from './ProfileCat.tsx';
 import { Banzuke, WeekStars } from './Banzuke.tsx';
-import { addBout, banzukeToken, weekBouts, type Bout } from './banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, weekBouts, type Bout } from './banzuke-store.ts';
 import { MIN_CARDS_READ } from '../../../../services/karuta-battle/banzuke.mjs';
 import { BattleResult } from './BattleResult.tsx';
 import { catFor, cpuCats, myCat } from './player-cat.ts';
@@ -256,6 +256,10 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     void prepareCardSet(boardKey.split(',').map((id) => cards.get(id)!), true).catch(() => { /* Text faces remain. */ });
   }, [boardKey, validBoard, cards]);
 
+  // Everyone starts on the ranking, so the screens before a match say so.
+  const [ranked, setRanked] = useState(() => fullDeck && !!banzukeToken());
+  const rankedNote = '勝敗は、猫と名前と一緒に今週のランキングに載ります。';
+
   function configure<K extends keyof BattleSettings>(key: K, value: BattleSettings[K]) {
     setSettings((current) => { const next = { ...current, [key]: value }; saveBattleSettings(next); return next; });
   }
@@ -410,7 +414,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {socketNotice && <p class="karuta-battle-note" role="status">{socketNotice}</p>}
     {displayedError && <p class="karuta-battle-alert" role="alert">{displayedError}</p>}
     {!inRoom && deckState === 'ready' && cpuPlaying && <CpuBattle settings={settings} history={history}
-      onSaved={() => setHistoryKey((n) => n + 1)}
+      onSaved={() => setHistoryKey((n) => n + 1)} onFinished={fullDeck ? (result) => void addCpuBout(endpoint, result) : undefined}
       cards={cpuCards} onSetup={() => setCpuPlaying(false)}
       onPractice={onPractice && ((practice) => leave(practice))} />}
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
@@ -425,13 +429,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           {fullDeck && <button id="karuta-banzuke-trigger" type="button" aria-expanded={shelf === 'banzuke'} aria-controls="karuta-banzuke"
             onClick={() => setShelf((open) => open === 'banzuke' ? null : 'banzuke')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18M12 3l.9 1.7 1.9.3-1.4 1.3.3 1.9-1.7-.9-1.7.9.3-1.9L9.2 5l1.9-.3z" /></svg>
-            <b><Phrases>ランキング</Phrases></b><small><Phrases>今週の顔ぶれ</Phrases></small></button>}
+            <b><Phrases>ランキング</Phrases></b><small><Phrases>{ranked ? '参加中' : '今週の顔ぶれ'}</Phrases></small></button>}
         </div>
         <MotionDisclosure open={shelf === 'records'} id="karuta-records" triggerId="karuta-records-trigger" lazy unmountOnClose>
           <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} /></section>
         </MotionDisclosure>
         {fullDeck && <MotionDisclosure open={shelf === 'banzuke'} id="karuta-banzuke" triggerId="karuta-banzuke-trigger" lazy unmountOnClose>
-          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
+          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} onJoined={() => setRanked(!!banzukeToken())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
         </MotionDisclosure>}
         </div>
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
@@ -465,7 +469,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
           </div>
           <button class="primary" type="button" disabled={deckState !== 'ready' || tooFew} onClick={() => setCpuPlaying(true)}><Phrases>CPU と対戦する</Phrases></button>
-          <p class="karuta-level-note"><Phrases>CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</Phrases></p>
+          <p class="karuta-level-note"><Phrases>{ranked ? rankedNote : 'CPU との対戦は、この端末の中だけで進みます。'}{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</Phrases></p>
         </div> : <div class="karuta-battle-panel" key="friend">
           <div>
           <div class="karuta-battle-modes">
@@ -523,7 +527,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           {fullDeck && <MotionDisclosure open={friendMode === 'match'} id="karuta-room-match" triggerId="karuta-room-match-trigger" lazy>
           <section class="karuta-battle-step" aria-label="相手を探す">
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={search}><Phrases>相手を探し始める</Phrases></button>
-            <p class="karuta-level-note"><Phrases>百首から選ばれた20枚で対戦します。相手が見つからないときは、CPU と対戦できます。</Phrases></p>
+            <p class="karuta-level-note"><Phrases>百首から選ばれた20枚で対戦します。相手が見つからないときは、CPU と対戦できます。{ranked && rankedNote}</Phrases></p>
           </section>
           </MotionDisclosure>}
           </div>
