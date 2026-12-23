@@ -46,11 +46,20 @@ test('equal stars share an office, and the next group takes the office of its ow
   assert.ok(rows.every((row) => !('id' in row)));
 });
 
-test('ten people with different stars fill all ten offices, and the eleventh sees only their own', () => {
-  const people = Array.from({ length: 11 }, (_, i) => entry(i, 'W'.repeat(11 - i)));
-  const { rows, me } = standings(people, 'id10');
-  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '右大臣', '内大臣', '大納言', '中納言', '参議', '中将', '少将', '少納言']);
-  assert.equal(me.rank, '歌人');
+test('every office holds as many as it did at court, and only the upper half is named', () => {
+  // Fifteen wins at most make 31 different totals, so the lower places come in pairs of equal stars.
+  const record = (halves) => 'W'.repeat(Math.floor(halves / 2)) + (halves % 2 ? 'D' : '');
+  const people = Array.from({ length: 34 }, (_, i) => entry(i, record(i < 17 ? 30 - i : 5)));
+  const { rows } = standings(people);
+  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '右大臣', '内大臣', ...Array(2).fill('大納言'), ...Array(3).fill('中納言'), ...Array(8).fill('参議')]);
+  assert.equal(standings(people, 'id16').me.rank, '参議');
+  assert.equal(standings(people, 'id20').me.rank, '歌人');
+  const ten = standings(people.slice(0, 12), 'id11');
+  assert.equal(ten.rows.length, 10);
+  assert.equal(ten.me.rank, '歌人');
+  const crowd = standings(Array.from({ length: 200 }, (_, i) => entry(i, record(i < 28 ? 30 - i : 1))));
+  assert.equal(crowd.rows.length, 28);
+  assert.deepEqual(crowd.rows.slice(17).map(({ rank }) => rank), ['蔵人頭', '蔵人頭', '大弁', '大弁', '中将', '中将', '中将', '中将', '中弁', '中弁', '少将']);
 });
 
 test('a group that would pass ten names is left out whole, with everyone below it', () => {
