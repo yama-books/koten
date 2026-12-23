@@ -28,10 +28,11 @@ test('README does not hide a known limitation behind a blanket claim', () => {
   }
 });
 
-test('README does not promise telemetry while the transport is disabled', () => {
-  assert.equal(appConfig.firebaseEnabled, false, 'firebaseEnabled を true にしたらこの試験を書き直すこと');
-  assert.match(readme, /匿名(の利用)?統計(の送信)?は\*\*行いません\*\*|統計は送信しません|送信しません/, 'README が統計を送らないことを明記していない');
-  assert.equal(/統計を(送信|送り)ます/.test(readme), false, 'README が送らない統計を送ると書いている');
+// 2026-12-23: 統計は `flushStats`（main.tsx）が実際に送る。README が「送信しない」と書いたまま残っていたので向きを変えた。
+test('README は、利用状況を匿名で集計していることを隠さない', () => {
+  assert.match(readFileSync(path.join(root, 'packages/hyakunin/src/main.tsx'), 'utf8'), /void flushStats\(port\)/, '送信をやめたら README とこの試験を書き直すこと');
+  assert.match(readme, /利用状況を匿名で一部集計します/);
+  assert.equal(/統計(の送信)?は(\*\*)?(行いません|送信しません)/.test(readme), false, 'README が、送っている統計を送らないと書いている');
 });
 
 test('README names the blank-unit limitation while only one unit is generated', () => {
