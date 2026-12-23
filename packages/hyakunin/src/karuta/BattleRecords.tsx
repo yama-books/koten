@@ -1,7 +1,11 @@
 import { useMemo } from 'preact/hooks';
 import type { BattleRecord } from './records.ts';
+import { cpuCats, myCat } from './player-cat.ts';
+import { NameText, Phrases } from './Phrases.tsx';
+import { ProfileCat } from './ProfileCat.tsx';
+import { ResultStamp } from './ResultStamp.tsx';
 import { characterById, characters } from './cpu/character.ts';
-import { battleOutcome, cpuTakes, summarizeBattles, type BattleOutcome } from './cpu/recommend.ts';
+import { battleOutcome, cpuTakes, recentCharacters, summarizeBattles, type BattleOutcome } from './cpu/recommend.ts';
 
 const outcomeLabel: Record<BattleOutcome, string> = { win: '勝ち', lose: '負け', draw: '引き分け' };
 const when = (iso: string) => {
@@ -11,40 +15,53 @@ const when = (iso: string) => {
 // A character from an older list may be gone; the record still shows the game.
 const nameOf = (id: string) => characterById.get(id)?.n ?? '（いまはいない CPU）';
 
-/** The CPU games kept on this device: totals, each step played, characters met and the latest games. */
+/** Results shown in the row of stamps, and games listed below it. */
+const STARS = 15;
+const LISTED = 10;
+
+/** One line for the button that opens the records. */
+export function recordLine(battles: readonly BattleRecord[]): string {
+  const { games, win } = summarizeBattles(battles);
+  return games ? `${games}戦 ${win}勝` : 'まだなし';
+}
+
+/** The CPU games kept on this device: stars, the CPUs met, each step played and the latest games. */
 export function BattleRecords({ battles }: { battles: readonly BattleRecord[] }) {
-  const summary = useMemo(() => summarizeBattles(battles), [battles]);
-  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center karuta-battle-records-empty">CPU と対戦すると、ここに戦績が残ります。</p>;
-  return <details class="karuta-battle-records">
-    <summary>戦績<span class="karuta-battle-records-total">{summary.games}戦 {summary.win}勝 {summary.lose}敗{summary.draw > 0 && ` ${summary.draw}分`}</span></summary>
-    <dl class="karuta-stats karuta-battle-records-stats">
-      <div><dt>対戦</dt><dd>{summary.games}回</dd></div>
-      <div><dt>勝ち</dt><dd>{summary.win}回</dd></div>
-      <div><dt>負け</dt><dd>{summary.lose}回</dd></div>
-      <div><dt>引き分け</dt><dd>{summary.draw}回</dd></div>
-      <div><dt>出会った CPU</dt><dd>{summary.met}人<small> / {characters.length}人</small></dd></div>
-    </dl>
-    <table class="karuta-battle-records-levels">
-      <caption>Lvごとの成績</caption>
-      <thead><tr><th scope="col">Lv</th><th scope="col">対戦</th><th scope="col">勝ち</th><th scope="col">勝率</th></tr></thead>
-      <tbody>{summary.byLevel.map((row) => <tr key={row.level}>
-        <th scope="row">Lv{row.level}</th><td>{row.games}回</td><td>{row.win}回</td><td>{Math.round(row.win / row.games * 100)}%</td>
-      </tr>)}</tbody>
-    </table>
-    <h3 class="karuta-battle-records-heading">最近の対戦</h3>
-    <ol class="karuta-battle-records-list">{summary.recent.map((game) => {
+  const summary = useMemo(() => summarizeBattles(battles, STARS), [battles]);
+  const mine = myCat();
+  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center"><Phrases>CPU と対戦すると、ここに戦績が残ります。</Phrases></p>;
+  const faces = recentCharacters(battles, battles.length * 3).filter((id, index, all) => all.indexOf(id) === index).slice(0, 6);
+  return <div class="karuta-records">
+    <div class="karuta-records__total">
+      <ProfileCat cat={mine} />
+      <p><b>{summary.win}</b>勝<b>{summary.lose}</b>敗{summary.draw > 0 && <><b>{summary.draw}</b>分け</>}</p>
+      <p class="karuta-records__stars"><span class="sr-only">{`新しい順に、${summary.recent.map((game) => outcomeLabel[battleOutcome(game)]).join('、')}`}</span>
+        {[...summary.recent].reverse().map((game) => <ResultStamp key={game.id} result={battleOutcome(game)} />)}</p>
+    </div>
+    <section class="karuta-records__met">
+      <h3>出会った CPU<span><b>{summary.met}</b> / {characters.length}人</span></h3>
+      <div class="karuta-records__faces" aria-hidden="true">{cpuCats(faces, mine).map((cat, index) => <ProfileCat cat={cat} key={faces[index]} />)}</div>
+      <span class="karuta-records__bar" aria-hidden="true"><i style={{ inlineSize: `max(.5rem, ${summary.met / characters.length * 100}%)` }} /></span>
+    </section>
+    <ul class="karuta-records__levels" aria-label="強さごとの成績">{summary.byLevel.map((row) => <li key={row.level}>
+      <span class="karuta-level-badge">Lv{row.level}</span>
+      <span class="karuta-records__bar" aria-hidden="true"><i style={{ inlineSize: `${row.win / row.games * 100}%` }} /></span>
+      <span>{row.games}戦 <b>{row.win}</b>勝</span>
+    </li>)}</ul>
+    <ol class="karuta-records__games" aria-label="最近の対戦">{summary.recent.slice(0, LISTED).map((game) => {
       const outcome = battleOutcome(game);
       const takes = cpuTakes(game);
       const rivals = [{ id: game.cpu.id, intrusion: game.intrusion }, ...(game.others ?? [])];
+      const cats = cpuCats(rivals.map(({ id }) => id), mine);
+      const best = Math.max(game.mine, ...takes);
       return <li key={game.id} data-result={outcome}>
-        <span class="karuta-battle-records-result">{outcomeLabel[outcome]}</span>
-        <span class="karuta-battle-records-date">{when(game.date)}</span>
-        <span class="karuta-level-badge">Lv{game.level}</span>
-        <span class="karuta-battle-records-rivals">{rivals.map((rival, seat) => <span key={seat}>
-          {seat > 0 && '、'}{nameOf(rival.id)}{rival.intrusion && <span class="karuta-cpu-intrusion">乱入</span>}
-        </span>)}</span>
-        <span class="karuta-battle-records-score">あなた {game.mine}枚・{rivals.length > 1 ? `CPU ${takes.join('・')}枚` : `CPU ${takes[0]}枚`}</span>
+        <p class="karuta-records__result"><b>{outcomeLabel[outcome]}</b><span class="karuta-level-badge">Lv{game.level}</span><time dateTime={game.date}>{when(game.date)}</time></p>
+        <ul style={{ '--players': rivals.length + 1 }}>
+          <li data-top={game.mine === best || undefined}><ProfileCat cat={mine} /><b>{game.mine}<small>枚</small></b><span>あなた</span></li>
+          {rivals.map((rival, seat) => <li key={rival.id} data-top={takes[seat] === best || undefined}><ProfileCat cat={cats[seat]} /><b>{takes[seat]}<small>枚</small></b>
+            <span><NameText>{nameOf(rival.id)}</NameText>{rival.intrusion && <em class="karuta-cpu-intrusion">乱入</em>}</span></li>)}
+        </ul>
       </li>;
     })}</ol>
-  </details>;
+  </div>;
 }

@@ -269,7 +269,6 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium__score { margin-block-start: .2rem; font-size: 1.4rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .karuta-podium li[data-me] :is(.karuta-podium__score, .karuta-podium__name) { color: var(--color-focus); }
 .karuta-podium__name { align-self: start; text-wrap: balance; font-size: var(--text-xs, .75rem); font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
-.karuta-podium__stars { display: block; margin-block-start: .1rem; font-size: .95rem; letter-spacing: .1em; text-indent: .1em; line-height: 1.3; }
 .karuta-podium__tags { display: flex; flex-wrap: wrap; justify-content: center; align-self: start; gap: 2px; }
 .karuta-podium__tags > span { margin: 0; padding: 1px 6px; font-size: .7rem; }
 .karuta-battle-result small { font-size: .75rem; font-weight: 400; margin-inline-start: 1px; }
@@ -310,20 +309,107 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 }
 
 /* The week's random matches, and the banzuke of those who chose to be on it. */
-.karuta-week, .karuta-banzuke { display: grid; justify-items: center; gap: var(--space-2xs); inline-size: 100%; }
+.karuta-week, .karuta-banzuke { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; justify-items: center; gap: var(--space-2xs); inline-size: 100%; }
 .karuta-invite :is(.karuta-week, .karuta-banzuke) h3 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1rem; }
-.karuta-battle-step .karuta-week__stars { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); inline-size: 100%; max-inline-size: 24rem; margin: 0; padding: .3rem .4rem; border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink); font-size: 1.05rem; line-height: 1.4; text-align: center; }
-.karuta-actions .karuta-week__stars { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); inline-size: 100%; max-inline-size: 24rem; margin: 0; font-size: 1.05rem; line-height: 1.4; text-align: center; }
 .karuta-actions > .karuta-week { flex: 1 0 100%; grid-column: 1 / -1; }
-.karuta-week__stars [data-empty] { color: var(--color-ink-muted); }
 .karuta-banzuke { padding-block-start: var(--space-xs); border-block-start: var(--rule-thin) solid var(--color-rule); }
 .karuta-banzuke__rows { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
-.karuta-banzuke__rows li { display: grid; grid-template-columns: 2.6em 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-block-size: 2.75rem; border-block-end: var(--rule-thin) solid var(--color-rule); }
+.karuta-banzuke__rows li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-block-size: 2.75rem; }
 .karuta-banzuke__rows .karuta-cat { inline-size: 2.25rem; }
-.karuta-banzuke__rank[data-same] { visibility: hidden; }
 .karuta-banzuke__name { overflow-wrap: anywhere; line-height: 1.3; }
 .karuta-banzuke__stars { font-weight: 700; font-variant-numeric: tabular-nums; }
 .karuta-banzuke__stars small { margin-inline-start: 1px; font-weight: 400; }
 .karuta-banzuke__join { margin: 0; padding: 0; border: 0; }
 .karuta-banzuke .karuta-setting { inline-size: 100%; }
 .karuta-banzuke .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.karuta-screen .karuta-banzuke__match { inline-size: 100%; min-inline-size: 0; min-block-size: 48px; margin-block-start: var(--space-2xs); border-radius: var(--radius-md); }
+
+/* The player's records and the banzuke, one tap from the top of the screen (2026-12-23 利用者指示). */
+.karuta-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: var(--space-xs); }
+.karuta-screen .karuta-shelf > button {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: .6rem; min-inline-size: 0; min-block-size: 56px; margin: 0;
+  padding: .4rem .75rem; border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink); font: inherit; line-height: 1.35; text-align: start;
+}
+.karuta-screen .karuta-shelf > button[aria-expanded="true"] { border-color: var(--color-wisteria); background: var(--color-wisteria-soft); color: var(--color-focus); }
+.karuta-shelf svg { grid-row: span 2; inline-size: 1.9rem; block-size: 1.9rem; fill: none; stroke: var(--color-focus); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.karuta-shelf small { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+
+.karuta-records { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+.karuta-records :is(p, h3, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.karuta-records .karuta-records__total { display: grid; justify-items: center; gap: .15rem; padding: .75rem .5rem; border-radius: var(--radius-md); background: var(--color-wisteria-soft); }
+.karuta-records__total .karuta-cat { inline-size: 4rem; }
+.karuta-records .karuta-records__total p { color: var(--color-ink); font-size: 1rem; font-weight: 700; }
+.karuta-records__total p > b { margin-inline: .15em .08em; color: var(--color-focus); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.karuta-records .karuta-records__stars { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem .3rem; line-height: 1.3; }
+.karuta-records__met { display: grid; gap: .35rem; }
+.karuta-records__met h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; font-size: var(--text-sm); }
+.karuta-records__met h3 span { color: var(--color-ink-muted); font-weight: 400; }
+.karuta-records__met h3 b { color: var(--color-focus); font-size: 1.25rem; }
+.karuta-records__faces { display: flex; flex-wrap: wrap; gap: .3rem; }
+.karuta-records__faces .karuta-cat { inline-size: 2.4rem; }
+.karuta-records__bar { display: block; overflow: hidden; block-size: .5rem; border-radius: 999px; background: var(--color-surface-soft); }
+.karuta-records__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--color-focus); }
+.karuta-records__levels { display: grid; gap: .35rem; font-size: var(--text-sm); }
+.karuta-records__levels li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+.karuta-records__levels .karuta-level-badge { justify-self: start; }
+.karuta-records__games { display: grid; gap: .5rem; }
+.karuta-records__games > li { display: grid; gap: .4rem; padding: .5rem .6rem .6rem; border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-paper); }
+.karuta-records__games > li[data-result="win"] { border-color: var(--color-wisteria); }
+.karuta-records .karuta-records__result { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; color: var(--color-ink); }
+.karuta-records__result > b { font-size: 1.05rem; }
+[data-result="win"] > .karuta-records__result > b { color: var(--color-focus); }
+.karuta-records__result .karuta-level-badge { font-size: .75rem; }
+.karuta-records__result time { margin-inline-start: auto; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); font-variant-numeric: tabular-nums; }
+.karuta-records__games ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(3.75rem, calc(100% / var(--players) - .5rem)), 1fr)); gap: .4rem .25rem; }
+.karuta-records__games ul > li { display: grid; justify-items: center; align-content: start; min-inline-size: 0; text-align: center; }
+.karuta-records__games ul b { font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.karuta-records__games ul li[data-top] b { color: var(--color-focus); }
+.karuta-records__games ul b small { margin-inline-start: 1px; font-size: .75rem; font-weight: 400; }
+.karuta-records__games ul span { font-size: .75rem; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.karuta-records__games em { display: table; margin: .15rem auto 0; padding: 0 .5em; font-size: .7rem; font-style: normal; }
+/* Closed folds take no row of their own; an open one keeps its distance from the buttons above. */
+:is(#karuta-records, #karuta-banzuke, #karuta-room-create, #karuta-room-join, #karuta-room-match) .karuta-battle-step { margin-block-start: var(--space-sm); }
+
+/* Results as round stamps. */
+.karuta-stamp { display: inline-grid; place-items: center; box-sizing: border-box; inline-size: 1.8em; block-size: 1.8em; border: 1.5px solid var(--color-focus); border-radius: 50%; background: var(--color-focus); color: #fff; font: 700 .85rem/1 var(--font-ui); letter-spacing: 0; text-indent: 0; }
+.karuta-stamp[data-result="lose"] { border-color: var(--color-ink-muted); background: var(--color-surface); color: var(--color-ink-muted); }
+.karuta-stamp[data-result="draw"] { border-color: var(--color-focus); background: var(--color-wisteria-soft); color: var(--color-focus); }
+.karuta-stamp[data-empty] { border: 1.5px dashed var(--color-rule); background: none; color: var(--color-ink-muted); font-weight: 400; font-size: .75rem; inline-size: 2.04em; block-size: 2.04em; }
+.karuta-invite .karuta-week .karuta-week__stars { display: grid; grid-template-columns: repeat(auto-fit, 1.8rem); justify-content: center; inline-size: 100%; max-inline-size: 11.8rem; gap: .4rem .7rem; margin: .2rem 0 0; }
+.karuta-week .karuta-stamp { font-size: 1rem; }
+.karuta-week .karuta-stamp[data-empty] { font-size: .8rem; inline-size: 2.25em; block-size: 2.25em; }
+.karuta-invite .karuta-week h3 { flex-wrap: wrap; justify-content: center; }
+.karuta-week__total { color: var(--color-focus); font-size: 1.25rem; }
+.karuta-podium__stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-block-start: .2rem; }
+.karuta-podium__stars .karuta-stamp { font-size: .7rem; }
+.karuta-banzuke__join { inline-size: 100%; }
+.karuta-banzuke__join .karuta-switch > span { justify-content: center; }
+.karuta-banzuke__stars small { color: var(--color-focus); }
+.karuta-invite .karuta-banzuke .karuta-level-note { text-align: center; }
+
+/* Lines end only between phrases, at the <wbr> that Phrases and NameText put in, and are close to even in length. */
+.karuta-phrases { word-break: keep-all; overflow-wrap: anywhere; }
+.karuta-phrase { display: inline-block; max-inline-size: 100%; text-wrap: balance; }
+.karuta-screen :is(p, h3, small, button, li, label, b, span):has(> .karuta-phrases) { text-wrap: balance; }
+.karuta-shelf b { word-break: keep-all; }
+@media (max-width: 30rem) { .karuta-screen .karuta-shelf > button { padding-inline: .6rem; column-gap: .45rem; } }
+
+/* The ranking as the court: 公卿, then 殿上人, each office once with its people or its empty seats. */
+.karuta-banzuke__court { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); inline-size: 100%; }
+.karuta-banzuke__court h4 { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--color-focus); font-size: .85rem; }
+.karuta-banzuke__court h4::after { content: ''; flex: 1; border-block-start: 1.5px solid var(--color-wisteria); }
+.karuta-banzuke__court ul { margin: 0; padding: 0; list-style: none; }
+.karuta-banzuke__court section > ul > li { display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); gap: .5rem; border-block-end: var(--rule-thin) solid var(--color-rule); }
+.karuta-banzuke__rank { display: grid; align-content: start; padding-block: .3rem; font-size: .9rem; line-height: 1.25; white-space: nowrap; }
+.karuta-banzuke__rank small { color: var(--color-ink-muted); font-size: .7rem; font-weight: 400; }
+.karuta-banzuke__court[data-waiting] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 1rem; }
+.karuta-banzuke__court[data-waiting] section > ul > li { align-items: center; min-block-size: 2.6rem; }
+.karuta-banzuke__seats { display: grid; grid-template-columns: repeat(4, .85rem); justify-content: start; gap: .2rem; direction: rtl; }
+.karuta-banzuke__seats i { box-sizing: border-box; block-size: .85rem; border: 1.5px solid var(--color-wisteria); border-radius: 50%; }
+@container (max-width: 12rem) {
+  .karuta-banzuke__court[data-waiting] { grid-template-columns: minmax(0, 1fr); }
+  .karuta-banzuke__court:not([data-waiting]) section > ul > li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .karuta-banzuke__rows li { grid-template-columns: 2.25rem minmax(0, 1fr); row-gap: 0; padding-block: .3rem; }
+  .karuta-banzuke__rows .karuta-cat { grid-row: span 2; }
+}
+.karuta-banzuke__join .karuta-phrases { font-size: min(1em, 7.5cqi); }

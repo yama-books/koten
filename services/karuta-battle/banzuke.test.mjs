@@ -36,20 +36,36 @@ test('fewer than ten people make no table, and the own record still comes back',
   assert.equal(standings(nine).me, null);
 });
 
-test('equal stars share a rank, names stop at 小結, and nobody below is numbered', () => {
+test('equal stars share an office, and the next group takes the office of its own place', () => {
   const people = [entry(0, 'WWW'), entry(1, 'WWLDD'), entry(2, 'WWD'), entry(3, 'WL'), entry(4, 'D'), entry(5, 'LDL'), ...Array.from({ length: 6 }, (_, i) => entry(6 + i, 'L'))];
   const { rows, me, open } = standings(people, 'id5');
   assert.equal(open, true);
-  assert.deepEqual(rows.map(({ rank, stars }) => [rank, stars]), [['横綱', 3], ['横綱', 3], ['大関', 2.5], ['関脇', 1], ['小結', 0.5], ['小結', 0.5]]);
-  assert.equal(me.rank, '小結');
-  assert.equal(standings(people, 'id9').me.rank, '前頭');
+  assert.deepEqual(rows.map(({ rank, stars }) => [rank, stars]), [['太政大臣', 3], ['太政大臣', 3], ['右大臣', 2.5], ['内大臣', 1], ['大納言', 0.5], ['大納言', 0.5]]);
+  assert.equal(me.rank, '大納言');
+  assert.equal(standings(people, 'id9').me.rank, '歌人');
   assert.ok(rows.every((row) => !('id' in row)));
+});
+
+test('every office holds as many as it did at court, and only the upper half is named', () => {
+  // Fifteen wins at most make 31 different totals, so the lower places come in pairs of equal stars.
+  const record = (halves) => 'W'.repeat(Math.floor(halves / 2)) + (halves % 2 ? 'D' : '');
+  const people = Array.from({ length: 34 }, (_, i) => entry(i, record(i < 17 ? 30 - i : 5)));
+  const { rows } = standings(people);
+  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '右大臣', '内大臣', ...Array(2).fill('大納言'), ...Array(3).fill('中納言'), ...Array(8).fill('参議')]);
+  assert.equal(standings(people, 'id16').me.rank, '参議');
+  assert.equal(standings(people, 'id20').me.rank, '歌人');
+  const ten = standings(people.slice(0, 12), 'id11');
+  assert.equal(ten.rows.length, 10);
+  assert.equal(ten.me.rank, '歌人');
+  const crowd = standings(Array.from({ length: 200 }, (_, i) => entry(i, record(i < 28 ? 30 - i : 1))));
+  assert.equal(crowd.rows.length, 28);
+  assert.deepEqual(crowd.rows.slice(17).map(({ rank }) => rank), ['蔵人頭', '蔵人頭', '大弁', '大弁', '中将', '中将', '中将', '中将', '中弁', '中弁', '少将']);
 });
 
 test('a group that would pass ten names is left out whole, with everyone below it', () => {
   const people = [entry(0, 'WW'), ...Array.from({ length: 11 }, (_, i) => entry(i + 1, 'W')), entry(20, 'D')];
-  assert.deepEqual(standings(people).rows.map(({ rank }) => rank), ['横綱']);
-  assert.equal(standings(people, 'id5').me.rank, '大関');
+  assert.deepEqual(standings(people).rows.map(({ rank }) => rank), ['太政大臣']);
+  assert.equal(standings(people, 'id5').me.rank, '左大臣');
   assert.deepEqual(standings(people.slice(1)).rows, []);
 });
 
@@ -167,7 +183,7 @@ test('last week stays in view, the week before is gone, and the alarm clears wha
   assert.equal(now.open, false);
   assert.equal(last.open, true);
   assert.equal(last.rows.length, 5);
-  assert.equal(last.me.rank, '横綱');
+  assert.equal(last.me.rank, '太政大臣');
   assert.equal(s.alarms.at(-1), monday + WEEK_MS);
   s.clock += WEEK_MS;
   await s.banzuke.alarm();

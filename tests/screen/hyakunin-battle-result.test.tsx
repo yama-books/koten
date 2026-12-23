@@ -75,7 +75,7 @@ test('猫: 30種から選ぶと残り、名前は花鳥風月に替わって選�
 test('対戦結果: 同じ部屋で続けた対戦の星が並び、1回目には出ない', async () => {
   await show(<BattleResult badge="1対1" players={[{ ...me(4), stars: ['win', 'lose', 'draw'] }, { ...rival('相手', 4), stars: ['lose', 'win', 'draw'] }]} taken={[]}><i /></BattleResult>);
   const stars = [...root.querySelectorAll<HTMLElement>('.karuta-podium__stars')];
-  expect(stars.map((row) => row.textContent)).toEqual(['○●△', '●○△']);
+  expect(stars.map((row) => row.textContent)).toEqual(['勝負分', '負勝分']);
   expect(stars[0]!.getAttribute('aria-label')).toBe('1勝1敗1分け');
   await show(<BattleResult badge="1対1" players={[{ ...me(4), stars: [] }, { ...rival('相手', 2), stars: [] }]} taken={[]}><i /></BattleResult>);
   expect(root.querySelector('.karuta-podium__stars')).toBeNull();

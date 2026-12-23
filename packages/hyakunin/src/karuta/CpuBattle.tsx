@@ -8,6 +8,7 @@ import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile } from './taken-pile.tsx';
 import { BattleResult } from './BattleResult.tsx';
 import { CardClue, ClueCat } from './CardClue.tsx';
+import { NameText, Phrases } from './Phrases.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
 import { cpuCats, myCat } from './player-cat.ts';
 import { animateDeal } from '../ui/motion/motion-layout.ts';
@@ -229,9 +230,9 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
       players={[{ key: 'me', name: 'あなた', cat, score: mine, me: true }, ...opponents.map(({ choice: c }, seat) => ({ key: c.character.id, name: c.character.n,
         cat: cats[seat], score: takes[seat], badge: `Lv${c.level}`, word: wordOf(seat), intrusion: c.intrusion }))]}
       taken={takenIds.filter((id) => owners[id] === 'me').map((id) => board.find((card) => card.poem.poemId === id)!)}>
-        <button class="primary" type="button" onClick={() => setGame(game + 1)}>もう一度対戦する</button>
-        <button type="button" onClick={onSetup}>設定を変える</button>
-        {onPractice && missed.length > 0 && <button type="button" onClick={() => onPractice(missed)}>取れなかった札を練習</button>}
+        <button class="primary" type="button" onClick={() => setGame(game + 1)}><Phrases>もう一度対戦する</Phrases></button>
+        <button type="button" onClick={onSetup}><Phrases>設定を変える</Phrases></button>
+        {onPractice && missed.length > 0 && <button type="button" onClick={() => onPractice(missed)}><Phrases>取れなかった札を練習</Phrases></button>}
     </BattleResult>;
   }
 
@@ -261,9 +262,9 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
               showAnswer={after} animate={phase === 'reading'} />}
           </div>
           {memorizing && <div class="karuta-memorize-inline">
-            <p class="karuta-memorize-label">暗記時間</p>
+            <p class="karuta-memorize-label"><Phrases>暗記時間</Phrases></p>
             <StudyCountdown deadline={due} totalMs={(memorize + extensions * 10) * 1000} />
-            <p class="karuta-memorize-guide">札の位置を覚える</p>
+            <p class="karuta-memorize-guide"><Phrases>札の位置を覚える</Phrases></p>
           </div>}
         </div>
         <div class="karuta-message" role="status">
@@ -311,7 +312,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
     {memorizing && <MemorizeControls onStart={begin} canExtend={extensions < MAX_EXTENSIONS} extensions={extensions}
       onExtend={() => { setExtensions((n) => n + 1); setDue((at) => (at ?? performance.now()) + 10_000); }} />}
     <div class="karuta-actions karuta-game-actions">
-      <button type="button" onClick={onSetup}>対戦をやめる</button>
+      <button type="button" onClick={onSetup}><Phrases>対戦をやめる</Phrases></button>
     </div>
   </section>;
 }
@@ -321,7 +322,7 @@ export function BattleTable({ players }: { players: { name: string; cat: number;
   return <div class="karuta-battle-score karuta-battle-table" role="group" aria-label="取った札の枚数" style={{ '--players': players.length }}>
     {players.map((player, seat) => <div class="karuta-battle-player" data-side={player.me ? 'left' : undefined} key={seat}>
       <ProfileCat cat={player.cat} />
-      <span class="karuta-battle-name">{player.name}{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
+      <span class="karuta-battle-name"><NameText>{player.name}</NameText>{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
       <b class="karuta-battle-count" key={player.score}>{player.score}<small>枚</small></b>
     </div>)}
   </div>;
@@ -334,7 +335,7 @@ export function BattleScore({ left, right }: {
 }) {
   const side = (player: typeof left, place: string) => <div class="karuta-battle-player" data-side={place}>
     <ProfileCat cat={player.cat} />
-    <span class="karuta-battle-name">{player.name}{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
+    <span class="karuta-battle-name"><NameText>{player.name}</NameText>{player.badge && <span class="karuta-level-badge">{player.badge}</span>}</span>
     <b class="karuta-battle-count" key={player.score}>{player.score}<small>枚</small></b>
     {player.status && <small class="karuta-battle-status">{player.status}</small>}
   </div>;
