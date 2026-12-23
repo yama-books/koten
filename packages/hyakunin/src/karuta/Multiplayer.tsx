@@ -420,7 +420,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <SeatPicker seats={cpuSeats} kinds={['cpu', 'empty']} valid={(seats) => seatCounts(seats).cpus > 0}
             onChange={(seats) => { setCpuSeats(seats); configure('cpuCount', seatCounts(seats).cpus); }} />
           <section class="karuta-level-panel" aria-labelledby="karuta-cpu-title">
-            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.level}</span></div>
+            <div class="karuta-level-category"><h2 id="karuta-cpu-title">CPU の強さ</h2></div>
             <LevelSlider level={settings.level} recommended={recommendation.basis === 'none' ? undefined : recommendation.level}
               onChange={(value) => configure('level', value)} />
             <p class="karuta-level-note karuta-level-note--center" key={settings.level}>{cpuWaits[settings.level]?.note ?? cpuLevels[settings.level].note}</p>
@@ -469,7 +469,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             {rangePicker(HYAKUNIN_DECK_SIZE)}
             {roomOrientationChoice}
             {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
-              <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.roomLevel}</span></div>
+              <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2></div>
               <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
               <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{(fullDeck && cpuWaits[settings.roomLevel]?.note) || cpuLevels[settings.roomLevel].note}</p>
             </section>}

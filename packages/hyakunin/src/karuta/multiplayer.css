@@ -25,13 +25,12 @@
 .karuta-battle-alert { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-soft); color: var(--color-danger); text-align: center; }
 .karuta-battle-resume { display: flex; justify-content: center; }
 .karuta-battle-resume > button { min-inline-size: min(100%, 16rem); }
-.karuta-battle-panel { display: grid; gap: var(--space-sm); animation: karuta-fade-in .22s ease-out; }
+.karuta-battle-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); animation: karuta-fade-in .22s ease-out; }
 .karuta-battle-panel .karuta-level-panel .karuta-setting { border: 0; padding: 0; }
 .karuta-battle-panel .karuta-level-panel .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.karuta-battle-panel .karuta-level-panel .karuta-choices--one-line { justify-content: center; }
-.karuta-battle-panel .karuta-level-badge { animation: karuta-level-number-in .24s ease-out; }
 .karuta-battle-step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding: var(--space-sm);
   border: var(--rule-thin) solid var(--color-rule);
@@ -55,9 +54,15 @@
   padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); font-size: 1.125rem; letter-spacing: .04em;
 }
 .karuta-screen .karuta-battle-panel > .primary { min-block-size: 64px; }
+/* The start button stays in reach at the bottom while the settings scroll; a low screen keeps its room for the settings. */
+@media (min-height: 30rem) {
+  .karuta-battle-panel > .primary { position: sticky; inset-block-end: max(.5rem, env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 6px 18px rgba(40, 30, 20, .18); }
+  .karuta-battle-panel :is(input, button, summary) { scroll-margin-block-end: 6rem; }
+}
 .karuta-battle-panel > .primary + .karuta-level-note { margin-block-start: calc(var(--space-xs) * -1); text-align: center; }
 /* Picture choices share the row evenly instead of leaving a gap at the end. */
-.karuta-battle-panel .karuta-choices--illustrated { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.karuta-battle-panel .karuta-choices--illustrated { display: flex; }
+.karuta-battle-panel .karuta-choices--illustrated .karuta-choice { flex: 1 1 0; min-inline-size: max-content; }
 .karuta-battle-step .karuta-setting { padding: 0; border: 0; }
 .karuta-battle-step .karuta-setting legend { padding: 0; font-size: var(--text-sm); color: var(--color-ink-muted); }
 .karuta-battle-step > p + .karuta-setting { margin-block-start: var(--space-2xs); }
@@ -107,7 +112,7 @@
 .karuta-battle-verdict[data-result="win"] { color: var(--color-focus); }
 .karuta-battle-verdict[data-result="lose"] { color: var(--color-ink-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .karuta-battle-panel, .karuta-battle-count, .karuta-battle-verdict, .karuta-battle-taken, .karuta-invite__passphrase, .karuta-battle-panel .karuta-level-badge { animation: none; }
+  .karuta-battle-panel, .karuta-battle-count, .karuta-battle-verdict, .karuta-battle-taken, .karuta-invite__passphrase { animation: none; }
 }
 
 /* Game and result buttons: one fills the row, two or three share it evenly. */
@@ -153,12 +158,13 @@
 .karuta-player-score small { margin-inline-start: 1px; font-weight: 400; font-size: var(--text-xs, .75rem); }
 
 /* Seats beside the player: tap a seat to switch who sits there. */
-.karuta-seats { display: grid; gap: var(--space-xs); text-align: center; }
+.karuta-seats { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); text-align: center; }
 .karuta-seats h2 { margin: 0; font-size: var(--text-sm); }
-.karuta-seats__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.karuta-seats__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.8rem, 1fr)); gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.karuta-seats__row li { display: grid; }
 .karuta-seat {
-  display: grid; justify-items: center; gap: .15rem; inline-size: 100%; min-block-size: 4.6rem; box-sizing: border-box;
-  padding: .45rem .2rem; border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md);
+  display: grid; line-height: 1.5; justify-items: center; gap: .15rem; inline-size: 100%; min-block-size: 4.6rem; box-sizing: border-box;
+  padding: .45rem 0; border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md);
   background: var(--color-surface); color: var(--color-ink); font: inherit;
   transition: background-color .18s ease, border-color .18s ease, transform .12s ease;
 }
@@ -184,9 +190,9 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-assigned-name button { min-height: 44px; margin-block: -.6rem; padding: 0 .25rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: .3em; cursor: pointer; }
 .karuta-assigned-name button:not(:disabled):hover { background: none; }
 .karuta-assigned-name__reading > span { position: absolute; z-index: 5; bottom: calc(100% + .35rem); left: 50%; width: max-content; max-width: 70vw; padding: .25rem .6rem; border-radius: .5rem; background: var(--color-ink); color: var(--color-paper, #fff); font-size: var(--text-xs, .75rem); transform: translateX(-50%); }
-.karuta-my-name small { flex-basis: 100%; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
+.karuta-profile__note { margin: .35rem 0 0; text-align: center; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
 .karuta-battle-mode--wide { grid-column: 1 / -1; }
-.karuta-battle-range { display: grid; gap: var(--space-xs); }
+.karuta-battle-range { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .karuta-battle-range > .karuta-range-bubble { justify-self: center; }
 .karuta-battle-range > .karuta-setting { border: 0; padding: 0; margin: 0; background: none; }
 .karuta-battle-mode small { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
@@ -206,12 +212,16 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 /* In a game the cat sits beside the count, so the board stays where it was. */
 .karuta-battle-player { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: .35rem; }
 .karuta-battle-player > :is(.karuta-battle-name, .karuta-battle-status) { grid-column: 1 / -1; justify-self: center; }
+/* Side by side where they fit; enlarged text puts the count under the cat instead of over the other player. */
+.karuta-battle-score:not(.karuta-battle-table) .karuta-battle-player { display: flex; flex-wrap: wrap; }
+.karuta-battle-score:not(.karuta-battle-table) .karuta-battle-player > :is(.karuta-battle-name, .karuta-battle-status) { flex-basis: 100%; flex-wrap: wrap; justify-content: center; text-align: center; }
+.karuta-battle-score:not(.karuta-battle-table) .karuta-battle-player > .karuta-battle-name { order: -1; }
 .karuta-battle-player .karuta-battle-name { grid-row: 1; }
 .karuta-battle-player .karuta-cat { grid-row: 2; inline-size: 2.25rem; }
 .karuta-battle-player .karuta-battle-count { grid-row: 2; }
 .karuta-invite .karuta-invite__players li { grid-template-columns: 2.25rem minmax(0, 1fr) 6.5em 3.2em; }
 .karuta-invite__players .karuta-cat { inline-size: 2.25rem; }
-.karuta-profile__row { display: flex; align-items: center; justify-content: center; gap: .25rem; }
+.karuta-profile__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem; }
 .karuta-profile__cat { position: relative; flex: none; display: grid; place-items: center; inline-size: 4.75rem; block-size: 4.75rem; padding: 0; border: var(--rule-thin) solid var(--color-rule); border-radius: 50%; background: var(--color-surface); cursor: pointer; }
 .karuta-profile__cat .karuta-cat { inline-size: 3.75rem; }
 .karuta-profile__edit { position: absolute; inset-inline-end: -.3rem; inset-block-end: -.1rem; box-sizing: border-box; inline-size: 1.6rem; block-size: 1.6rem; border: 2px solid var(--color-paper); border-radius: 50%; background: var(--color-focus); fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -242,7 +252,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-clue-cat:not(:disabled):active .karuta-cat { transform: scale(.92); }
 
 /* Battle result: cats on columns as tall as their cards. */
-.karuta-battle-result { gap: var(--space-sm); }
+.karuta-battle-result { container-type: inline-size; gap: var(--space-sm); }
 .karuta-battle-result h3 { margin: 0; font-size: var(--text-sm); }
 .karuta-podium { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); grid-auto-columns: minmax(0, 9rem); justify-content: center; column-gap: .5rem; list-style: none; margin: 0; padding: .5rem .25rem; }
 /* Every column shares the same rows, so all the cats stand on one floor whatever the names below. */
@@ -263,7 +273,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium__tags { display: flex; flex-wrap: wrap; justify-content: center; align-self: start; gap: 2px; }
 .karuta-podium__tags > span { margin: 0; padding: 1px 6px; font-size: .7rem; }
 .karuta-battle-result small { font-size: .75rem; font-weight: 400; margin-inline-start: 1px; }
-.karuta-battle-facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; margin: 0; }
+.karuta-battle-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); gap: .5rem; margin: 0; }
 .karuta-battle-facts > div { display: grid; justify-items: center; gap: .1rem; padding: .5rem .25rem; border-radius: var(--radius-md); background: var(--color-surface); }
 .karuta-battle-facts dt { display: flex; align-items: center; gap: .25rem; min-block-size: 1.75rem; color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
 .karuta-battle-facts dt svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -292,6 +302,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-invite .karuta-battle-result .karuta-actions > button { flex: 1 1 0; inline-size: auto; min-inline-size: max-content; padding-inline: .5rem; white-space: nowrap; }
 .karuta-invite .karuta-battle-result .karuta-actions > button:not(.primary) { font-size: var(--text-sm, .875rem); }
 .karuta-invite .karuta-battle-result .karuta-actions > .primary { flex-basis: 100%; order: -1; }
+@container (max-width: 12rem) { .karuta-invite .karuta-battle-result .karuta-actions > button { min-inline-size: 0; white-space: normal; } }
 @keyframes karuta-podium-up { from { transform: scaleY(0); } }
 @keyframes karuta-podium-hop { 40% { transform: translateY(-.6rem); } }
 @media (prefers-reduced-motion: reduce) {

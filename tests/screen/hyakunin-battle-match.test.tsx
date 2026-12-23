@@ -71,6 +71,25 @@ const enter = (label: string, value: string) => act(async () => {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 });
 
+describe('the CPU settings', () => {
+  it('shows the strength once, with only the two ends under the bar', async () => {
+    setBattle({});
+    await show();
+    const panel = root.querySelector('.karuta-level-panel')!;
+    expect(panel.textContent!.match(/Lv4/g)).toHaveLength(1);
+    expect([...panel.querySelectorAll('.karuta-speed-labels > span')].map((item) => item.textContent)).toEqual(['やさしい', 'つよい']);
+  });
+
+  it('keeps the note about the shared name out of the row that places the cat', async () => {
+    setBattle({});
+    await show();
+    expect(text()).not.toContain('猫と名前は対戦相手に表示されます');
+    await click(radio('人と対戦'));
+    expect(text()).toContain('猫と名前は対戦相手に表示されます');
+    expect(root.querySelector('.karuta-profile__row')!.textContent).not.toContain('表示されます');
+  });
+});
+
 describe('the range of poems', () => {
   it('warns about a small range, stops a tiny one, and no longer explains CPU personalities', async () => {
     setBattle({});

@@ -90,7 +90,7 @@ export function LevelSlider({ level, recommended, onChange }: { level: CpuLevel;
         onInput={event => onChange(event.currentTarget.valueAsNumber as CpuLevel)} />
       {recommended && <span class="karuta-cpu-level-mark" style={{ '--mark-ratio': at(recommended) }} aria-hidden="true" />}
     </div>
-    <div class="karuta-speed-labels" aria-hidden="true"><span>やさしい</span><span>ふつう</span><span>つよい</span></div>
+    <div class="karuta-speed-labels" aria-hidden="true"><span>やさしい</span><span>つよい</span></div>
   </fieldset>;
 }
 

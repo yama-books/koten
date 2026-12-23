@@ -14,7 +14,7 @@ const nameOf = (id: string) => characterById.get(id)?.n ?? '（いまはいな�
 /** The CPU games kept on this device: totals, each step played, characters met and the latest games. */
 export function BattleRecords({ battles }: { battles: readonly BattleRecord[] }) {
   const summary = useMemo(() => summarizeBattles(battles), [battles]);
-  if (!summary.games) return <p class="karuta-level-note karuta-battle-records-empty">CPU と対戦すると、ここに戦績が残ります。</p>;
+  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center karuta-battle-records-empty">CPU と対戦すると、ここに戦績が残ります。</p>;
   return <details class="karuta-battle-records">
     <summary>戦績<span class="karuta-battle-records-total">{summary.games}戦 {summary.win}勝 {summary.lose}敗{summary.draw > 0 && ` ${summary.draw}分`}</span></summary>
     <dl class="karuta-stats karuta-battle-records-stats">
