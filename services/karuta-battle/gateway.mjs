@@ -68,7 +68,9 @@ function validate(action, body, datasetVersion) {
   }
   if (action === 'banzuke' && strict(body, [])) return null;
   if (action === 'banzuke-cpu') {
-    return strict(body, ['token', 'matchId', 'name', 'cat', 'result']) && longCapability(body.token) && capability(body.matchId) &&
+    const level = Object.hasOwn(body ?? {}, 'level') ? ['level'] : [];
+    return strict(body, ['token', 'matchId', 'name', 'cat', 'result', ...level]) &&
+      (!level.length || (Number.isInteger(body.level) && body.level >= 1 && body.level <= 10)) && longCapability(body.token) && capability(body.matchId) &&
       playerName(body.name) && validCat(body.cat) && ['W', 'L', 'D'].includes(body.result) ? null : 'INVALID_REQUEST';
   }
   if (action.startsWith('banzuke')) return strict(body, ['token']) && longCapability(body.token) ? null : 'INVALID_REQUEST';

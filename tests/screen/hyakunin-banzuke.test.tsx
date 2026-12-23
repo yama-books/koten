@@ -56,7 +56,7 @@ it('starts on the ranking, leaves by one switch and stays out until chosen again
   expect(banzukeToken()).toBeUndefined();
   expect(toggle().checked).toBe(false);
   ask.mockClear();
-  await addCpuBout('https://battle.invalid', 'W');
+  await addCpuBout('https://battle.invalid', 'W', 6);
   expect(sent()).toEqual([]);
   expect(weekBouts()).toEqual(['W']);
   await act(async () => { toggle().click(); }); await settle();
@@ -66,23 +66,24 @@ it('starts on the ranking, leaves by one switch and stays out until chosen again
 
 it('sends a CPU result with the name and the cat, and sends it again later when that fails', async () => {
   answer({}, false);
-  await addCpuBout('https://battle.invalid', 'W');
+  await addCpuBout('https://battle.invalid', 'W', 6);
   const [route, body] = sent()[0]!;
   expect(route).toBe('banzuke/cpu');
-  expect(Object.keys(body).sort()).toEqual(['cat', 'matchId', 'name', 'result', 'token']);
+  expect(Object.keys(body).sort()).toEqual(['cat', 'level', 'matchId', 'name', 'result', 'token']);
+  expect(body.level).toBe(6);
   ask.mockClear();
   answer({ week: 1, now: closed, last: closed });
   await show();
   expect(sent()).toEqual([['banzuke/cpu', body], ['banzuke', { token: body.token }]]);
   ask.mockClear();
-  await addCpuBout('https://battle.invalid', 'L');
+  await addCpuBout('https://battle.invalid', 'L', 3);
   expect(sent().map(([, { result }]) => result)).toEqual(['L']);
   expect(weekBouts()).toEqual(['W', 'L']);
 });
 
-it('lists ranks, cats, names and stars, with the own rank beside the own week', async () => {
+it('lists ranks, cats and names, with the own rank beside the own week', async () => {
   joinBanzuke();
-  const rows = [['太政大臣', 8], ['太政大臣', 8], ['右大臣', 7.5]].map(([rank, stars]) => ({ rank, stars, name: drawNameCode(), cat: 2 }));
+  const rows = ['太政大臣', '太政大臣', '右大臣'].map((rank) => ({ rank, name: drawNameCode(), cat: 2 }));
   answer({ week: 1, now: { open: true, rows, me: { rank: '歌人', record: 'WDL' } }, last: closed });
   await show();
   expect(root.querySelectorAll('.karuta-banzuke__rows li')).toHaveLength(3);

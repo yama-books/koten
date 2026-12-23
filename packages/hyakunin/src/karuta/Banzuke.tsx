@@ -22,7 +22,7 @@ export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: stri
 
 /** The offices from the highest. Before the week opens each shows its seats; after that, the people in them. */
 function Table({ table }: { table: Standing }) {
-  if (table.open && !table.rows.length) return <p class="karuta-level-note"><Phrases>同じ星の人が多いため、名前を出していません。</Phrases></p>;
+  if (table.open && !table.rows.length) return <p class="karuta-level-note"><Phrases>まだ名前を出せる人がいません。</Phrases></p>;
   const title = (office: string, grade: string) => <b class="karuta-banzuke__rank">{office}<small>{grade}</small></b>;
   if (!table.open) return <>
     <div class="karuta-banzuke__court" data-waiting>{COURT.map(({ name, offices }) => <section key={name}>
@@ -40,7 +40,6 @@ function Table({ table }: { table: Standing }) {
         <ul class="karuta-banzuke__rows">{rows.map((row, index) => <li key={index}>
           <ProfileCat cat={row.cat} />
           <span class="karuta-banzuke__name"><NameText>{playerName(row.name)}</NameText></span>
-          <span class="karuta-banzuke__stars"><small aria-hidden="true">★</small>{row.stars}<span class="sr-only">星</span></span>
         </li>)}</ul></li>)}</ul>
     </section>;
   })}</div>;
@@ -71,11 +70,11 @@ export function Banzuke({ endpoint, onMatch, onJoined }: { endpoint: string; /**
     <WeekStars bouts={own ? Array.from(own.record) as Bout[] : weekBouts()} rank={own?.rank} />
     {(view || joined) && <section class="karuta-banzuke" aria-label="今週のランキング">
       <h3><Phrases>{`${week === 'last' && view?.last.open ? '先週' : '今週'}のランキング`}</Phrases></h3>
-      <p class="karuta-level-note"><Phrases>{`勝つと★1つ、引き分けは半分。週に${MAX_BOUTS}戦まで数えます。`}</Phrases></p>
+      <p class="karuta-level-note"><Phrases>{`強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。週に${MAX_BOUTS}戦まで数えます。`}</Phrases></p>
       {view?.last.open && <Choices label="どの週" value={week} values={['now', 'last'] as const} oneLine format={(value) => value === 'now' ? '今週' : '先週'} onChange={setWeek} />}
       {view && <Table table={view[view.last.open ? week : 'now']} />}
       <fieldset class="karuta-banzuke__join" disabled={busy}><SettingToggle checked={joined} onChange={(on) => void choose(on)}><Phrases>ランキングに載る</Phrases></SettingToggle></fieldset>
-      <p class="karuta-level-note"><Phrases>{joined ? '猫・名前・★がほかの人にも見えます。外すと、記録は消えます。' : '載ると、猫・名前・★がほかの人にも見えます。'}</Phrases></p>
+      <p class="karuta-level-note"><Phrases>{joined ? '猫・名前・位がほかの人にも見えます。外すと、記録は消えます。' : '載ると、猫・名前・位がほかの人にも見えます。'}</Phrases></p>
       {onMatch && <button type="button" class="karuta-banzuke__match" onClick={onMatch}><Phrases>相手を探す</Phrases></button>}
       {failed && <p class="karuta-battle-alert" role="alert"><Phrases>切り替えられませんでした。少し待ってから、もう一度押してください。</Phrases></p>}
     </section>}
