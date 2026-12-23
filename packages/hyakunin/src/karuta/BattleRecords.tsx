@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import type { BattleRecord } from './records.ts';
 import { cpuCats, myCat } from './player-cat.ts';
+import { NameText, Phrases } from './Phrases.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
 import { ResultStamp } from './ResultStamp.tsx';
 import { characterById, characters } from './cpu/character.ts';
@@ -21,14 +22,14 @@ const LISTED = 10;
 /** One line for the button that opens the records. */
 export function recordLine(battles: readonly BattleRecord[]): string {
   const { games, win } = summarizeBattles(battles);
-  return games ? `${games}戦 ${win}勝` : 'まだありません';
+  return games ? `${games}戦 ${win}勝` : 'まだなし';
 }
 
 /** The CPU games kept on this device: stars, the CPUs met, each step played and the latest games. */
 export function BattleRecords({ battles }: { battles: readonly BattleRecord[] }) {
   const summary = useMemo(() => summarizeBattles(battles, STARS), [battles]);
   const mine = myCat();
-  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center">CPU と対戦すると、ここに戦績が残ります。</p>;
+  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center"><Phrases>CPU と対戦すると、ここに戦績が残ります。</Phrases></p>;
   const faces = recentCharacters(battles, battles.length * 3).filter((id, index, all) => all.indexOf(id) === index).slice(0, 6);
   return <div class="karuta-records">
     <div class="karuta-records__total">
@@ -58,7 +59,7 @@ export function BattleRecords({ battles }: { battles: readonly BattleRecord[] })
         <ul style={{ '--players': rivals.length + 1 }}>
           <li data-top={game.mine === best || undefined}><ProfileCat cat={mine} /><b>{game.mine}<small>枚</small></b><span>あなた</span></li>
           {rivals.map((rival, seat) => <li key={rival.id} data-top={takes[seat] === best || undefined}><ProfileCat cat={cats[seat]} /><b>{takes[seat]}<small>枚</small></b>
-            <span>{nameOf(rival.id)}{rival.intrusion && <em class="karuta-cpu-intrusion">乱入</em>}</span></li>)}
+            <span><NameText>{nameOf(rival.id)}</NameText>{rival.intrusion && <em class="karuta-cpu-intrusion">乱入</em>}</span></li>)}
         </ul>
       </li>;
     })}</ol>

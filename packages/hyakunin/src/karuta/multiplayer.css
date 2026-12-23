@@ -314,7 +314,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-actions > .karuta-week { flex: 1 0 100%; grid-column: 1 / -1; }
 .karuta-banzuke { padding-block-start: var(--space-xs); border-block-start: var(--rule-thin) solid var(--color-rule); }
 .karuta-banzuke__rows { inline-size: 100%; margin: 0; padding: 0; list-style: none; }
-.karuta-banzuke__rows li { display: grid; grid-template-columns: 2.6em 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-block-size: 2.75rem; border-block-end: var(--rule-thin) solid var(--color-rule); }
+.karuta-banzuke__rows li { display: grid; grid-template-columns: 3.7rem 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-block-size: 2.75rem; border-block-end: var(--rule-thin) solid var(--color-rule); }
 .karuta-banzuke__rows .karuta-cat { inline-size: 2.25rem; }
 .karuta-banzuke__name { overflow-wrap: anywhere; line-height: 1.3; }
 .karuta-banzuke__stars { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -322,9 +322,6 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-banzuke__join { margin: 0; padding: 0; border: 0; }
 .karuta-banzuke .karuta-setting { inline-size: 100%; }
 .karuta-banzuke .karuta-setting legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.karuta-banzuke__rows--waiting { opacity: .55; }
-.karuta-banzuke__rows--waiting i { inline-size: 2.25rem; block-size: 2.25rem; box-sizing: border-box; border: 1.5px dashed var(--color-rule); border-radius: 50%; }
-.karuta-banzuke__rows--waiting span { block-size: .6rem; inline-size: 60%; border-radius: 999px; background: var(--color-surface-soft); }
 .karuta-screen .karuta-banzuke__match { inline-size: 100%; min-inline-size: 0; min-block-size: 48px; margin-block-start: var(--space-2xs); border-radius: var(--radius-md); }
 
 /* The player's records and the banzuke, one tap from the top of the screen (2026-12-23 利用者指示). */
@@ -386,12 +383,36 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-podium__stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-block-start: .2rem; }
 .karuta-podium__stars .karuta-stamp { font-size: .7rem; }
 .karuta-banzuke__join { inline-size: 100%; }
-.karuta-banzuke__join .karuta-switch span { justify-content: center; }
+.karuta-banzuke__join .karuta-switch > span { justify-content: center; }
 .karuta-banzuke__stars small { color: var(--color-focus); }
 .karuta-invite .karuta-banzuke .karuta-level-note { text-align: center; }
-/* Enlarged text: the name goes under its rank, cat and stars. */
+/* Enlarged text: the cat and the name go under the office and the stars. */
 @container (max-width: 12rem) {
-  .karuta-banzuke__rows li { grid-template-columns: auto 2rem 1fr; column-gap: .25rem; padding-block: .3rem; }
-  .karuta-banzuke__stars { grid-area: 1 / 3; justify-self: end; white-space: nowrap; }
-  .karuta-banzuke__name { grid-area: 2 / 1 / auto / -1; }
+  .karuta-banzuke__rows li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: .1rem .4rem; padding-block: .3rem; }
+  .karuta-banzuke__stars { grid-area: 1 / 3; white-space: nowrap; }
+  .karuta-banzuke__name { grid-column: 2 / -1; }
+  .karuta-banzuke__rank { grid-column: 1 / 3; white-space: nowrap; }
 }
+
+/* Lines end only between phrases, at the <wbr> that Phrases and NameText put in, and are close to even in length. */
+.karuta-phrases { word-break: keep-all; overflow-wrap: anywhere; }
+.karuta-phrase { display: inline-block; max-inline-size: 100%; text-wrap: balance; }
+.karuta-screen :is(p, h3, small, button, li, label, b, span):has(> .karuta-phrases) { text-wrap: balance; }
+.karuta-shelf b { word-break: keep-all; }
+@media (max-width: 30rem) { .karuta-screen .karuta-shelf > button { padding-inline: .6rem; column-gap: .45rem; } }
+
+/* The ranking as the court: 公卿, then 殿上人, each office over its rank. */
+.karuta-banzuke__court { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); inline-size: 100%; }
+.karuta-banzuke__court h4 { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--color-focus); font-size: .85rem; }
+.karuta-banzuke__court h4::after { content: ''; flex: 1; border-block-start: 1.5px solid var(--color-wisteria); }
+.karuta-banzuke__rank { display: grid; font-size: .9rem; line-height: 1.25; white-space: nowrap; }
+.karuta-banzuke__rank small { color: var(--color-ink-muted); font-size: .7rem; font-weight: 400; }
+.karuta-banzuke__court[data-waiting] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 1rem; }
+.karuta-banzuke__court[data-waiting] ol { opacity: .7; }
+.karuta-banzuke__court[data-waiting] li { grid-template-columns: 1fr auto; }
+.karuta-banzuke__court i { inline-size: 1.75rem; block-size: 1.75rem; box-sizing: border-box; border: 1.5px dashed var(--color-rule); border-radius: 50%; }
+@container (max-width: 12rem) {
+  .karuta-banzuke__court[data-waiting] { grid-template-columns: minmax(0, 1fr); }
+  .karuta-banzuke__court[data-waiting] .karuta-banzuke__rank { grid-column: 1; }
+}
+.karuta-banzuke__join .karuta-phrases { font-size: min(1em, 7.5cqi); }

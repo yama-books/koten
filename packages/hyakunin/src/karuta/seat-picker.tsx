@@ -1,4 +1,5 @@
 // Four seats in a row: the player first, then three seats that switch between a friend, a CPU and an empty seat
+import { Phrases } from './Phrases.tsx';
 // (2026-12-21 利用者指示「4つの席で作ってOK」).
 export type SeatKind = 'friend' | 'cpu' | 'empty';
 
@@ -39,7 +40,7 @@ export function SeatPicker({ seats, kinds, valid, note, onChange }: {
   note?: string; onChange: (seats: SeatKind[]) => void;
 }) {
   return <section class="karuta-seats" aria-labelledby="karuta-seats-title">
-    <h2 id="karuta-seats-title">一緒に遊ぶ人</h2>
+    <h2 id="karuta-seats-title"><Phrases>一緒に遊ぶ人</Phrases></h2>
     <ol class="karuta-seats__row">
       <li><span class="karuta-seat" data-kind="me"><SeatIcon kind="me" /><b>あなた</b></span></li>
       {seats.map((kind, index) => {
@@ -54,6 +55,6 @@ export function SeatPicker({ seats, kinds, valid, note, onChange }: {
       })}
     </ol>
     <p class="karuta-seats__summary" role="status">{seatSummary(seats)}</p>
-    <p class="karuta-level-note karuta-level-note--center">{note ?? '席を押すと、入る人が替わります。'}</p>
+    <p class="karuta-level-note karuta-level-note--center"><Phrases>{note ?? '席を押すと、入る人が替わります。'}</Phrases></p>
   </section>;
 }

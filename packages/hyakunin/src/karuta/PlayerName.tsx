@@ -1,3 +1,4 @@
+import { NameText } from './Phrases.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { playerName, playerReading } from './player-name.ts';
 
@@ -14,9 +15,9 @@ export function PlayerName({ code }: { code: string }) {
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', escape); };
   }, [open]);
-  if (!reading) return <b>{playerName(code)}</b>;
+  if (!reading) return <b><NameText>{playerName(code)}</NameText></b>;
   return <span class="karuta-assigned-name" ref={root}>
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><b>{playerName(code)}</b></button>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><b><NameText>{playerName(code)}</NameText></b></button>
     <span class="karuta-assigned-name__reading" role="status">{open && <span>{reading}</span>}</span>
   </span>;
 }

@@ -202,8 +202,8 @@
 .karuta-field-note { color: var(--color-ink-muted); font-size: var(--text-sm); }
 .karuta-switch { display: grid; position: relative; min-height: 44px; align-items: center; }
 .karuta-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
-.karuta-switch span { display: flex; gap: var(--space-xs); align-items: center; }
-.karuta-switch span::before {
+.karuta-switch > span { display: flex; gap: var(--space-xs); align-items: center; }
+.karuta-switch > span::before {
   content: ''; flex: 0 0 2.3rem; height: 1.25rem; border-radius: 2rem; border: 1px solid var(--color-rule);
   background: radial-gradient(circle at 27% center, var(--color-surface) 0.36rem, transparent 0.38rem) var(--color-ink-muted);
 }

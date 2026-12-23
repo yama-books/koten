@@ -36,20 +36,27 @@ test('fewer than ten people make no table, and the own record still comes back',
   assert.equal(standings(nine).me, null);
 });
 
-test('equal stars share a rank, names stop at 小結, and nobody below is numbered', () => {
+test('equal stars share an office, and the next group takes the office of its own place', () => {
   const people = [entry(0, 'WWW'), entry(1, 'WWLDD'), entry(2, 'WWD'), entry(3, 'WL'), entry(4, 'D'), entry(5, 'LDL'), ...Array.from({ length: 6 }, (_, i) => entry(6 + i, 'L'))];
   const { rows, me, open } = standings(people, 'id5');
   assert.equal(open, true);
-  assert.deepEqual(rows.map(({ rank, stars }) => [rank, stars]), [['横綱', 3], ['横綱', 3], ['大関', 2.5], ['関脇', 1], ['小結', 0.5], ['小結', 0.5]]);
-  assert.equal(me.rank, '小結');
-  assert.equal(standings(people, 'id9').me.rank, '前頭');
+  assert.deepEqual(rows.map(({ rank, stars }) => [rank, stars]), [['太政大臣', 3], ['太政大臣', 3], ['右大臣', 2.5], ['内大臣', 1], ['大納言', 0.5], ['大納言', 0.5]]);
+  assert.equal(me.rank, '大納言');
+  assert.equal(standings(people, 'id9').me.rank, '歌人');
   assert.ok(rows.every((row) => !('id' in row)));
+});
+
+test('ten people with different stars fill all ten offices, and the eleventh sees only their own', () => {
+  const people = Array.from({ length: 11 }, (_, i) => entry(i, 'W'.repeat(11 - i)));
+  const { rows, me } = standings(people, 'id10');
+  assert.deepEqual(rows.map(({ rank }) => rank), ['太政大臣', '左大臣', '右大臣', '内大臣', '大納言', '中納言', '参議', '中将', '少将', '少納言']);
+  assert.equal(me.rank, '歌人');
 });
 
 test('a group that would pass ten names is left out whole, with everyone below it', () => {
   const people = [entry(0, 'WW'), ...Array.from({ length: 11 }, (_, i) => entry(i + 1, 'W')), entry(20, 'D')];
-  assert.deepEqual(standings(people).rows.map(({ rank }) => rank), ['横綱']);
-  assert.equal(standings(people, 'id5').me.rank, '大関');
+  assert.deepEqual(standings(people).rows.map(({ rank }) => rank), ['太政大臣']);
+  assert.equal(standings(people, 'id5').me.rank, '左大臣');
   assert.deepEqual(standings(people.slice(1)).rows, []);
 });
 
@@ -167,7 +174,7 @@ test('last week stays in view, the week before is gone, and the alarm clears wha
   assert.equal(now.open, false);
   assert.equal(last.open, true);
   assert.equal(last.rows.length, 5);
-  assert.equal(last.me.rank, '横綱');
+  assert.equal(last.me.rank, '太政大臣');
   assert.equal(s.alarms.at(-1), monday + WEEK_MS);
   s.clock += WEEK_MS;
   await s.banzuke.alarm();

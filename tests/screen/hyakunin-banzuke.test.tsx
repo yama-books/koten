@@ -60,10 +60,10 @@ it('joins and leaves by one switch, and keeps the token when leaving fails', asy
 
 it('lists ranks, cats, names and stars, with the own rank beside the own week', async () => {
   joinBanzuke();
-  const rows = [['横綱', 8], ['横綱', 8], ['大関', 7.5]].map(([rank, stars]) => ({ rank, stars, name: drawNameCode(), cat: 2 }));
-  answer({ week: 1, now: { open: true, rows, me: { rank: '前頭', record: 'WDL' } }, last: closed });
+  const rows = [['太政大臣', 8], ['太政大臣', 8], ['右大臣', 7.5]].map(([rank, stars]) => ({ rank, stars, name: drawNameCode(), cat: 2 }));
+  answer({ week: 1, now: { open: true, rows, me: { rank: '歌人', record: 'WDL' } }, last: closed });
   await show();
   expect(root.querySelectorAll('.karuta-banzuke__rows li')).toHaveLength(3);
-  expect(root.querySelector('.karuta-week')!.textContent).toContain('前頭');
+  expect(root.querySelector('.karuta-week')!.textContent).toContain('歌人');
   expect(root.querySelector('.karuta-week__stars')!.getAttribute('aria-label')).toBe('1勝1敗1分け');
 });

@@ -6,6 +6,7 @@ import { CatMascot } from '../ui/components/CatMascot.tsx';
 import { BATTLE_TAKE_POINTS } from './battle-points.ts';
 import { cardImage, imageCardsEnabled } from './cards.ts';
 import type { Card } from './engine.ts';
+import { NameText } from './Phrases.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
 import { ResultStamp } from './ResultStamp.tsx';
 import { readRecords } from './records.ts';
@@ -61,7 +62,7 @@ export function BattleResult({ players, badge, taken, stats, savedId, rootRef, c
       <span class="karuta-podium__stand"><span class="karuta-podium__cat">{player.score === top && top > 0 && <Crown />}<ProfileCat cat={player.cat} /></span>
         <CardStack count={player.score} most={top} /></span>
       <b class="karuta-podium__score">{player.score}<small>枚</small></b>
-      <span class="karuta-podium__name">{player.name}
+      <span class="karuta-podium__name"><NameText>{player.name}</NameText>
         {!!player.stars?.length && <span class="karuta-podium__stars" role="img" aria-label={`${count(player.stars, 'win')}勝${count(player.stars, 'lose')}敗${count(player.stars, 'draw') ? count(player.stars, 'draw') + '分け' : ''}`}>{player.stars.map((star, index) => <ResultStamp result={star} key={index} />)}</span>}</span>
       {(player.badge || player.word || player.intrusion) && <span class="karuta-podium__tags">
         {player.badge && <span class="karuta-level-badge">{player.badge}</span>}
