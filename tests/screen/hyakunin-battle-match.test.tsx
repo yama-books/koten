@@ -71,6 +71,25 @@ const enter = (label: string, value: string) => act(async () => {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 });
 
+describe('the records and the ranking', () => {
+  const open = (id: string) => click(root.querySelector<HTMLButtonElement>(id)!);
+  it('opens each from the top of the screen, one at a time, for both kinds of battle', async () => {
+    const ask = vi.fn(() => Promise.reject(new Error('offline')));
+    vi.stubGlobal('fetch', ask);
+    setBattle({});
+    await show();
+    expect(ask).not.toHaveBeenCalled();
+    await open('#karuta-banzuke-trigger');
+    expect(root.querySelector('.karuta-week')!.textContent).toContain('0勝0敗');
+    await open('#karuta-records-trigger');
+    expect(root.querySelector('#karuta-banzuke-trigger')!.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('#karuta-records')!.textContent).toContain('ここに戦績が残ります');
+    await click(radio('人と対戦'));
+    expect(root.querySelector('#karuta-banzuke-trigger')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('the CPU settings', () => {
   it('shows the strength once, with only the two ends under the bar', async () => {
     setBattle({});

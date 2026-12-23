@@ -33,6 +33,8 @@ it('shows the own week without the service, and asks nothing about the player un
   ask.mockRejectedValue(new Error('offline'));
   await show();
   expect(root.querySelector('.karuta-week__stars')!.getAttribute('aria-label')).toBe('1勝1敗');
+  expect(root.querySelector('.karuta-week')!.textContent).toContain('1勝1敗');
+  expect([...root.querySelectorAll('.karuta-stamp')].slice(0, 3).map((item) => item.textContent)).toEqual(['勝', '負', '3']);
   expect(root.querySelector('.karuta-banzuke')).toBeNull();
   expect(sent()).toEqual([['banzuke', {}]]);
 });

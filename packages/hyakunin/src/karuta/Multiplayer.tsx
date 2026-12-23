@@ -6,7 +6,7 @@ import { encodePool, HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HAS
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
-import { BattleRecords } from './BattleRecords.tsx';
+import { BattleRecords, recordLine } from './BattleRecords.tsx';
 import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
 import { readRecords, writeRecord } from './records.ts';
 import { recentCharacters, recommendLevel } from './cpu/recommend.ts';
@@ -165,6 +165,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   // The host may put off the offer to fill empty seats until someone else comes or leaves.
   const [fillDeferred, setFillDeferred] = useState(-1);
   // The friend side opens on two choices; an invitation link opens straight on joining.
+  const [shelf, setShelf] = useState<'records' | 'banzuke' | null>(null);
   const [friendMode, setFriendMode] = useState<'create' | 'join' | 'match' | null>(initialInvite ? 'join' : null);
   // Past CPU games and practice, for the suggested step and for characters that know the player's cards.
   const [history, setHistory] = useState<BattleHistory>({ battle: [], practice: [] });
@@ -414,6 +415,24 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     {!inRoom && !cpuPlaying && <section class="karuta-setup karuta-battle-setup" ref={setupRoot}>
       <div class="karuta-quick">
         <MyProfile shown={settings.opponent === 'friend'} />
+        <div>
+        <div class="karuta-shelf">
+          <button id="karuta-records-trigger" type="button" aria-expanded={shelf === 'records'} aria-controls="karuta-records"
+            onClick={() => setShelf((open) => open === 'records' ? null : 'records')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4c0 3 1 4.8 3.4 5M17 5.5h3c0 3-1 4.8-3.4 5M12 14v3.5M8.5 20h7M10 17.5h4V20h-4z" /></svg>
+            <b>戦績</b><small>{recordLine(history.battle)}</small></button>
+          {fullDeck && <button id="karuta-banzuke-trigger" type="button" aria-expanded={shelf === 'banzuke'} aria-controls="karuta-banzuke"
+            onClick={() => setShelf((open) => open === 'banzuke' ? null : 'banzuke')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18M12 3l.9 1.7 1.9.3-1.4 1.3.3 1.9-1.7-.9-1.7.9.3-1.9L9.2 5l1.9-.3z" /></svg>
+            <b>ランキング</b><small>今週の番付</small></button>}
+        </div>
+        <MotionDisclosure open={shelf === 'records'} id="karuta-records" triggerId="karuta-records-trigger" lazy unmountOnClose>
+          <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} /></section>
+        </MotionDisclosure>
+        {fullDeck && <MotionDisclosure open={shelf === 'banzuke'} id="karuta-banzuke" triggerId="karuta-banzuke-trigger" lazy unmountOnClose>
+          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
+        </MotionDisclosure>}
+        </div>
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
           format={(value) => value === 'cpu' ? 'CPU と対戦' : '人と対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
@@ -446,8 +465,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           </div>
           <button class="primary" type="button" disabled={deckState !== 'ready' || tooFew} onClick={() => setCpuPlaying(true)}>CPU と対戦する</button>
           <p class="karuta-level-note">CPU との対戦は、この端末の中だけで進みます。{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</p>
-          <BattleRecords battles={history.battle} />
         </div> : <div class="karuta-battle-panel" key="friend">
+          <div>
           <div class="karuta-battle-modes">
             <button id="karuta-room-create-trigger" type="button" class="karuta-battle-mode" aria-expanded={friendMode === 'create'} aria-controls="karuta-room-create"
               onClick={() => setFriendMode((mode) => mode === 'create' ? null : 'create')}><b>部屋を作る</b><small>合言葉を相手に伝えます</small></button>
@@ -504,9 +523,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <section class="karuta-battle-step" aria-label="相手を探す">
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={search}>相手を探し始める</button>
             <p class="karuta-level-note">百首から選ばれた20枚で対戦します。相手が見つからないときは、CPU と対戦できます。</p>
-            <Banzuke endpoint={endpoint} />
           </section>
           </MotionDisclosure>}
+          </div>
         </div>}
         {onPractice && <button class="karuta-settings-toggle" type="button" onClick={() => leave([])}>通常の練習へ</button>}
       </div>
