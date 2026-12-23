@@ -178,7 +178,7 @@
   border: 1px solid var(--color-rule); border-radius: var(--radius-md); padding: var(--space-sm);
   background: var(--color-surface);
 }
-.karuta-setting-panel { display: grid; gap: var(--space-sm); }
+.karuta-setting-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 .karuta-setting-panel--wide { grid-column: 1 / -1; }
 .karuta-setting-panel > .karuta-setting { border: 0; padding: 0; }
 .karuta-setting legend { padding: 0 var(--space-2xs); font-weight: 700; }
@@ -334,7 +334,7 @@
 .karuta-speed-bar input:disabled::-webkit-slider-thumb { background: var(--color-ink-muted); box-shadow: none; }
 .karuta-speed-value {
   position: absolute; inset-block-start: 0; box-sizing: border-box; block-size: 1.45rem;
-  inset-inline-start: clamp(2.9rem, var(--knob), calc(100% - 2.9rem));
+  inset-inline-start: clamp(min(2.9rem, 50%), var(--knob), max(100% - 2.9rem, 50%));
   transform: translateX(-50%); padding: 0 7px; border-radius: var(--radius-sm);
   font-size: var(--text-sm); line-height: 1.45rem; white-space: nowrap;
   background: var(--color-wisteria-soft); color: var(--color-focus);
@@ -343,7 +343,10 @@
   content: ''; position: absolute; inset-block-start: 1.45rem; inset-inline-start: var(--knob); transform: translateX(-50%);
   border-inline: 5px solid transparent; border-block-start: 5px solid var(--color-wisteria-soft); pointer-events: none;
 }
-.karuta-speed-labels { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-ink-muted); }
+.karuta-speed { container-type: inline-size; }
+.karuta-speed-labels { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-ink-muted); white-space: nowrap; }
+/* With enlarged text only the two ends fit. */
+@container (max-width: 9rem) { .karuta-speed-labels > :nth-child(2):not(:last-child) { display: none; } }
 .karuta-reading-char { display: inline-block; }
 .karuta-reading-char[data-emphasized='true'] { color: var(--color-focus); font-weight: 700; text-decoration: underline; }
 .karuta-card-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
@@ -356,7 +359,7 @@
   color: white; font: 700 clamp(14px, 57cqw, 28px)/1 system-ui; text-shadow: 0 1px 4px #241b20;
 }
 .karuta-card-mark-glyph { transform: rotate(calc(0deg - var(--angle))); }
-.karuta-card[data-state='wrong'] .karuta-card-mark { background: color-mix(in srgb, var(--color-danger) 51%, transparent); }
+.karuta-card[data-state='wrong'] .karuta-card-mark { background: color-mix(in srgb, var(--color-danger) 70%, transparent); }
 .karuta-slot[data-outcome='wrong'], .karuta-slot[data-outcome='taken'] { z-index: 2; }
 @media (prefers-reduced-motion: no-preference) {
   .karuta-card[data-state='wrong'] .karuta-card-face { animation: karuta-card-shake var(--dur-short) var(--ease-out); }
@@ -384,10 +387,9 @@
 }
 
 
-.karuta-choices--one-line {
-  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr);
-  gap: 2px; overflow-x: auto; padding: 2px;
-}
+/* One line of equal buttons where the words fit; enlarged text moves the rest to the next line. */
+.karuta-choices--one-line { flex-wrap: wrap; }
+.karuta-choices--one-line .karuta-choice { flex: 1 1 0; min-inline-size: max-content; }
 .karuta-choices--one-line .karuta-choice > span {
   min-inline-size: 0; padding-inline: 3px; font-size: 0.8rem; white-space: nowrap;
 }
@@ -419,6 +421,7 @@
 }
 .karuta-level-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding: var(--space-sm);
   border: var(--rule-thin) solid var(--color-rule);
@@ -1227,7 +1230,7 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
   background: color-mix(in srgb, var(--color-focus) 36%, transparent);
   color: white; font: 700 clamp(18px, 45cqw, 32px)/1 system-ui; text-shadow: 0 1px 4px #241b20;
 }
-.friend-study-card[data-marked='wrong'] .friend-study-mark { background: color-mix(in srgb, var(--color-danger) 51%, transparent); }
+.friend-study-card[data-marked='wrong'] .friend-study-mark { background: color-mix(in srgb, var(--color-danger) 70%, transparent); }
 .friend-study-label {
   position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -1891,6 +1894,11 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .karuta-level-panel { position: relative; }
 .karuta-level-panel > .karuta-promotion { position: absolute; inset-block-start: var(--space-xs); inset-inline-end: var(--space-xs); z-index: 5; }
 .karuta-level-panel > .karuta-promotion .karuta-promotion-chip { min-block-size: 32px; padding-inline: .4rem .6rem; font-size: var(--text-xs, .75rem); }
+/* The chip stays small; the area that takes a tap is 44px. */
+.karuta-level-panel > .karuta-promotion .karuta-promotion-chip { position: relative; }
+.karuta-level-panel > .karuta-promotion .karuta-promotion-chip::after { content: ''; position: absolute; inset: -6px 0; }
+/* On a narrow panel the chip takes its own line, so it does not cover the heading. */
+@container (max-width: 17.5rem) { .karuta-level-panel > .karuta-promotion { position: relative; inset: auto; order: -1; justify-self: center; } }
 .karuta-level-panel > .karuta-promotion .karuta-promotion-bubble { inset-inline-start: auto; inset-inline-end: 0; }
 .karuta-level-panel > .karuta-promotion .karuta-promotion-bubble::before { inset-inline-start: auto; inset-inline-end: 1.1rem; }
 .karuta-level-category { flex-direction: column; gap: .15rem; }
@@ -1923,6 +1931,7 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 /* 2026-12-04 利用者指示 */
 /* 「暗記中のみ／札に表示」は語の切れ目でだけ折り返す */
 .karuta-level-conditions dd.karuta-keep { word-break: keep-all; overflow-wrap: normal; }
+@container (max-width: 11rem) { .karuta-level-conditions dd.karuta-keep { word-break: normal; overflow-wrap: anywhere; } }
 /* クリア条件のふきだし：白い雲のようにふわふわした立体 */
 .karuta-promotion-bubble { background: #fff; border-radius: 1.4rem; padding: .7rem 1rem .6rem;
   box-shadow: inset 0 -4px 0 rgb(37 33 43 / .05), inset 0 3px 0 rgb(255 255 255 / .9), 0 2px 0 rgb(37 33 43 / .04), 0 10px 24px rgb(37 33 43 / .13); }
@@ -1939,12 +1948,12 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
   padding: .3rem .7rem; border: 1px solid #e6dccb; border-radius: 999px; background: #fbf6ea; color: var(--color-ink); font-size: var(--text-xs, .75rem); box-shadow: 0 3px 10px rgb(37 33 43 / .12); }
 .karuta-level-up .karuta-level-tip::before { content: ''; position: absolute; inset-block-start: -.32rem; inset-inline-end: 1.55rem; inline-size: .55rem; block-size: .55rem; rotate: 45deg; background: #fbf6ea; border-block-start: 1px solid #e6dccb; border-inline-start: 1px solid #e6dccb; }
 /* かるた練習の入口：トップで決めた出題範囲を1行のふきだしで見せ、ここでも直せる（詳しい設定と連動） */
-.karuta-range-bubble { display: flex; align-items: center; justify-content: center; gap: .45rem; flex-wrap: nowrap; white-space: nowrap; justify-self: center;
-  padding: .35rem .9rem; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: var(--text-sm);
+.karuta-range-bubble { display: flex; align-items: center; justify-content: center; gap: 0 .45rem; flex-wrap: wrap; white-space: nowrap; justify-self: center; box-sizing: border-box; max-inline-size: 100%;
+  padding: 0 .9rem; border-radius: 1.75rem; background: #fff; color: var(--color-ink); font-size: var(--text-sm);
   box-shadow: inset 0 -3px 0 rgb(37 33 43 / .05), 0 6px 16px rgb(37 33 43 / .1); }
 .karuta-range-bubble__label { color: var(--color-ink-muted); font-size: var(--text-xs, .75rem); }
 .karuta-range-bubble__fields { display: inline-flex; align-items: baseline; gap: .2rem; }
-.karuta-screen .karuta-range-bubble input { inline-size: 3.2ch; min-block-size: 32px; padding: 0; border: 0; border-block-end: 1.5px solid var(--color-rule); border-radius: 0; background: transparent; text-align: center; font: 700 1rem/1 var(--font-ui); color: var(--color-ink); -moz-appearance: textfield; }
+.karuta-screen .karuta-range-bubble input { box-sizing: border-box; inline-size: max(3.2ch, 44px); min-block-size: max(44px, 2.4rem); padding: 0; border: 0; border-radius: 0; background: linear-gradient(var(--color-rule) 0 0) center calc(50% + .8rem) / 3.2ch 1.5px no-repeat; text-align: center; font: 700 1rem/1 var(--font-ui); color: var(--color-ink); -moz-appearance: textfield; }
 .karuta-range-bubble input::-webkit-inner-spin-button, .karuta-range-bubble input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .karuta-range-bubble__count { color: var(--color-focus); font-size: 1rem; }
 .karuta-range-bubble__count small { font-size: .7em; margin-inline-start: 1px; }
@@ -1997,13 +2006,13 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 }
 
 /* CPU strength bar, suggested step and the opponent (APP-007, 2026-12-20). */
-.karuta-cpu-level .karuta-speed-value { inset-inline-start: clamp(4.6rem, var(--knob), calc(100% - 4.6rem)); }
+.karuta-cpu-level .karuta-speed-value { inset-inline-start: clamp(min(4.6rem, 50%), var(--knob), max(100% - 4.6rem, 50%)); }
 .karuta-cpu-level-mark {
   position: absolute; inset-block-end: -2px; inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--mark-ratio, 0)); transform: translateX(-50%);
   width: 0; height: 0; border-inline: 6px solid transparent; border-block-end: 7px solid var(--color-focus); pointer-events: none;
 }
 .karuta-cpu-recommend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.6rem; margin: 0.4rem 0; font-size: var(--text-sm); }
-.karuta-cpu-recommend-use { min-height: 36px; padding: 0 0.8rem; font-size: var(--text-sm); }
+.karuta-cpu-recommend-use { min-height: 44px; padding: 0 0.8rem; font-size: var(--text-sm); }
 .karuta-cpu-meet { margin: 0.3rem 0; text-align: center; font-size: var(--text-sm); }
 .karuta-cpu-meet b, .karuta-cpu-profile b { margin-inline: 0.2rem; }
 .karuta-cpu-profile { margin: 0.2rem 0 0.6rem; text-align: center; }

@@ -18,8 +18,9 @@ export function MyProfile({ shown }: { /** Whether other people will see it. */ 
       <button id="karuta-cat-trigger" type="button" class="karuta-profile__cat" aria-label={`猫を選ぶ（いまは${CAT_NAMES[cat - 1]}）`}
         aria-expanded={open} aria-controls="karuta-cat-choices" onClick={() => setOpen(!open)}><ProfileCat cat={cat} />
         <svg class="karuta-profile__edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17l.8-3.4 7-7 2.6 2.6-7 7zM13.2 8.2l2.6 2.6" /></svg></button>
-      <p class="karuta-my-name"><PlayerName code={myNameCode()} />{shown && <small>猫と名前は対戦相手に表示されます</small>}</p>
+      <p class="karuta-my-name"><PlayerName code={myNameCode()} /></p>
     </div>
+    {shown && <p class="karuta-profile__note">猫と名前は対戦相手に表示されます</p>}
     <MotionDisclosure open={open} id="karuta-cat-choices" triggerId="karuta-cat-trigger" lazy>
       <ul class="karuta-cat-choices">{CAT_NAMES.map((name, index) => <li key={name}>
         <button type="button" aria-label={name} aria-pressed={cat === index + 1} onClick={() => { chooseCat(index + 1); setCat(index + 1); }}>
