@@ -4,7 +4,7 @@ import { trialObjectStub } from '../trial-do-stub.mjs';
 import { publicPlay } from '../hyakunin-deck.mjs';
 import { withAccessKeys } from './access-keys.mjs';
 
-export { AdmissionDO, RoomDO } from '../gateway.mjs';
+export { AdmissionDO, BanzukeDO, RoomDO } from '../gateway.mjs';
 
 // The private service: the full Hyakunin app and the battle API on one HTTPS origin, both behind
 // Cloudflare Access (named players). Operator controls sit on a separate Access application whose

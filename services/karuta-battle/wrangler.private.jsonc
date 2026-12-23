@@ -22,6 +22,10 @@
       {
         "name": "ROOM",
         "class_name": "RoomDO"
+      },
+      {
+        "name": "BANZUKE",
+        "class_name": "BanzukeDO"
       }
     ]
   },
@@ -31,6 +35,12 @@
       "new_sqlite_classes": [
         "AdmissionDO",
         "RoomDO"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "BanzukeDO"
       ]
     }
   ],

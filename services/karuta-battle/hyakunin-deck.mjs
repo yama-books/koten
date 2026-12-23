@@ -17,6 +17,22 @@ export function readAtFor(poemId) {
   return (Number(KIMARIJI_LENGTHS[index]) - 1) * READING_UNIT_MS;
 }
 
+// Reading units of the upper and the lower verse for p001..p100, less ten, one digit each (the same test keeps them in step).
+export const UPPER_UNITS = '8779777787877788777777788877878777777778877777787777778787777777777778777888777777778777777877777777';
+export const LOWER_UNITS = '4544444444444444444565544445444444444544444444445444454444445444444444445444545544444444444444444454';
+// The lower verse is read as well, a breath after the upper one, and time to answer remains after both (2026-12-23 利用者指示).
+export const LOWER_PAUSE_MS = 1_000;
+export const ANSWER_MS = 3_000;
+/** When the lower verse starts and when the whole poem has been read, counted from the round's start. */
+export function readingTimes(poemId) {
+  const index = HYAKUNIN_POEM_IDS.indexOf(poemId);
+  if (index < 0) throw new RangeError('Unknown poem');
+  const lowerAt = (Number(UPPER_UNITS[index]) + 10) * READING_UNIT_MS + LOWER_PAUSE_MS;
+  return { lowerAt, readEnd: lowerAt + (Number(LOWER_UNITS[index]) + 10) * READING_UNIT_MS };
+}
+// Every round is as long as the longest poem needs, so its length says nothing about the card.
+export const FULL_ROUND_MS = Math.max(...HYAKUNIN_POEM_IDS.map((id) => readingTimes(id).readEnd)) + ANSWER_MS;
+
 function shuffle(items) {
   const ids = [...items];
   const random = new Uint32Array(1);
@@ -61,7 +77,7 @@ export function drawHyakuninRoom(size = HYAKUNIN_DECK_SIZE, pool) {
   const ids = pool ? shuffle(pool).slice(0, size) : drawHyakuninDeck(size);
   const order = shuffle(ids);
   if (order.length > 1 && order.every((id, index) => id === ids[index])) [order[0], order[1]] = [order[1], order[0]];
-  return { cards: ids.map((id) => ({ id, label: id, prompt: id, readAt: readAtFor(id) })), order };
+  return { cards: ids.map((id) => ({ id, label: id, prompt: id, readAt: readAtFor(id), ...readingTimes(id) })), order, roundMs: FULL_ROUND_MS };
 }
 
 // The private service keeps its own admission state, apart from any earlier trial on the same Worker.

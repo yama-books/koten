@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { NavigationHeaderV03 } from '../ui/components/NavigationV03.tsx';
 import type { Poem } from '../data/schema.ts';
 import { LOCAL_POEM_IDS, LOCAL_READING_HASH } from '../../../../services/karuta-battle/hyakunin-local.mjs';
-import { encodePool, HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
+import { encodePool, HYAKUNIN_DECK_SIZE, HYAKUNIN_POEM_IDS, HYAKUNIN_READING_HASH, HYAKUNIN_VERSION, LOWER_PAUSE_MS, READING_UNIT_MS } from '../../../../services/karuta-battle/hyakunin-deck.mjs';
 import { makeCards, options } from './engine.ts';
 import { cardImage, imageCardsEnabled, prepareCardSet } from './cards.ts';
 import { BattleScore, CpuBattle, type BattleHistory } from './CpuBattle.tsx';
@@ -22,6 +22,9 @@ import { RangePicker } from './range-picker.tsx';
 import { characterById, chooseCharacter } from './cpu/character.ts';
 import { playerName } from './player-name.ts';
 import { MyProfile, ProfileCat } from './ProfileCat.tsx';
+import { Banzuke, WeekStars } from './Banzuke.tsx';
+import { addBout, banzukeToken, weekBouts, type Bout } from './banzuke-store.ts';
+import { MIN_CARDS_READ } from '../../../../services/karuta-battle/banzuke.mjs';
 import { BattleResult } from './BattleResult.tsx';
 import { catFor, cpuCats, myCat } from './player-cat.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
@@ -110,18 +113,18 @@ function SecondsLeft({ until }: { until: number }) {
   return <b>{seconds}</b>;
 }
 
-/** The upper verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
-function RoomReading({ lines, startAt, offset, open }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean }) {
+/** A verse one letter at a time on the room's clock, so every screen shows each letter at the same moment. */
+function RoomReading({ lines, startAt, offset, open, after = 0 }: { lines: readonly (readonly string[])[]; startAt: number | null; offset: number | null; open: boolean; /** Milliseconds from the round's start to its first letter. */ after?: number }) {
   const units = lines.flat().length;
   const timed = open && startAt !== null && offset !== null;
-  const count = () => timed ? Math.max(0, Math.min(units, Math.floor((performance.now() + offset! - startAt!) / READING_UNIT_MS) + 1)) : units;
+  const count = () => timed ? Math.max(0, Math.min(units, Math.floor((performance.now() + offset! - startAt! - after) / READING_UNIT_MS) + 1)) : units;
   const [shown, setShown] = useState(count);
   useEffect(() => {
     setShown(count());
     if (!timed) return;
     const tick = setInterval(() => setShown(count()), 40);
     return () => clearInterval(tick);
-  }, [timed, startAt, offset, units]);
+  }, [timed, startAt, offset, units, after]);
   return <ReadingLines lines={lines} shown={shown} settled={Math.max(0, shown - 1)} showAnswer={!timed} animate={timed} />;
 }
 
@@ -255,7 +258,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     setSettings((current) => { const next = { ...current, [key]: value }; saveBattleSettings(next); return next; });
   }
 
+  // This week's random matches, kept on this device. The service judges the banzuke by the same rules.
+  const readCount = view?.payload.slots.filter(({ owner, missed }) => owner !== null || missed).length ?? 0;
+  const underway = random && !!phase && ['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW', 'PAUSED'].includes(phase) && readCount >= MIN_CARDS_READ;
+  function forfeit() {
+    if (underway) addBout(view!.matchId, 'L');
+  }
+
   function leave(ids?: string[]) {
+    forfeit();
     battle.leave();
     if (ids && onPractice) onPractice(ids);
     else onBack?.();
@@ -286,10 +297,21 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken }).then(() => setSavedId(id), () => { /* The result still shows. */ });
   }, [finished]);
   // When the connection dropped, so a refused rejoin can say whether the seat timed out.
+  const [stars, setStars] = useState<Bout[]>([]);
+  useEffect(() => {
+    if (!random || !view || !seat || !validBoard) return;
+    if (phase === 'RESULTS') {
+      const best = Math.max(...view.payload.players.map(({ score }) => score));
+      addBout(view.matchId, me!.score < best ? 'L' : view.payload.players.every(({ score }) => score === best) ? 'D' : 'W');
+    } else if (phase === 'CLOSED' && readCount >= MIN_CARDS_READ && view.payload.connectedSeats.length === 1 && view.payload.connectedSeats[0] === seat) addBout(view.matchId, 'W');
+    else return;
+    setStars(weekBouts());
+  }, [random, phase, view?.matchId]);
   const offlineAt = useRef<number | null>(null);
   if (battle.status === 'offline') offlineAt.current ??= performance.now();
   else if (battle.status === 'live' || battle.status === 'idle') offlineAt.current = null;
   const seatLost = battle.error === 'RECONNECT_REQUIRED' || battle.error === 'ROOM_EXPIRED';
+  useEffect(() => { if (seatLost) forfeit(); }, [seatLost]);
   const socketNotice = battle.status === 'connecting' ? '部屋につないでいます' :
     battle.status === 'offline' && phase !== 'CLOSED' && !seatLost ? '接続が切れました。同じ席に戻るか、練習へ進めます。' : '';
   const errorText = random || (!battle.seat && friendMode === 'match') ? { ...errors, ...matchErrors } : fullDeck ? { ...errors, ...passphraseErrors } : errors;
@@ -319,7 +341,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   function search() {
     battle.restart();
     searchedAt.current = performance.now();
-    void battle.match();
+    void battle.match(banzukeToken());
   }
   function keepSearching() {
     // A room that has waited long is no longer offered to newcomers, so start a new search.
@@ -449,7 +471,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             {settings.roomCpus > 0 && <section class="karuta-level-panel" aria-labelledby="karuta-room-cpu-title">
               <div class="karuta-level-category"><h2 id="karuta-room-cpu-title">CPU の強さ</h2><span class="karuta-level-badge">Lv{settings.roomLevel}</span></div>
               <LevelSlider level={settings.roomLevel} onChange={(value) => configure('roomLevel', value)} />
-              <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{cpuLevels[settings.roomLevel].note}</p>
+              <p class="karuta-level-note karuta-level-note--center" key={settings.roomLevel}>{(fullDeck && cpuWaits[settings.roomLevel]?.note) || cpuLevels[settings.roomLevel].note}</p>
             </section>}
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready' || tooFew}
               onClick={() => battle.create(settings.roomOrientation,
@@ -482,6 +504,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <section class="karuta-battle-step" aria-label="相手を探す">
             <button class="primary" type="button" disabled={battle.busy || deckState !== 'ready'} onClick={search}>相手を探し始める</button>
             <p class="karuta-level-note">百首から選ばれた20枚で対戦します。相手が見つからないときは、CPU と対戦できます。</p>
+            <Banzuke endpoint={endpoint} />
           </section>
           </MotionDisclosure>}
         </div>}
@@ -560,11 +583,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       <div class="karuta-play">
         <div class="karuta-reader">
           <div class="karuta-reading karuta-reading-layout" role="group" aria-label="読み札" key={round}
-            data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}
+            data-full-poem={fullDeck || undefined} data-memorizing={enter || undefined} data-feedback={phase === 'ROUND_REVIEW' || undefined}
             style={{ '--karuta-character-fade': `${readingMotionMs(READING_UNIT_MS)}ms` }}>
             <div class="karuta-reader-verse" data-part="upper">
               {prompt && <RoomReading key={round} lines={prompt.lines} startAt={view.payload.startAt} offset={battle.clock} open={phase === 'ROUND_OPEN'} />}
             </div>
+            {fullDeck && <div class="karuta-reader-verse" data-part="lower">
+              {prompt && <RoomReading key={round} lines={prompt.lowerLines} startAt={view.payload.startAt} offset={battle.clock} open={phase === 'ROUND_OPEN'}
+                after={prompt.lines.flat().length * READING_UNIT_MS + LOWER_PAUSE_MS} />}
+            </div>}
             {enter && <div class="karuta-memorize-inline karuta-room-ready">
               <p class="karuta-memorize-label">暗記時間</p>
               {battle.clockChecking ? <p class="karuta-memorize-guide" role="status">相手と同じ時刻に歌を出すため、通信にかかる時間を測っています。数秒お待ちください。</p>
@@ -625,6 +652,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         name: mine(player.seat) ? 'あなた' : opponentSeat ? opponent : name(player.seat), cat: cat(player.seat), score: player.score, stars: series.map((won) => !won.includes(player.seat) ? 'lose' as const : won.length > 1 ? 'draw' as const : 'win' as const),
         badge: botAt(player.seat) && `Lv${botAt(player.seat)!.level}` }))}
       taken={takenIds.filter((id) => mine(view.payload.slots.find((slot) => slot.id === id)?.owner ?? null)).map((id) => cards.get(id)!)}>
+        {random && <WeekStars bouts={stars} />}
         {random && <button type="button" disabled={battle.busy} onClick={search}>別の相手を探す</button>}
         {!random && view.payload.rematchReadySeats && <button class="primary" type="button" disabled={!ready || view.payload.connectedSeats.length !== capacity ||
           view.payload.rematchReadySeats.includes(seat ?? 0)}

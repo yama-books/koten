@@ -1,0 +1,20 @@
+{
+  "name": "karuta-banzuke-disposable-test-only",
+  "main": "../gateway.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "dev": { "ip": "127.0.0.1", "local_protocol": "http" },
+  "vars": { "HYAKUNIN_DECK": "full" },
+  "durable_objects": { "bindings": [
+    { "name": "ADMISSION", "class_name": "AdmissionDO" },
+    { "name": "ROOM", "class_name": "RoomDO" },
+    { "name": "BANZUKE", "class_name": "BanzukeDO" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AdmissionDO", "RoomDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["BanzukeDO"] }
+  ]
+}

@@ -2,10 +2,14 @@ export const ROOM_TTL = 15 * 60_000;
 const FIRST_COUNTDOWN = 3_000;
 const NEXT_COUNTDOWN = 1_000;
 export const ROUND_DURATION = 10_000;
+export const MAX_ROUND_DURATION = 30_000;
 const REVIEW_DURATION = 1_000;
 
-export function worstCaseMatchDuration(cardCount) {
-  return FIRST_COUNTDOWN + (cardCount - 1) * NEXT_COUNTDOWN + cardCount * (ROUND_DURATION + REVIEW_DURATION);
+/** A room that reads the whole poem sets a longer round of its own. */
+export const roundDuration = (state) => state.roundMs ?? ROUND_DURATION;
+
+export function worstCaseMatchDuration(cardCount, roundMs = ROUND_DURATION) {
+  return FIRST_COUNTDOWN + (cardCount - 1) * NEXT_COUNTDOWN + cardCount * (roundMs + REVIEW_DURATION);
 }
 
 function isId(value) {
@@ -20,6 +24,10 @@ export const BOT_LEVELS = Object.freeze({
   1: [4200, 0.35, 0.06], 2: [3000, 0.25, 0.05], 3: [2300, 0.17, 0.045], 4: [1600, 0.1, 0.04], 5: [1200, 0.07, 0.035],
   6: [800, 0.04, 0.03], 7: [600, 0.025, 0.02], 8: [450, 0.012, 0.015], 9: [350, 0.004, 0.01], 10: [220, 0, 0.005],
 });
+// Where the lower verse is read too, the easy steps wait for it: the share of cards still taken on the upper verse,
+// the share left until the reading has ended, and the part of the lower verse in which the rest are taken.
+// Keep this table in step with cpuWaits in the same file.
+export const BOT_WAITS = Object.freeze({ 1: [0.1, 0.35, 0.45, 1], 2: [0.2, 0.1, 0.3, 0.9], 3: [0.4, 0, 0.1, 0.65] });
 // 猫 (c504), the strongest CPU, plays only at the top step: about 0.1 second, with no misses or faults.
 const CAT = Object.freeze([100, 0, 0]);
 export const MAX_BOTS = 2;
@@ -46,11 +54,24 @@ function random(text) {
 export function botPlan(state, bot) {
   const [delay, missRate, faultRate] = bot.id === 'c504' && bot.level === 10 ? CAT : BOT_LEVELS[bot.level];
   const draw = random(`${state.botSeed}:${state.matchId}:${state.roundIndex}:${bot.seat}`);
-  const readAt = state.slots.find(({ id }) => id === state.order[state.roundIndex])?.readAt ?? BOT_READ_MS;
-  const take = draw() < missRate ? null : Math.round(readAt + delay * (0.7 + draw() * 0.6));
+  const slot = state.slots.find(({ id }) => id === state.order[state.roundIndex]);
+  const readAt = slot?.readAt ?? BOT_READ_MS;
+  const missed = draw() < missRate;
+  const wait = slot?.lowerAt === undefined ? undefined : BOT_WAITS[bot.level];
+  if (wait) {
+    const [upper, end, from, to] = wait;
+    const part = draw();
+    // The quickest CPU takes the card, so each goes early less often to keep the table at the step's share.
+    if (part >= 1 - Math.pow(1 - upper, 1 / state.bots.length)) {
+      const after = Math.round(part >= 1 - end ? slot.readEnd + 300 + 1200 * draw()
+        : slot.lowerAt + (slot.readEnd - slot.lowerAt) * (from + (to - from) * draw()));
+      return missed || after >= roundDuration(state) ? null : { kind: 'take', after, at: state.roundStartAt + after };
+    }
+  }
+  const take = missed ? null : Math.round(readAt + delay * (0.7 + draw() * 0.6));
   const fault = draw() < faultRate ? Math.round(400 + draw() * Math.max(200, (take ?? 4000) - 500)) : null;
   const move = fault !== null && (take === null || fault < take) ? { kind: 'fault', after: fault } : take === null ? null : { kind: 'take', after: take };
-  return move && move.after < ROUND_DURATION ? { ...move, at: state.roundStartAt + move.after } : null;
+  return move && move.after < roundDuration(state) ? { ...move, at: state.roundStartAt + move.after } : null;
 }
 
 export const isBotSeat = (state, seat) => (state.bots ?? []).some((bot) => bot.seat === seat);
@@ -79,7 +100,8 @@ function botMove(state, move) {
   return update(state, { players }, move.at);
 }
 
-export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed = 0 }) {
+export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed = 0, roundMs }) {
+  if (roundMs !== undefined && !(Number.isSafeInteger(roundMs) && roundMs > 0 && roundMs <= MAX_ROUND_DURATION)) throw new TypeError('Expected a round length');
   if (![2, 3, 4].includes(capacity) || !isId(matchId)) {
     throw new TypeError('Expected a capacity of 2–4 and a match ID');
   }
@@ -97,7 +119,12 @@ export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed
     if (card.readAt !== undefined && !(Number.isSafeInteger(card.readAt) && card.readAt >= 0 && card.readAt < ROUND_DURATION)) {
       throw new TypeError('Expected the deciding letter within the round');
     }
-    return { id: card.id, label: card.label, prompt: card.prompt, ...(card.readAt !== undefined && { readAt: card.readAt }), owner: null, missed: false };
+    if (card.lowerAt !== undefined && !(Number.isSafeInteger(card.lowerAt) && Number.isSafeInteger(card.readEnd) &&
+        card.lowerAt >= 0 && card.readEnd > card.lowerAt && card.readEnd < (roundMs ?? ROUND_DURATION))) {
+      throw new TypeError('Expected the whole reading within the round');
+    }
+    return { id: card.id, label: card.label, prompt: card.prompt, ...(card.readAt !== undefined && { readAt: card.readAt }),
+      ...(card.lowerAt !== undefined && { lowerAt: card.lowerAt, readEnd: card.readEnd }), owner: null, missed: false };
   });
   const cardIds = new Set(slots.map(({ id }) => id));
   if (cardIds.size !== slots.length || order.length !== slots.length ||
@@ -112,6 +139,7 @@ export function createRoom({ capacity, cards, order, matchId, bots = [], botSeed
     revision: 0,
     matchId,
     capacity,
+    ...(roundMs !== undefined ? { roundMs } : {}),
     ...(seated.length ? { bots: seated, botSeed } : {}),
     players: seated.map(({ seat }) => ({ seat, ready: true, score: 0, attempted: false, requestIds: [] })),
     slots,
@@ -182,7 +210,7 @@ function advanceClock(state, now) {
     const at = state.until;
     switch (state.phase) {
       case 'COUNTDOWN':
-        state = update(state, { phase: 'ROUND_OPEN', until: at + ROUND_DURATION }, at);
+        state = update(state, { phase: 'ROUND_OPEN', until: at + roundDuration(state) }, at);
         break;
       case 'ROUND_OPEN':
         state = resolveRound(state, state.players, null, at);

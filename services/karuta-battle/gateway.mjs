@@ -4,6 +4,7 @@ import { playerName, validCat } from './player-names.mjs';
 import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
+import { BANZUKE_NAME, BanzukeDO } from './banzuke-do.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
@@ -11,12 +12,12 @@ import { LOCAL_HYAKUNIN_VERSION } from './hyakunin-local.mjs';
 import { admissionName, decodePool, HYAKUNIN_VERSION } from './hyakunin-deck.mjs';
 export { admissionName };
 
-export { AdmissionDO, RoomDO };
+export { AdmissionDO, BanzukeDO, RoomDO };
 
 const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
-  ['/v1/match', 'match'],
+  ['/v1/match', 'match'], ['/v1/banzuke', 'banzuke'], ['/v1/banzuke/leave', 'banzuke-leave'],
 ]);
 // The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
 // The capacity counts people; CPU seats come on top, up to four seats in all.
@@ -45,6 +46,11 @@ function validate(action, body, datasetVersion) {
       if (!validCat(body.cat)) return 'INVALID_REQUEST';
       common.push('cat');
     }
+    // Someone who chose to be on the banzuke sends their token with a random match, and only there.
+    if (action === 'match' && Object.hasOwn(body ?? {}, 'banzuke')) {
+      if (!longCapability(body.banzuke)) return 'INVALID_REQUEST';
+      common.push('banzuke');
+    }
     if (action === 'create') {
       if (!strict(body, [...common, 'createRequestId', 'settings']) || !capability(body.createRequestId) ||
           !validSettings(body.settings)) return 'INVALID_REQUEST';
@@ -60,6 +66,8 @@ function validate(action, body, datasetVersion) {
     if (body.protocolVersion !== PROTOCOL_VERSION || body.datasetVersion !== datasetVersion) return 'VERSION_MISMATCH';
     return null;
   }
+  if (action === 'banzuke' && strict(body, [])) return null;
+  if (action.startsWith('banzuke')) return strict(body, ['token']) && longCapability(body.token) ? null : 'INVALID_REQUEST';
   const fields = ['roomId', 'resumeSecret'];
   if (action === 'approve') fields.push('pendingId');
   if (!strict(body, fields) || !capability(body.roomId) || !longCapability(body.resumeSecret) ||
@@ -149,6 +157,12 @@ export async function dispatchBattle(request, env, action, origin, client) {
     const parsed = await smallJson(request);
     const code = parsed.error ?? validate(action, parsed.body, datasetFor(env));
     if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
+    if (action.startsWith('banzuke')) {
+      if (!env.BANZUKE) return battleResponse(404, { code: 'NOT_FOUND' }, origin);
+      const banzuke = trialObjectStub(env, 'BANZUKE', BANZUKE_NAME);
+      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client) : banzuke.withdraw(parsed.body.token, client));
+      return battleResponse(status, body, origin);
+    }
     const { status, body } = await admission.dispatch(action, parsed.body, origin, client);
     return battleResponse(status, body, origin);
   } catch {

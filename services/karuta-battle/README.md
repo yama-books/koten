@@ -128,3 +128,11 @@ The paths match the operator Access application created for the trial. Access si
 Build the client with `VITE_HYAKUNIN_KARUTA_RELEASE=1 VITE_HYAKUNIN_KARUTA_IMAGES=1 VITE_BASE_PATH=/ VITE_HYAKUNIN_MULTIPLAYER_ENABLED=private VITE_HYAKUNIN_MULTIPLAYER_CAPACITY=2` into `packages/hyakunin/dist-private` (in Git Bash also set `MSYS_NO_PATHCONV=1`, or `/` becomes a Windows path). `wrangler.private.jsonc` is the local template; `local/private.test.mjs` plays a full-deck room in two browsers through a local Access stand-in, then stops and reopens admission. The deploy configuration with the real AUDs stays out of Git.
 
 `/v1/match` pairs strangers one to one without a passphrase: it seats the caller in a random room whose player is connected and waiting, or opens a new one (20 cards from all hundred poems, upright). Friend rooms are never matched. Opening a waiting room spends the network client's `PUBLIC_LIMITS.match` budget, and random rooms stop once `ROOMS_KEPT_FOR_FRIENDS` of the day's rooms remain. A friend room may carry `settings.pool`, 25 hex digits marking the poems it draws from (at least `MIN_POOL`).
+
+## Weekly banzuke
+
+`BanzukeDO` (binding `BANZUKE`, migration `v2`) counts random matches between two people from Monday 0:00 in Japan. A room reports a result only when someone in it chose to take part; the match does not wait for the answer. It stores, for this week and the last one, a digest of the device token, the name code, the cat number, up to fifteen results, and digests of the opponents met. It stores no address, room or poem. Withdrawing erases the entry; the digest alone stays for up to two weeks so that a match still under way is not recorded.
+
+`node --test services/karuta-battle/local/banzuke.integration.mjs` plays two random matches on a local Worker (about a minute).
+
+Cloudflare cannot roll a Worker back past a Durable Object migration. To undo a deployment that contains `v2`, revert the client first, then deploy the previous source with the `v2` migration and the exported `BanzukeDO` class kept.

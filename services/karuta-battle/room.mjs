@@ -1,4 +1,4 @@
-import { createRoom, fillWithBots, isBotSeat, MAX_FILLED_BOTS, nextBotAt, reduce, roundId, ROUND_DURATION, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
+import { createRoom, fillWithBots, isBotSeat, MAX_FILLED_BOTS, nextBotAt, MAX_ROUND_DURATION, reduce, roundDuration, roundId, ROOM_TTL, snapshot, update, validBots, worstCaseMatchDuration } from '../../tools/karuta-battle/room.mjs';
 import { byteLength, isCounter, isId, MAX_SNAPSHOT_BYTES, parseClientMessage, PROTOCOL_VERSION } from './protocol.mjs';
 import { validLayout } from './layout.mjs';
 import { ackDeadline, advanceLifecycle, disconnect, initialLifecycle, lifecycleDeadline, matchesPlayed, MAX_MATCHES, readyAfterPause, readyForRematch } from './lifecycle.mjs';
@@ -9,12 +9,12 @@ export const MAX_REQUESTS_PER_SEAT = 512;
 const EPOCH = 1;
 const timedPhases = new Set(['COUNTDOWN', 'ROUND_OPEN', 'ROUND_REVIEW']);
 
-export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false, layout, bots = [], botSeed = 0 }) {
+export function createRoomState({ roomId, datasetVersion, createdAt, capacity, cards, order, matchId, requireRoundAck = false, layout, bots = [], botSeed = 0, roundMs }) {
   if (![roomId, datasetVersion, matchId].every(isId) || !isCounter(createdAt) ||
-      !Number.isSafeInteger(createdAt + ROOM_TTL + ROUND_DURATION)) {
+      !Number.isSafeInteger(createdAt + ROOM_TTL + MAX_ROUND_DURATION)) {
     throw new TypeError('Invalid room metadata');
   }
-  const game = createRoom({ capacity, cards, order, matchId, bots, botSeed });
+  const game = createRoom({ capacity, cards, order, matchId, bots, botSeed, roundMs });
   if (game.slots.length > MAX_CARDS || game.slots.some(({ id, label, prompt }) =>
     !isId(id) || byteLength(JSON.stringify(label)) > 256 || byteLength(JSON.stringify(prompt)) > 1024)) {
     throw new TypeError('Deck exceeds room limits');
@@ -90,7 +90,7 @@ export function tickRoom(state, now) {
 export function forceCloseRoom(state, now) {
   const observedAt = Math.max(state.observedAt, Math.min(state.expiresAt, now));
   const game = update(state.game, { phase: 'CLOSED', until: null }, observedAt - state.createdAt);
-  return { ...state, observedAt, game };
+  return { ...state, observedAt, game, forced: true };
 }
 
 export function unbindSeat(state, connection, now) {
@@ -162,7 +162,7 @@ export function publicSnapshot(state, requestId) {
   const { phase, capacity, bots, players, slots, prompt } = snapshot(state.game);
   const active = phase === 'COUNTDOWN' || phase === 'ROUND_OPEN';
   const startAt = active ? state.createdAt + state.game.roundStartAt : null;
-  const deadlineAt = active ? Math.min(startAt + ROUND_DURATION, state.expiresAt) : null;
+  const deadlineAt = active ? Math.min(startAt + roundDuration(state.game), state.expiresAt) : null;
   const sent = (key) => {
     const found = players.flatMap(({ seat }) => state.connections[seat - 1][key] ? [[seat, state.connections[seat - 1][key]]] : []);
     return found.length ? Object.fromEntries(found) : undefined;
@@ -194,7 +194,7 @@ function tapError(state, player, message) {
   if (!matchesRound(state, message) || !timedPhases.has(game.phase)) return 'STALE_ROUND';
   const elapsed = state.observedAt - state.createdAt;
   if (elapsed < game.roundStartAt) return 'TOO_EARLY';
-  if (elapsed >= game.roundStartAt + ROUND_DURATION) return 'TOO_LATE';
+  if (elapsed >= game.roundStartAt + roundDuration(game)) return 'TOO_LATE';
   if (game.phase !== 'ROUND_OPEN') return 'STALE_ROUND';
   if (player.attempted) return 'ALREADY_ATTEMPTED';
   if (!game.slots.some(({ id, owner, missed }) => id === message.payload.poemId && owner === null && !missed)) {
@@ -212,7 +212,7 @@ function applyAction(state, message, seat) {
     if (message.matchId !== game.matchId) return fail('STALE_MATCH');
     if (!state.lifecycle || game.phase !== 'RESULTS') return fail('INVALID_PHASE');
     if (matchesPlayed(state) >= MAX_MATCHES) return fail('REMATCH_LIMIT');
-    if (state.observedAt + worstCaseMatchDuration(game.order.length) >= state.expiresAt) return fail('NOT_ENOUGH_TIME');
+    if (state.observedAt + worstCaseMatchDuration(game.order.length, roundDuration(game)) >= state.expiresAt) return fail('NOT_ENOUGH_TIME');
     if (game.players.length !== game.capacity || !state.connections.every(({ connected }) => connected)) {
       return fail('NOT_READY');
     }
