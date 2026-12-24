@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { boutResult, COURT, CPU_RATING, MAX_BOUTS, ranked, ratings, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { boutResult, countedBouts, COURT, CPU_RATING, MAX_CPU_BOUTS, ranked, ratings, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { drawNameCode } from './player-names.mjs';
 import { bindSeat, createRoomState, forceCloseRoom, handleMessage, nextDeadline, tickRoom, unbindSeat } from './room.mjs';
 
@@ -178,14 +178,14 @@ function setup(t) {
   return s;
 }
 
-test('one opponent counts once a week, and only fifteen matches count', async (t) => {
+test('one opponent counts once a week, and every person met counts', async (t) => {
   const s = setup(t);
   await s.bout(1, 2, 'W');
   await s.bout(1, 2, 'L');
   assert.equal(await s.record(1), 'W');
   assert.equal(await s.record(2), 'L');
-  for (let n = 10; n < 10 + MAX_BOUTS + 3; n++) await s.bout(1, n, 'D');
-  assert.equal(await s.record(1), 'W' + 'D'.repeat(MAX_BOUTS - 1));
+  for (let n = 10; n < 30; n++) await s.bout(1, n, 'D');
+  assert.equal(await s.record(1), 'W' + 'D'.repeat(20));
   s.clock += WEEK_MS;
   await s.bout(1, 2, 'L');
   assert.equal(await s.record(1), 'L');
@@ -241,7 +241,7 @@ test('last week stays in view, the week before is gone, and the alarm clears wha
   assert.equal(s.db.prepare('SELECT count(*) AS n FROM entry').get().n, 0);
 });
 
-test('a CPU result counts once a match with the others, up to fifteen, and not after leaving', async (t) => {
+test('a CPU result counts once a match, the latest fifteen beside every match with a person, and not after leaving', async (t) => {
   const s = setup(t);
   const cpu = (n, match, result = 'W') => s.banzuke.recordCpu({ token: token(n), matchId: match.toString(16).padStart(32, '0'), name, cat: 5, result }, 'c' + n);
   await s.bout(1, 2, 'L');
@@ -249,7 +249,12 @@ test('a CPU result counts once a match with the others, up to fifteen, and not a
   await cpu(1, 1);
   assert.equal(await s.record(1), 'LW');
   for (let i = 2; i < 20; i++) await cpu(1, i, 'D');
-  assert.equal(await s.record(1), 'LW' + 'D'.repeat(MAX_BOUTS - 2));
+  assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS), 'the first win against the CPU made room, the loss to a person stayed');
+  await cpu(1, 19, 'W');
+  assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS), 'sent again');
+  assert.equal(s.db.prepare("SELECT count(*) AS n FROM met WHERE opponent LIKE 'cpu:%'").get().n, MAX_CPU_BOUTS);
+  await s.bout(1, 3, 'W');
+  assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS) + 'W', 'a person counts after fifteen against the CPU');
   assert.equal(s.alarms.length, 1);
   await s.banzuke.withdraw(token(1));
   await cpu(1, 30);
@@ -257,6 +262,25 @@ test('a CPU result counts once a match with the others, up to fifteen, and not a
   const answers = [];
   for (let i = 0; i < 65; i++) answers.push((await cpu(3, i)).status);
   assert.equal(answers.filter((status) => status === 200).length, 60);
+});
+
+test('results kept without their opponent make room like those against the CPU', async (t) => {
+  const s = setup(t);
+  const id = await banzukeId(token(1));
+  s.db.prepare('INSERT INTO entry VALUES (?, ?, ?, ?, ?)').all(weekOf(monday), id, name, 3, 'L'.repeat(MAX_CPU_BOUTS));
+  s.db.prepare('INSERT INTO bouts VALUES (?, ?, ?)').all(weekOf(monday), id, '[[null,"L",3]]');
+  await s.bout(1, 2, 'W');
+  assert.equal(await s.record(1), 'L'.repeat(MAX_CPU_BOUTS) + 'W');
+  await s.banzuke.recordCpu({ token: token(1), matchId: '1'.repeat(32), name, cat: 3, result: 'D', level: 4 }, 'c');
+  assert.equal(await s.record(1), 'L'.repeat(MAX_CPU_BOUTS - 1) + 'WD');
+  assert.equal(JSON.parse(s.db.prepare('SELECT list FROM bouts WHERE id = ?').get(id).list).length, MAX_CPU_BOUTS + 1);
+});
+
+test('the matches that count keep their order', () => {
+  const cpu = Array.from({ length: 17 }, (_, i) => 'c' + i);
+  const isCpu = (bout) => bout.startsWith('c');
+  assert.deepEqual(countedBouts(['p0', ...cpu, 'p1'], isCpu), ['p0', ...cpu.slice(2), 'p1']);
+  assert.deepEqual(countedBouts(['p0', 'c0'], isCpu), ['p0', 'c0']);
 });
 
 test('the operator sees counts a day: devices once, matches each, and nobody who left', async (t) => {

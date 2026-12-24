@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Buckets, digest, longCapability } from './admission-policy.mjs';
-import { MAX_BOUTS, MIN_PEOPLE, ranked, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { countedBouts, MIN_PEOPLE, ranked, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { playerName, validCat } from './player-names.mjs';
 
 export const BANZUKE_NAME = 'banzuke-v1';
@@ -33,7 +33,7 @@ export class BanzukeDO extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS met (
       week INTEGER NOT NULL, id TEXT NOT NULL, opponent TEXT NOT NULL, PRIMARY KEY (week, id, opponent)
     ) WITHOUT ROWID`);
-    // Whom each result was against, for the strength: [[opponent digest or null for a CPU, result, CPU step], …], oldest first.
+    // Whom each result was against, for the strength: [[opponent digest or null for a CPU, result, CPU step, match id], …], oldest first.
     // A table of its own, so the version before it can still run on this storage.
     this.sql.exec('CREATE TABLE IF NOT EXISTS bouts (week INTEGER NOT NULL, id TEXT NOT NULL, list TEXT NOT NULL, PRIMARY KEY (week, id)) WITHOUT ROWID');
     // Someone who withdrew stays out even if a match they were in ends later.
@@ -108,17 +108,23 @@ export class BanzukeDO extends DurableObject {
 
   #left(id) { return this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length > 0; }
 
-  /** Adds one result unless the person withdrew, met this opponent already, or has their fifteen. */
+  /** Adds one result unless the person withdrew or met this opponent already; the oldest against the CPU makes room for a sixteenth. */
   #add(week, id, name, cat, result, opponent, bout) {
     if (this.#left(id)) return;
     if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
     const record = this.sql.exec('SELECT record FROM entry WHERE week = ? AND id = ?', week, id).toArray()[0]?.record;
-    if (record?.length >= MAX_BOUTS) return;
     if (record === undefined && this.sql.exec('SELECT count(*) AS n FROM entry WHERE week = ?', week).one().n >= MAX_ENTRIES) return;
     this.sql.exec('INSERT INTO met VALUES (?, ?, ?)', week, id, opponent);
+    const list = this.#bouts(week, id);
+    // Results kept before the opponent was weigh as much as a CPU's, so they make room like one.
+    const before = Array.from((record ?? '').slice(0, Math.max(0, (record ?? '').length - list.length)), (old) => [null, old, null]);
+    const all = [...before, ...list, bout];
+    const kept = countedBouts(all, ([other]) => other === null);
+    // What no longer counts leaves nothing behind, so the table stays small.
+    for (const [, , , matchId] of all.filter((one) => !kept.includes(one))) if (matchId) this.sql.exec('DELETE FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, 'cpu:' + matchId);
     this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, (record ?? '') + result);
-    this.#keep(week, id, [...this.#bouts(week, id), bout]);
+      ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, kept.map(([, one]) => one).join(''));
+    this.#keep(week, id, kept);
   }
 
   #bouts(week, id) {
@@ -142,7 +148,7 @@ export class BanzukeDO extends DurableObject {
     this.storage.transactionSync(() => {
       const sentBefore = this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length;
       if (!sentBefore && !this.#left(id)) this.#tally('cpu', [id]);
-      this.#add(week, id, name, cat, result, opponent, [null, result, level ?? null]);
+      this.#add(week, id, name, cat, result, opponent, [null, result, level ?? null, matchId]);
     });
     this.weeks.delete(week);
     await this.#arm(week);

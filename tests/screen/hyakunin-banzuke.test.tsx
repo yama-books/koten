@@ -26,12 +26,14 @@ const sent = () => ask.mock.calls.map(([url, init]) => [String(url).replace('htt
 beforeEach(() => { localStorage.clear(); ask.mockReset(); vi.stubGlobal('fetch', ask); root = document.createElement('div'); document.body.append(root); });
 afterEach(() => { render(null, root); root.remove(); vi.unstubAllGlobals(); });
 
-it('keeps one result a match, fifteen a week, and starts again on Monday', () => {
+it('keeps one result a match, the latest fifteen against the CPU, and starts again on Monday', () => {
   const now = Date.UTC(2026, 11, 23);
   addBout('a', 'W', now); addBout('a', 'L', now); addBout('b', 'D', now);
   expect(weekBouts(now)).toEqual(['W', 'D']);
-  for (let i = 0; i < 20; i++) addBout('n' + i, 'L', now);
-  expect(weekBouts(now)).toHaveLength(15);
+  for (let i = 0; i < 20; i++) addBout('n' + i, i < 5 ? 'W' : 'L', now, true);
+  expect(weekBouts(now)).toEqual(['W', 'D', ...Array(15).fill('L')]);
+  addBout('c', 'W', now);
+  expect(weekBouts(now)).toHaveLength(18);
   expect(weekBouts(now + WEEK_MS)).toEqual([]);
 });
 
@@ -107,6 +109,15 @@ it('lists ranks, cats and names, with the own rank beside the own week', async (
   expect(root.querySelectorAll('.karuta-banzuke__rows li')).toHaveLength(3);
   expect(root.querySelector('.karuta-week')!.textContent).toContain('歌人');
   expect(root.querySelector('.karuta-week__stars')!.getAttribute('aria-label')).toBe('1勝1敗1分け');
+  expect(root.querySelectorAll('.karuta-week__stars .karuta-stamp')).toHaveLength(15);
+});
+
+it('adds a row to the stamp card when more than fifteen matches count', async () => {
+  joinBanzuke();
+  answer({ week: 1, now: { open: false, rows: [], me: { rank: null, record: 'W'.repeat(18) } }, last: closed });
+  await show();
+  expect(root.querySelectorAll('.karuta-week__stars .karuta-stamp')).toHaveLength(20);
+  expect(root.querySelectorAll('.karuta-week__stars [data-empty]')).toHaveLength(2);
 });
 
 it('gathers the icon, the name and the switch behind the gear, and changes the cat everywhere at once', async () => {
