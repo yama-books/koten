@@ -3099,6 +3099,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <h2 id="sessionResultTitle" tabindex="-1"></h2>
     <img class="result-perfect" id="resultPerfect" alt="全問正解 はなまる" src="./img/hanamaru.png" hidden>
     <p class="result-score" id="resultScore"></p>
+    <div class="result-grid" id="resultGrid" role="img" hidden></div>
     <p class="result-notes" id="resultNotes"></p>
     <div class="result-level-up" id="resultLevelUp" hidden></div>
     <div id="resultMissed" hidden>
@@ -5428,7 +5429,7 @@ async function grade(revealOnly=false){
   let correctCount=0;
   let substantiveCorrect=false;
   let gradedZero=false;
-  const misses=[];
+  const misses=[], marks=[];
 
   document.querySelectorAll(".katsuyo .editable-answer").forEach(td=>{
     const row=td.dataset.row;
@@ -5448,6 +5449,7 @@ async function grade(revealOnly=false){
     }
 
     gradedCount++;
+    marks.push(revealOnly ? "seen" : ok ? "right" : "wrong");
     if(ok){
       correctCount++;
       if(target?.length)substantiveCorrect=true;
@@ -5522,7 +5524,7 @@ async function grade(revealOnly=false){
   updateScore();
   noteResult({
     itemId:current.id,heading:lemmaHeadingText(current),blankSlots:[...blankSlots],level:questionLevel,
-    revealed:revealOnly,correct:perfectAll,cells:revealOnly ? {correct:0,total:0} : {correct:correctCount,total:gradedCount},misses,points
+    revealed:revealOnly,correct:perfectAll,cells:revealOnly ? {correct:0,total:0} : {correct:correctCount,total:gradedCount},marks,misses,points
   });
   if(failed) showSessionNotice("記録を保存できませんでした。既存の記録は保持しています。",{error:true});
 }

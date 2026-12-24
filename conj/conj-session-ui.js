@@ -243,6 +243,7 @@ function showResult(){
   hideSessionNotice();
   updateLevelUI();
   renderResultScore(summary);
+  renderResultGrid(summary);
   renderResultLevels(ups);
   renderResultMissed(summary.missed);
   renderResultGain();
@@ -263,6 +264,21 @@ function renderResultScore({graded,correct,cells,revealed,perfect}){
   if(table && graded) notes.push(`全部できた表 ${correct} / ${graded}`);
   if(revealed) notes.push(`答えを見た ${revealed}問`);
   document.getElementById("resultNotes").textContent=notes.join("・");
+}
+// 活用表の1マスを1つの□にして並べる。縦の1列が1問。
+function renderResultGrid({graded,cells}){
+  const grid=document.getElementById("resultGrid");
+  grid.hidden=session.mode!=="table" || !graded;
+  grid.setAttribute("aria-label",`1問が縦1列。${cells.total}マス中${cells.correct}マス正解`);
+  grid.replaceChildren(...session.results.map(({marks=[]})=>{
+    const column=document.createElement("span");
+    column.append(...marks.map(mark=>{
+      const cell=document.createElement("i");
+      cell.dataset.mark=mark;
+      return cell;
+    }));
+    return column;
+  }));
 }
 function renderResultLevels(ups){
   const box=document.getElementById("resultLevelUp");

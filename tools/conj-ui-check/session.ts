@@ -249,6 +249,7 @@ async function scores(context: Context): Promise<void> {
   await solve(page, 'ooxxoooooo');
   await finish(page);
   assert.match(await text(), /8 \/ 10問 正解/);
+  assert.equal(await page.locator('#resultGrid').isVisible(), false, '活用表だけに出す');
   assert.match(await text(), /今回のポイント \d+/);
   assert.equal(await page.locator('#resultMissed li').count(), 2);
   assert.match(await page.locator('#resultMissed li').first().innerText(), /[ぁ-ん]+[\s\S]*活用形[\s\S]*(未然|連用|終止|連体|已然|命令)形/);
@@ -275,6 +276,12 @@ async function scores(context: Context): Promise<void> {
   assert.equal(cells.total, 48);
   assert.ok((await text()).includes(`${cells.correct} / 48マス 正解`), await text());
   assert.match(await text(), /全部できた表 5 \/ 8/);
+  // 1問が縦1列、1マスが1つの□。まちがえたのは6〜8問目の先頭、答えを見たのは9・10問目。
+  const grid = await page.locator('#resultGrid > *').evaluateAll((columns: HTMLElement[]) => columns.map((column) => [...column.children].map((one) => ({ right: 'o', wrong: 'x', seen: '-' })[(one as HTMLElement).dataset.mark!]).join('')));
+  assert.deepEqual(grid, ['oooooo', 'oooooo', 'oooooo', 'oooooo', 'oooooo', 'xooooo', 'xooooo', 'xooooo', '------', '------']);
+  assert.equal(await page.locator('#resultGrid').getAttribute('aria-label'), '1問が縦1列。48マス中45マス正解');
+  const looks = await page.evaluate(() => ['right', 'wrong', 'seen'].map((mark) => { const style = getComputedStyle(document.querySelector(`#resultGrid [data-mark="${mark}"]`)!); return `${style.backgroundColor} ${style.borderStyle}`; }));
+  assert.equal(new Set(looks).size, 3, '3つの塗り分けが同じに見える');
   assert.match(await text(), /答えを見た 2問/);
   await page.locator('#nextSession').click();
   await solve(page, '----------');
