@@ -25,7 +25,7 @@ async function finish(page: Page, wrong = 0): Promise<string[]> {
 }
 
 export async function record(context: Context): Promise<void> {
-  await Promise.all([practice(context, { width: 375, height: 667 }), practice(context, { width: 820, height: 1180 }), levels(context, { width: 320, height: 568 }), kinds(context), teacher(context), example(context)]);
+  await Promise.all([practice(context, { width: 375, height: 667 }), practice(context, { width: 820, height: 1180 }), levels(context, { width: 320, height: 568 }), kinds(context), teacher(context), example(context), weakest(context), modes(context)]);
 }
 
 async function practice(context: Context, size: Size): Promise<void> {
@@ -135,7 +135,7 @@ async function teacher(context: Context): Promise<void> {
   await page.evaluate("teacherRangeApply(ConjRange.encodeRangeCode(ConjRange.normalize({preset:'aux'},items),items))");
   await settle(page);
   await openRecord(page);
-  assert.equal(await page.locator('#practiceWeak').isVisible(), false, '範囲の外のナ変をすすめる');
+  assert.equal(await page.locator('#practiceWeak').innerText(), '苦手な「けり」を10問練習', '範囲の外のナ変をすすめる');
   await page.locator('.kind-ring', { hasText: '四段' }).click();
   assert.equal(await page.locator('#practiceKind').isVisible(), false);
   await page.locator('#reviewModalClose').click();
@@ -147,7 +147,7 @@ async function teacher(context: Context): Promise<void> {
   await page.context().close();
 }
 
-/** 例題の窓では、送らなくても練習ボタンが見える。 */
+/** 例題の窓では、送らなくても練習ボタンが見える。広い画面では、活用表の最後の行も隠さない。 */
 async function example(context: Context): Promise<void> {
   for (const size of [{ width: 1280, height: 800 }, { width: 320, height: 568 }]) {
     const page = await context.open(size, { reducedMotion: 'reduce' });
@@ -157,4 +157,72 @@ async function example(context: Context): Promise<void> {
     assert.equal(seen, true, `${size.width}: 練習ボタンが窓の外`);
     await page.context().close();
   }
+  for (const size of [{ width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
+    const page = await context.open(size, { reducedMotion: 'reduce' });
+    await openRecord(page);
+    for (const [pos, name] of [['verb', '四段'], ['aux', 'べし']]) {
+      await page.locator(`[data-review-pos="${pos}"]`).click();
+      await page.locator('.kind-ring', { hasText: name }).click();
+      const covered = await page.evaluate(() => document.querySelector('#reviewKatsuyo tbody tr:last-child')!.getBoundingClientRect().bottom - document.getElementById('practiceKind')!.getBoundingClientRect().top);
+      assert.ok(covered <= 0, `${size.width} ${name}: 命令形が ${covered}px 隠れる`);
+      await page.locator('#reviewModalClose').click();
+    }
+    await page.context().close();
+  }
+}
+
+/** 苦手としてすすめるのは、まちがいのある種類のうち、正答率がいちばん低いもの。 */
+async function weakest(context: Context): Promise<void> {
+  const cases: [string, object, string | null][] = [
+    ['全問正解の四段は、語が多くて習熟度が低くてもすすめない', { ...cells('naku', 2, 0), ...cells('inu', 1, 1), ...cells('ari', 2, 1) }, '苦手なナ変を10問練習'],
+    ['4つの品詞の中から選ぶ', { ...cells('naku', 2, 1), ...cells('inu', 1, 1), ...cells('keri', 0, 2) }, '苦手な「けり」を10問練習'],
+    ['まちがいがない', { ...cells('naku', 2, 0), ...cells('inu', 2, 0) }, null],
+    ['比べる種類がない', cells('naku', 1, 1), null],
+  ];
+  for (const [name, slots, want] of cases) {
+    const page = await context.open({ width: 375, height: 667 }, { storage: { katsuyoProtoV37: JSON.stringify({ slots }) } });
+    await openRecord(page);
+    const button = page.locator('#practiceWeak');
+    assert.equal(await button.isVisible() ? await button.innerText() : null, want, name);
+    await page.context().close();
+  }
+}
+
+/** 答えがいつも同じになるモードや、問題が少なすぎるモードでは、活用表で練習する。終わったら元のモードへ戻る。 */
+async function modes(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { reducedMotion: 'reduce', storage: { conjRangePreferences: range } });
+  const start = async (from: string, pos: string, name: string) => {
+    if (await page.locator('#quizMode').inputValue() !== from) await page.locator(`[data-quiz-mode="${from}"]`).click();
+    await settle(page);
+    await openRecord(page);
+    await page.locator(`[data-review-pos="${pos}"]`).click();
+    await page.locator('.kind-ring', { hasText: name }).first().click();
+    await page.locator('#practiceKind').click();
+    await settle(page);
+    return [(await state(page)).mode, await page.locator('#sessionNotice').isVisible() ? await page.locator('#sessionNotice').innerText() : ''];
+  };
+  const moved = ['table', 'この練習は、活用表で出します。'];
+  assert.deepEqual(await start('type', 'verb', '四段'), moved, 'チップに答えが出たまま「活用の種類」を問う');
+  // モードを変えたら、いつもの出題。
+  await page.locator('[data-quiz-mode="lemma"]').click();
+  await settle(page);
+  assert.deepEqual([await chip(page), (await state(page)).ids], ['出題：形容詞・形容動詞 ▾', null]);
+  assert.deepEqual(await start('lemma', 'verb', '四段'), ['lemma', '']);
+  assert.deepEqual(await start('lemma', 'aux', 'けり'), moved, 'チップに答えが出たまま「終止形」を問う');
+  assert.deepEqual(await start('form', 'aux', 'しむ'), moved, '同じ問題が10回続く');
+  // 練習を続けて選んでも、終わったら、はじめのモードへ戻る。レベルを下げても練習は続く。
+  await openRecord(page);
+  await page.locator('[data-review-pos="aux"]').click();
+  await page.locator('.kind-ring', { hasText: 'けり' }).first().click();
+  await page.locator('#practiceKind').click();
+  await settle(page);
+  await page.evaluate("session={...session,results:session.results.concat(Array(10).fill({correct:false,revealed:false,level:3,points:0,marks:[],cells:{correct:0,total:3},misses:[],heading:'けり'}))};showResult()");
+  await page.locator('#lowerLevel').click();
+  await settle(page);
+  assert.deepEqual([await chip(page), (await state(page)).ids], ['練習：けり ▾', ['keri']], 'レベルを下げると練習が終わる');
+  await page.evaluate("session={...session,results:Array(10).fill({correct:true,revealed:false,level:3,points:0,marks:[],cells:{correct:3,total:3},misses:[],heading:'けり'})};showResult()");
+  await page.locator('#normalSession').click();
+  await settle(page);
+  assert.deepEqual([(await state(page)).mode, await chip(page), await page.locator('[data-quiz-mode="form"]').getAttribute('aria-pressed')], ['form', '出題：形容詞・形容動詞 ▾', 'true'], '元のモードへ戻らない');
+  await page.context().close();
 }

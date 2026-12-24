@@ -364,7 +364,10 @@ function initSessionUI(){
   });
   const on=(id,run)=>document.getElementById(id).addEventListener("click",run);
   on("nextSession",()=>startSession(session.itemIds ? {kind:"weak",...practiceScope()} : {}));
-  on("normalSession",()=>startSession());
+  on("normalSession",()=>whenRecordSaved(()=>{
+    if(session.returnTo) applyQuizMode(session.returnTo);
+    startSession();
+  }));
   on("retryMissed",()=>startSession({kind:"retry",queue:ConjSession.summary(session).missed,...practiceScope()}));
   on("resultRecord",enterRecord);
   on("resultMore",event=>{
@@ -381,10 +384,11 @@ function initSessionUI(){
 }
 
 // ===== 記録から練習へ =====
+const PRACTICE_MIN=5;      // 判別で練習するのに要る、ちがう例文の数
 
 // いまの練習で出す語と名前。やり直しや「もう10問」に引き継ぐ。
 function practiceScope(){
-  return {itemIds:session.itemIds,label:session.label};
+  return {itemIds:session.itemIds,label:session.label,returnTo:session.returnTo};
 }
 function updateRangeChip(){
   const chip=document.getElementById("rangeChip");
@@ -405,39 +409,50 @@ function practiceIds(ring){
     .filter(item=>item?.pos===pos && broadKind(item.kind)===broadKind(kind));
   return [...ring.exampleItems,...others].filter(item=>!teacherRangeCode || rangeAllowsItem(item)).map(item=>item.id);
 }
-// 4つの品詞の、枠付きの種類のうち、いちばん低いもの。
+// 4つの品詞のうち、正答率がいちばん低い種類。まちがいのない種類と、解いた数の少ない種類は、すすめない。
+// 円の枠（習熟度）は語の多い種類ほど低く出るので、ここでは使わない。
 function weakestRing(){
   const byItem=itemRecordTotals();
-  return ["verb","adj","adjv","aux"].flatMap(pos=>kindRings(pos,byItem))
-    .filter(ring=>ring.weak && practiceIds(ring).length)
-    .sort((a,b)=>a.value-b.value || a.c/a.n-b.c/b.n)[0] ?? null;
+  const measured=["verb","adj","adjv","aux"].flatMap(pos=>kindRings(pos,byItem)).filter(ring=>ring.n>=MIN_WEAK_ATTEMPTS);
+  if(measured.length<2) return null;
+  return measured.filter(ring=>ring.c<ring.n && practiceIds(ring).length).sort((a,b)=>a.c/a.n-b.c/b.n || a.value-b.value)[0] ?? null;
 }
-function modeHasQuestions(mode,itemIds){
+// 1つの種類だけを出しても練習になるモードか。「活用の種類」は答えがいつも同じで、終止形も語が1つなら同じになる。
+function modeFitsPractice(mode,itemIds){
   if(mode==="table") return true;
-  const matches=entry=>itemIds.includes((items.find(item=>item.id===entry.itemId) || entry.tableItem)?.id);
-  return quizRecords.some(entry=>quizEngine.isPublicQuizEligible(entry,mode) && matches(entry)) || quizMasterPractice[mode].some(matches);
+  if(mode==="type") return false;
+  const itemId=entry=>(items.find(item=>item.id===entry.itemId) || entry.tableItem)?.id;
+  const eligible=quizRecords.filter(entry=>quizEngine.isPublicQuizEligible(entry,mode) && itemIds.includes(itemId(entry)));
+  const entries=eligible.length ? eligible : quizMasterPractice[mode].filter(entry=>itemIds.includes(itemId(entry)));
+  return entries.length>=PRACTICE_MIN && (mode!=="lemma" || new Set(entries.map(itemId)).size>1);
 }
 function practiceKind(ring,prefix){
   const itemIds=practiceIds(ring);
   whenRecordSaved(()=>{
-    if(!modeHasQuestions(document.getElementById("quizMode").value,itemIds)) applyQuizMode("table");
+    const returnTo=session.returnTo ?? document.getElementById("quizMode").value, fits=modeFitsPractice(returnTo,itemIds);
+    applyQuizMode(fits ? returnTo : "table");
     closeRecord();
     document.activeElement?.blur?.();
-    startSession({kind:"weak",itemIds,label:`${prefix}：${ringName(ring)}`});
+    startSession({kind:"weak",itemIds,label:`${prefix}：${ringName(ring)}`,returnTo});
+    if(!fits && document.getElementById("sessionNotice").hidden) showSessionNotice("この練習は、活用表で出します。");
     window.scrollTo({top:0});
     window.ConjMotion.enter(document.querySelector(".wrap"),"forward");
   });
 }
+// 文の中では、助動詞に「」を付ける（「苦手なる」と読めてしまうため）。
+function ringQuoted(ring){
+  return ring.exampleItems[0].pos==="aux" ? `「${ringName(ring)}」` : ringName(ring);
+}
 function renderRecordPractice(){
   const button=document.getElementById("practiceWeak"), ring=weakestRing();
   button.hidden=!ring;
-  if(ring) button.textContent=`苦手な${ringName(ring)}を10問練習`;
+  if(ring) button.textContent=`苦手な${ringQuoted(ring)}を10問練習`;
   button.onclick=()=>practiceKind(ring,"苦手");
 }
 function offerPractice(ring){
   const button=document.getElementById("practiceKind");
   button.hidden=!practiceIds(ring).length;
-  button.textContent=`${ringName(ring)}を10問練習`;
+  button.textContent=`${ringQuoted(ring)}を10問練習`;
   button.onclick=()=>practiceKind(ring,"練習");
 }
 function renderRecordLevels(){

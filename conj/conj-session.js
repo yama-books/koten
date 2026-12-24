@@ -6,9 +6,10 @@
 
   // kind は normal（ふつう）・retry（まちがえた問題をもう一度）・weak（苦手な活用だけ）。
   // queue は、出す問題を先に決めておくときの材料。itemIds は、出す語をしぼるとき。
+  // returnTo は、しぼった練習が終わったあとに戻るモード。
   function create(options){
     return {
-      kind:"normal", label:"", itemIds:null, queue:null, results:[], cards:[],
+      kind:"normal", label:"", itemIds:null, returnTo:null, queue:null, results:[], cards:[],
       ...options,
       size:options.queue ? options.queue.length : SIZE
     };

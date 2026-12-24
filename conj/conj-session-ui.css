@@ -566,3 +566,10 @@ main.card .meta{
   z-index:2;
   bottom:0;
 }
+/* 練習ボタンが、活用表の最後の行を隠さない高さ */
+@media (min-width:700px){
+  .review-modal .review-modal-card{
+    height:min(100vh - 36px,800px);
+    max-height:none;
+  }
+}
