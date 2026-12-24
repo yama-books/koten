@@ -122,6 +122,15 @@ try {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.setDefaultNavigationTimeout(120_000);
+    // 止まったときに、最後に何が押され、何が出ていたかを残す（時々だけ起きる停止の調査用）。
+    await page.addInitScript(() => {
+      const clicks: string[] = [];
+      Object.assign(window, { overflowCheckClicks: clicks });
+      addEventListener('click', (event) => {
+        const target = event.target as Element;
+        clicks.push(`${Math.round(performance.now())}ms ${(target.closest('button')?.textContent ?? target.tagName).trim().slice(0, 20)}`);
+      }, true);
+    });
     /**
      * 発注074 工程1 以降、**縦横書きの設定は保存領域に残り、次の読み込みで復元される。**
      * 走査が横書きへ切り替えたまま次の回へ入ると、縦書きのつもりで横書きを測ることになる
@@ -985,6 +994,17 @@ try {
       }
     }
     await context.close();
+  } catch (error) {
+    for (const page of browser.contexts().flatMap((context) => context.pages())) {
+      const state = await page.evaluate(() => ({
+        url: location.href, now: Math.round(performance.now()),
+        clicks: (window as unknown as { overflowCheckClicks?: string[] }).overflowCheckClicks?.slice(-5),
+        expanded: [...document.querySelectorAll('[aria-expanded="true"]')].map((element) => element.id || element.textContent?.trim().slice(0, 20)),
+        text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300),
+      })).catch(() => null);
+      console.error(`check:overflow: 止まったときの画面 ${sanitizeOutput(JSON.stringify(state))}`);
+    }
+    throw error;
   } finally { await browser.close(); }
 } catch (error) {
   aborted = true;
