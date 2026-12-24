@@ -111,6 +111,11 @@ const output=process.argv.includes('--webkit')?undefined:process.env.CONJ_QUIZ_A
 async function setPos(page:any,value:string){
   await page.evaluate((v:string)=>{const el=document.getElementById('pos') as HTMLSelectElement;el.value=v;el.dispatchEvent(new Event('change'));},value);
 }
+// 出題設定は、閉じたあと（close のとき）に問題を出し直す。待たないと、外された古い選択肢を測ることがある。
+async function redrawn(page:any){
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0))));
+  await page.waitForFunction(()=>!window.ConjRecordSaving);
+}
 async function chooseMode(page:any,mode:string){
   if(await page.locator('#quizMode').inputValue()===mode)return;
   if(await page.locator('.quiz-mode-tabs').isVisible())await page.locator(`[data-quiz-mode="${mode}"]`).click();
@@ -118,6 +123,7 @@ async function chooseMode(page:any,mode:string){
     await page.locator('#openQuizModes').click();
     await page.locator(`#studyDialog label:has(input[name="studyMode"][value="${mode}"])`).click();
     await page.locator('#startStudy').click();
+    await redrawn(page);
   }
   assert.equal(await page.locator(`[data-quiz-mode="${mode}"]`).getAttribute('aria-pressed'),'true');
   if(await page.locator('#openQuizModes').isVisible())assert.match(await page.locator('#openQuizModes').innerText(),{table:/活用表/,form:/活用形/,type:/活用の種類/,lemma:/終止形/}[mode]);
@@ -126,6 +132,7 @@ async function setExample(page:any,shown:boolean){
   await page.locator('#rangeChip').click();
   await page.locator('#showExample').setChecked(shown);
   await page.locator('#startStudy').click();
+  await redrawn(page);
 }
 async function setAdvanced(page:any,id:string,value:string){
   await page.locator('#rangeChip').click();
@@ -135,6 +142,7 @@ async function setAdvanced(page:any,id:string,value:string){
     await page.selectOption('#'+id,value);
   }
   await page.locator('#startStudy').click();
+  await redrawn(page);
 }
 try{
   // Range sharing uses real UI, separate contexts, and the same four quiz modes.
