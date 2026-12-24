@@ -259,7 +259,7 @@ async function scores(context: Context): Promise<void> {
   assert.equal(await page.locator('#resultGrid').isVisible(), false, '活用表だけに出す');
   assert.match(await text(), /今回のポイント \d+/);
   // ポイントの左に、記録と同じ猫を小さく出す。
-  const cat = await page.evaluate(() => { const one = document.querySelector<HTMLImageElement>('#resultGain img'); if (!one) return null; const box = one.getBoundingClientRect(), words = document.getElementById('resultGainText')!.getBoundingClientRect(); return { loaded: one.naturalWidth > 0, size: [box.width, box.height], beside: box.right <= words.left && box.top < words.bottom && box.bottom > words.top, alt: one.alt }; });
+  const cat = await page.evaluate(async () => { const one = document.querySelector<HTMLImageElement>('#resultGain img'); if (!one) return null; await one.decode(); const box = one.getBoundingClientRect(), words = document.getElementById('resultGainText')!.getBoundingClientRect(); return { loaded: one.naturalWidth > 0, size: [box.width, box.height], beside: box.right <= words.left && box.top < words.bottom && box.bottom > words.top, alt: one.alt }; });
   assert.deepEqual(cat, { loaded: true, size: [28, 28], beside: true, alt: '' });
   assert.equal(await page.locator('#resultMissed li').count(), 2);
   assert.match(await page.locator('#resultMissed li').first().innerText(), /[ぁ-ん]+[\s\S]*活用形[\s\S]*(未然|連用|終止|連体|已然|命令)形/);
@@ -277,7 +277,10 @@ async function scores(context: Context): Promise<void> {
   await finish(page);
   assert.deepEqual([await page.locator('#resultPerfect').isVisible(), await page.locator('#resultMissed').isVisible(), await page.locator('#retryMissed').isVisible()], [true, false, false]);
   // 活用表: マスの数を主にし、できた表の数を添える。答えを見た問題は成績に入れない。
+  // 四段はどれも6マス。「来」は命令形（こ・こよ）の欄が2つに分かれるので、7マスになる。
+  const only = (family: string) => page.evaluate((name: string) => { setRangeSelection({ version: 1, preset: 'custom', verbFamilies: [name], adjectiveFamilies: [], auxiliaryItemIds: [] }); }, family);
   await page.evaluate("setManualLevel('table',7)");
+  await only('yodan');
   await page.locator('#nextSession').click();
   await mode(page, 'table');
   await solve(page, 'oooooxxx--');
@@ -293,9 +296,11 @@ async function scores(context: Context): Promise<void> {
   const looks = await page.evaluate(() => ['right', 'wrong', 'seen'].map((mark) => { const style = getComputedStyle(document.querySelector(`#resultGrid [data-mark="${mark}"]`)!); return `${style.backgroundColor} ${style.borderStyle}`; }));
   assert.equal(new Set(looks).size, 3, '3つの塗り分けが同じに見える');
   assert.match(await text(), /答えを見た 2問/);
+  await only('ka_hen');
   await page.locator('#nextSession').click();
   await solve(page, '----------');
   await finish(page);
+  assert.deepEqual(await page.locator('#resultGrid > *').evaluateAll((columns: HTMLElement[]) => columns.map((column) => column.children.length)), Array(10).fill(7));
   assert.equal(await page.locator('#resultScore').innerText(), '—');
   assert.deepEqual([await page.locator('#lowerLevel').isVisible(), await page.locator('#resultPerfect').isVisible(), await page.locator('#resultGain').isVisible()], [false, false, false]);
   await page.context().close();
