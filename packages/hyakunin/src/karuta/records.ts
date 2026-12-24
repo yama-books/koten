@@ -37,7 +37,9 @@ export type BattleRecord = {
  * 友だちとの部屋で終わった対戦 1 回分（2026-12-22 利用者指示）。この端末の人が取った札だけを持つ。
  * CPU 対戦と同じ保存先に置き、戦績やおすすめの強さには使わない。
  */
-export type RoomRecord = { id: string; date: string; kind: 'room'; people: number; cpus: number; total: number; cards: string[] };
+export type RoomRecord = { id: string; date: string; kind: 'room'; people: number; cpus: number; total: number; cards: string[];
+  /** 0.18.0 から残す勝ち負け（2026-12-24 利用者指示「総合戦績」）。それより前の対戦にはない。 */
+  result?: 'win' | 'lose' | 'draw' };
 
 /** 対戦で取った札を、かるた練習の記録と同じ形に並べる。取った札の数え方をここだけに置く。 */
 export function battleTakes(battle: readonly BattleRecord[] = [], room: readonly RoomRecord[] = []): { poemId: string; outcome: 'taken'; date: string }[] {

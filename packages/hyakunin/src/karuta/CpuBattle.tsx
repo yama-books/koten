@@ -18,7 +18,7 @@ import { boardAngles, cpuLevels, drawCards, type BattleSettings } from './battle
 import { rangeContext } from './battle-range.ts';
 import { calibrate, chooseCharacter, CpuMind, lowerSpan, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
-import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
+import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord, type RoomRecord } from './records.ts';
 
 // A battle against the computer runs only on this screen; its caller may tell the ranking who won.
 // The lower verse follows the upper one after a breath; a card nobody takes ends a little after it.
@@ -32,7 +32,7 @@ type Owner = 'me' | 'none' | number;
 type Opponent = { choice: Choice; mind: CpuMind };
 type Phase = 'dealing' | 'memorize' | 'reading' | 'review' | 'results';
 
-export type BattleHistory = { battle: readonly BattleRecord[]; practice: readonly PracticeRecord[] };
+export type BattleHistory = { battle: readonly BattleRecord[]; practice: readonly PracticeRecord[]; room?: readonly RoomRecord[] };
 const localDay = () => { const now = new Date(); return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`; };
 
 /** Picks this game's characters, all different, and tunes each to its step; the plain CPU stays the reference for strength. */
