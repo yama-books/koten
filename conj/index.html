@@ -4302,12 +4302,12 @@ function pool(){
   return window.ConjRange.filterItems(rangeSelection,items);
 }
 const auxLevelPresets={
-  1:{ratio:.28, includeZero:false, hideKind:false, label:"3割ほど空欄・〇以外・活用型あり"},
-  2:{ratio:.42, includeZero:false, hideKind:false, label:"4割ほど空欄・〇以外・活用型あり"},
-  3:{ratio:.55, includeZero:false, hideKind:false, label:"半分ほど空欄・〇以外・活用型あり"},
-  4:{ratio:.65, includeZero:true,  hideKind:false, label:"6割ほど空欄・〇も出題・活用型あり"},
-  5:{ratio:.75, includeZero:true,  hideKind:true,  label:"7割ほど空欄・〇も出題・活用型・接続なし"},
-  6:{ratio:.90, includeZero:true,  hideKind:true,  label:"ほとんど空欄・〇も出題・活用型・接続なし"},
+  1:{ratio:.16, includeZero:false, hideKind:false, label:"2割ほど空欄・〇以外・活用型あり"},
+  2:{ratio:.33, includeZero:false, hideKind:false, label:"3割ほど空欄・〇以外・活用型あり"},
+  3:{ratio:.50, includeZero:false, hideKind:false, label:"半分ほど空欄・〇以外・活用型あり"},
+  4:{ratio:.66, includeZero:true,  hideKind:false, label:"7割ほど空欄・〇も出題・活用型あり"},
+  5:{ratio:.66, includeZero:true,  hideKind:true,  label:"7割ほど空欄・〇も出題・活用型・接続なし"},
+  6:{ratio:.83, includeZero:true,  hideKind:true,  label:"8割ほど空欄・〇も出題・活用型・接続なし"},
   7:{ratio:1.00,includeZero:true,  hideKind:true,  label:"全部空欄・〇も出題・活用型・接続なし"}
 };
 
@@ -4337,12 +4337,12 @@ function currentNonAuxLevel(){
 }
 
 const generalLevelPresets={
-  1:{ratio:.18, hideKind:false, label:"少しだけ空欄"},
-  2:{ratio:.28, hideKind:false, label:"空欄を少し増やす"},
-  3:{ratio:.40, hideKind:false, label:"4割ほど空欄"},
-  4:{ratio:.50, hideKind:false, label:"半分ほど空欄"},
-  5:{ratio:.62, hideKind:true,  label:"6割ほど空欄・活用型なし"},
-  6:{ratio:.82, hideKind:true,  label:"ほとんど空欄・活用型なし"},
+  1:{ratio:.16, hideKind:false, label:"2割ほど空欄"},
+  2:{ratio:.33, hideKind:false, label:"3割ほど空欄"},
+  3:{ratio:.50, hideKind:false, label:"半分ほど空欄"},
+  4:{ratio:.66, hideKind:false, label:"7割ほど空欄"},
+  5:{ratio:.66, hideKind:true,  label:"7割ほど空欄・活用型なし"},
+  6:{ratio:.83, hideKind:true,  label:"8割ほど空欄・活用型なし"},
   7:{ratio:1.00, hideKind:true,  label:"全部空欄・活用型なし"}
 };
 

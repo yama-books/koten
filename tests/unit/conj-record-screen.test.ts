@@ -155,14 +155,18 @@ test('conj: answer reveal is unscored and leaves no redundant feedback sentence'
   assert.doesNotMatch(html, /答えを表示しました。/);
 });
 
-test('conj: auxiliary difficulty rises monotonically from levels 1 through 7', () => {
+test('conj: every table level changes the question, with the same blank ratios for both groups', () => {
   const ratios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*includeZero:(?:true|false),\s*hideKind:(?:true|false),\s*label:/g)]
     .slice(0, 7)
     .map(match => Number(match[1]));
-  assert.deepEqual(ratios, [.28, .42, .55, .65, .75, .90, 1]);
+  const generalRatios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*hideKind:/g)].map(match => Number(match[1]));
+  assert.deepEqual(ratios, [.16, .33, .50, .66, .66, .83, 1]);
+  assert.deepEqual(generalRatios, ratios);
+  // 6マスの表では 1,2,3,4,4,5,6。レベル5は空欄が増えないが、活用の型が隠れる。
+  assert.deepEqual(ratios.map(ratio => Math.max(1, Math.ceil(6 * ratio))), [1, 2, 3, 4, 4, 5, 6]);
   assert.ok(ratios.every((ratio, index) => index === 0 || ratio >= ratios[index - 1]));
-  assert.match(html, /4:\{ratio:\.65, includeZero:true,\s+hideKind:false/);
-  assert.match(html, /5:\{ratio:\.75, includeZero:true,\s+hideKind:true/);
+  assert.match(html, /4:\{ratio:\.66, includeZero:true,\s+hideKind:false/);
+  assert.match(html, /5:\{ratio:\.66, includeZero:true,\s+hideKind:true/);
   assert.match(html, /count=Math\.max\(1,Math\.ceil\(eligible\.length\*p\.ratio\)\)/);
 });
 
