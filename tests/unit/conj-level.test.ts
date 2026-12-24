@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../../conj/conj-range.js';
+import '../../conj/conj-level.js';
+import * as engine from '../../conj/conj-quiz-engine.mjs';
+
+const level=(globalThis as any).ConjLevel;
+const ok=(quizMode='type',partOfSpeech='動詞')=>({quizMode,partOfSpeech,correct:true,maxHintLevel:0});
+const R=(event:object,count:number)=>Array.from({length:count},()=>({...event}));
+const quiz=(mode:string,group:string,events:object[])=>level.quizLevel(mode,group,{events},engine.quizMasteryStage);
+const remaining=(events:object[],now:number,mode='type')=>level.remaining(mode,'yogen',{events},now,engine.quizMasteryStage);
+const storageWith=(value:string|null)=>({getItem:(key:string)=>key==='conjLevels'?value:null,setItem(){throw new Error('quota');}});
+
+test('level: 判別のレベルは、そのモードと用言・助動詞ごとの記録だけで決まる',()=>{
+  assert.equal(quiz('type','yogen',R(ok('type','動詞'),20)),4);
+  assert.equal(quiz('form','yogen',R(ok('form','動詞'),20)),3,'活用形は3段まで');
+  assert.equal(quiz('lemma','aux',R(ok('lemma','助動詞'),20)),3);
+  assert.equal(quiz('type','aux',R(ok('type','動詞'),20)),1,'動詞の正解は助動詞のレベルを上げない');
+  assert.equal(quiz('type','yogen',R(ok('type','形容詞'),10)),3,'形容詞も用言に入る');
+  assert.equal(quiz('type','yogen',[]),1);
+});
+test('level: 次のレベルまでの最短の問題数は、実際の判定に正解を足して数える',()=>{
+  assert.equal(remaining([],1),5);
+  assert.equal(remaining(R(ok(),3),1),2);
+  assert.equal(remaining(R(ok(),5),2),5);
+  assert.equal(remaining(R(ok(),10),3),8);
+  assert.equal(remaining(R(ok(),18),4),null,'最高のレベル');
+  assert.equal(remaining(R(ok('form'),10),3,'form'),null,'活用形の最高は3');
+  assert.equal(remaining(R({...ok(),maxHintLevel:1},8),1),3,'ヒントを見た正解は数えない');
+});
+test('level: 到達レベルは上がるだけ。初めて作るときは案内しない',()=>{
+  const first=level.raise(null,{table:{yogen:4}});
+  assert.deepEqual(first.ups,[]);
+  assert.equal(first.reached.table.yogen,4);
+  assert.equal(first.reached.lemma.aux,1);
+  const next=level.raise(first.reached,{table:{yogen:2,aux:3}});
+  assert.equal(next.reached.table.yogen,4);
+  assert.deepEqual(next.ups,[{mode:'table',group:'aux',from:1,to:3}]);
+  assert.equal(first.reached.table.aux,1,'渡した値を書き換えない');
+  assert.deepEqual(level.raise(next.reached,{table:{yogen:4,aux:3}}).ups,[],'同じ案内は二度出ない');
+});
+test('level: 保存がない・壊れている・書けないときも止まらない',()=>{
+  assert.equal(level.load(storageWith(null)),null);
+  assert.equal(level.load(storageWith('{bad')),null);
+  assert.equal(level.load(storageWith('{"version":2,"reached":{}}')),null);
+  assert.equal(level.load({getItem(){throw new Error('blocked');}}),null);
+  assert.equal(level.load(storageWith('{"version":1,"reached":{"form":{"aux":99}}}')).form.aux,3);
+  assert.equal(level.load(storageWith('{"version":1,"reached":{"form":{"aux":"x"}}}')).form.aux,1);
+  const levels=level.raise(null,{type:{aux:2}}).reached;
+  assert.equal(level.save(storageWith(null),levels),false);
+  let saved='';
+  assert.equal(level.save({setItem:(_key:string,value:string)=>{saved=value;}},levels),true);
+  assert.deepEqual(level.load(storageWith(saved)),levels);
+});
+test('level: 活用表の次のレベルまでの割合',()=>{
+  assert.ok(Math.abs(level.tableProgress(.5,4)-.125)<1e-9);
+  assert.equal(level.tableProgress(.95,7),null);
+  assert.equal(level.tableProgress(.1,3),0,'到達レベルより今の値が低いとき');
+  assert.equal(level.tableProgress(.7,3),1);
+});
+test('level: 段の数と説明が合い、同じ説明が続かない',()=>{
+  assert.deepEqual(level.MAX,{table:7,form:3,type:4,lemma:3});
+  for(const mode of Object.keys(level.MAX))for(const group of ['yogen','aux']){
+    assert.equal(new Set(level.steps(mode,group)).size,level.MAX[mode],`${mode} ${group}`);
+  }
+  assert.equal(level.groupOf('形容動詞'),'yogen');
+  assert.equal(level.groupOf({pos:'aux'}),'aux');
+  assert.equal(level.groupOf({partOfSpeech:'助動詞'}),'aux');
+  assert.equal(level.groupOf(undefined),'yogen');
+});
