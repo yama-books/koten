@@ -14,14 +14,18 @@
   };
   const QUIZ_STEPS={
     form:["ヒントで4行見える","ヒントで3行見える","ヒントで2行見える"],
-    type:["近い型から選ぶ","同じ品詞から選ぶ","品詞をまたいで選び、動詞は行も答える","全候補から選び、動詞は行も答える"],
     lemma:["ヒントに品詞と活用の種類が出る","ヒントに品詞だけが出る","ヒントの文が出ない"]
+  };
+  const TYPE_STEPS={
+    yogen:["近い型から選ぶ","同じ品詞から選ぶ","品詞をまたいで選び、動詞は行も答える","全候補から選び、動詞は行も答える"],
+    aux:["似た型4つから選ぶ","型6つから選ぶ","型8つから選ぶ","すべての型から選ぶ"]
   };
   // 判別の判定は直近20問まで見る。これだけ続けて正解しても上がらなければ、目安を出さない。
   const LOOKAHEAD=20;
 
   function steps(mode,group){
-    return mode==="table" ? TABLE_STEPS[group] : QUIZ_STEPS[mode];
+    if(mode==="table") return TABLE_STEPS[group];
+    return mode==="type" ? TYPE_STEPS[group] : QUIZ_STEPS[mode];
   }
   function groupOf(value){
     const pos=typeof value==="string" ? value : value?.pos ?? value?.partOfSpeech;

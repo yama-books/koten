@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import '../../conj/conj-range.js';
 import '../../conj/conj-level.js';
 import * as engine from '../../conj/conj-quiz-engine.mjs';
+import * as adapter from '../../conj/conj-quiz-adapter.mjs';
+import { readFileSync } from 'node:fs';
+
+const html=readFileSync(new URL('../../conj/index.html',import.meta.url),'utf8');
+const items=new Function(html.match(/const F=a=>a;[\s\S]*?\n\];/)![0]+';return items;')();
 
 const level=(globalThis as any).ConjLevel;
 const ok=(quizMode='type',partOfSpeech='動詞')=>({quizMode,partOfSpeech,correct:true,maxHintLevel:0});
@@ -63,6 +68,14 @@ test('level: 段の数と説明が合い、同じ説明が続かない',()=>{
   for(const mode of Object.keys(level.MAX))for(const group of ['yogen','aux']){
     assert.equal(new Set(level.steps(mode,group)).size,level.MAX[mode],`${mode} ${group}`);
   }
+  // 助動詞の「活用の種類」は、品詞をまたがず行も答えない。実際に変わるのは候補の数。
+  const master=adapter.masterFromItems(items);
+  const example={partOfSpeech:'助動詞',conjugationType:items.find((item:any)=>item.id==='maji_aux').kind};
+  const counts=[0,1,2,3].map(stage=>engine.buildTypeChoices({example,masterEntries:master,scope:engine.scopeForMasteryStage(stage),rng:()=>.5}).length);
+  const steps=level.steps('type','aux');
+  for(const [index,count] of counts.slice(0,3).entries())assert.match(steps[index],new RegExp(`${count}つ`));
+  assert.ok(counts[3]>counts[2],`最後は全部の型（${counts}）`);
+  assert.doesNotMatch(steps.join(),/品詞|動詞は/);
   assert.equal(level.groupOf('形容動詞'),'yogen');
   assert.equal(level.groupOf({pos:'aux'}),'aux');
   assert.equal(level.groupOf({partOfSpeech:'助動詞'}),'aux');

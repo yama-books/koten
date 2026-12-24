@@ -338,7 +338,7 @@ export function buildTypeChoices({ example, masterEntries, scope = CHOICE_SCOPE.
   const auxiliary=pos==='助動詞';
   let pool;
   if (scope === CHOICE_SCOPE.ALL) pool = [correct, ...samePos, ...others];
-  else if (scope === CHOICE_SCOPE.CROSS_POS) pool = auxiliary ? [correct,...near.slice(0,8)] : [correct, ...samePos, ...others.slice(0,2)];
+  else if (scope === CHOICE_SCOPE.CROSS_POS) pool = auxiliary ? [correct,...near.slice(0,7)] : [correct, ...samePos, ...others.slice(0,2)];
   else if (scope === CHOICE_SCOPE.PART_OF_SPEECH) pool = auxiliary ? [correct,...near.slice(0,5)] : [correct, ...samePos];
   else pool = [correct, ...near.slice(0, Math.max(1, nearCount-1))];
   // A part of speech represented by only one type (currently adjectival
