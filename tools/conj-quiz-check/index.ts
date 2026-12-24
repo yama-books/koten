@@ -115,6 +115,9 @@ async function setPos(page:any,value:string){
 async function redrawn(page:any){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0))));
   await page.waitForFunction(()=>!window.ConjRecordSaving);
+  // 低い画面では「この設定で始める」と「ヒントを見る」が同じ位置に来る。0.5秒以内の2回目は二度押しとして
+  // 受け取らない（noteScreenSwap）ので、人が次を押すまでの時間がたったことにする。
+  await page.evaluate('swapPress=null');
 }
 async function chooseMode(page:any,mode:string){
   if(await page.locator('#quizMode').inputValue()===mode)return;
@@ -469,7 +472,9 @@ try{
   await setPos(empty,'verb');
   await chooseMode(empty,'table');assert.ok(await empty.locator('#formBody > tr').count()===6);
   await empty.locator('#rangeChip').click();await empty.locator('#studyDialog label:has(input[name="studyMode"][value="type"])').click();await empty.locator('#startStudy').click();
-  assert.equal(await empty.locator('[data-quiz-mode="type"]').getAttribute('aria-pressed'),'true','settings mode stays in sync');
+  // 記録の保存を待ってから切り替わることがある。
+  await empty.locator('[data-quiz-mode="type"][aria-pressed="true"]').waitFor({timeout:3000});
+  await redrawn(empty);
   assert.equal(await empty.locator('#quizEmpty').isHidden(),true);
   await chooseMode(empty,'table');
   assert.equal(await empty.locator('#showExample').isChecked(),false,'drill example preference is preserved');
