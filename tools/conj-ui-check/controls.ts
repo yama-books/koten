@@ -15,6 +15,11 @@ export async function controls(context: Context): Promise<void> {
     assert.equal(await page.locator('#openRecord').innerText(), '記録');
     assert.ok((await page.locator('.wrap > header').boundingBox()).height <= 50, `${size.width}: 見出しが2段になる`);
     assert.match(await page.locator('#rangeChip').innerText(), /形容詞・形容動詞/);
+    if (size.width > 700) {
+      // 広い画面で前から大きかった文字を、縮めない。
+      const wide = await page.evaluate(() => Object.fromEntries(['#feedback', '#kind', '#reveal', '#openRecord'].map((name) => [name, parseFloat(getComputedStyle(document.querySelector(name)!).fontSize)])));
+      assert.deepEqual(wide, { '#feedback': 13, '#kind': 13, '#reveal': 16, '#openRecord': 16 }, `${size.width}`);
+    }
     for (const mode of modes) {
       const tag = `${size.width}×${size.height} ${mode}`;
       await page.evaluate((name: string) => (document.querySelector(`[data-quiz-mode="${name}"]`) as HTMLElement).click(), mode);

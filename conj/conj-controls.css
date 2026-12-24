@@ -34,6 +34,10 @@
 .actions .ghost,
 .toolbar .example-toggle{
   position:relative;
+}
+.range-chip,
+.quiz-mode-tabs button,
+.toolbar .example-toggle{
   font-size:14px !important;
 }
 .actions .primary{
@@ -81,10 +85,6 @@
 .header-record:has(.kd-entry) .score-label,
 .posTag,
 #posTag,
-#kind,
-.kind-sep,
-.kind-conn,
-.feedback,
 .gloss dt,
 .row-note,
 .quiz-choice-pos,
@@ -104,7 +104,18 @@
   font-size:11px !important;
 }
 
+/* 広い画面では前から大きいもの（操作は16px、答えの文と活用の種類は13px）を、狭い画面だけで大きくする。 */
 @media(max-width:700px){
+  .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings),
+  .actions .ghost{
+    font-size:14px !important;
+  }
+  #kind,
+  .kind-sep,
+  .kind-conn,
+  .feedback{
+    font-size:max(11px,.69rem);
+  }
   .toolbar{
     grid-template-columns:minmax(0,max-content) max-content minmax(max-content,1fr);
   }

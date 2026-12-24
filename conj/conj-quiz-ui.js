@@ -516,7 +516,11 @@ function revealQuizActions(){
   if(quizState?.quizMode==='lemma')return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const actions=document.querySelector('main.card .actions');
-    const over=actions?actions.getBoundingClientRect().bottom+12-window.innerHeight:0;
+    if(!actions)return;
+    // 広い画面ではボタンの行が画面の下に固定されるので、行の位置だけでは足りない。その上の中身の終わりが、行より上に出るまで送る。
+    const bar=actions.getBoundingClientRect();
+    const contentBottom=Math.max(...['feedback','quizAnswerPanel','tablePanel'].map(id=>document.getElementById(id).getBoundingClientRect().bottom));
+    const over=Math.max(bar.bottom+12-window.innerHeight,contentBottom+6-bar.top);
     if(over<=0)return;
     quizAutoScrolled=true;
     window.scrollBy({top:over,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});

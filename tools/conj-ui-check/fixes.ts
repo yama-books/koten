@@ -31,6 +31,12 @@ export async function fixes(context: Context): Promise<void> {
     await page.getByRole('button', { name: '戻る', exact: true }).click();
     assert.equal(await confirm.isVisible(), false);
     assert.deepEqual(await state(page), { answered: false, graded: 0, id: 'naku' });
+    // マウスのある端末では、戻ったらそのまま書ける。
+    if (size.width > 700) {
+      await page.keyboard.type('か');
+      assert.equal(await page.locator('.editor input').inputValue(), 'か', `${tag}: 戻ったあとに書けるマスがない`);
+      await page.evaluate("closeEditor(false);answers={}");
+    }
     await page.locator('#check').click();
     await page.getByRole('button', { name: '採点する', exact: true }).click();
     await saved(page);
@@ -71,6 +77,27 @@ export async function fixes(context: Context): Promise<void> {
     assert.equal(await confirm.isVisible(), false, `${tag}: 記録の上に確認が出る`);
     assert.equal((await state(page)).answered, false);
     await page.evaluate('closeRecord()');
+
+    // ボタンに焦点があるときの Enter は、そのボタンを押すだけで、採点にも確認にもつながらない。
+    for (const [selector, opened] of [['#openSettings', '#settingsDialog'], ['#rangeChip', '#settingsDialog'], ['#openRecord', '#recordScreen']]) {
+      await showTable(page, 'naku');
+      await page.locator(selector).focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator(opened).isVisible(), true, `${tag}: Enter で ${selector} が開かない`);
+      assert.equal(await confirm.isVisible(), false, `${tag}: ${selector} の Enter で確認が出る`);
+      assert.equal((await state(page)).answered, false);
+      await page.evaluate("settingsDialog.close();if(!recordScreen.hidden)closeRecord()");
+    }
+    await showTable(page, 'naku');
+    await page.locator('#check').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await confirm.isVisible(), true, `${tag}: 採点ボタンの Enter で確かめない`);
+    await page.keyboard.press('Escape');
+    await page.evaluate('closeEditor(false)');
+
+    // 出せる問題がないときの採点は、何もしない（ページのエラーにもしない）。
+    await page.evaluate("window.__kept=current;current=null;requestGrade();current=window.__kept");
+    assert.equal(await confirm.isVisible(), false);
 
     // 「答えを見る」では確かめない。
     await page.locator('#reveal').click();

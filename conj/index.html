@@ -4506,6 +4506,8 @@ function openEditor(td,row,i){
   // the original tap event. Delaying this loses the user activation.
   try{ inp.focus({preventScroll:true}); }catch(_error){ inp.focus(); }
   inp.select();
+  // 広い画面では、固定したボタンの行（scroll-padding-bottom）に隠れない位置まで送る。
+  if(window.matchMedia("(min-width:701px)").matches) td.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function commitEditor(moveNext){
   if(!selected)return;
@@ -6571,6 +6573,7 @@ function nextQuestion(){
 
 // 活用表で1マスも書いていないときは、採点の前に確かめる。空欄がすべて〇のマスなら、空のままが正しい答えなので確かめない。
 function requestGrade(){
+  if(!current)return;
   if(selected)commitEditor(false);
   const cells=[...document.querySelectorAll(".katsuyo .editable-answer")];
   const untouched=!isIdentificationMode() && !answered
@@ -6583,6 +6586,7 @@ function requestGrade(){
 }
 document.getElementById("emptyGradeConfirm").addEventListener("close",event=>{
   if(event.target.returnValue==="grade")grade(false);
+  else focusFirstBlank();
 });
 document.getElementById("check").onclick=requestGrade;
 document.getElementById("reveal").onclick=()=>grade(true);
@@ -6866,6 +6870,7 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();answered?nextQuestion():gradeQuiz();return;
   }
   if(e.key==="Enter" && !document.querySelector(".editor input")){
+    if(e.target.closest?.('button,select,a,textarea,summary,.toolbar')) return;
     // 確かめる画面へ焦点が移ったあとに、同じ Enter でそのボタンまで押さないようにする。
     e.preventDefault();
     answered?nextQuestion():requestGrade();
