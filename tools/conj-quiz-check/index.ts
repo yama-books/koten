@@ -477,7 +477,7 @@ try{
   await setExample(empty,true);
   assert.equal(await empty.locator('#examplePanel').isVisible(),true,'drill example control still works');
   await chooseMode(empty,'type');await setPos(empty,'verb');
-  await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));nextQuestion();});
+  await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));startSession();});
   assert.equal(await empty.evaluate('quizState.choiceScope'),'all');
   assert.equal(await empty.evaluate('quizState.shortLabels'),true);
   assert.equal(await empty.evaluate('quizState.rowMode'),'select','level 4 asks the verb row');

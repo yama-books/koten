@@ -4,7 +4,7 @@ import { answerQuiz, fillTable, saved, settle, showTable, type Context } from '.
 
 const badge = (page: any) => page.locator('#levelBadge').innerText();
 const mode = async (page: any, name: string) => { await page.evaluate((value: string) => (document.querySelector(`[data-quiz-mode="${value}"]`) as HTMLElement).click(), name); await settle(page); };
-const range = async (page: any, selection: object) => { await page.evaluate((value: object) => { (globalThis as any).setRangeSelection(value); }, selection); await page.evaluate('nextQuestion()'); await settle(page); };
+const range = async (page: any, selection: object) => { await page.evaluate((value: object) => { (globalThis as any).setRangeSelection(value); }, selection); await page.evaluate('startSession()'); await settle(page); };
 const pos = async (page: any, value: string) => { await page.evaluate((next: string) => { const select = document.getElementById('pos') as HTMLSelectElement; select.value = next; select.dispatchEvent(new Event('change')); }, value); await settle(page); };
 const active = (page: any) => page.evaluate('activeLevels');
 const kept = (page: any) => page.evaluate(() => JSON.parse(localStorage.getItem('conjLevels') || 'null')?.reached ?? null);
@@ -43,7 +43,7 @@ async function separate(context: Context): Promise<void> {
   await pos(page, 'verb');
   assert.equal(await badge(page), '用言 レベル1');
   assert.equal(await page.evaluate('quizState.shortLabels'), false);
-  await page.evaluate((list: object[]) => { stats.quiz.events = list; nextQuestion(); }, events(20, 'type', '動詞'));
+  await page.evaluate((list: object[]) => { stats.quiz.events = list; startSession(); }, events(20, 'type', '動詞'));
   await settle(page);
   assert.equal(await badge(page), '用言 レベル4');
   assert.deepEqual(await page.evaluate('[quizState.shortLabels,quizState.choiceScope,quizState.rowMode]'), [true, 'all', 'select']);
@@ -60,7 +60,7 @@ async function separate(context: Context): Promise<void> {
   await mode(page, 'type');
   await pos(page, 'verb');
   await answerQuiz(page, false);
-  await page.evaluate("stats.quiz.events=stats.quiz.events.map(event=>({...event,correct:false}));nextQuestion()");
+  await page.evaluate("stats.quiz.events=stats.quiz.events.map(event=>({...event,correct:false}));startSession()");
   await settle(page);
   assert.equal(await badge(page), '用言 レベル4', '到達レベルは下がらない');
   assert.equal((await kept(page)).type.yogen, 4);
@@ -113,7 +113,7 @@ async function broken(context: Context): Promise<void> {
   await page.locator('#check').click();
   await saved(page);
   assert.equal(await page.evaluate('stats.gradedCells'), 18);
-  await page.evaluate('stats.slots={};nextQuestion()');
+  await page.evaluate('stats.slots={};startSession()');
   await settle(page);
   assert.equal(await badge(page), '用言 レベル4');
   assert.equal(await kept(page), null);
@@ -173,7 +173,7 @@ async function dialog(context: Context): Promise<void> {
   // もう上がる条件を満たしたあとは、「あと何問」と言わない。
   await page.evaluate((list: object[]) => { stats.quiz.events = list; }, events(5, 'type', '動詞'));
   await page.locator('#levelBadge').click();
-  assert.match(await body.innerText(), /次の問題から、レベル2になります/);
+  assert.match(await body.innerText(), /次の10問から、レベル2になります/);
   assert.doesNotMatch(await body.innerText(), /あと最短/);
   await close();
   await page.evaluate('stats.quiz.events=[]');
@@ -206,7 +206,7 @@ async function dialog(context: Context): Promise<void> {
 
   await page.evaluate("stats.slots=Object.fromEntries(slotKeysFor(items.filter(item=>item.pos==='verb')).slice(0,13).map(slot=>[slot,{c:1,w:0}]))");
   await page.locator('#levelBadge').click();
-  assert.match(await body.innerText(), /次の問題から、レベル4になります/);
+  assert.match(await body.innerText(), /次の10問から、レベル4になります/);
   assert.doesNotMatch(await body.innerText(), /次のレベルまで/);
   await close();
 

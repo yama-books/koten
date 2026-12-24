@@ -36,7 +36,9 @@ const finish = async (page: Page) => { assert.equal(await page.locator('#next').
 /** 「4 / 10」が、ほかのものに隠れず、重ならずに見えているか。 */
 const countHidden = (page: Page) => page.evaluate(() => {
   const count = document.getElementById('sessionCount')!, box = count.getBoundingClientRect();
+  count.style.pointerEvents = 'auto';
   const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+  count.style.pointerEvents = '';
   const hits = [...document.querySelectorAll<HTMLElement>('.quiz-mode-tabs button,#posTag,#lemma,#kind,#perfectResult.show img,.katsuyo,#gloss')].filter((one) => {
     const other = one.getBoundingClientRect();
     return other.width && other.left < box.right - 1 && other.right > box.left + 1 && other.top < box.bottom - 1 && other.bottom > box.top + 1;

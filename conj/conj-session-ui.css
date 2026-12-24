@@ -317,8 +317,10 @@ main.card[hidden]{
   background:linear-gradient(90deg,var(--accent-strong) calc(100%*var(--done,0)),var(--line) 0);
   pointer-events:none;
 }
+/* 上のタブを押せる範囲がこの行まで広がっているので、押すのはタブに譲る。 */
 main.card .meta{
   position:relative;
+  pointer-events:none;
 }
 .session-count{
   position:absolute;

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { settle, showTable, type Context, type Size } from './harness.ts';
 
 const question = (page: any) => page.evaluate("JSON.stringify({id:current.id,blanks:[...blankSlots],answers,example:quizState&&quizState.example.exampleId})");
-/** nextQuestion() が呼ばれた回数。 */
-const countDraws = (page: any) => page.evaluate("(()=>{const original=nextQuestion;window.__draws=0;nextQuestion=(...rest)=>{window.__draws++;return original(...rest);};})()");
+/** startSession() が呼ばれた回数。 */
+const countDraws = (page: any) => page.evaluate("(()=>{const original=startSession;window.__draws=0;startSession=(...rest)=>{window.__draws++;return original(...rest);};})()");
 const draws = (page: any) => page.evaluate('window.__draws');
 const open = async (page: any) => { await page.locator('#rangeChip').click(); await settle(page); };
 const start = async (page: any) => { await page.locator('#startStudy').click(); await settle(page); };
