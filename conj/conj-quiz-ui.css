@@ -165,16 +165,14 @@
 /* 段（4段階）とレベル（7段階）の色。レベルは4色の間に中間色を挟む
    （1=1色目、2=1色目と2色目の中間、3=2色目 … 7=4色目。段の数が少ないモードは conj-session-ui.js の levelColor で割り当てる）。文字色は全テーマ共通の濃い茶。 */
 :root{--stage-c1:#f2e2b8;--stage-c2:#d3e7c5;--stage-c3:#c4dcef;--stage-c4:#dccbee;--stage-ink:#3a2f25}
-[data-stage="1"],[data-level="1"]{--stage-bg:var(--stage-c1)}
+[data-level="1"]{--stage-bg:var(--stage-c1)}
 [data-level="2"]{--stage-bg:color-mix(in oklab,var(--stage-c1),var(--stage-c2))}
-[data-stage="2"],[data-level="3"]{--stage-bg:var(--stage-c2)}
+[data-level="3"]{--stage-bg:var(--stage-c2)}
 [data-level="4"]{--stage-bg:color-mix(in oklab,var(--stage-c2),var(--stage-c3))}
-[data-stage="3"],[data-level="5"]{--stage-bg:var(--stage-c3)}
+[data-level="5"]{--stage-bg:var(--stage-c3)}
 [data-level="6"]{--stage-bg:color-mix(in oklab,var(--stage-c3),var(--stage-c4))}
-[data-stage="4"],[data-level="7"]{--stage-bg:var(--stage-c4)}.stage-badge,.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
-.stage-badge{display:inline-flex;align-items:center;flex:none;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
-.stage-list{list-style:none;margin:10px 0 0;padding-left:0}
-.stage-list li{display:flex;align-items:center;gap:6px;margin:5px 0}
+[data-level="7"]{--stage-bg:var(--stage-c4)}
+.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
 
 /* Typed terminal-form question: reuse the quiz panel and its five theme colors. */
 .quiz-choices[hidden],.quiz-lemma-answer[hidden]{display:none!important}

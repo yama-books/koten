@@ -616,7 +616,7 @@ try{
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'hidden',tag);
           assert.equal(await page.locator('#kind').innerText(),'',tag+' answer leak');
           assert.equal(await page.locator('#check').isHidden(),true,tag);
-          assert.equal(await page.locator('#levelBadge').innerText(),(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
+          assert.equal(await page.locator('#levelBadge').innerText(),mode==='type'?'自分で設定':(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
           if(output && theme==='coffee' && mode==='form' && pos==='verb' && viewport.width===375 && viewport.height===812){
             await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'quiz-before-hint.png'),fullPage:true,timeout:15000});
           }

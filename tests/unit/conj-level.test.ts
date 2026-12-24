@@ -63,19 +63,19 @@ test('level: 活用表の次のレベルまでの割合',()=>{
   assert.equal(level.tableProgress(.1,3),0,'到達レベルより今の値が低いとき');
   assert.equal(level.tableProgress(.7,3),1);
 });
-test('level: 段の数と説明が合い、同じ説明が続かない',()=>{
+test('level: 段の数と、レベルが上がると変わることの一言',()=>{
   assert.deepEqual(level.MAX,{table:7,form:3,type:4,lemma:3});
-  for(const mode of Object.keys(level.MAX))for(const group of ['yogen','aux']){
-    assert.equal(new Set(level.steps(mode,group)).size,level.MAX[mode],`${mode} ${group}`);
-  }
-  // 助動詞の「活用の種類」は、品詞をまたがず行も答えない。実際に変わるのは候補の数。
+  assert.equal(level.describe('table','yogen'),'レベルが上がるほど、空欄が増えます。レベル5からは、活用の種類が表示されません。');
+  assert.equal(level.describe('table','aux'),'レベルが上がるほど、空欄が増えます。レベル5からは、活用の種類と接続が表示されません。');
+  assert.equal(level.describe('type','yogen'),'レベルが上がるほど、選択肢が増えます。レベル3からは、動詞の行も答えます。');
+  assert.equal(level.describe('type','aux'),'レベルが上がるほど、選択肢が増えます。');
+  // 「選択肢が増えます」のとおり、助動詞でも、どのレベルも前のレベルより多い。
   const master=adapter.masterFromItems(items);
-  const example={partOfSpeech:'助動詞',conjugationType:items.find((item:any)=>item.id==='maji_aux').kind};
-  const counts=[0,1,2,3].map(stage=>engine.buildTypeChoices({example,masterEntries:master,scope:engine.scopeForMasteryStage(stage),rng:()=>.5}).length);
-  const steps=level.steps('type','aux');
-  for(const [index,count] of counts.slice(0,3).entries())assert.match(steps[index],new RegExp(`${count}つ`));
-  assert.ok(counts[3]>counts[2],`最後は全部の型（${counts}）`);
-  assert.doesNotMatch(steps.join(),/品詞|動詞は/);
+  for(const id of ['maji_aux','naku']){
+    const item=items.find((entry:any)=>entry.id===id);
+    const counts=[0,1,2,3].map(stage=>engine.buildTypeChoices({example:{partOfSpeech:item.label,conjugationType:item.kind},masterEntries:master,scope:engine.scopeForMasteryStage(stage),rng:()=>.5}).length);
+    assert.ok(counts.every((count,index)=>!index||count>counts[index-1]),`${id}: ${counts}`);
+  }
   assert.equal(level.groupOf('形容動詞'),'yogen');
   assert.equal(level.groupOf({pos:'aux'}),'aux');
   assert.equal(level.groupOf({partOfSpeech:'助動詞'}),'aux');

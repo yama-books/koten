@@ -3265,13 +3265,9 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   </dialog>
   <dialog class="settings-dialog level-dialog" id="levelDialog" aria-labelledby="levelTitle">
     <h2 id="levelTitle" tabindex="-1"></h2>
-    <ol class="stage-list" id="levelSteps"></ol>
-    <div class="level-progress" id="levelProgressRow" hidden>
-      <label for="levelProgress">次のレベルまで</label>
-      <progress id="levelProgress" max="1" value="0"></progress>
-      <span id="levelProgressText"></span>
-    </div>
-    <p id="levelNote"></p>
+    <ol class="level-steps" id="levelSteps"></ol>
+    <p class="level-next" id="levelNext"></p>
+    <p id="levelDescription"></p>
     <button class="ghost" id="closeLevelDialog" type="button">閉じる</button>
   </dialog>
 </div>

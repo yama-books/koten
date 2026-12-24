@@ -162,7 +162,7 @@ test('conj: every table level changes the question, with the same blank ratios f
   const generalRatios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*hideKind:/g)].map(match => Number(match[1]));
   assert.deepEqual(ratios, [.16, .33, .50, .66, .66, .83, 1]);
   assert.deepEqual(generalRatios, ratios);
-  // 6マスの表では 1,2,3,4,4,5,6。レベル5は空欄が増えないが、活用の型が隠れる。
+  // 6マスの表では 1,2,3,4,4,5,6。レベル5は空欄が増えないが、活用の種類が隠れる。
   assert.deepEqual(ratios.map(ratio => Math.max(1, Math.ceil(6 * ratio))), [1, 2, 3, 4, 4, 5, 6]);
   assert.ok(ratios.every((ratio, index) => index === 0 || ratio >= ratios[index - 1]));
   assert.match(html, /4:\{ratio:\.66, includeZero:true,\s+hideKind:false/);

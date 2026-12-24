@@ -203,6 +203,8 @@ remaining(mode, group, history, level, stageFn): number | null;  // あと最短
 tableProgress(mastery, level): number | null;       // 次のレベルまで 0〜1。7なら null
 ```
 
+> 2026-12-24 依頼者の指示で、段ごとの説明（下の表と `steps()`）はやめ、一言の `describe(mode, group)` と階段の図に替えた。用語は「活用の種類」。
+
 `steps` の言葉（活用表だけ、用言と助動詞で違う）:
 
 | モード | レベル1から順に |

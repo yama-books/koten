@@ -29,45 +29,67 @@
   margin:0 0 8px;
   font-size:17px;
 }
-.level-dialog .stage-list{
-  margin:0 0 10px;
+/* 階段の図。段ごとに高さと色が変わる。色は達した段に付け、次の段は --fill の分だけ付ける。 */
+.level-steps{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  gap:5px;
+  align-items:end;
+  margin:0 0 12px;
+  padding:0;
+  list-style:none;
 }
-.level-dialog .stage-list li{
-  margin:0;
-  padding:5px 6px;
-  border-radius:8px;
-  font-size:13px;
-  line-height:1.4;
-}
-.level-dialog .stage-list li[aria-current]{
-  background:var(--soft);
-}
-.level-step{
-  flex:1;
+.level-steps li{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
   min-width:0;
 }
-.level-here{
-  flex:none;
-  font-size:12px;
-}
-.level-progress{
-  display:grid;
-  grid-template-columns:auto 1fr auto;
-  align-items:center;
-  gap:8px;
-  margin:0 0 8px;
-  font-size:13px;
-}
-.level-progress[hidden]{
-  display:none;
-}
-.level-progress progress{
+.level-bar{
+  box-sizing:border-box;
   width:100%;
-  height:10px;
-  accent-color:var(--accent-strong);
+  height:calc(16px + 52px*var(--rise));
+  border:1px solid color-mix(in oklab,var(--stage-bg),#000 14%);
+  border-radius:7px;
+  background:var(--stage-bg);
+}
+.level-steps li[data-reached="false"] .level-bar{
+  --pale:color-mix(in oklab,var(--stage-bg),var(--card) 78%);
+  border-color:var(--line);
+  background:linear-gradient(90deg,var(--stage-bg) var(--fill,0%),var(--pale) 0);
+}
+.level-steps li[aria-current] .level-bar{
+  outline:2px solid var(--accent-strong);
+  outline-offset:1px;
+}
+.level-number{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.3;
+}
+.level-steps li[aria-current] .level-number{
+  color:var(--ink);
+  font-weight:700;
+}
+.level-here{
+  position:relative;
+  z-index:1;
+  margin-bottom:3px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:var(--accent-strong);
+  color:var(--on-accent);
+  font-size:11px;
+  line-height:1.3;
+  white-space:nowrap;
+}
+.level-dialog .level-next{
+  font-weight:700;
 }
 .level-dialog p{
-  margin:0 0 12px;
+  margin:0 0 10px;
   font-size:13px;
   line-height:1.6;
 }

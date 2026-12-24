@@ -8,24 +8,25 @@
   const MAX={table:7,form:3,type:4,lemma:3};
   const MODE_NAMES={table:"活用表",form:"活用形",type:"活用の種類",lemma:"終止形"};
   const GROUP_NAMES={yogen:"用言",aux:"助動詞"};
-  const TABLE_STEPS={
-    yogen:["空欄は2割ほど","空欄は3割ほど","空欄は半分ほど","空欄は7割ほど","空欄は7割ほど・活用の型を隠す","空欄は8割ほど・活用の型を隠す","全部空欄・活用の型を隠す"],
-    aux:["空欄は2割ほど","空欄は3割ほど","空欄は半分ほど","空欄は7割ほど・〇のマスも出る","空欄は7割ほど・活用の型と接続を隠す","空欄は8割ほど・活用の型と接続を隠す","全部空欄・活用の型と接続を隠す"]
-  };
-  const QUIZ_STEPS={
-    form:["ヒントで4行見える","ヒントで3行見える","ヒントで2行見える"],
-    lemma:["ヒントに品詞と活用の種類が出る","ヒントに品詞だけが出る","ヒントの文が出ない"]
-  };
-  const TYPE_STEPS={
-    yogen:["近い型から選ぶ","同じ品詞から選ぶ","品詞をまたいで選び、動詞は行も答える","全候補から選び、動詞は行も答える"],
-    aux:["似た型4つから選ぶ","型6つから選ぶ","型8つから選ぶ","すべての型から選ぶ"]
+  // レベルが上がると変わることの一言。
+  const DESCRIPTIONS={
+    table:{
+      yogen:"レベルが上がるほど、空欄が増えます。レベル5からは、活用の種類が表示されません。",
+      aux:"レベルが上がるほど、空欄が増えます。レベル5からは、活用の種類と接続が表示されません。"
+    },
+    form:"レベルが上がるほど、ヒントで見える行が減ります。",
+    type:{
+      yogen:"レベルが上がるほど、選択肢が増えます。レベル3からは、動詞の行も答えます。",
+      aux:"レベルが上がるほど、選択肢が増えます。"
+    },
+    lemma:"レベルが上がるほど、ヒントの文が短くなります。レベル3では出ません。"
   };
   // 判別の判定は直近20問まで見る。これだけ続けて正解しても上がらなければ、目安を出さない。
   const LOOKAHEAD=20;
 
-  function steps(mode,group){
-    if(mode==="table") return TABLE_STEPS[group];
-    return mode==="type" ? TYPE_STEPS[group] : QUIZ_STEPS[mode];
+  function describe(mode,group){
+    const text=DESCRIPTIONS[mode];
+    return typeof text==="string" ? text : text[group];
   }
   function groupOf(value){
     const pos=typeof value==="string" ? value : value?.pos ?? value?.partOfSpeech;
@@ -92,5 +93,5 @@
     return Math.max(0,Math.min(1,(mastery-from)/(thresholds[level-1]-from)));
   }
 
-  global.ConjLevel={STORAGE_KEY,MAX,MODE_NAMES,GROUP_NAMES,steps,groupOf,load,save,raise,quizLevel,remaining,tableProgress};
+  global.ConjLevel={STORAGE_KEY,MAX,MODE_NAMES,GROUP_NAMES,describe,groupOf,load,save,raise,quizLevel,remaining,tableProgress};
 })(globalThis);

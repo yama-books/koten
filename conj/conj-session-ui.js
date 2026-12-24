@@ -85,47 +85,46 @@ function updateLevelBadge(){
     : mode==="table" ? `レベル${level}（固定）` : "自分で設定";
 }
 
-function openLevelDialog(){
-  const subject=levelSubject();
-  if(!subject) return;
-  const {mode,group}=subject, level=levelFor(mode,group), manual=isManualLevel(mode), top=level>=ConjLevel.MAX[mode];
-  // 「活用の種類」を自分で設定しているときは、段と設定が一致しないので「いまここ」を付けない。
-  const here=manual && mode!=="table" ? null : level;
-  document.getElementById("levelTitle").textContent=`${ConjLevel.MODE_NAMES[mode]}（${ConjLevel.GROUP_NAMES[group]}）のレベル`;
-  document.getElementById("levelSteps").replaceChildren(...ConjLevel.steps(mode,group).map((step,index)=>{
-    const row=document.createElement("li"), name=document.createElement("span"), text=document.createElement("span");
-    name.className="stage-badge";
-    name.dataset.level=levelColor(mode,index+1);
-    name.textContent=`レベル${index+1}`;
-    text.className="level-step";
-    text.textContent=step;
-    row.append(name,text);
-    if(index+1===here){
+// 階段の図。達した段に色を付け、いまの段に「いまここ」、次の段には進み具合（0〜1）の分だけ色を付ける。
+function renderLevelSteps(list,mode,level,progress=null){
+  list.replaceChildren(...Array.from({length:ConjLevel.MAX[mode]},(_,index)=>{
+    const step=index+1, row=document.createElement("li"), bar=document.createElement("span"), name=document.createElement("span");
+    row.dataset.level=levelColor(mode,step);
+    row.dataset.reached=String(step<=level);
+    row.style.setProperty("--rise",String(index/(ConjLevel.MAX[mode]-1)));
+    if(step===level){
       const mark=document.createElement("strong");
       mark.className="level-here";
       mark.textContent="いまここ";
       row.setAttribute("aria-current","step");
       row.append(mark);
     }
+    if(step===level+1 && progress!==null) row.style.setProperty("--fill",`${Math.floor(progress*100)}%`);
+    bar.className="level-bar";
+    name.className="level-number";
+    name.textContent=String(step);
+    row.append(bar,name);
     return row;
   }));
-  const tableAlwaysShown=mode!=="table" && Number(quizSettings.supportLevel)===2;
+}
+function openLevelDialog(){
+  const subject=levelSubject();
+  if(!subject) return;
+  const {mode,group}=subject, level=levelFor(mode,group), manual=isManualLevel(mode);
   const progress=mode==="table" && !manual ? ConjLevel.tableProgress(tableMasteryFor(group),level) : null;
-  document.getElementById("levelProgressRow").hidden=progress===null;
-  if(progress!==null){
-    document.getElementById("levelProgress").value=progress;
-    document.getElementById("levelProgressText").textContent=`${Math.floor(progress*100)}%`;
-  }
-  let note="";
-  if(manual) note="いまは、自分で決めたレベルで出題しています。「設定」の「難しさ」でおまかせに戻すと、成績に合わせて上がります。";
-  else if(top) note="いちばん上のレベルです。";
-  else if(tableAlwaysShown) note="活用表を出しているあいだは、レベルは上がりません。";
-  else if(mode==="table") note="いろいろな語のマスに正解すると上がります。";
+  document.getElementById("levelTitle").textContent=`${ConjLevel.MODE_NAMES[mode]}（${ConjLevel.GROUP_NAMES[group]}） レベル${level}`;
+  renderLevelSteps(document.getElementById("levelSteps"),mode,level,progress);
+  document.getElementById("levelDescription").textContent=ConjLevel.describe(mode,group);
+  let next="";
+  if(manual) next="自分で決めたレベルで出題しています。「設定」の「難しさ」でおまかせに戻せます。";
+  else if(level>=ConjLevel.MAX[mode]) next="いちばん上のレベルです。";
+  else if(mode==="table") next=`次のレベルまで ${Math.floor(progress*100)}%`;
+  else if(Number(quizSettings.supportLevel)===2) next="活用表を出しているあいだは、レベルは上がりません。";
   else{
     const count=ConjLevel.remaining(mode,group,stats.quiz,level,quizEngine.quizMasteryStage);
-    if(count) note=`ヒントなしの正解が、あと最短${count}問続くと上がります。`;
+    if(count) next=`ヒントなしの正解が、あと最短${count}問続くと上がります。`;
   }
-  document.getElementById("levelNote").textContent=`${note}${manual ? "" : "一度上がったレベルは下がりません。"}`;
+  document.getElementById("levelNext").textContent=next;
   document.getElementById("levelDialog").showModal();
 }
 function initLevelUI(){

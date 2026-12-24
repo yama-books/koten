@@ -104,7 +104,7 @@ async function erase(context: Context): Promise<void> {
   assert.equal(await badge(other), '用言 レベル6');
   const question = (target: any) => target.evaluate("({id:current.id,blanks:[...blankSlots].sort(),kind:document.getElementById('kind').className})");
   const before = [await question(page), await question(other)];
-  assert.match(before[1].kind, /kind-hidden/, 'レベル6では活用の型を隠す');
+  assert.match(before[1].kind, /kind-hidden/, 'レベル6では活用の種類を隠す');
   await page.evaluate('confirmEraseRecord()');
   assert.deepEqual(await active(page), allOnes);
   assert.equal(await badge(page), '用言 レベル1');
@@ -112,7 +112,7 @@ async function erase(context: Context): Promise<void> {
   assert.deepEqual(await active(other), allOnes, '別のタブも、消したレベルを戻さない');
   assert.notEqual((await other.evaluate(() => localStorage.getItem('conjLevels')) ?? '').includes('6'), true);
   assert.deepEqual([await question(page), await question(other)], before, '解いている問題は変わらない');
-  // 隠して始めた活用の型は、レベルが変わったあとの採点でも見せる。
+  // 隠して始めた活用の種類は、レベルが変わったあとの採点でも見せる。
   await fillTable(other);
   await other.evaluate('grade(false)');
   await saved(other);
@@ -121,58 +121,61 @@ async function erase(context: Context): Promise<void> {
 }
 
 async function dialog(context: Context): Promise<void> {
-  const page = await context.open({ width: 375, height: 667 });
+  const page = await context.open({ width: 320, height: 568 });
   const body = page.locator('#levelDialog');
-  const items = () => page.locator('#levelSteps li').allInnerTexts();
+  /** 段の数、いまの段、色の付いた段の数。 */
+  const steps = () => page.locator('#levelSteps li').evaluateAll((list: HTMLElement[]) => ({ count: list.length, here: list.findIndex((one) => one.getAttribute('aria-current') === 'step') + 1, reached: list.filter((one) => one.dataset.reached === 'true').length }));
+  const inside = () => page.evaluate(() => { const box = document.getElementById('levelDialog')!.getBoundingClientRect(); const all = [...document.querySelectorAll('#levelDialog *')].map((one) => one.getBoundingClientRect()).filter((one) => one.width); return box.top >= 0 && box.bottom <= innerHeight && all.every((one) => one.left >= box.left - 0.5 && one.right <= box.right + 0.5); });
+  const close = () => page.locator('#closeLevelDialog').click();
   await mode(page, 'type');
   await pos(page, 'verb');
   await page.locator('#levelBadge').click();
-  assert.match(await body.innerText(), /用言/);
+  assert.equal(await page.locator('#levelTitle').innerText(), '活用の種類（用言） レベル1');
   assert.match(await body.innerText(), /ヒントなしの正解が、あと最短5問続くと上がります/);
-  assert.equal((await items()).length, 4);
-  assert.match((await items())[0], /近い型から選ぶ[\s\S]*いまここ/);
+  assert.match(await body.innerText(), /レベルが上がるほど、選択肢が増えます/);
+  assert.deepEqual(await steps(), { count: 4, here: 1, reached: 1 });
   assert.equal((await body.innerText()).match(/いまここ/g)?.length, 1);
+  assert.equal(await inside(), true, 'いちばん下の段で、図がはみ出す');
   // 説明を開いているあいだの Enter は、後ろの問題に効かない。閉じると、押したボタンへ戻る。
   const id = await page.evaluate('quizState.example.exampleId');
   await page.locator('#levelTitle').press('Enter');
   assert.deepEqual(await page.evaluate('[quizState.answered,quizState.example.exampleId]'), [false, id]);
-  await page.locator('#closeLevelDialog').click();
+  await close();
   assert.equal(await body.isVisible(), false);
   assert.equal(await page.evaluate('document.activeElement.id'), 'levelBadge');
 
   await mode(page, 'lemma');
   await page.locator('#levelBadge').click();
-  const lemma = await items();
-  assert.equal(lemma.length, 3);
-  assert.match(lemma[0], /ヒントに品詞と活用の種類が出る/);
-  await page.locator('#closeLevelDialog').click();
+  assert.deepEqual(await steps(), { count: 3, here: 1, reached: 1 });
+  await close();
 
   await page.evaluate(() => { const select = document.getElementById('supportLevel') as HTMLSelectElement; select.value = '2'; select.dispatchEvent(new Event('change')); });
   await settle(page);
   await page.locator('#levelBadge').click();
   assert.match(await body.innerText(), /活用表を出しているあいだは、レベルは上がりません/);
   assert.doesNotMatch(await body.innerText(), /あと最短/);
-  await page.locator('#closeLevelDialog').click();
+  await close();
 
+  // 活用表は、次の段の途中までが塗られる。24マス中 10 マス正解 = .42（.32〜.48 の 6割ほど）。
+  await page.evaluate("stats.slots=Object.fromEntries(slotKeysFor(items.filter(item=>item.pos==='verb')).slice(0,10).map(slot=>[slot,{c:1,w:0}]))");
   await mode(page, 'table');
+  await pos(page, 'verb');
   await page.locator('#levelBadge').click();
-  assert.equal((await items()).length, 7);
-  assert.equal(await page.locator('#levelProgress').isVisible(), true);
-  assert.match(await body.innerText(), /次のレベルまで/);
-  await page.locator('#closeLevelDialog').click();
-  await pos(page, 'aux');
-  await page.locator('#levelBadge').click();
-  assert.match((await items())[4], /活用の型と接続を隠す/);
-  await page.locator('#closeLevelDialog').click();
+  assert.deepEqual(await steps(), { count: 7, here: 3, reached: 3 });
+  assert.match(await body.innerText(), /次のレベルまで 60%/);
+  assert.match(await body.innerText(), /レベル5からは、活用の種類が表示されません/);
+  assert.doesNotMatch(await body.innerText(), /割|の型/);
+  assert.equal(await page.locator('#levelSteps li').nth(3).evaluate((one: HTMLElement) => one.style.getPropertyValue('--fill')), '60%');
+  await close();
 
-  // 自分で決めているとき。
-  await page.evaluate(() => { const set = (id: string, value: string) => { const select = document.getElementById(id) as HTMLSelectElement; select.value = value; select.dispatchEvent(new Event('change')); }; set('tableLevelMode', 'manual'); set('tableManualLevel', '3'); });
+  // 自分で決めているとき。いちばん上の段でも、図は画面に収まる。
+  await page.evaluate(() => { const set = (id: string, value: string) => { const select = document.getElementById(id) as HTMLSelectElement; select.value = value; select.dispatchEvent(new Event('change')); }; set('tableLevelMode', 'manual'); set('tableManualLevel', '7'); });
   await settle(page);
-  assert.equal(await badge(page), 'レベル3（固定）');
+  assert.equal(await badge(page), 'レベル7（固定）');
   await page.locator('#levelBadge').click();
   assert.match(await body.innerText(), /自分で決めたレベル/);
-  assert.match((await items())[2], /いまここ/);
-  assert.equal(await page.locator('#levelProgress').isVisible(), false);
-  assert.ok((await body.boundingBox()).height <= 667);
+  assert.doesNotMatch(await body.innerText(), /次のレベルまで/);
+  assert.deepEqual(await steps(), { count: 7, here: 7, reached: 7 });
+  assert.equal(await inside(), true, 'いちばん上の段で、図がはみ出す');
   await page.context().close();
 }
