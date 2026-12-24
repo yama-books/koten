@@ -73,6 +73,7 @@ packages/kanazukai/**
 conj/index.html
 conj/adjv-runtime-adapter.js
 conj/conj-range.js
+conj/conj-session.js
 conj/conj-session-ui.css
 conj/conj-session-ui.js
 conj/conj-study-ui.js
