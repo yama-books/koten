@@ -168,10 +168,9 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=${cardNo}&to=${cardNo}`, { waitUntil: 'domcontentloaded' });
         // 初回設定は公開画面で意図して出る。走査はその後の閲覧画面を測るので、
-        // 新しいブラウザ文脈では最初の一度だけ学年を選んで先へ進める。
+        // 新しいブラウザ文脈では最初の一度だけ OK を押して先へ進める（学年は3日目のアンケートで聞く）。
         await page.waitForTimeout(100);
         if (await page.locator('.onboarding').count()) {
-          await page.getByRole('button', { name: '中一', exact: true }).click();
           await page.getByRole('button', { name: 'OK', exact: true }).click();
         }
         await page.waitForSelector('button.primary');
@@ -289,7 +288,6 @@ try {
         await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
         await restorePage.waitForTimeout(100);
         if (await restorePage.locator('.onboarding').count()) {
-          await restorePage.getByRole('button', { name: '中一', exact: true }).click();
           await restorePage.getByRole('button', { name: 'OK', exact: true }).click();
         }
         await restorePage.getByRole('button', { name: '学習方法を選ぶ' }).click();
