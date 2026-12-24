@@ -97,17 +97,20 @@ dataTest('word examples: the adapter accepts every record and the app attaches t
   assert.equal(typeof ctx.ConjAdjvRuntime.loadWordExamples, 'function');
 
   const items = embeddedItems();
-  const window = { ConjAdjvRuntime: { loadWordExamples: async () => ({ records, sources: data.sources }) } };
-  const load = new Function('items', 'window', 'console', `let wordExampleData;\n${fnSource('auxExampleCellProblem')}\n${fnSource('loadWordExamples')}\n${fnSource('rotatesExamples')}\nreturn {load:loadWordExamples,rotates:rotatesExamples,data:()=>wordExampleData};`)(
+  const window = { ConjAdjvRuntime: { loadWordExamples: async () => ({ records, sources: data.sources }), loadWordExampleTranslations: async () => translations } };
+  const load = new Function('items', 'window', 'console', `let wordExampleData;\n${fnSource('auxExampleCellProblem')}\n${fnSource('auxExampleTranslationProblem')}\n${fnSource('loadWordExamples')}\n${fnSource('rotatesExamples')}\nreturn {load:loadWordExamples,rotates:rotatesExamples,data:()=>wordExampleData};`)(
     items, window, { warn: (m: string) => assert.fail(m) });
-  return load.load().then((status: { loaded: boolean; examples: number }) => {
+  return load.load().then((status: { loaded: boolean; examples: number; translations: number }) => {
     assert.equal(status.loaded, true);
     assert.equal(status.examples, records.length, 'no record is dropped at load time');
+    assert.equal(status.translations, translations.length, 'no translation is dropped at load time');
+    assert.ok(items.filter((x) => x.pos === 'verb' && !(x as any).auxExamples).every((x) => (x as any).translation), 'verbs with only the built-in example');
     const naku = items.find((x) => x.id === 'naku') as any;
     assert.equal(naku.auxExamples[0].id, 'builtin:naku');
     assert.equal(naku.auxExamples[0].poem, 91);
     assert.equal(naku.auxExamples[0].example, naku.example);
     assert.deepEqual(naku.builtinExample, { example: naku.example, target: '鳴く', occurrence: 0, poem: 91, source: null });
+    assert.equal(naku.auxExamples[0].translation, translations.find((t) => t.id === 'builtin:naku')!.text);
     assert.equal(load.rotates(naku), true);
     assert.equal(load.rotates(items.find((x) => x.pos === 'adjv')), false);
     assert.equal(load.data().records.length, records.length);
@@ -131,4 +134,39 @@ test('word examples: wiring in index.html (loaded with the others, credited unde
   assert.match(html, /await Promise\.all\(\[loadAdjvRuntimeItems\(\),loadAuxExamples\(\),loadWordExamples\(\)\]\);/);
   assert.match(html, /\.\.\.wordExampleData\.records\.map\(r=>r\.work\)/);
   assert.match(adapterSrc, /base\+"word-examples\.json"/);
+});
+
+type Translation = { id: string; target: string; occurrence: number; text: string };
+const translations = read('word-example-translations.json').records as Translation[];
+const verbs = words.filter((x) => x.pos === 'verb');
+const translationProblem = new Function(`${fnSource('auxExampleTranslationProblem')}; return auxExampleTranslationProblem;`)() as (record: unknown, example: unknown) => string;
+
+test('verb example translations: short, own-worded records; every built-in verb example has its own', () => {
+  const byId = new Map(translations.map((t) => [t.id, t]));
+  assert.equal(byId.size, translations.length, 'ids are unique');
+  for (const t of translations) {
+    assert.deepEqual(Object.keys(t).sort(), ['id', 'occurrence', 'target', 'text'], t.id);
+    assert.ok(t.text === t.text.trim() && t.text.length > 0 && t.text.length <= 40, `${t.id}: ${t.text.length}字`);
+    assert.doesNotMatch(t.text, /[<>#…]/, t.id);
+  }
+  assert.equal(verbs.length, 90);
+  for (const item of verbs) {
+    const t = byId.get(`builtin:${item.id}`);
+    assert.ok(t, item.id);
+    assert.equal(translationProblem(t, item), '', item.id);
+    assert.notEqual(t.text, item.example, item.id);
+  }
+});
+
+dataTest('verb example translations: every prose example has one, and it belongs to that example', () => {
+  const verbIds = new Set(verbs.map((x) => x.id));
+  const prose = new Map(records.filter((r) => verbIds.has(r.itemId)).map((r) => [r.id, r]));
+  assert.deepEqual(translations.map((t) => t.id).filter((id) => !id.startsWith('builtin:')).sort(), [...prose.keys()].sort());
+  for (const t of translations) {
+    const r = prose.get(t.id);
+    if (!r) continue;
+    assert.equal(translationProblem(t, r), '', t.id);
+    assert.notEqual(t.text, r.example, t.id);
+    assert.equal(translationProblem({ ...t, target: '無い' }, r), 'target mismatch');
+  }
 });

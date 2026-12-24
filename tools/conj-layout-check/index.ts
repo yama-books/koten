@@ -19,7 +19,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { adjvRuntimeExpected, auxExamplesExpected, chjQuotationsExpected } from './held-data.ts';
+import { adjvRuntimeExpected, auxExamplesExpected, chjQuotationsExpected, heldDataExpected, wordExamplesPath } from './held-data.ts';
 
 // conj/index.html の古典スクリプトの大域変数・関数。page.evaluate の中（ページの大域）でだけ使う。
 declare let items: any[];
@@ -56,6 +56,8 @@ const glossSkipped = new Set<string>();
 const adjvExpected = adjvRuntimeExpected(conjDir);
 // 助動詞の用例（aux-examples.json、内部扱い）。無い公開ツリーでは助動詞は活用表だけになり、意味の強調は出ない。
 const auxExpected = auxExamplesExpected(conjDir);
+// 動詞・形容詞の用例（word-examples.json、内部扱い）。無い公開ツリーでは組み込みの用例だけになる。
+const wordExpected = heldDataExpected(wordExamplesPath, conjDir);
 const baseUrl = `http://127.0.0.1:${port}/conj/`;
 const started = Date.now();
 
@@ -97,7 +99,7 @@ const emphasisItems = ['beshi_aux', 'mu_aux', 'ramu_aux', 'meri_aux'];
 // はなまるが学習用の文字と交差しないことは、形容動詞の全問をこの画面で確かめる（§30）。
 const stampSweepViewports = new Set(['phoneSE375', 'ipad820']);
 const minimumAdjvItems = 100;
-const minimumTranslations = 440;
+const minimumTranslations = { aux: 440, verb: 580 };
 // 12 問 × 7 画面。過不足とも検査不全である。
 const activeItems = adjvExpected ? checkedItems : checkedItems.filter((item) => !item.id.startsWith('adjv-lemma-'));
 const expectedCases = viewports.length * activeItems.length;
@@ -109,7 +111,7 @@ let stampSweepCount = 0;
 // Enter だけで全問を解く走査（PC。二つの列を持つ表でも空欄を一度ずつ回り、最後の Enter で採点される）。
 const keyboardSweepViewports = new Set(['pc1440']);
 let keyboardSweepCount = 0;
-// 用例の訳の吹き出し（HANDOFF §58）を、助動詞の全用例で置いてみる画面。
+// 用例の訳の吹き出し（HANDOFF §58）を、助動詞と動詞の全用例で置いてみる画面。
 const translationSweepViewports = new Set(['phone375', 'phoneSE375', 'phone360s', 'ipad820', 'ipad768', 'pc1440']);
 let translationSweepCount = 0;
 const check = (ok: boolean, message: string): boolean => { if (!ok) failures.push(message); return ok; };
@@ -180,7 +182,10 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
     page.on('pageerror', (error: Error) => pageErrors.push(error.message));
     await page.addInitScript(() => { try { localStorage.setItem('conjInstallNoticeDismissed', 'true'); } catch { /* storage unavailable */ } });
     await page.goto(baseUrl, { waitUntil: 'load' });
-    await page.waitForFunction(() => (window as any).__conjAdjvRuntimeStatus !== undefined && (window as any).__conjAuxExampleStatus !== undefined);
+    await page.waitForFunction(() => (window as any).__conjAdjvRuntimeStatus !== undefined && (window as any).__conjAuxExampleStatus !== undefined
+      && (window as any).__conjWordExampleStatus !== undefined && (window as any).ConjRecordReady === true);
+    // 起動の最後の描き直しが、1問目の検査に割り込まないようにする。
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 80))));
     const runtime = await page.evaluate(() => ({ loaded: (window as any).__conjAdjvRuntimeStatus.loaded, error: (window as any).__conjAdjvRuntimeStatus.error ?? null }));
     if (!runtime.loaded && adjvExpected) throw new Error(`${vp}: 形容動詞のデータを読み込めません: ${runtime.error}`);
     const fonts = await loadFonts(page);
@@ -225,9 +230,9 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
         }
       }
 
-      // 用例の訳の吹き出し：助動詞だけ。答えの前は出さない。
+      // 用例の訳の吹き出し：助動詞と動詞だけ。答えの前は出さない。
       check(!before.translation, `${tag}: 答えの前に訳の吹き出しが出ている`);
-      check(after.translation === (item.pos === 'aux' && auxExpected), `${tag}: 答えの後の訳の吹き出し ${after.translation ? 'あり' : 'なし'}`);
+      check(after.translation === (item.pos === 'verb' || (item.pos === 'aux' && auxExpected)), `${tag}: 答えの後の訳の吹き出し ${after.translation ? 'あり' : 'なし'}`);
 
       // 「この用例では」は、形容動詞で用例ごとの注記があり、用例を表示しているときだけ。
       const hasNote = after.glossDt.includes('この用例では');
@@ -277,13 +282,16 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
       for (const bad of sweep.bad) failures.push(`${vp} ${bad.id}: はなまる（全問走査）${JSON.stringify(bad)}`);
       notes.push(`${vp}: はなまるの全問走査 形容動詞 ${sweep.total} 問、交差あり ${sweep.bad.filter((entry) => entry.hits > 0).length} 問`);
     }
-    if (translationSweepViewports.has(vp) && auxExpected) {
-      const sweep = await sweepTranslations(page);
+    for (const pos of ['aux', 'verb'] as const) {
+      if (!translationSweepViewports.has(vp) || (pos === 'aux' && !auxExpected)) continue;
+      // 公開ツリーで word-examples.json が無いと、動詞は組み込みの用例（百人一首の 90 件）だけになる。
+      const minimum = pos === 'verb' && !wordExpected ? 90 : minimumTranslations[pos];
+      const sweep = await sweepTranslations(page, pos);
       translationSweepCount += sweep.total;
-      check(sweep.total >= minimumTranslations, `${vp}: 訳の吹き出しが ${sweep.total} 件しかない（${minimumTranslations} 件以上のはず）`);
+      check(sweep.total >= minimum, `${vp}: ${pos} の訳の吹き出しが ${sweep.total} 件しかない（${minimum} 件以上のはず）`);
       for (const bad of sweep.bad.slice(0, 20)) failures.push(`${vp} ${bad}`);
-      if (sweep.bad.length > 20) failures.push(`${vp}: 訳の吹き出し ほか ${sweep.bad.length - 20} 件`);
-      notes.push(`${vp}: 訳の吹き出し ${sweep.total} 件（用例の左 ${sweep.left}、表の右 ${sweep.right}、最小の文字 ${sweep.minFont}px）、不合格 ${sweep.bad.length} 件`);
+      if (sweep.bad.length > 20) failures.push(`${vp}: ${pos} の訳の吹き出し ほか ${sweep.bad.length - 20} 件`);
+      notes.push(`${vp}: ${pos} の訳の吹き出し ${sweep.total} 件（用例の左 ${sweep.left}、表の右 ${sweep.right}、最小の文字 ${sweep.minFont}px）、不合格 ${sweep.bad.length} 件`);
     }
     if (keyboardSweepViewports.has(vp)) {
       const sweep = await sweepEnterFlow(page);
@@ -300,17 +308,17 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
 }
 
 /**
- * 助動詞の全用例で訳の吹き出しを出し、カードの内側・切れなし・12px 以上で、用例・出典・表・語釈と重ならず、
+ * 助動詞（aux）か動詞（verb）の全用例で訳の吹き出しを出し、カードの内側・切れなし・12px 以上で、用例・出典・表・語釈と重ならず、
  * ボタンが動かないことを確かめる。用例を隠したときは出ない。
  */
-async function sweepTranslations(page: any): Promise<{ total: number; left: number; right: number; minFont: number; bad: string[] }> {
-  return page.evaluate(() => {
+async function sweepTranslations(page: any, pos: string): Promise<{ total: number; left: number; right: number; minFont: number; bad: string[] }> {
+  return page.evaluate((pos: string) => {
     const bad: string[] = [];
     let total = 0, left = 0, right = 0, minFont = Infinity;
     const toggle = document.getElementById('showExample') as HTMLInputElement;
     const card = document.querySelector('main.card') as HTMLElement;
     const bubble = document.getElementById('exampleTranslation') as HTMLElement;
-    (document.getElementById('pos') as HTMLSelectElement).value = 'aux';
+    (document.getElementById('pos') as HTMLSelectElement).value = pos;
     updateLevelUI();
     toggle.checked = true;
     const ink = (id: string): DOMRect[] => {
@@ -320,12 +328,15 @@ async function sweepTranslations(page: any): Promise<{ total: number; left: numb
     };
     const actionsTop = () => document.querySelector('.card .actions')!.getBoundingClientRect().top;
     bubble.style.animation = 'none';
-    for (const item of items.filter((entry: { pos: string }) => entry.pos === 'aux')) {
-      const all = item.auxExamples || [];
+    for (const item of items.filter((entry: { pos: string }) => entry.pos === pos)) {
+      // 用例が組み込みの1件だけの動詞は auxExamples を持たない。
+      const all = item.auxExamples || [null];
       for (const example of all) {
-        item.auxExamples = [example];
-        assignAuxExample(item);
-        item.auxExamples = all;
+        if (example) {
+          item.auxExamples = [example];
+          assignAuxExample(item);
+          item.auxExamples = all;
+        }
         current = item; answered = false; answers = {}; selected = null;
         chooseBlankSlots();
         render();
@@ -333,7 +344,7 @@ async function sweepTranslations(page: any): Promise<{ total: number; left: numb
         const before = actionsTop();
         card.classList.add('is-answered');
         renderCurrentGloss();
-        const tag = `訳の吹き出し ${example.id}`;
+        const tag = `訳の吹き出し ${example ? example.id : item.id}`;
         if (bubble.hidden || !bubble.textContent) { bad.push(`${tag}: 出ない`); continue; }
         total++;
         if (bubble.classList.contains('is-left')) left++; else right++;
@@ -359,7 +370,7 @@ async function sweepTranslations(page: any): Promise<{ total: number; left: numb
     toggle.checked = true;
     bubble.style.animation = '';
     return { total, left, right, minFont, bad };
-  });
+  }, pos);
 }
 
 /**

@@ -304,8 +304,15 @@
   // 助動詞の用例の現代語訳（aux-example-translations.json）。用例の横の吹き出しに出す。
   async function loadAuxExampleTranslations(options={}){
     const base=options.base||DEFAULT_BASE;
-    const data=await fetchJson(base+"aux-example-translations.json");
-    if(!Array.isArray(data?.records)) throw new Error("aux example translations missing");
+    return translationRecords(await fetchJson(base+"aux-example-translations.json"),"aux example translations missing");
+  }
+  // 動詞の用例の現代語訳（word-example-translations.json）。組み込みの用例の id は「builtin:」＋問題の id。
+  async function loadWordExampleTranslations(options={}){
+    const base=options.base||DEFAULT_BASE;
+    return translationRecords(await fetchJson(base+"word-example-translations.json"),"word example translations missing");
+  }
+  function translationRecords(data,message){
+    if(!Array.isArray(data?.records)) throw new Error(message);
     return data.records.filter(r=>r && typeof r.id==="string" && typeof r.text==="string" && r.text.trim()
       && typeof r.target==="string" && Number.isInteger(r.occurrence));
   }
@@ -382,6 +389,7 @@
     glossForExample,
     loadAuxExampleMeanings,
     loadAuxExampleTranslations,
+    loadWordExampleTranslations,
     publicExampleMap,
     validateRuntime,
     buildTableItems,

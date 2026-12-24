@@ -1,0 +1,3505 @@
+{
+  "schemaVersion": "1.0",
+  "source": "用例の本文から書き下ろした現代語訳（自作）。注釈書・全集の訳は転載していない",
+  "policy": "動詞の用例の訳。id は word-examples.json の用例 id、組み込みの用例（百人一首）は「builtin:」＋問題の id。答え合わせの後、用例の横の吹き出しに出す。target・occurrence が用例と一致しない記録は使わない。用例の一部だけを訳した記録もある。（ ）は本文にない語の補い。",
+  "records": [
+    {
+      "id": "builtin:naku",
+      "target": "鳴く",
+      "occurrence": 0,
+      "text": "こおろぎの鳴く霜夜の寒いむしろに、衣の片袖を敷いて、独り寝るのだろうか。"
+    },
+    {
+      "id": "builtin:omou",
+      "target": "思ふ",
+      "occurrence": 0,
+      "text": "これほど思い悩むのだから、もう同じことだ。身を尽くしても逢おうと思う。"
+    },
+    {
+      "id": "builtin:miru",
+      "target": "見れ",
+      "occurrence": 0,
+      "text": "田子の浦に出て見ると、真っ白な富士の高い峰に、雪が降り続いている。"
+    },
+    {
+      "id": "builtin:nu_verb",
+      "target": "ぬる",
+      "occurrence": 0,
+      "text": "嘆きながら独りで寝る夜の明けるまでが、どれほど長いものか、ご存じだろうか。"
+    },
+    {
+      "id": "builtin:kohu",
+      "target": "恋ひ",
+      "occurrence": 0,
+      "text": "（旅先の）仮寝の一夜のために、身を尽くして恋い続けるのだろうか。"
+    },
+    {
+      "id": "builtin:ari",
+      "target": "ある",
+      "occurrence": 0,
+      "text": "思い悩み、それでも命はあるのに、つらさに堪えられないのは、涙であるなあ。"
+    },
+    {
+      "id": "builtin:shiru",
+      "target": "知る",
+      "occurrence": 0,
+      "text": "嘆きながら独りで寝る夜の明けるまでが、どれほど長いものか、ご存じだろうか。"
+    },
+    {
+      "id": "builtin:kuru_dusk",
+      "target": "暮るる",
+      "occurrence": 0,
+      "text": "夜が明けると、また日は暮れるものだと知りながら、やはり恨めしい明け方だなあ。"
+    },
+    {
+      "id": "builtin:wasuru",
+      "target": "忘れ",
+      "occurrence": 0,
+      "text": "「忘れまい」という言葉は、行く末まで頼みがたいので、今日限りの命であってほしい。"
+    },
+    {
+      "id": "builtin:tayu",
+      "target": "絶え",
+      "occurrence": 0,
+      "text": "滝の音は絶えて長くなったが、名声は流れ伝わって、今も聞こえている。"
+    },
+    {
+      "id": "builtin:kikoyu",
+      "target": "聞こえ",
+      "occurrence": 0,
+      "text": "滝の音は絶えて長くなったが、名声は流れ伝わって、今も聞こえている。"
+    },
+    {
+      "id": "builtin:izu",
+      "target": "出づる",
+      "occurrence": 0,
+      "text": "秋風にたなびく雲の切れ間から、漏れ出る月の光の、なんと澄んで明るいことよ。"
+    },
+    {
+      "id": "builtin:yuku",
+      "target": "行く",
+      "occurrence": 0,
+      "text": "「忘れまい」という言葉は、行く末まで頼みがたいので、今日限りの命であってほしい。"
+    },
+    {
+      "id": "builtin:ku",
+      "target": "来",
+      "occurrence": 0,
+      "text": "葎の茂った寂しい宿に、人は訪ねて来ないが、秋はやって来たのだなあ。"
+    },
+    {
+      "id": "builtin:au",
+      "target": "逢ふ",
+      "occurrence": 0,
+      "text": "（私は）もうじき死ぬだろう。あの世への思い出に、もう一度（あなたに）逢いたい。"
+    },
+    {
+      "id": "builtin:inoru",
+      "target": "祈ら",
+      "occurrence": 0,
+      "text": "つれない人を、「（もっと）激しくあれ」とは祈らなかったのに。初瀬の山おろしよ。"
+    },
+    {
+      "id": "builtin:su_verb",
+      "target": "する",
+      "occurrence": 0,
+      "text": "笹原に風が吹くと、そよそよと鳴る。そうよ、あなたを忘れたりするものか。"
+    },
+    {
+      "id": "builtin:nuru_wet",
+      "target": "ぬれ",
+      "occurrence": 0,
+      "text": "秋の田の仮小屋の、屋根の苫が粗いので、私の袖は露に濡れ続けている。"
+    },
+    {
+      "id": "builtin:sugu",
+      "target": "すぎ",
+      "occurrence": 0,
+      "text": "春が過ぎて夏が来たらしい。白い衣を干すという天の香具山よ。"
+    },
+    {
+      "id": "builtin:sugusu",
+      "target": "すぐし",
+      "occurrence": 0,
+      "text": "難波潟の芦の短い節の間ほども逢わずに、この世を過ごせと言うのか。"
+    },
+    {
+      "id": "builtin:kiku",
+      "target": "聞く",
+      "occurrence": 0,
+      "text": "奥山で紅葉を踏み分けて鳴く鹿の声を聞くときこそ、秋は悲しく感じられる。"
+    },
+    {
+      "id": "builtin:oku",
+      "target": "おく",
+      "occurrence": 0,
+      "text": "かささぎが渡した橋に置く霜が白いのを見ると、夜もすっかり更けたなあ。"
+    },
+    {
+      "id": "builtin:fuku",
+      "target": "吹く",
+      "occurrence": 0,
+      "text": "吹くとすぐ草木がしおれるから、なるほど山風を嵐というのだろう。"
+    },
+    {
+      "id": "builtin:tozu",
+      "target": "とぢよ",
+      "occurrence": 0,
+      "text": "空を吹く風よ、雲の通り道を吹き閉ざせ。天女の姿をしばらくとどめよう。"
+    },
+    {
+      "id": "builtin:todomu",
+      "target": "とどめ",
+      "occurrence": 0,
+      "text": "空を吹く風よ、雲の通り道を吹き閉ざせ。天女の姿をしばらくとどめよう。"
+    },
+    {
+      "id": "builtin:otsu",
+      "target": "おつる",
+      "occurrence": 0,
+      "text": "筑波山の峰から落ちるみなの川のように、恋も積もって淵となってしまった。"
+    },
+    {
+      "id": "builtin:tsumoru",
+      "target": "つもり",
+      "occurrence": 0,
+      "text": "筑波山の峰から落ちるみなの川のように、恋も積もって淵となってしまった。"
+    },
+    {
+      "id": "builtin:naru_verb",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "筑波山の峰から落ちるみなの川のように、恋も積もって淵となってしまった。"
+    },
+    {
+      "id": "builtin:midaru",
+      "target": "乱れ",
+      "occurrence": 0,
+      "text": "しのぶずりの模様のように、誰のせいで乱れ始めたのか。私のせいではないのに。"
+    },
+    {
+      "id": "builtin:tsumu",
+      "target": "つむ",
+      "occurrence": 0,
+      "text": "あなたのために、春の野に出て若菜を摘む私の袖に、雪が降り続いている。"
+    },
+    {
+      "id": "builtin:ou",
+      "target": "生ふる",
+      "occurrence": 0,
+      "text": "別れて因幡へ行っても、峰に生える松ではないが、「待つ」と聞けばすぐ帰って来よう。"
+    },
+    {
+      "id": "builtin:matsu",
+      "target": "まつ",
+      "occurrence": 0,
+      "text": "別れて因幡へ行っても、「（私を）待つ」と聞いたなら、すぐに帰って来よう。"
+    },
+    {
+      "id": "builtin:kaeru",
+      "target": "帰り",
+      "occurrence": 0,
+      "text": "別れて因幡へ行っても、「（私を）待つ」と聞いたなら、すぐに帰って来よう。"
+    },
+    {
+      "id": "builtin:yoru",
+      "target": "よる",
+      "occurrence": 0,
+      "text": "住の江の岸に波が寄る、その「夜」までも、夢の通い路で人目を避けているのだろうか。"
+    },
+    {
+      "id": "builtin:wabu",
+      "target": "わび",
+      "occurrence": 0,
+      "text": "これほど思い悩むのだから、もう同じことだ。身を尽くしても逢おうと思う。"
+    },
+    {
+      "id": "builtin:shioru",
+      "target": "しをるれ",
+      "occurrence": 0,
+      "text": "吹くとすぐ草木がしおれるから、なるほど山風を嵐というのだろう。"
+    },
+    {
+      "id": "builtin:toru",
+      "target": "とり",
+      "occurrence": 0,
+      "text": "今度の旅は、幣も取りそろえられなかった。紅葉の錦を、神の御心のままに。"
+    },
+    {
+      "id": "builtin:nagaru",
+      "target": "流るる",
+      "occurrence": 0,
+      "text": "みかの原を分けて流れる泉川。いつ見たというので、こんなに恋しいのだろうか。"
+    },
+    {
+      "id": "builtin:oru",
+      "target": "折ら",
+      "occurrence": 0,
+      "text": "当て推量で折るなら折ろうか。初霜が置いて見分けにくくしている白菊の花を。"
+    },
+    {
+      "id": "builtin:chiru",
+      "target": "ちる",
+      "occurrence": 0,
+      "text": "日の光ののどかな春の日に、落ち着いた心もなく、どうして桜は散るのだろう。"
+    },
+    {
+      "id": "builtin:niou",
+      "target": "にほひ",
+      "occurrence": 0,
+      "text": "人の心は、さあ、わからない。昔なじみの里では、花が昔のままの香りで匂っている。"
+    },
+    {
+      "id": "builtin:yadoru",
+      "target": "やどる",
+      "occurrence": 0,
+      "text": "夏の夜は、まだ宵と思う間に明けたが、雲のどこに月は宿っているのだろう。"
+    },
+    {
+      "id": "builtin:chikau",
+      "target": "ちかひ",
+      "occurrence": 0,
+      "text": "忘れられる我が身は何とも思わず、（神に）誓った人の命が惜しく思われるなあ。"
+    },
+    {
+      "id": "builtin:shinobu",
+      "target": "しのぶれ",
+      "occurrence": 0,
+      "text": "忍んでこらえても、思いがあふれて、どうしてこんなにあの人が恋しいのか。"
+    },
+    {
+      "id": "builtin:tou",
+      "target": "とふ",
+      "occurrence": 0,
+      "text": "こらえていたが、顔色に出てしまった。物思いをしているのかと、人が尋ねるほどに。"
+    },
+    {
+      "id": "builtin:tatsu",
+      "target": "立ち",
+      "occurrence": 0,
+      "text": "恋をしているという私の噂は、早くも立ってしまった。人知れず思い始めたのに。"
+    },
+    {
+      "id": "builtin:shiboru",
+      "target": "しぼり",
+      "occurrence": 0,
+      "text": "約束したなあ。互いに（涙の）袖を絞りながら、末の松山を波が越すことはあるまいと。"
+    },
+    {
+      "id": "builtin:kurabu",
+      "target": "くらぶれ",
+      "occurrence": 0,
+      "text": "逢って契りを結んだあとの心に比べると、以前は物思いなどしなかったのだなあ。"
+    },
+    {
+      "id": "builtin:omohoyu",
+      "target": "思ほえ",
+      "occurrence": 0,
+      "text": "かわいそうにと言ってくれそうな人は思い浮かばず、むなしく死んでしまいそうだなあ。"
+    },
+    {
+      "id": "builtin:wataru",
+      "target": "わたる",
+      "occurrence": 0,
+      "text": "由良の瀬戸を渡る舟人が櫂を失うように、行く先もわからない恋の道だなあ。"
+    },
+    {
+      "id": "builtin:kudaku",
+      "target": "くだけ",
+      "occurrence": 0,
+      "text": "風が激しく、岩を打つ波のように、私だけが心を砕いて思い悩むこの頃だなあ。"
+    },
+    {
+      "id": "builtin:moyu",
+      "target": "もえ",
+      "occurrence": 0,
+      "text": "衛士のたく火のように、夜は燃え、昼は消え入るばかりに、思い悩んでいる。"
+    },
+    {
+      "id": "builtin:sumu",
+      "target": "住む",
+      "occurrence": 0,
+      "text": "私の庵は都の東南で、このように住んでいる。世をつらく思う宇治山と人は言うようだ。"
+    },
+    {
+      "id": "builtin:tsugu",
+      "target": "告げよ",
+      "occurrence": 0,
+      "text": "大海原を、多くの島々を目指して漕ぎ出したと、人に告げてくれ、漁師の釣舟よ。"
+    },
+    {
+      "id": "builtin:kukuru",
+      "target": "くくる",
+      "occurrence": 0,
+      "text": "神代にも聞いたことがない。竜田川が、水を真っ赤にくくり染めにするとは。"
+    },
+    {
+      "id": "builtin:karu_wither",
+      "target": "かれ",
+      "occurrence": 0,
+      "text": "山里は、冬こそ寂しさがまさるなあ。人も来なくなり、草も枯れてしまうと思うと。"
+    },
+    {
+      "id": "builtin:furu_snow",
+      "target": "ふれ",
+      "occurrence": 0,
+      "text": "夜明け方、有明の月かと見るほどに、吉野の里に降り積もっている白雪よ。"
+    },
+    {
+      "id": "builtin:tsuranuku",
+      "target": "つらぬき",
+      "occurrence": 0,
+      "text": "白露に風がしきりに吹く秋の野は、糸で貫きとめていない玉が散るようだなあ。"
+    },
+    {
+      "id": "builtin:kosu",
+      "target": "こさ",
+      "occurrence": 0,
+      "text": "約束したなあ。互いに（涙の）袖を絞りながら、末の松山を波が越すことはあるまいと。"
+    },
+    {
+      "id": "builtin:uramu",
+      "target": "恨み",
+      "occurrence": 0,
+      "text": "逢うことがまったくなかったら、人も自分も恨まないだろうに。"
+    },
+    {
+      "id": "builtin:waku",
+      "target": "わか",
+      "occurrence": 0,
+      "text": "めぐり逢って、見たのはその人かと見分けもつかない間に、隠れてしまった夜半の月よ。"
+    },
+    {
+      "id": "builtin:fuku_late",
+      "target": "更け",
+      "occurrence": 0,
+      "text": "ためらわずに寝てしまえばよかったのに。夜が更けて、傾くまでの月を見てしまった。"
+    },
+    {
+      "id": "builtin:yurusu",
+      "target": "ゆるさ",
+      "occurrence": 0,
+      "text": "夜明け前に鶏の鳴きまねでだまそうとしても、逢坂の関は決して（通るのを）許すまい。"
+    },
+    {
+      "id": "builtin:arawaru",
+      "target": "あらはれ",
+      "occurrence": 0,
+      "text": "夜明け方、宇治川の霧がとぎれとぎれになり、次々に現れてくる瀬々の網代木よ。"
+    },
+    {
+      "id": "builtin:hosu",
+      "target": "干さ",
+      "occurrence": 0,
+      "text": "恨み悩み、（涙を）乾かさない袖さえあるのに、恋のために朽ちてしまう評判が惜しい。"
+    },
+    {
+      "id": "builtin:kutsu",
+      "target": "朽ち",
+      "occurrence": 0,
+      "text": "恨み悩み、（涙を）乾かさない袖さえあるのに、恋のために朽ちてしまう評判が惜しい。"
+    },
+    {
+      "id": "builtin:nagarau",
+      "target": "ながらへ",
+      "occurrence": 0,
+      "text": "心ならずも、つらい世に生き長らえたなら、きっと恋しく思うにちがいない夜半の月よ。"
+    },
+    {
+      "id": "builtin:nagamu",
+      "target": "ながむれ",
+      "occurrence": 0,
+      "text": "寂しさに庵を出て眺めると、どこも同じように寂しい秋の夕暮れだ。"
+    },
+    {
+      "id": "builtin:saku",
+      "target": "咲き",
+      "occurrence": 0,
+      "text": "高い山の峰の桜が咲いたなあ。人里近い山の霞よ、立たないでほしい。"
+    },
+    {
+      "id": "builtin:inu",
+      "target": "いぬ",
+      "occurrence": 0,
+      "text": "約束の言葉を命と頼んで、ああ、今年の秋も過ぎてしまうようだ。"
+    },
+    {
+      "id": "builtin:kogu",
+      "target": "漕ぎ",
+      "occurrence": 0,
+      "text": "大海原に漕ぎ出して見ると、雲と見まちがえるばかりの沖の白波よ。"
+    },
+    {
+      "id": "builtin:seku",
+      "target": "せか",
+      "occurrence": 0,
+      "text": "岩にせき止められる急流のように、別れても、将来はきっと逢おうと思う。"
+    },
+    {
+      "id": "builtin:waru",
+      "target": "われ",
+      "occurrence": 0,
+      "text": "岩にせき止められる急流のように、別れても、将来はきっと逢おうと思う。"
+    },
+    {
+      "id": "builtin:tanabiku",
+      "target": "たなびく",
+      "occurrence": 0,
+      "text": "秋風にたなびく雲の切れ間から、漏れ出る月の光の、なんと澄んで明るいことよ。"
+    },
+    {
+      "id": "builtin:nokoru",
+      "target": "残れ",
+      "occurrence": 0,
+      "text": "ほととぎすの鳴いた方を眺めると、ただ有明の月だけが残っている。"
+    },
+    {
+      "id": "builtin:tau",
+      "target": "堪へ",
+      "occurrence": 0,
+      "text": "思い悩み、それでも命はあるのに、つらさに堪えられないのは、涙であるなあ。"
+    },
+    {
+      "id": "builtin:iru",
+      "target": "入る",
+      "occurrence": 0,
+      "text": "世の中には、逃れる道はないのだなあ。思いつめて入った山の奥でも、鹿が鳴いている。"
+    },
+    {
+      "id": "builtin:aku_dawn",
+      "target": "明け",
+      "occurrence": 0,
+      "text": "一晩中物思いをするこの頃は、夜がなかなか明けず、寝室の隙間までつれないなあ。"
+    },
+    {
+      "id": "builtin:nageku",
+      "target": "嘆け",
+      "occurrence": 0,
+      "text": "嘆けと言って月が物思いをさせるのか。（月の）せいだと言わんばかりの私の涙だなあ。"
+    },
+    {
+      "id": "builtin:yowaru",
+      "target": "弱り",
+      "occurrence": 0,
+      "text": "命よ、絶えるなら絶えてしまえ。生き長らえると、恋を隠す力が弱ると困るから。"
+    },
+    {
+      "id": "builtin:kawaru",
+      "target": "変ら",
+      "occurrence": 0,
+      "text": "見せたいものだ。雄島の漁師の袖さえ、濡れに濡れても、色は変わらない。"
+    },
+    {
+      "id": "builtin:miyu",
+      "target": "見え",
+      "occurrence": 0,
+      "text": "私の袖は、引き潮にも見えない沖の石のように、人は知らないが、乾く間もない。"
+    },
+    {
+      "id": "builtin:kawaku",
+      "target": "乾く",
+      "occurrence": 0,
+      "text": "私の袖は、引き潮にも見えない沖の石のように、人は知らないが、乾く間もない。"
+    },
+    {
+      "id": "builtin:utsu",
+      "target": "うつ",
+      "occurrence": 0,
+      "text": "吉野の山の秋風が吹き、夜が更けて、古里は寒く、衣を打つ音が聞こえる。"
+    },
+    {
+      "id": "builtin:oou",
+      "target": "おほふ",
+      "occurrence": 0,
+      "text": "身のほど知らずにも、つらい世の人々に覆いかけることだ。私のこの墨染の袖を。"
+    },
+    {
+      "id": "builtin:sasou",
+      "target": "さそふ",
+      "occurrence": 0,
+      "text": "花を誘う嵐の庭の雪ではなくて、古りゆくものはわが身であるなあ。"
+    },
+    {
+      "id": "builtin:yaku",
+      "target": "焼く",
+      "occurrence": 0,
+      "text": "来ない人を待って、松帆の浦で焼く藻塩のように、わが身も恋い焦がれている。"
+    },
+    {
+      "id": "builtin:kogaru",
+      "target": "こがれ",
+      "occurrence": 0,
+      "text": "来ない人を待って、松帆の浦で焼く藻塩のように、わが身も恋い焦がれている。"
+    },
+    {
+      "id": "builtin:soyogu",
+      "target": "そよぐ",
+      "occurrence": 0,
+      "text": "風が楢の葉にそよぐ小川の夕暮れは（秋のようで）、禊だけが夏のしるしであるなあ。"
+    },
+    {
+      "id": "builtin:amaru",
+      "target": "あまり",
+      "occurrence": 0,
+      "text": "宮中の古い軒端の忍ぶ草を見ても、偲んでもなお余りある昔であるなあ。"
+    },
+    {
+      "id": "word-naku-001",
+      "target": "鳴か",
+      "occurrence": 0,
+      "text": "やはり、春のうちに鳴くのだったら、どんなにおもしろいだろうに。"
+    },
+    {
+      "id": "word-naku-002",
+      "target": "なか",
+      "occurrence": 0,
+      "text": "これも敵の計略として、（鶏を）鳴かせているのだろうか。"
+    },
+    {
+      "id": "word-naku-003",
+      "target": "鳴き",
+      "occurrence": 0,
+      "text": "（男が）なかなか逢えない女に逢って話などするうちに、鶏が鳴いたので、"
+    },
+    {
+      "id": "word-naku-004",
+      "target": "鳴き",
+      "occurrence": 0,
+      "text": "座っているすぐ上を、烏が高く鳴いて行くのは、（人に）見られた気がしておもしろい。"
+    },
+    {
+      "id": "word-naku-005",
+      "target": "鳴く",
+      "occurrence": 0,
+      "text": "「維盛の身が、いつまでも雪山の鳥が鳴くように、今日か明日かと思うのに」"
+    },
+    {
+      "id": "word-naku-006",
+      "target": "鳴く",
+      "occurrence": 0,
+      "text": "夜鳴くものは、何もかもすばらしい。"
+    },
+    {
+      "id": "word-naku-007",
+      "target": "鳴く",
+      "occurrence": 0,
+      "text": "ある真言の書の中に、喚子鳥が鳴く時に、招魂の法を行う手順がある。"
+    },
+    {
+      "id": "word-naku-008",
+      "target": "鳴け",
+      "occurrence": 0,
+      "text": "（鶏が）くちばしをこもらせたまま鳴くと、とても奥深く遠く聞こえるのが、"
+    },
+    {
+      "id": "word-naku-009",
+      "target": "鳴け",
+      "occurrence": 0,
+      "text": "鶏もしきりに鳴くので、世間に気がねして、急いでお出ましになる。"
+    },
+    {
+      "id": "word-omou-001",
+      "target": "思は",
+      "occurrence": 0,
+      "text": "『世にないものなので、それを本物だと疑わずに思おう』とおっしゃる。"
+    },
+    {
+      "id": "word-omou-002",
+      "target": "思は",
+      "occurrence": 0,
+      "text": "かわいく思う子を法師にしたとしたら、それこそ気の毒だ。"
+    },
+    {
+      "id": "word-omou-003",
+      "target": "思ひ",
+      "occurrence": 0,
+      "text": "「どう思って、おまえたちは難しいものだと申すのか」。"
+    },
+    {
+      "id": "word-omou-004",
+      "target": "思ひ",
+      "occurrence": 0,
+      "text": "そうはいっても、かわいそうだと思ったのだろうか、行って寝たのだった。"
+    },
+    {
+      "id": "word-omou-005",
+      "target": "思ふ",
+      "occurrence": 0,
+      "text": "開けて見ると、「（あなたを）思うのがよいか、どうか。"
+    },
+    {
+      "id": "word-omou-006",
+      "target": "思ふ",
+      "occurrence": 0,
+      "text": "人に勝ろうと思うなら、ただ学問をして、その知恵で人に勝ろうと思うべきだ。"
+    },
+    {
+      "id": "word-omou-007",
+      "target": "思ふ",
+      "occurrence": 0,
+      "text": "「お思いのことは何ですか」と言うと、「思うこともない。"
+    },
+    {
+      "id": "word-omou-008",
+      "target": "思ふ",
+      "occurrence": 0,
+      "text": "（女には）なんとかしてこの在五中将に逢わせたいと思う心がある。"
+    },
+    {
+      "id": "word-omou-009",
+      "target": "思へ",
+      "occurrence": 0,
+      "text": "嘆きの歌などを書いて寄こすが、かいがないと思うけれど、"
+    },
+    {
+      "id": "word-omou-010",
+      "target": "思へ",
+      "occurrence": 0,
+      "text": "女は、このうえなくすばらしいと思うが、そんな粗野な田舎心を見ては、どうしようか。"
+    },
+    {
+      "id": "word-omou-011",
+      "target": "思へ",
+      "occurrence": 0,
+      "text": "「毎回、ただ当たり外れを考えず、この一矢で決めようと思え」と言う。"
+    },
+    {
+      "id": "word-miru-001",
+      "target": "み",
+      "occurrence": 0,
+      "text": "男も書くという日記というものを、女（の私）も書いてみようと思って書くのである。"
+    },
+    {
+      "id": "word-miru-002",
+      "target": "み",
+      "occurrence": 0,
+      "text": "自分よりも高く大切に扱って、世話をしてみようと思っていた。"
+    },
+    {
+      "id": "word-miru-003",
+      "target": "み",
+      "occurrence": 0,
+      "text": "向かいに座っていた唐人が、手に受け取って、振ってみて、"
+    },
+    {
+      "id": "word-miru-004",
+      "target": "み",
+      "occurrence": 0,
+      "text": "仏御前はこれを見て、あまりにかわいそうに思ったので、"
+    },
+    {
+      "id": "word-miru-005",
+      "target": "見る",
+      "occurrence": 0,
+      "text": "この草子を、人が見るはずのものとは思わなかったので、"
+    },
+    {
+      "id": "word-miru-006",
+      "target": "見る",
+      "occurrence": 0,
+      "text": "人が見ているであろうことも恥ずかしく、"
+    },
+    {
+      "id": "word-miru-007",
+      "target": "見る",
+      "occurrence": 0,
+      "text": "なんとなく心細く、思いがけない目を見ることだと思っていると、"
+    },
+    {
+      "id": "word-miru-008",
+      "target": "見る",
+      "occurrence": 0,
+      "text": "一緒に見る人がいたらよかったのにと思われた。"
+    },
+    {
+      "id": "word-miru-009",
+      "target": "見れ",
+      "occurrence": 0,
+      "text": "「（月を）見ると、世の中が心細く、しみじみと感じられます。"
+    },
+    {
+      "id": "word-miru-010",
+      "target": "見れ",
+      "occurrence": 0,
+      "text": "しだいに夜も明けていくので、見ると、連れて来た女もいない。"
+    },
+    {
+      "id": "word-miru-011",
+      "target": "見よ",
+      "occurrence": 0,
+      "text": "「やはり下りて、見なさい」などとお笑いになるので、"
+    },
+    {
+      "id": "word-miru-012",
+      "target": "見よ",
+      "occurrence": 0,
+      "text": "もし人がこの言葉を疑うなら、魚と鳥の様子を見よ。"
+    },
+    {
+      "id": "word-nu-verb-001",
+      "target": "寝る",
+      "occurrence": 0,
+      "text": "「こんな朝霧を知らないで寝ているものか」と言ってお入りになるので、"
+    },
+    {
+      "id": "word-nu-verb-002",
+      "target": "寝よ",
+      "occurrence": 0,
+      "text": "「ここに寝なさい」と、御匣殿がお呼びになったので、参上した。"
+    },
+    {
+      "id": "word-kohu-001",
+      "target": "恋ひ",
+      "occurrence": 0,
+      "text": "山鳥が、友を恋しがり、鏡を見せると安心するというのは、純真で、とてもいじらしい。"
+    },
+    {
+      "id": "word-kohu-002",
+      "target": "恋ひ",
+      "occurrence": 0,
+      "text": "妻子を恋しがって、筑紫に帰って、宗行のもとに行って、"
+    },
+    {
+      "id": "word-kohu-003",
+      "target": "恋ふる",
+      "occurrence": 0,
+      "text": "想夫恋という楽曲は、女が男を恋い慕うからついた名ではない。"
+    },
+    {
+      "id": "word-kohu-004",
+      "target": "恋ふる",
+      "occurrence": 0,
+      "text": "籠の鳥が雲を恋い慕うような思いは、はるか千里の南海に漂い、"
+    },
+    {
+      "id": "word-ari-001",
+      "target": "あら",
+      "occurrence": 0,
+      "text": "もし幸いに神の助けがあるなら、南海に吹き流されていらっしゃるだろう。"
+    },
+    {
+      "id": "word-ari-002",
+      "target": "あら",
+      "occurrence": 0,
+      "text": "幸せでいるのだろうか、不幸せでいるのだろうか、去って行った所もわからない。"
+    },
+    {
+      "id": "word-ari-003",
+      "target": "あり",
+      "occurrence": 0,
+      "text": "今ではもう昔のことだが、竹取の翁という者がいた。"
+    },
+    {
+      "id": "word-ari-004",
+      "target": "あり",
+      "occurrence": 0,
+      "text": "昔、男に、心から、なんとか逢いたいと思う女がいた。"
+    },
+    {
+      "id": "word-ari-005",
+      "target": "ある",
+      "occurrence": 0,
+      "text": "この世にあるものなら、この国にも持って参るだろうに。"
+    },
+    {
+      "id": "word-ari-006",
+      "target": "ある",
+      "occurrence": 0,
+      "text": "と詠んだのは、（女が）ほかに男のある人だったからだ、と言ったそうだ。"
+    },
+    {
+      "id": "word-ari-007",
+      "target": "あれ",
+      "occurrence": 0,
+      "text": "船（の人）にも思うことはあるが、どうしようもない。"
+    },
+    {
+      "id": "word-ari-008",
+      "target": "あれ",
+      "occurrence": 0,
+      "text": "太平楽は、太刀などはいやな感じだが、とてもおもしろい。"
+    },
+    {
+      "id": "word-ari-009",
+      "target": "あれ",
+      "occurrence": 0,
+      "text": "「その男に、しばらくいろと言え。"
+    },
+    {
+      "id": "word-ari-010",
+      "target": "あれ",
+      "occurrence": 0,
+      "text": "ああ、男の子であってほしい。"
+    },
+    {
+      "id": "word-shiru-001",
+      "target": "知ら",
+      "occurrence": 0,
+      "text": "どうして、（その）中での優劣がわかるだろうか。"
+    },
+    {
+      "id": "word-shiru-002",
+      "target": "知ら",
+      "occurrence": 0,
+      "text": "若菜が、今日（が子の日であること）を知らせている。"
+    },
+    {
+      "id": "word-shiru-003",
+      "target": "知り",
+      "occurrence": 0,
+      "text": "「私が毎朝毎晩見る竹の中にいらっしゃるので、わかった。"
+    },
+    {
+      "id": "word-shiru-004",
+      "target": "しり",
+      "occurrence": 0,
+      "text": "後には、誰であるかと知ったのだった。"
+    },
+    {
+      "id": "word-shiru-005",
+      "target": "知る",
+      "occurrence": 0,
+      "text": "「これの根元と先はどちらか」と尋ねに差し上げたが、まったくわかりようがないので、"
+    },
+    {
+      "id": "word-shiru-006",
+      "target": "知る",
+      "occurrence": 0,
+      "text": "乗る馬は、まずよく見て、強い所と弱い所を知るべきだ。"
+    },
+    {
+      "id": "word-shiru-007",
+      "target": "しる",
+      "occurrence": 0,
+      "text": "昔、男が、摂津の国に領有する所があったので、"
+    },
+    {
+      "id": "word-shiru-008",
+      "target": "知る",
+      "occurrence": 0,
+      "text": "豊前という采女は、典薬頭重雅が親しくしている人だった。"
+    },
+    {
+      "id": "word-kuru-dusk-001",
+      "target": "暮れ",
+      "occurrence": 0,
+      "text": "春が暮れた後に夏になり、夏が終わってから秋が来るのではない。"
+    },
+    {
+      "id": "word-kuru-dusk-002",
+      "target": "暮れ",
+      "occurrence": 0,
+      "text": "日が暮れて、惟光が参上した。"
+    },
+    {
+      "id": "word-kuru-dusk-003",
+      "target": "暮るる",
+      "occurrence": 0,
+      "text": "日が暮れる頃、いつもの（五人の）人々が集まった。"
+    },
+    {
+      "id": "word-kuru-dusk-004",
+      "target": "暮るる",
+      "occurrence": 0,
+      "text": "日が暮れる頃には、並べていた多くの車も、どこへ行ってしまったのだろうか、"
+    },
+    {
+      "id": "word-kuru-dusk-005",
+      "target": "暮るれ",
+      "occurrence": 0,
+      "text": "日が暮れると、いつものように大夫を差し上げなさる。"
+    },
+    {
+      "id": "word-kuru-dusk-006",
+      "target": "暮るれ",
+      "occurrence": 0,
+      "text": "「何でもない」と何度も見くびって、また日が暮れると、"
+    },
+    {
+      "id": "word-wasuru-001",
+      "target": "忘れ",
+      "occurrence": 0,
+      "text": "「しみじみとした（あなたの）お気持ちは、忘れる時はあるまい」などと言って、"
+    },
+    {
+      "id": "word-wasuru-002",
+      "target": "忘れ",
+      "occurrence": 0,
+      "text": "滝口の武士の作法を忘れまいというのか、鷹の羽で作った矢を、"
+    },
+    {
+      "id": "word-wasuru-003",
+      "target": "忘れ",
+      "occurrence": 0,
+      "text": "長い年月がたったので、その人の名は忘れてしまった。"
+    },
+    {
+      "id": "word-wasuru-004",
+      "target": "忘れ",
+      "occurrence": 0,
+      "text": "これは、忘れてしまったことは、まさに皆が知っていることだとか。"
+    },
+    {
+      "id": "word-wasuru-005",
+      "target": "忘る",
+      "occurrence": 0,
+      "text": "慎んでこれを忘れるべきだ。"
+    },
+    {
+      "id": "word-wasuru-006",
+      "target": "忘る",
+      "occurrence": 0,
+      "text": "童は見忘れていたが、僧都はどうして忘れるはずがあろうか。"
+    },
+    {
+      "id": "word-wasuru-007",
+      "target": "忘るる",
+      "occurrence": 0,
+      "text": "昔、男が、長く便りもせずに、「忘れる心もない。伺おう」と言ったので、"
+    },
+    {
+      "id": "word-wasuru-008",
+      "target": "忘るる",
+      "occurrence": 0,
+      "text": "よそ見をすると、すぐ忘れるので、（講師の）顔が醜いのは罪を得そうに思われる。"
+    },
+    {
+      "id": "word-tayu-001",
+      "target": "絶え",
+      "occurrence": 0,
+      "text": "あれ（命綱）が切れたら、どうなるのだろう。"
+    },
+    {
+      "id": "word-tayu-002",
+      "target": "絶え",
+      "occurrence": 0,
+      "text": "皆、一族の絶えることをお望みになった。"
+    },
+    {
+      "id": "word-tayu-003",
+      "target": "絶え",
+      "occurrence": 0,
+      "text": "「この娘は、決して宮仕えをいたしそうにもございませんので、"
+    },
+    {
+      "id": "word-tayu-004",
+      "target": "絶え",
+      "occurrence": 0,
+      "text": "昔、心ならずも仲の絶えた人のもとに、"
+    },
+    {
+      "id": "word-tayu-005",
+      "target": "絶ゆ",
+      "occurrence": 0,
+      "text": "世が治まらず、飢えや寒さの苦しみがあるなら、罪人は絶えるはずがない。"
+    },
+    {
+      "id": "word-tayu-006",
+      "target": "絶ゆる",
+      "occurrence": 0,
+      "text": "早く下ろそうとして、綱を引きすぎて、綱が切れるとすぐに、"
+    },
+    {
+      "id": "word-tayu-007",
+      "target": "絶ゆる",
+      "occurrence": 0,
+      "text": "夜も昼も、殿上人の絶える時がない。"
+    },
+    {
+      "id": "word-kikoyu-001",
+      "target": "聞こえ",
+      "occurrence": 0,
+      "text": "ああ、きまりが悪い、どう申し上げようかと思い悩みなさる。"
+    },
+    {
+      "id": "word-kikoyu-002",
+      "target": "聞こえ",
+      "occurrence": 0,
+      "text": "この方は、大臣の位に七年いて、法住寺の大臣と申し上げる。"
+    },
+    {
+      "id": "word-kikoyu-003",
+      "target": "聞こえ",
+      "occurrence": 0,
+      "text": "この言葉は、何ということもないが、気のきいたことを言うように聞こえた。"
+    },
+    {
+      "id": "word-kikoyu-004",
+      "target": "聞こえ",
+      "occurrence": 0,
+      "text": "少納言は、品よくお返事などを申し上げた。"
+    },
+    {
+      "id": "word-kikoyu-005",
+      "target": "聞こゆ",
+      "occurrence": 0,
+      "text": "「大将に申し上げなければならないことがある」とおっしゃる。"
+    },
+    {
+      "id": "word-kikoyu-006",
+      "target": "聞こゆる",
+      "occurrence": 0,
+      "text": "「困ったことです」と申し上げる様子がもの慣れているので、"
+    },
+    {
+      "id": "word-kikoyu-007",
+      "target": "聞こゆる",
+      "occurrence": 0,
+      "text": "琵琶で風香調をゆるやかに弾いているのが、とてもすばらしく聞こえるので、"
+    },
+    {
+      "id": "word-kikoyu-008",
+      "target": "聞こゆれ",
+      "occurrence": 0,
+      "text": "「夜が更けました」と申し上げるが、それでもお入りにならない。"
+    },
+    {
+      "id": "word-kikoyu-009",
+      "target": "聞こゆれ",
+      "occurrence": 0,
+      "text": "返事を申し上げるうちに、鐘の音が聞こえるので、"
+    },
+    {
+      "id": "word-izu-001",
+      "target": "出で",
+      "occurrence": 0,
+      "text": "今日、弁当を持たせて来た人は、その名は何といったか、すぐ思い出すだろう。"
+    },
+    {
+      "id": "word-izu-002",
+      "target": "出で",
+      "occurrence": 0,
+      "text": "その後長く姿が見えないが、誰が思い出すだろうか。"
+    },
+    {
+      "id": "word-izu-003",
+      "target": "出で",
+      "occurrence": 0,
+      "text": "澪標の所から出て、難波に着いて、河口に入る。"
+    },
+    {
+      "id": "word-izu-004",
+      "target": "出で",
+      "occurrence": 0,
+      "text": "夜中頃に、廊に出て人を呼ぶと、「（局へ）下がるのか。"
+    },
+    {
+      "id": "word-izu-005",
+      "target": "出づ",
+      "occurrence": 0,
+      "text": "並々でない仏のお助けでなくては、出られるはずもない。"
+    },
+    {
+      "id": "word-izu-006",
+      "target": "出づ",
+      "occurrence": 0,
+      "text": "見苦しい物などを片付けて、出て行くことに決まったのだった。"
+    },
+    {
+      "id": "word-izu-007",
+      "target": "出づる",
+      "occurrence": 0,
+      "text": "有明の月が、東の山際に細く出る頃は、とても趣深い。"
+    },
+    {
+      "id": "word-izu-008",
+      "target": "出づる",
+      "occurrence": 0,
+      "text": "「この魚は、私どもの若い頃までは、立派な人の前へ出ることはございませんでした。"
+    },
+    {
+      "id": "word-izu-009",
+      "target": "出づれ",
+      "occurrence": 0,
+      "text": "「時刻になりましたので」などと、お暇を申して出ると、"
+    },
+    {
+      "id": "word-izu-010",
+      "target": "出づれ",
+      "occurrence": 0,
+      "text": "まだすっかり明けないうちに、急いで出ると、七、八町行くうちに、"
+    },
+    {
+      "id": "word-izu-011",
+      "target": "出でよ",
+      "occurrence": 0,
+      "text": "「道隆は右衛門の陣から出よ。"
+    },
+    {
+      "id": "word-izu-012",
+      "target": "出でよ",
+      "occurrence": 0,
+      "text": "「六月七日に、里へ下がりなさい」としきりに言われるので、"
+    },
+    {
+      "id": "word-yuku-001",
+      "target": "行か",
+      "occurrence": 0,
+      "text": "難波から船に乗り、海の中に出て、行く方向もわからなかったが、"
+    },
+    {
+      "id": "word-yuku-002",
+      "target": "ゆか",
+      "occurrence": 0,
+      "text": "と詠んだのに感心して、（ほかの女の所へ）行こうと思う心はなくなった。"
+    },
+    {
+      "id": "word-yuku-003",
+      "target": "行き",
+      "occurrence": 0,
+      "text": "天竺に二つとない鉢を、百千万里の道のりを行ったとしても、"
+    },
+    {
+      "id": "word-yuku-004",
+      "target": "いき",
+      "occurrence": 0,
+      "text": "昔からの友人、一人二人と一緒に行った。"
+    },
+    {
+      "id": "word-yuku-005",
+      "target": "行く",
+      "occurrence": 0,
+      "text": "何事であっても、急いでどこかへ行かなければならない時に、"
+    },
+    {
+      "id": "word-yuku-006",
+      "target": "行く",
+      "occurrence": 0,
+      "text": "西山に行くほうが利益が大きいと考えついたなら、門から引き返して西山へ行くべきだ。"
+    },
+    {
+      "id": "word-yuku-007",
+      "target": "行く",
+      "occurrence": 0,
+      "text": "旅先で、いろいろな病気をして、行く方向もまったくわからない。"
+    },
+    {
+      "id": "word-yuku-008",
+      "target": "ゆく",
+      "occurrence": 0,
+      "text": "それを見て、その旅の一行の中で、ただ一人が詠んだ。"
+    },
+    {
+      "id": "word-yuku-009",
+      "target": "いけ",
+      "occurrence": 0,
+      "text": "毎晩人を置いて守らせたので、行っても逢えずに帰った。"
+    },
+    {
+      "id": "word-yuku-010",
+      "target": "行け",
+      "occurrence": 0,
+      "text": "そうかといって、よそへ行くと、ふた心があると騒がれるにちがいない。"
+    },
+    {
+      "id": "word-yuku-011",
+      "target": "行け",
+      "occurrence": 0,
+      "text": "「早く行け」と言ったので、喜んで下って行った。"
+    },
+    {
+      "id": "word-yuku-012",
+      "target": "ゆけ",
+      "occurrence": 0,
+      "text": "「おまえは女なのだから、早く早く、どこへでも行け。"
+    },
+    {
+      "id": "word-ku-001",
+      "target": "来る",
+      "occurrence": 0,
+      "text": "手に入れにくい物を、あきれるほど見事に持って来たことを、いまいましく思う。"
+    },
+    {
+      "id": "word-ku-002",
+      "target": "来る",
+      "occurrence": 0,
+      "text": "道を来る人が、「この野には盗人がいるそうだ」と言って、"
+    },
+    {
+      "id": "word-ku-003",
+      "target": "来れ",
+      "occurrence": 0,
+      "text": "夜が更けて来たので、あちこちの場所も見えない。"
+    },
+    {
+      "id": "word-ku-004",
+      "target": "来れ",
+      "occurrence": 0,
+      "text": "着物を取って来たので、いくらなんでも、これはくれるだろうと思ううちに、"
+    },
+    {
+      "id": "word-ku-005",
+      "target": "来よ",
+      "occurrence": 0,
+      "text": "供の子どもを、「明け方迎えに来い」と言って帰した。"
+    },
+    {
+      "id": "word-au-001",
+      "target": "逢は",
+      "occurrence": 0,
+      "text": "「その密通の相手が、今夜逢おうと企てている」と告げる人がいたので、"
+    },
+    {
+      "id": "word-au-002",
+      "target": "逢ひ",
+      "occurrence": 0,
+      "text": "（大納言入道が）具氏宰相中将に向かって、「あなたの尋ねるようなことは、"
+    },
+    {
+      "id": "word-au-003",
+      "target": "逢ひ",
+      "occurrence": 0,
+      "text": "人づてに言えることでもないので、寝殿の南向きの部屋で（使いに）会った。"
+    },
+    {
+      "id": "word-au-004",
+      "target": "逢ふ",
+      "occurrence": 0,
+      "text": "いつまでと限りのある旅でもなく、再び逢うまでと別れて行くのも、"
+    },
+    {
+      "id": "word-au-005",
+      "target": "逢ふ",
+      "occurrence": 0,
+      "text": "手紙をやると、感じよく返事はするものの、逢うことはなかった。"
+    },
+    {
+      "id": "word-inoru-001",
+      "target": "祈ら",
+      "occurrence": 0,
+      "text": "「（熱病を）よく祈って治しなさる」と申す人がいたので、「この僧に祈らせよう」と、"
+    },
+    {
+      "id": "word-inoru-002",
+      "target": "祈り",
+      "occurrence": 0,
+      "text": "男も女も、必死に神仏に祈って、この海峡を渡った。"
+    },
+    {
+      "id": "word-inoru-003",
+      "target": "祈り",
+      "occurrence": 0,
+      "text": "その少将は死にそうだったのを、晴明が見つけて一晩中祈ったので、"
+    },
+    {
+      "id": "word-inoru-004",
+      "target": "祈る",
+      "occurrence": 0,
+      "text": "平重盛公の、死後の安楽をと祈ることは、今も絶えないと伺っている。"
+    },
+    {
+      "id": "word-inoru-005",
+      "target": "いのれ",
+      "occurrence": 0,
+      "text": "神の御心にも、人々の期待にも背いたので、祈ってもかなわず、"
+    },
+    {
+      "id": "word-inoru-006",
+      "target": "祈れ",
+      "occurrence": 0,
+      "text": "席を立って、離れて壁のそばに立って祈れ。"
+    },
+    {
+      "id": "word-su-verb-001",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "五位の位も、わが子を拝見しなくては、何になろうか。"
+    },
+    {
+      "id": "word-su-verb-002",
+      "target": "せ",
+      "occurrence": 0,
+      "text": "送別の宴をしようとして、人を待っていたが、来なかったので、"
+    },
+    {
+      "id": "word-su-verb-003",
+      "target": "し",
+      "occurrence": 0,
+      "text": "「この人々が帰るまで、身を慎んで、私はいよう。"
+    },
+    {
+      "id": "word-su-verb-004",
+      "target": "し",
+      "occurrence": 0,
+      "text": "お亡くなりになって、四十九日の法要を、安祥寺で行った。"
+    },
+    {
+      "id": "word-su-verb-005",
+      "target": "す",
+      "occurrence": 0,
+      "text": "峰でしなければならないことの手順を教えさせなさる。"
+    },
+    {
+      "id": "word-su-verb-006",
+      "target": "す",
+      "occurrence": 0,
+      "text": "男も書くという日記というものを、女（の私）も書いてみようと思って書くのである。"
+    },
+    {
+      "id": "word-su-verb-007",
+      "target": "する",
+      "occurrence": 0,
+      "text": "「許すまい」と言って、連れていらっしゃろうとすると、"
+    },
+    {
+      "id": "word-su-verb-008",
+      "target": "する",
+      "occurrence": 0,
+      "text": "昔から友とする人、一人二人と一緒に行った。"
+    },
+    {
+      "id": "word-su-verb-009",
+      "target": "すれ",
+      "occurrence": 0,
+      "text": "気丈な者が、こらえて（矢を）射ようとするが、よそへそれたので、"
+    },
+    {
+      "id": "word-su-verb-010",
+      "target": "すれ",
+      "occurrence": 0,
+      "text": "十一日の月も隠れようとするので、あの馬の頭が詠んだ。"
+    },
+    {
+      "id": "word-su-verb-011",
+      "target": "せよ",
+      "occurrence": 0,
+      "text": "「（顔を）見せるなどもしなさいよ」とおっしゃる。"
+    },
+    {
+      "id": "word-su-verb-012",
+      "target": "せよ",
+      "occurrence": 0,
+      "text": "「陣に夜の設営をせよ」と言うのは、すばらしい。"
+    },
+    {
+      "id": "word-nuru-wet-001",
+      "target": "濡れ",
+      "occurrence": 0,
+      "text": "「潮に濡れた着物さえ着替えずに、こちらへ参った」とおっしゃるので、"
+    },
+    {
+      "id": "word-nuru-wet-002",
+      "target": "濡れ",
+      "occurrence": 0,
+      "text": "小さな板葺きの家で、黒く汚らしいのが、雨に濡れている（のもわびしい）。"
+    },
+    {
+      "id": "word-nuru-wet-003",
+      "target": "濡るる",
+      "occurrence": 0,
+      "text": "（月の光が）女君の濃い紅のお召し物に映って、本当に濡れているような顔なので、"
+    },
+    {
+      "id": "word-nuru-wet-004",
+      "target": "濡るる",
+      "occurrence": 0,
+      "text": "凍りつく明け方の月が、濃い紅の袖に映るのも、本当に濡れているような顔である。"
+    },
+    {
+      "id": "word-sugu-001",
+      "target": "過ぎ",
+      "occurrence": 0,
+      "text": "潮が満ちてきたら、ここを通り過ぎることもできまいと、皆で慌てて走って過ぎた。"
+    },
+    {
+      "id": "word-sugu-002",
+      "target": "過ぎ",
+      "occurrence": 0,
+      "text": "「通り過ぎることはできまい」と言ったので、「やはりそうか」と思って、"
+    },
+    {
+      "id": "word-sugu-003",
+      "target": "過ぎ",
+      "occurrence": 0,
+      "text": "家のあたりが、昼の明るさ以上に光った。"
+    },
+    {
+      "id": "word-sugu-004",
+      "target": "過ぎ",
+      "occurrence": 0,
+      "text": "午前四時から六時頃に、沼島という所を過ぎて、たな川という所を渡る。"
+    },
+    {
+      "id": "word-sugu-005",
+      "target": "過ぐ",
+      "occurrence": 0,
+      "text": "「この先も、この金を取って世の中を過ごそう」とうれしくて、"
+    },
+    {
+      "id": "word-sugu-006",
+      "target": "過ぐ",
+      "occurrence": 0,
+      "text": "福原の新都へ上るのに、三日以上はかかるまい。"
+    },
+    {
+      "id": "word-sugu-007",
+      "target": "過ぐる",
+      "occurrence": 0,
+      "text": "ただもう過ぎに過ぎていくもの"
+    },
+    {
+      "id": "word-sugu-008",
+      "target": "過ぐる",
+      "occurrence": 0,
+      "text": "今この一瞬が、むなしく過ぎることを惜しむべきだ。"
+    },
+    {
+      "id": "word-sugu-009",
+      "target": "過ぐれ",
+      "occurrence": 0,
+      "text": "お仕えし慣れて、日がたつと、それほどでもないことだったのだ。"
+    },
+    {
+      "id": "word-sugu-010",
+      "target": "過ぐれ",
+      "occurrence": 0,
+      "text": "良頼の兵衛督と申した人の家の前を通り過ぎると、"
+    },
+    {
+      "id": "word-sugu-011",
+      "target": "過ぎよ",
+      "occurrence": 0,
+      "text": "「早く通り過ぎよ」と言って、進んで行く。"
+    },
+    {
+      "id": "word-sugu-012",
+      "target": "過ぎよ",
+      "occurrence": 0,
+      "text": "（相手に）そう名のられて、「早く通り過ぎよ」と言う。"
+    },
+    {
+      "id": "word-sugusu-001",
+      "target": "過ぐさ",
+      "occurrence": 0,
+      "text": "幾日も姿を見せず、気がかりなままで過ごすような人が、"
+    },
+    {
+      "id": "word-sugusu-002",
+      "target": "過さ",
+      "occurrence": 0,
+      "text": "どうして、役に立たない楽しみを述べて、惜しい時を過ごそうか。"
+    },
+    {
+      "id": "word-sugusu-003",
+      "target": "過ぐし",
+      "occurrence": 0,
+      "text": "まったく、ただあきれるほど、絵などのようにして過ごしたので、"
+    },
+    {
+      "id": "word-sugusu-004",
+      "target": "過ぐし",
+      "occurrence": 0,
+      "text": "「（この時を）過ごしてから伺おう」と言って、（寺へ）お上りになった。"
+    },
+    {
+      "id": "word-sugusu-005",
+      "target": "過ぐす",
+      "occurrence": 0,
+      "text": "今日中に済まさなければならないことをそのままにして、"
+    },
+    {
+      "id": "word-sugusu-006",
+      "target": "過ぐす",
+      "occurrence": 0,
+      "text": "飢えず、寒くなく、風雨に侵されずに、静かに過ごすのを楽しみとする。"
+    },
+    {
+      "id": "word-sugusu-007",
+      "target": "過ぐす",
+      "occurrence": 0,
+      "text": "とてもつらく恐ろしくて、夜を明かす間、千年を過ごす心地がする。"
+    },
+    {
+      "id": "word-sugusu-008",
+      "target": "過せ",
+      "occurrence": 0,
+      "text": "こうして鷹を飼うのを仕事にして世を過ごしているが、幼い時から観音経をお読みし、"
+    },
+    {
+      "id": "word-kiku-001",
+      "target": "聞か",
+      "occurrence": 0,
+      "text": "書き置いた手紙を読んで聞かせたが、「何のために命も惜しいだろうか。"
+    },
+    {
+      "id": "word-kiku-002",
+      "target": "聞か",
+      "occurrence": 0,
+      "text": "『（この話を）ただ人に話せと思って聞かせるのだ』とおっしゃったので、"
+    },
+    {
+      "id": "word-kiku-003",
+      "target": "聞き",
+      "occurrence": 0,
+      "text": "これを聞いて、かぐや姫は、少し気の毒だとお思いになった。"
+    },
+    {
+      "id": "word-kiku-004",
+      "target": "聞き",
+      "occurrence": 0,
+      "text": "渡し守に尋ねると、「これが都鳥だ」と言うのを聞いて、"
+    },
+    {
+      "id": "word-kiku-005",
+      "target": "聞く",
+      "occurrence": 0,
+      "text": "親しい人などが、目を覚まして聞いているだろうと、思いやられる。"
+    },
+    {
+      "id": "word-kiku-006",
+      "target": "聞く",
+      "occurrence": 0,
+      "text": "年老いた母などが、枕元に寄って泣き悲しむが、聞いているだろうとも思えない。"
+    },
+    {
+      "id": "word-kiku-007",
+      "target": "聞く",
+      "occurrence": 0,
+      "text": "聞く人が、「なんだ、普通の言葉ではないか」と、ひそかに言うだろう。"
+    },
+    {
+      "id": "word-kiku-008",
+      "target": "聞く",
+      "occurrence": 0,
+      "text": "那智の滝は、熊野にあると聞くのが、心ひかれるのである。"
+    },
+    {
+      "id": "word-kiku-009",
+      "target": "聞け",
+      "occurrence": 0,
+      "text": "噂には聞くけれども、まだ見たことのない物である。"
+    },
+    {
+      "id": "word-kiku-010",
+      "target": "聞け",
+      "occurrence": 0,
+      "text": "昔、そこにいるとは聞くが、便りをすることさえできない女のあたりを思っていた。"
+    },
+    {
+      "id": "word-kiku-011",
+      "target": "聞け",
+      "occurrence": 0,
+      "text": "『これを聞け』とおっしゃったので、内心はとてもうれしかったが、"
+    },
+    {
+      "id": "word-oku-001",
+      "target": "置か",
+      "occurrence": 0,
+      "text": "『わざわざ露を置かせてご覧になるというのだ』と、"
+    },
+    {
+      "id": "word-oku-002",
+      "target": "置か",
+      "occurrence": 0,
+      "text": "本当に、少しの土地でもむだに置いておくのは、無益なことだ。"
+    },
+    {
+      "id": "word-oku-003",
+      "target": "おき",
+      "occurrence": 0,
+      "text": "女が、浮気な男の形見といって残して置いた品々を見て、"
+    },
+    {
+      "id": "word-oku-004",
+      "target": "置き",
+      "occurrence": 0,
+      "text": "「最初の区切りを残して置いて、今の（雪）はかき捨てよ」とおっしゃる。"
+    },
+    {
+      "id": "word-oku-005",
+      "target": "置く",
+      "occurrence": 0,
+      "text": "このことを、まず、人々は急いで心に置くべきだ。"
+    },
+    {
+      "id": "word-oku-006",
+      "target": "おく",
+      "occurrence": 0,
+      "text": "車に置くわけにもいかず、大路に捨てるのもさすがにできなくて、"
+    },
+    {
+      "id": "word-oku-007",
+      "target": "おく",
+      "occurrence": 0,
+      "text": "「（露の）置くのを待つ間の」とさえ言えそうにないご様子にお見えになった。"
+    },
+    {
+      "id": "word-oku-008",
+      "target": "置く",
+      "occurrence": 0,
+      "text": "（貴人の）御前の火鉢に火を入れて置く時は、火箸で挟むことはない。"
+    },
+    {
+      "id": "word-oku-009",
+      "target": "置け",
+      "occurrence": 0,
+      "text": "「深く閉じ込めて、厳重に縛って置け」と、宣旨をお下しになった。"
+    },
+    {
+      "id": "word-oku-010",
+      "target": "置け",
+      "occurrence": 0,
+      "text": "「しばらく、車のまま、釣殿のそばに置け」とのお言葉があった。"
+    },
+    {
+      "id": "word-fuku-001",
+      "target": "吹か",
+      "occurrence": 0,
+      "text": "疾風も、龍が吹かせるのである。"
+    },
+    {
+      "id": "word-fuku-002",
+      "target": "吹か",
+      "occurrence": 0,
+      "text": "「今こそ（笛を）吹こう」とおっしゃって、お吹きになるのは、"
+    },
+    {
+      "id": "word-fuku-003",
+      "target": "吹き",
+      "occurrence": 0,
+      "text": "どうしたのだろうか、疾風が吹いて、辺り一面暗くなり、船を吹き回す。"
+    },
+    {
+      "id": "word-fuku-004",
+      "target": "吹き",
+      "occurrence": 0,
+      "text": "その夜、南の風が吹いて、波がとても高い。"
+    },
+    {
+      "id": "word-fuku-005",
+      "target": "吹く",
+      "occurrence": 0,
+      "text": "風の吹くことがやまないので、岸の波が（寄せては）返る。"
+    },
+    {
+      "id": "word-fuku-006",
+      "target": "吹く",
+      "occurrence": 0,
+      "text": "だから、この穴を吹く時は、必ず（口を）離す。"
+    },
+    {
+      "id": "word-fuku-007",
+      "target": "吹け",
+      "occurrence": 0,
+      "text": "風が吹くので、出発できない。"
+    },
+    {
+      "id": "word-fuku-008",
+      "target": "吹け",
+      "occurrence": 0,
+      "text": "下手に吹くと、どの穴も音がよくない。"
+    },
+    {
+      "id": "word-tozu-001",
+      "target": "閉ぢ",
+      "occurrence": 0,
+      "text": "死人がすぐに生き返って用事を言った後、また目を閉じてしまったとか。"
+    },
+    {
+      "id": "word-tozu-002",
+      "target": "閉ぢ",
+      "occurrence": 0,
+      "text": "四方の関所が皆閉じているので、朝廷への貢ぎ物も献上しない。"
+    },
+    {
+      "id": "word-todomu-001",
+      "target": "留め",
+      "occurrence": 0,
+      "text": "わが身に官位も俸禄もない。何に執着をとどめようか。"
+    },
+    {
+      "id": "word-todomu-002",
+      "target": "留め",
+      "occurrence": 0,
+      "text": "（資賢卿と子の資時は）二つの官職を解かれる。"
+    },
+    {
+      "id": "word-todomu-003",
+      "target": "留むる",
+      "occurrence": 0,
+      "text": "もしまた心をとどめる縁があるなら、"
+    },
+    {
+      "id": "word-todomu-004",
+      "target": "留めよ",
+      "occurrence": 0,
+      "text": "「あれを制止せよ、とどめよ」"
+    },
+    {
+      "id": "word-otsu-001",
+      "target": "落ち",
+      "occurrence": 0,
+      "text": "だから、（冠が）落ちるとしても、冠を恨むべき理由はない。"
+    },
+    {
+      "id": "word-otsu-002",
+      "target": "落ち",
+      "occurrence": 0,
+      "text": "慌てているうちに、そのまま（琴を）落として、御階の下に落ちてしまった。"
+    },
+    {
+      "id": "word-otsu-003",
+      "target": "落ち",
+      "occurrence": 0,
+      "text": "木の葉が落ちるのも、先に落ちてから芽ぐむのではない。"
+    },
+    {
+      "id": "word-otsu-004",
+      "target": "落つ",
+      "occurrence": 0,
+      "text": "「もう一度馬を走らせるなら、馬が倒れて、（男は）落ちるだろう。"
+    },
+    {
+      "id": "word-otsu-005",
+      "target": "落つる",
+      "occurrence": 0,
+      "text": "本当に、蚊のまつげが落ちる音さえ聞きつけなさりそうなほどだった。"
+    },
+    {
+      "id": "word-otsu-006",
+      "target": "落つる",
+      "occurrence": 0,
+      "text": "車が落ちると思って、牛が足を踏ん張って立っていたので、"
+    },
+    {
+      "id": "word-tsumoru-001",
+      "target": "積り",
+      "occurrence": 0,
+      "text": "白く積もって、それでもまだひどく降るので、"
+    },
+    {
+      "id": "word-tsumoru-002",
+      "target": "つもり",
+      "occurrence": 0,
+      "text": "書写の上人は、法華経を読む功徳が積もって、六根清浄の境地に至った人であった。"
+    },
+    {
+      "id": "word-tsumoru-003",
+      "target": "積もる",
+      "occurrence": 0,
+      "text": "返らない年月がわが身に積もるのを数えると、今年は十八になるのでございます。"
+    },
+    {
+      "id": "word-tsumoru-004",
+      "target": "つもれ",
+      "occurrence": 0,
+      "text": "（卒都婆を）海に入れたので、日数が積もると、卒都婆の数も積もり、"
+    },
+    {
+      "id": "word-tsumoru-005",
+      "target": "積もれ",
+      "occurrence": 0,
+      "text": "病の床に伏して、多くの日数が積もるけれども、神にも祈らず、"
+    },
+    {
+      "id": "word-naru-verb-001",
+      "target": "なら",
+      "occurrence": 0,
+      "text": "「この国に生まれたということになるのなら、嘆かせ申さない時までおりましょう。"
+    },
+    {
+      "id": "word-naru-verb-002",
+      "target": "なら",
+      "occurrence": 0,
+      "text": "「ままよ、草葉となれ。その性分を見てやろう」と言う。"
+    },
+    {
+      "id": "word-naru-verb-003",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "（満）月の頃になったので、やはり時々は嘆き、泣きなどする。"
+    },
+    {
+      "id": "word-naru-verb-004",
+      "target": "なり",
+      "occurrence": 0,
+      "text": "と言って、その木の下を立って帰るうちに、日暮れになった。"
+    },
+    {
+      "id": "word-naru-verb-005",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "ねずもちの木は、一人前に扱われるはずのものでもないが、"
+    },
+    {
+      "id": "word-naru-verb-006",
+      "target": "成る",
+      "occurrence": 0,
+      "text": "どちらも捨てまいと心に固執しては、一つのことも成るはずがない。"
+    },
+    {
+      "id": "word-naru-verb-007",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "三か月ほどになるうちに、ほどよい大きさの人になったので、"
+    },
+    {
+      "id": "word-naru-verb-008",
+      "target": "なる",
+      "occurrence": 0,
+      "text": "生まれた赤ん坊が、大人になるまでの間。"
+    },
+    {
+      "id": "word-naru-verb-009",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "風の音を聞いて知り、八月頃になると、「ちちよ、"
+    },
+    {
+      "id": "word-naru-verb-010",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "このような物も、世の末になると、身分の高い人の所にまで入り込むのです。"
+    },
+    {
+      "id": "word-naru-verb-011",
+      "target": "なれ",
+      "occurrence": 0,
+      "text": "昔をしのぶきっかけとなれというつもりで、"
+    },
+    {
+      "id": "word-midaru-001",
+      "target": "乱れ",
+      "occurrence": 0,
+      "text": "いつまで命が続いて、乱れるであろう世を見るのでしょうか。"
+    },
+    {
+      "id": "word-midaru-002",
+      "target": "乱れ",
+      "occurrence": 0,
+      "text": "誰の手枕に（髪が）乱れるのだろうかと思い、日が暮れると約束を待ち、"
+    },
+    {
+      "id": "word-midaru-003",
+      "target": "乱れ",
+      "occurrence": 0,
+      "text": "立蔀や透垣などが乱れているので、庭の植え込みはとても痛々しい様子だ。"
+    },
+    {
+      "id": "word-midaru-004",
+      "target": "乱れ",
+      "occurrence": 0,
+      "text": "植え込みが色とりどりに咲き乱れているのを、通り過ぎにくく立ち止まりなさる姿は、"
+    },
+    {
+      "id": "word-midaru-005",
+      "target": "乱るる",
+      "occurrence": 0,
+      "text": "檜皮や葺板の類は、冬の木の葉が風に乱れるようなものだ。"
+    },
+    {
+      "id": "word-midaru-006",
+      "target": "乱るる",
+      "occurrence": 0,
+      "text": "こうした（恋の）方面では、まじめな人が乱れる時もあるのに、"
+    },
+    {
+      "id": "word-tsumu-001",
+      "target": "つみ",
+      "occurrence": 0,
+      "text": "また、そのようにひげの濃い者が、椎の実を摘んでいるの（も似合わない）。"
+    },
+    {
+      "id": "word-tsumu-002",
+      "target": "つみ",
+      "occurrence": 0,
+      "text": "野辺の若菜や、沢の根芹を摘んで、露のようにはかない命をつないだ。"
+    },
+    {
+      "id": "word-ou-001",
+      "target": "生ひ",
+      "occurrence": 0,
+      "text": "今生えたもの（松）が、混じっている。"
+    },
+    {
+      "id": "word-ou-002",
+      "target": "生ひ",
+      "occurrence": 0,
+      "text": "とも岡は、笹が生えているのがおもしろいのである。"
+    },
+    {
+      "id": "word-ou-003",
+      "target": "生ふる",
+      "occurrence": 0,
+      "text": "「荒田に生える富草の花」と歌っているのは、"
+    },
+    {
+      "id": "word-matsu-001",
+      "target": "待た",
+      "occurrence": 0,
+      "text": "「遅く来るやつらを待つまい」とおっしゃって、船に乗って、"
+    },
+    {
+      "id": "word-matsu-002",
+      "target": "待た",
+      "occurrence": 0,
+      "text": "車を寄せて、すぐにも乗らないで（人を）待たせるのも、とてもじれったく、"
+    },
+    {
+      "id": "word-matsu-003",
+      "target": "待ち",
+      "occurrence": 0,
+      "text": "送別の宴をしようとして、人を待っていたが、来なかったので、"
+    },
+    {
+      "id": "word-matsu-004",
+      "target": "待ち",
+      "occurrence": 0,
+      "text": "「どこ、どこ」と、若い女房たちが待って、参上する人ごとに見るが、いなかった。"
+    },
+    {
+      "id": "word-matsu-005",
+      "target": "待つ",
+      "occurrence": 0,
+      "text": "「待つ必要もない」と言って、（車を）走らせて、"
+    },
+    {
+      "id": "word-matsu-006",
+      "target": "待つ",
+      "occurrence": 0,
+      "text": "『決してそれまで待つことはできそうもない。"
+    },
+    {
+      "id": "word-matsu-007",
+      "target": "待つ",
+      "occurrence": 0,
+      "text": "準備をして、早くと待つことが、差し支えができて、急に取りやめになったの。"
+    },
+    {
+      "id": "word-matsu-008",
+      "target": "待つ",
+      "occurrence": 0,
+      "text": "年を取ってから、初めて仏道を修行しようと待つことがあってはならない。"
+    },
+    {
+      "id": "word-matsu-009",
+      "target": "待て",
+      "occurrence": 0,
+      "text": "待っても待っても（姿が）見えないうちに、夜がすっかり更けた。"
+    },
+    {
+      "id": "word-matsu-010",
+      "target": "待て",
+      "occurrence": 0,
+      "text": "馬を止めて待つと、先ほどの宿に行き来していた家来である。"
+    },
+    {
+      "id": "word-matsu-011",
+      "target": "まて",
+      "occurrence": 0,
+      "text": "「もう一度、都からの便りを待ちなさいよ」などと慰めてくれたのを、"
+    },
+    {
+      "id": "word-kaeru-001",
+      "target": "帰ら",
+      "occurrence": 0,
+      "text": "船が帰る時に託して、（金を）お送りください。"
+    },
+    {
+      "id": "word-kaeru-002",
+      "target": "帰ら",
+      "occurrence": 0,
+      "text": "「どうやって帰ったらいいのだろう。"
+    },
+    {
+      "id": "word-kaeru-003",
+      "target": "帰り",
+      "occurrence": 0,
+      "text": "（頼みを）聞き入れなかったので、あれこれ言いながら帰った。"
+    },
+    {
+      "id": "word-kaeru-004",
+      "target": "帰り",
+      "occurrence": 0,
+      "text": "狭いからと言って、一部の人はお見送りをして、皆帰ってしまった。"
+    },
+    {
+      "id": "word-kaeru-005",
+      "target": "帰る",
+      "occurrence": 0,
+      "text": "今は帰るべき時になってしまったので、この月の十五日に、"
+    },
+    {
+      "id": "word-kaeru-006",
+      "target": "帰る",
+      "occurrence": 0,
+      "text": "用があって行ったとしても、そのことが終わったなら、早く帰るべきだ。"
+    },
+    {
+      "id": "word-kaeru-007",
+      "target": "帰る",
+      "occurrence": 0,
+      "text": "帰る人も、これから参詣する人も、珍しく不思議なこととして、"
+    },
+    {
+      "id": "word-kaeru-008",
+      "target": "帰る",
+      "occurrence": 0,
+      "text": "「命があって、この世にまた帰ることもあるだろうから、それを待とうと思う人は、"
+    },
+    {
+      "id": "word-kaeru-009",
+      "target": "帰れ",
+      "occurrence": 0,
+      "text": "（方弘が）歩いて帰ると、すぐに灯台は倒れてしまう。"
+    },
+    {
+      "id": "word-kaeru-010",
+      "target": "帰れ",
+      "occurrence": 0,
+      "text": "故郷へは錦を着て帰れ、ということがございます。"
+    },
+    {
+      "id": "word-yoru-001",
+      "target": "よら",
+      "occurrence": 0,
+      "text": "「あれこれと、頼りとするところもなく」などと、多くのお話を申し上げなさる。"
+    },
+    {
+      "id": "word-yoru-002",
+      "target": "よら",
+      "occurrence": 0,
+      "text": "不吉なほうに、思いを寄せさえするだろうか。"
+    },
+    {
+      "id": "word-yoru-003",
+      "target": "寄り",
+      "occurrence": 0,
+      "text": "不思議に思って、近寄って見ると、（竹の）筒の中が光っている。"
+    },
+    {
+      "id": "word-yoru-004",
+      "target": "寄り",
+      "occurrence": 0,
+      "text": "淑景舎は、北に少し寄って、南向きにいらっしゃる。"
+    },
+    {
+      "id": "word-yoru-005",
+      "target": "寄る",
+      "occurrence": 0,
+      "text": "「寄ってくるようだぞ、寄ってくるようだぞ。"
+    },
+    {
+      "id": "word-yoru-006",
+      "target": "寄る",
+      "occurrence": 0,
+      "text": "「女人のそばへ寄ることがあってはならない」とおっしゃったのにと思って、"
+    },
+    {
+      "id": "word-yoru-007",
+      "target": "寄る",
+      "occurrence": 0,
+      "text": "こうして身を寄せる所がなかったのは、五衰必滅の悲しみだと思われました。"
+    },
+    {
+      "id": "word-yoru-008",
+      "target": "寄れ",
+      "occurrence": 0,
+      "text": "（川を）下ると同じように下り、島へ寄ると同じように寄る。"
+    },
+    {
+      "id": "word-toru-001",
+      "target": "とら",
+      "occurrence": 0,
+      "text": "持って行って、その唐土にいる王けいに金を受け取らせる。"
+    },
+    {
+      "id": "word-toru-002",
+      "target": "とら",
+      "occurrence": 0,
+      "text": "と言って、着物を脱いで（女に）取らせたが、捨てて逃げてしまった。"
+    },
+    {
+      "id": "word-toru-003",
+      "target": "取り",
+      "occurrence": 0,
+      "text": "石上の中納言には、「燕の持っている子安貝を取ってください」と言う。"
+    },
+    {
+      "id": "word-toru-004",
+      "target": "とり",
+      "occurrence": 0,
+      "text": "と詠んだのを聞いて、女を（男から）取り戻して、一緒に連れて行った。"
+    },
+    {
+      "id": "word-toru-005",
+      "target": "とる",
+      "occurrence": 0,
+      "text": "「あげくの果てに、ばかげた評判を取ることになりそうだ」と、思案なさる。"
+    },
+    {
+      "id": "word-toru-006",
+      "target": "取る",
+      "occurrence": 0,
+      "text": "「ただそれを取るのがよい」と言うと、鬼が寄って、「では取るぞ」と言って、"
+    },
+    {
+      "id": "word-toru-007",
+      "target": "取る",
+      "occurrence": 0,
+      "text": "翁は、竹を取ることが、長く続いた。"
+    },
+    {
+      "id": "word-toru-008",
+      "target": "とる",
+      "occurrence": 0,
+      "text": "着物の前をすっかり整えてから、腰（の帯）を手を伸ばして取る時に、"
+    },
+    {
+      "id": "word-toru-009",
+      "target": "とれ",
+      "occurrence": 0,
+      "text": "盃を取ると酒を思い、さいころを取ると双六を打つことを思う。"
+    },
+    {
+      "id": "word-toru-010",
+      "target": "取れ",
+      "occurrence": 0,
+      "text": "不思議だと思うが、「浮気なことはまだ知らないのに」と言って受け取ると、"
+    },
+    {
+      "id": "word-toru-011",
+      "target": "取れ",
+      "occurrence": 0,
+      "text": "「（歌の）題を取れ」と言ってお渡しになるので、"
+    },
+    {
+      "id": "word-toru-012",
+      "target": "取れ",
+      "occurrence": 0,
+      "text": "「まあ汚い、誰に取り片付けよというつもりなのか」などと申されたので、"
+    },
+    {
+      "id": "word-nagaru-001",
+      "target": "流れ",
+      "occurrence": 0,
+      "text": "『向きを変えて流れるほうを、先と記して送りなさい』と教える。"
+    },
+    {
+      "id": "word-nagaru-002",
+      "target": "流れ",
+      "occurrence": 0,
+      "text": "道を正しくすれば、その感化が遠くまで流れることを知らないのである。"
+    },
+    {
+      "id": "word-nagaru-003",
+      "target": "流れ",
+      "occurrence": 0,
+      "text": "（水は）浅く流れているほうが、はるかに涼しい。"
+    },
+    {
+      "id": "word-nagaru-004",
+      "target": "流れ",
+      "occurrence": 0,
+      "text": "水は、その山に三か所流れている。"
+    },
+    {
+      "id": "word-nagaru-005",
+      "target": "流るる",
+      "occurrence": 0,
+      "text": "水の流れる音や、笛の音などが合わさっているのは、"
+    },
+    {
+      "id": "word-nagaru-006",
+      "target": "流るる",
+      "occurrence": 0,
+      "text": "岩に砕けて清らかに流れる水の様子は、季節を問わずすばらしい。"
+    },
+    {
+      "id": "word-oru-001",
+      "target": "折ら",
+      "occurrence": 0,
+      "text": "花などを折らせて、侍らしくすらりとした者などを連れて、"
+    },
+    {
+      "id": "word-oru-002",
+      "target": "折り",
+      "occurrence": 0,
+      "text": "「おっしゃったのと違っていたら（困る）と、この花を折って参ったのです。"
+    },
+    {
+      "id": "word-oru-003",
+      "target": "折り",
+      "occurrence": 0,
+      "text": "雨がしとしと降る日に、人のもとへ（花を）折って差し上げようとして詠んだ。"
+    },
+    {
+      "id": "word-chiru-001",
+      "target": "散ら",
+      "occurrence": 0,
+      "text": "「年月がたてば、このような人々も、最後までいられずに散って行くのだろうか」"
+    },
+    {
+      "id": "word-chiru-002",
+      "target": "散ら",
+      "occurrence": 0,
+      "text": "「桜が散るのは、無理にどうすることもできない。かまわない。"
+    },
+    {
+      "id": "word-chiru-003",
+      "target": "散り",
+      "occurrence": 0,
+      "text": "お笑いになって、紙の散らばっているのに、"
+    },
+    {
+      "id": "word-chiru-004",
+      "target": "散り",
+      "occurrence": 0,
+      "text": "「柴の枝や梅の枝の、つぼみのものと（花が）散ったものとに付ける。"
+    },
+    {
+      "id": "word-chiru-005",
+      "target": "散る",
+      "occurrence": 0,
+      "text": "「どれほど昔の人であっても、骨や髪が散り失せるはずはない。"
+    },
+    {
+      "id": "word-chiru-006",
+      "target": "散る",
+      "occurrence": 0,
+      "text": "「この幣の散る方に、お船を早く漕がせてください」と申して奉る。"
+    },
+    {
+      "id": "word-chiru-007",
+      "target": "散る",
+      "occurrence": 0,
+      "text": "見苦しいことが（世間に）散るのはつらいので、お手紙は厳重に隠して、"
+    },
+    {
+      "id": "word-chiru-008",
+      "target": "散れ",
+      "occurrence": 0,
+      "text": "船頭に命じて、幣を奉らせると、幣が東へ散るので、"
+    },
+    {
+      "id": "word-yadoru-001",
+      "target": "宿ら",
+      "occurrence": 0,
+      "text": "今夜宿を取ろうにも（場所が）中途半端で、潮が満ちてしまったら、"
+    },
+    {
+      "id": "word-yadoru-002",
+      "target": "宿り",
+      "occurrence": 0,
+      "text": "昔、男が、狩りの使いから帰って来た時に、大淀のあたりに宿を取って、"
+    },
+    {
+      "id": "word-yadoru-003",
+      "target": "宿り",
+      "occurrence": 0,
+      "text": "（そこには）泊まれないので、奈良坂の手前の家を探して宿を取った。"
+    },
+    {
+      "id": "word-yadoru-004",
+      "target": "宿る",
+      "occurrence": 0,
+      "text": "今回は、一行がとても大勢なので、宿を取れそうもなくて、"
+    },
+    {
+      "id": "word-yadoru-005",
+      "target": "宿る",
+      "occurrence": 0,
+      "text": "これは人の泊まらない所というが、ほかに宿を取れる所もなかったので、"
+    },
+    {
+      "id": "word-yadoru-006",
+      "target": "宿る",
+      "occurrence": 0,
+      "text": "ただ今、惟光朝臣の泊まっている所に参って、"
+    },
+    {
+      "id": "word-yadoru-007",
+      "target": "宿る",
+      "occurrence": 0,
+      "text": "身分の低い者の腹に宿る人も多い。"
+    },
+    {
+      "id": "word-chikau-001",
+      "target": "誓ひ",
+      "occurrence": 0,
+      "text": "「気の毒だと言う人がいたら、その人をも恨もう」などと誓って、お亡くなりになり、"
+    },
+    {
+      "id": "word-chikau-002",
+      "target": "誓ひ",
+      "occurrence": 0,
+      "text": "「鼓の音や鈴の音を長く聞くまい」と誓って、"
+    },
+    {
+      "id": "word-shinobu-001",
+      "target": "忍び",
+      "occurrence": 0,
+      "text": "皇子が、「ごくこっそりと」とおっしゃって、供も大勢連れていらっしゃらない。"
+    },
+    {
+      "id": "word-shinobu-002",
+      "target": "忍び",
+      "occurrence": 0,
+      "text": "東の五条のあたりに、たいそう人目を忍んで行った。"
+    },
+    {
+      "id": "word-shinobu-003",
+      "target": "忍ぶる",
+      "occurrence": 0,
+      "text": "（相手には）隠している事情があるのだろうと、無理にも問いただしなさらない。"
+    },
+    {
+      "id": "word-tou-001",
+      "target": "問は",
+      "occurrence": 0,
+      "text": "「龍を殺して、その首の玉を取ったと聞くか」と、尋ねさせると、"
+    },
+    {
+      "id": "word-tou-002",
+      "target": "問は",
+      "occurrence": 0,
+      "text": "「いつの間に、何事があるのか」と尋ねさせると、主殿司だった。"
+    },
+    {
+      "id": "word-tou-003",
+      "target": "問ひ",
+      "occurrence": 0,
+      "text": "渡し守に尋ねると、「これが都鳥だ」と言うのを聞いて、"
+    },
+    {
+      "id": "word-tou-004",
+      "target": "問ひ",
+      "occurrence": 0,
+      "text": "船を寄せて、「ここはどこか」と尋ねると、「土佐の泊」と言った。"
+    },
+    {
+      "id": "word-tou-005",
+      "target": "問ふ",
+      "occurrence": 0,
+      "text": "「よいことをして、将来のことを問うてはならない」と言った。"
+    },
+    {
+      "id": "word-tou-006",
+      "target": "問ふ",
+      "occurrence": 0,
+      "text": "旅人が尋ねるには、「この（家の）親は、もしや易の占いということをなさったか」"
+    },
+    {
+      "id": "word-tou-007",
+      "target": "問へ",
+      "occurrence": 0,
+      "text": "しいて尋ねると、詠んだ歌は、"
+    },
+    {
+      "id": "word-tou-008",
+      "target": "問へ",
+      "occurrence": 0,
+      "text": "「何をするのか」と尋ねると、「手つがいで、真弓を射るのだ。"
+    },
+    {
+      "id": "word-tou-009",
+      "target": "問へ",
+      "occurrence": 0,
+      "text": "「呼んで尋ねよ」とおっしゃるので、（部屋の）端に出て、"
+    },
+    {
+      "id": "word-tou-010",
+      "target": "問へ",
+      "occurrence": 0,
+      "text": "「母上に尋ねよ」とおっしゃるので、母に尋ねると、"
+    },
+    {
+      "id": "word-tatsu-001",
+      "target": "立た",
+      "occurrence": 0,
+      "text": "（出口の）近くに立つようなことがうれしいのだろうか、"
+    },
+    {
+      "id": "word-tatsu-002",
+      "target": "たた",
+      "occurrence": 0,
+      "text": "（出家という）大事を思い立つような人は、"
+    },
+    {
+      "id": "word-tatsu-003",
+      "target": "立ち",
+      "occurrence": 0,
+      "text": "と言って、その木の下を立って帰るうちに、日暮れになった。"
+    },
+    {
+      "id": "word-tatsu-004",
+      "target": "立ち",
+      "occurrence": 0,
+      "text": "この歌の作者は、「まだ退出しない」と言って立った。"
+    },
+    {
+      "id": "word-tatsu-005",
+      "target": "立つ",
+      "occurrence": 1,
+      "text": "「どうして（車を）立ててはならないのか」と言って、"
+    },
+    {
+      "id": "word-tatsu-006",
+      "target": "立つ",
+      "occurrence": 0,
+      "text": "「まだ知らない人がいたのだ」などと珍しがって、すぐに立ちそうもない様子で、"
+    },
+    {
+      "id": "word-tatsu-007",
+      "target": "立つ",
+      "occurrence": 0,
+      "text": "信濃の国の、浅間の山に煙の立つのを見て、"
+    },
+    {
+      "id": "word-tatsu-008",
+      "target": "立つ",
+      "occurrence": 0,
+      "text": "ある人が、この波の立つのを見て詠んだ歌は、"
+    },
+    {
+      "id": "word-tatsu-009",
+      "target": "たて",
+      "occurrence": 0,
+      "text": "「おまえは残りとどまって、後の証人に立て」"
+    },
+    {
+      "id": "word-shiboru-001",
+      "target": "しぼり",
+      "occurrence": 0,
+      "text": "右衛門督もお泣きになるので、乳母も（涙に濡れた）袖を絞った。"
+    },
+    {
+      "id": "word-shiboru-002",
+      "target": "絞り",
+      "occurrence": 0,
+      "text": "お仕えする人々も、（つられて）自分の袖まで絞ってしまいそうな頃である。"
+    },
+    {
+      "id": "word-omohoyu-001",
+      "target": "思ほえ",
+      "occurrence": 0,
+      "text": "蔦や楓が茂り、なんとなく心細く思われて、"
+    },
+    {
+      "id": "word-omohoyu-002",
+      "target": "思ほえ",
+      "occurrence": 0,
+      "text": "あの国の人は、聞いてもわかるまいと思われたが、"
+    },
+    {
+      "id": "word-wataru-001",
+      "target": "渡ら",
+      "occurrence": 0,
+      "text": "「早く船に乗れ、日も暮れてしまう」と言うので、乗って渡ろうとすると、"
+    },
+    {
+      "id": "word-wataru-002",
+      "target": "わたら",
+      "occurrence": 0,
+      "text": "ただ、海に波がなくて、早く御崎という所を渡りたい、とだけ思う。"
+    },
+    {
+      "id": "word-wataru-003",
+      "target": "渡り",
+      "occurrence": 0,
+      "text": "昔、尊い天竺の聖が、この国に持って渡っておりました物が、"
+    },
+    {
+      "id": "word-wataru-004",
+      "target": "渡り",
+      "occurrence": 0,
+      "text": "昔、男が、後涼殿の間を渡って行くと、"
+    },
+    {
+      "id": "word-wataru-005",
+      "target": "わたる",
+      "occurrence": 0,
+      "text": "この戒めは、すべてのことにわたるはずだ。"
+    },
+    {
+      "id": "word-wataru-006",
+      "target": "渡る",
+      "occurrence": 0,
+      "text": "だから、渡れるはずもない。"
+    },
+    {
+      "id": "word-wataru-007",
+      "target": "わたる",
+      "occurrence": 0,
+      "text": "里にいる時は、ただ（行列が）通るのを見るのが、物足りないので、"
+    },
+    {
+      "id": "word-wataru-008",
+      "target": "渡る",
+      "occurrence": 0,
+      "text": "お供の人々がかしこまって、敬意を示しながら通るのを（見ると）、"
+    },
+    {
+      "id": "word-wataru-009",
+      "target": "渡れ",
+      "occurrence": 0,
+      "text": "「必ず私と一緒に唐へ渡れ」と言ったので、"
+    },
+    {
+      "id": "word-kudaku-001",
+      "target": "くだか",
+      "occurrence": 0,
+      "text": "わが子の縁に縛られなかったら、これほど心を砕くことはあるまいに」"
+    },
+    {
+      "id": "word-kudaku-002",
+      "target": "くだき",
+      "occurrence": 0,
+      "text": "つらいことだなあと心を砕いていたところに、"
+    },
+    {
+      "id": "word-kudaku-003",
+      "target": "くだき",
+      "occurrence": 0,
+      "text": "「恵亮が脳を砕いた（祈りの）おかげで、二の宮が帝位におつきになり、"
+    },
+    {
+      "id": "word-kudaku-004",
+      "target": "砕く",
+      "occurrence": 0,
+      "text": "運に乗って敵を打ち砕く時は、勇者でないと言う人はいない。"
+    },
+    {
+      "id": "word-kudaku-005",
+      "target": "くだけ",
+      "occurrence": 0,
+      "text": "手に汗を握り、心を砕く思いでいるが、聖もまだ見えず、"
+    },
+    {
+      "id": "word-moyu-001",
+      "target": "燃え",
+      "occurrence": 0,
+      "text": "（灯明が）恐ろしいほどに燃えているので、仏がきらきらとお見えになるのは、"
+    },
+    {
+      "id": "word-moyu-002",
+      "target": "燃え",
+      "occurrence": 0,
+      "text": "今見ると、（火は）こう燃えるのだったと、わかったのである。"
+    },
+    {
+      "id": "word-moyu-003",
+      "target": "燃ゆる",
+      "occurrence": 0,
+      "text": "大きな物などがまだ燃えている炎のそばの礎にある、漆塗りの箱が、"
+    },
+    {
+      "id": "word-moyu-004",
+      "target": "燃ゆれ",
+      "occurrence": 0,
+      "text": "怒りの炎は同じように燃えるが、敵の子孫は絶え果てた。"
+    },
+    {
+      "id": "word-sumu-001",
+      "target": "すま",
+      "occurrence": 0,
+      "text": "昔、男が、京をどう思ったのだろうか、東山に住もうと思い立って、"
+    },
+    {
+      "id": "word-sumu-002",
+      "target": "住ま",
+      "occurrence": 0,
+      "text": "とても親孝行な人で、「（親を）遠い所に住まわせまい」と言って、"
+    },
+    {
+      "id": "word-sumu-003",
+      "target": "すみ",
+      "occurrence": 0,
+      "text": "その里に、とても若々しく美しい姉妹が住んでいた。"
+    },
+    {
+      "id": "word-sumu-004",
+      "target": "住み",
+      "occurrence": 0,
+      "text": "身分のある人が、男に付いて下って来て、住んだのである。"
+    },
+    {
+      "id": "word-sumu-005",
+      "target": "住む",
+      "occurrence": 0,
+      "text": "そうはいっても、文屋康秀が誘うのでもなく、住むのによい国を探すのでもない。"
+    },
+    {
+      "id": "word-sumu-006",
+      "target": "すむ",
+      "occurrence": 0,
+      "text": "住む所は、入間の郡、みよしのの里であった。"
+    },
+    {
+      "id": "word-sumu-007",
+      "target": "住む",
+      "occurrence": 0,
+      "text": "自分の住む所に来たのは、（怖くて）何もわからないので、どうにも知らない。"
+    },
+    {
+      "id": "word-tsugu-001",
+      "target": "告げ",
+      "occurrence": 0,
+      "text": "「遊義門院もお出ましになっているぞ」と告げられる。"
+    },
+    {
+      "id": "word-tsugu-002",
+      "target": "告げ",
+      "occurrence": 0,
+      "text": "大変な物音がしたのを、草を刈る子が聞いて、人に知らせたので、"
+    },
+    {
+      "id": "word-tsugu-003",
+      "target": "告げ",
+      "occurrence": 0,
+      "text": "「こうした金があると告げては、"
+    },
+    {
+      "id": "word-tsugu-004",
+      "target": "告ぐる",
+      "occurrence": 0,
+      "text": "「見苦しい」などとおっしゃるが、意地が悪いのか、（本人に）告げる人もいない。"
+    },
+    {
+      "id": "word-tsugu-005",
+      "target": "告ぐる",
+      "occurrence": 0,
+      "text": "「検非違使である人が、箔をたくさん買おうと言っている」と告げる者がいた。"
+    },
+    {
+      "id": "word-tsugu-006",
+      "target": "告げよ",
+      "occurrence": 0,
+      "text": "「燕が巣を作ったら知らせよ」とおっしゃるのを、お聞きして、"
+    },
+    {
+      "id": "word-tsugu-007",
+      "target": "告げよ",
+      "occurrence": 0,
+      "text": "「もし（居所を）聞き出し申したら知らせよ」とおっしゃるのも面倒で、"
+    },
+    {
+      "id": "word-karu-wither-001",
+      "target": "枯れ",
+      "occurrence": 0,
+      "text": "花もとても頼りなさそうで、虫などの干からびたのに似ていて、おもしろい。"
+    },
+    {
+      "id": "word-karu-wither-002",
+      "target": "枯れ",
+      "occurrence": 0,
+      "text": "古い歌の詞書に、「枯れた葵に付けて送った」ともございます。"
+    },
+    {
+      "id": "word-furu-snow-001",
+      "target": "ふら",
+      "occurrence": 0,
+      "text": "「わが身が幸運なら、この雨は降るまい」と言ったので、"
+    },
+    {
+      "id": "word-furu-snow-002",
+      "target": "降ら",
+      "occurrence": 0,
+      "text": "雨が降ったらしぼんでしまうだろうと思うのが、残念だ。"
+    },
+    {
+      "id": "word-furu-snow-003",
+      "target": "ふり",
+      "occurrence": 0,
+      "text": "雪がこぼすように降って、一日中やまない。"
+    },
+    {
+      "id": "word-furu-snow-004",
+      "target": "降り",
+      "occurrence": 0,
+      "text": "雨が少し降って、やんだ。"
+    },
+    {
+      "id": "word-furu-snow-005",
+      "target": "降る",
+      "occurrence": 0,
+      "text": "「雨がひどく降る時に来た人は、心がひかれる。"
+    },
+    {
+      "id": "word-furu-snow-006",
+      "target": "降る",
+      "occurrence": 0,
+      "text": "見物の者たちが、米を、あられが降るようにまき散らす。"
+    },
+    {
+      "id": "word-furu-snow-007",
+      "target": "降れ",
+      "occurrence": 0,
+      "text": "明け方から雨が降るので、同じ所に泊まっている。"
+    },
+    {
+      "id": "word-furu-snow-008",
+      "target": "降れ",
+      "occurrence": 0,
+      "text": "二十日頃に雨が降るが、（雪の山は）消えそうもない。"
+    },
+    {
+      "id": "word-tsuranuku-001",
+      "target": "貫き",
+      "occurrence": 0,
+      "text": "雨のかかっているのが、白い玉を貫き通したようであるのは、"
+    },
+    {
+      "id": "word-kosu-001",
+      "target": "こす",
+      "occurrence": 0,
+      "text": "（水が）馬の胸や腹に届く所もあり、鞍壺を越す所もある。"
+    },
+    {
+      "id": "word-uramu-001",
+      "target": "恨み",
+      "occurrence": 0,
+      "text": "「（あの）人の心がかたくなでも、訪ねて行って恨み言を言おう」"
+    },
+    {
+      "id": "word-uramu-002",
+      "target": "恨み",
+      "occurrence": 0,
+      "text": "昔、男が、女をひどく恨んで、"
+    },
+    {
+      "id": "word-uramu-003",
+      "target": "恨み",
+      "occurrence": 0,
+      "text": "（相手を）恨んで言うには、「私を助けよ。"
+    },
+    {
+      "id": "word-uramu-004",
+      "target": "恨む",
+      "occurrence": 0,
+      "text": "だから、（冠が）落ちるとしても、冠を恨むべき理由はない。"
+    },
+    {
+      "id": "word-uramu-005",
+      "target": "恨むる",
+      "occurrence": 0,
+      "text": "訪ねないからといって、どうして（来ないのか）と恨む人もいない。"
+    },
+    {
+      "id": "word-waku-001",
+      "target": "わき",
+      "occurrence": 0,
+      "text": "（ほかと）区別して、本物の皮であろうともわからない」。"
+    },
+    {
+      "id": "word-waku-002",
+      "target": "わき",
+      "occurrence": 0,
+      "text": "雄鹿が（この花を）特別に選んで立ち寄るというのも、格別である。"
+    },
+    {
+      "id": "word-waku-003",
+      "target": "分く",
+      "occurrence": 0,
+      "text": "こうなると、貧しさと富とを区別する所がない。"
+    },
+    {
+      "id": "word-waku-004",
+      "target": "わく",
+      "occurrence": 0,
+      "text": "君と臣とを比べると、どちらが親しいかを区別するまでもない。"
+    },
+    {
+      "id": "word-fuku-late-001",
+      "target": "更け",
+      "occurrence": 0,
+      "text": "夜が更けて来たので、あちこちの場所も見えない。"
+    },
+    {
+      "id": "word-fuku-late-002",
+      "target": "更け",
+      "occurrence": 0,
+      "text": "初夜（の頃に）と言ったが、夜もすっかり更けてしまった。"
+    },
+    {
+      "id": "word-fuku-late-003",
+      "target": "更くる",
+      "occurrence": 0,
+      "text": "色好みの女房と話をして、夜が更けるうちに、月が昼よりも明るいのに耐えかねて、"
+    },
+    {
+      "id": "word-fuku-late-004",
+      "target": "更くる",
+      "occurrence": 0,
+      "text": "夜が更ける頃になって、春王という侍が一人出て来て、手紙を受け取った。"
+    },
+    {
+      "id": "word-yurusu-001",
+      "target": "ゆるさ",
+      "occurrence": 0,
+      "text": "「（帰るのを）許すまい」と言って、連れていらっしゃろうとすると、"
+    },
+    {
+      "id": "word-yurusu-002",
+      "target": "許さ",
+      "occurrence": 0,
+      "text": "どうやってこの者を許そうかと思って、「おまえはたいした盗人だな。"
+    },
+    {
+      "id": "word-yurusu-003",
+      "target": "ゆるし",
+      "occurrence": 0,
+      "text": "ひどく言い訳などを言わせて、許した。"
+    },
+    {
+      "id": "word-yurusu-004",
+      "target": "許し",
+      "occurrence": 0,
+      "text": "親や兄弟が許して、ひたすらに（女を）迎えて住まわせたとしたら、"
+    },
+    {
+      "id": "word-yurusu-005",
+      "target": "許す",
+      "occurrence": 0,
+      "text": "『必ず許さなければならない者だ』とおっしゃるうちに、鬼たちは許してしまった。"
+    },
+    {
+      "id": "word-yurusu-006",
+      "target": "ゆるす",
+      "occurrence": 0,
+      "text": "「たいした理由もなく停止した人々の官職は、皆許すべきだ」"
+    },
+    {
+      "id": "word-yurusu-007",
+      "target": "許せ",
+      "occurrence": 0,
+      "text": "『鬼ども、この法師を早く許せ。"
+    },
+    {
+      "id": "word-arawaru-001",
+      "target": "現れ",
+      "occurrence": 0,
+      "text": "その木の上に、仏が現れていらっしゃる。"
+    },
+    {
+      "id": "word-arawaru-002",
+      "target": "現れ",
+      "occurrence": 0,
+      "text": "明神が夢の中に現れて、"
+    },
+    {
+      "id": "word-hosu-001",
+      "target": "ほし",
+      "occurrence": 0,
+      "text": "不思議だ、驚いたことだと思って、拾い上げて、乾かして、しまっておいたが、"
+    },
+    {
+      "id": "word-hosu-002",
+      "target": "乾す",
+      "occurrence": 0,
+      "text": "髪の多い男が、洗って乾かす間（の様子）。"
+    },
+    {
+      "id": "word-nagamu-001",
+      "target": "眺め",
+      "occurrence": 0,
+      "text": "向かい側に立って眺めていたので、あきれたことだと、人々が見舞いに来たが、"
+    },
+    {
+      "id": "word-saku-001",
+      "target": "咲か",
+      "occurrence": 0,
+      "text": "桜の花をたくさん咲かせて、胡粉や朱などで彩色した絵を描いたの。"
+    },
+    {
+      "id": "word-saku-002",
+      "target": "咲か",
+      "occurrence": 0,
+      "text": "「この花が咲く頃には来よう」と言い残して移って行ったのを、"
+    },
+    {
+      "id": "word-saku-003",
+      "target": "咲き",
+      "occurrence": 0,
+      "text": "その沢に、かきつばたがとても美しく咲いている。"
+    },
+    {
+      "id": "word-saku-004",
+      "target": "咲き",
+      "occurrence": 0,
+      "text": "藤の花は、花房が長く、色濃く咲いているのが、とてもすばらしい。"
+    },
+    {
+      "id": "word-saku-005",
+      "target": "咲く",
+      "occurrence": 0,
+      "text": "かにひの花は、藤の花によく似て、春と秋に咲くのがおもしろいのである。"
+    },
+    {
+      "id": "word-inu-001",
+      "target": "いな",
+      "occurrence": 0,
+      "text": "それでも女は、出て行ってしまおうと思う心があって、"
+    },
+    {
+      "id": "word-inu-002",
+      "target": "往な",
+      "occurrence": 0,
+      "text": "「立ち去ろう」と思っていると、やっとのことで夜が明けた。"
+    },
+    {
+      "id": "word-inu-003",
+      "target": "いに",
+      "occurrence": 0,
+      "text": "糸で葺かせて作った屋根は、鳶や烏が、巣に皆くわえて持って行ってしまった。"
+    },
+    {
+      "id": "word-inu-004",
+      "target": "いに",
+      "occurrence": 0,
+      "text": "幸せでいるのだろうか、不幸せでいるのだろうか、去って行った所もわからない。"
+    },
+    {
+      "id": "word-inu-005",
+      "target": "いぬ",
+      "occurrence": 0,
+      "text": "どこへ行ってしまったのだろうかともわからない。"
+    },
+    {
+      "id": "word-inu-006",
+      "target": "いぬ",
+      "occurrence": 0,
+      "text": "今頃は（もう）去っただろうと、（相手が）遠くまで見送る間に、"
+    },
+    {
+      "id": "word-inu-007",
+      "target": "いぬる",
+      "occurrence": 0,
+      "text": "植え込みの中に隠れて、河内へ行ったふりをして見ると、"
+    },
+    {
+      "id": "word-inu-008",
+      "target": "いぬる",
+      "occurrence": 0,
+      "text": "「妙な様子で帰って行く者たちだなあ。"
+    },
+    {
+      "id": "word-inu-009",
+      "target": "いぬれ",
+      "occurrence": 0,
+      "text": "「あとで静かにお部屋に伺いましょう」と言って立ち去ったので、"
+    },
+    {
+      "id": "word-inu-010",
+      "target": "往ぬれ",
+      "occurrence": 0,
+      "text": "南の朱雀門の方へ走って行ってしまったので、"
+    },
+    {
+      "id": "word-inu-011",
+      "target": "いね",
+      "occurrence": 0,
+      "text": "笑い憎んで、「行ってしまえ、行ってしまえ」と言うと、"
+    },
+    {
+      "id": "word-kogu-001",
+      "target": "漕ぎ",
+      "occurrence": 0,
+      "text": "舟を漕いで急いで行きながら、この虎に目を付けて見る。"
+    },
+    {
+      "id": "word-kogu-002",
+      "target": "漕ぎ",
+      "occurrence": 0,
+      "text": "また、舟に乗って、池から漕いででも参上する。"
+    },
+    {
+      "id": "word-kogu-003",
+      "target": "漕げ",
+      "occurrence": 0,
+      "text": "不意に風が吹いて、漕いでも漕いでも、後ろへどんどん退いて、"
+    },
+    {
+      "id": "word-waru-001",
+      "target": "割ら",
+      "occurrence": 0,
+      "text": "息も詰まったので、打ち割ろうとするが、簡単には割れず、"
+    },
+    {
+      "id": "word-waru-002",
+      "target": "破ら",
+      "occurrence": 0,
+      "text": "「そいつの頭をたたき割ろうとしたのに。"
+    },
+    {
+      "id": "word-waru-003",
+      "target": "わり",
+      "occurrence": 0,
+      "text": "「少し覚えております」と言って、中を割って通るところを、走って飛ぶ。"
+    },
+    {
+      "id": "word-waru-004",
+      "target": "わり",
+      "occurrence": 0,
+      "text": "大きなものは中ほどから割って、御車のお供の者に投げてお与えになった。"
+    },
+    {
+      "id": "word-waru-005",
+      "target": "割る",
+      "occurrence": 0,
+      "text": "太刀で頭を打つと、鯉の頭を割るように割れてしまった。"
+    },
+    {
+      "id": "word-tanabiku-001",
+      "target": "たなびき",
+      "occurrence": 0,
+      "text": "紫がかった雲が、細くたなびいている（のがよい）。"
+    },
+    {
+      "id": "word-tanabiku-002",
+      "target": "たなびき",
+      "occurrence": 0,
+      "text": "南西の方を見やると、山がかすかに見える所に、紫の雲がたなびいている。"
+    },
+    {
+      "id": "word-nokoru-001",
+      "target": "のこら",
+      "occurrence": 0,
+      "text": "『男が生き残るようなことは、千万に一つもめったにない。"
+    },
+    {
+      "id": "word-nokoru-002",
+      "target": "残り",
+      "occurrence": 0,
+      "text": "家に少し残っていた物などは、龍の玉を取らない者たちにお与えになった。"
+    },
+    {
+      "id": "word-nokoru-003",
+      "target": "残り",
+      "occurrence": 0,
+      "text": "（菖蒲の）その時の香りが残って漂っているのは、とてもおもしろい。"
+    },
+    {
+      "id": "word-nokoru-004",
+      "target": "残る",
+      "occurrence": 0,
+      "text": "自分が死んで財産が残ることは、知恵のある者のしないことである。"
+    },
+    {
+      "id": "word-nokoru-005",
+      "target": "残る",
+      "occurrence": 0,
+      "text": "「私自身の恋もうまくしておいて、（邸の）様子も残る所なくご覧になっておきながら、"
+    },
+    {
+      "id": "word-tau-001",
+      "target": "堪へ",
+      "occurrence": 0,
+      "text": "「式部の丞でも、その道に能力の堪えるような者は（よい）ということがあるので、"
+    },
+    {
+      "id": "word-iru-001",
+      "target": "入ら",
+      "occurrence": 0,
+      "text": "宇津の山に着いて、自分が分け入ろうとする道は、とても暗く細いうえに、"
+    },
+    {
+      "id": "word-iru-002",
+      "target": "入ら",
+      "occurrence": 0,
+      "text": "夜になってから京には入ろうと思うので、急ぎもしないうちに、月が出た。"
+    },
+    {
+      "id": "word-iru-003",
+      "target": "入り",
+      "occurrence": 0,
+      "text": "五人の人々も、「よいことだ」と言うので、翁は（家に）入って言う。"
+    },
+    {
+      "id": "word-iru-004",
+      "target": "入り",
+      "occurrence": 0,
+      "text": "と言ったので、（男のことを）思い出して、尼になって山に入っていた。"
+    },
+    {
+      "id": "word-iru-005",
+      "target": "入る",
+      "occurrence": 0,
+      "text": "お車の入る門は錠がさしてあったので、"
+    },
+    {
+      "id": "word-iru-006",
+      "target": "入る",
+      "occurrence": 0,
+      "text": "「まず大太郎が入るべきだ」と言ったので、"
+    },
+    {
+      "id": "word-iru-007",
+      "target": "入る",
+      "occurrence": 0,
+      "text": "部屋に入る間も、人々の並んでいる前を通って入るなら、とてもいやなのに、"
+    },
+    {
+      "id": "word-iru-008",
+      "target": "入る",
+      "occurrence": 0,
+      "text": "顔をさし入れて舞いながら出たところ、座の人々は皆このうえなくおもしろがった。"
+    },
+    {
+      "id": "word-iru-009",
+      "target": "入れ",
+      "occurrence": 0,
+      "text": "侍の者が、またそのくらいの人数で入ると、初めから座っていた人々も、"
+    },
+    {
+      "id": "word-iru-010",
+      "target": "入れ",
+      "occurrence": 0,
+      "text": "「ただ、私の体ごと（池に）入れるなら入れよ」と言って抱えていた。"
+    },
+    {
+      "id": "word-iru-011",
+      "target": "入れ",
+      "occurrence": 0,
+      "text": "「それでは、入れ」と言って、お召しになるのを、"
+    },
+    {
+      "id": "word-iru-012",
+      "target": "入れ",
+      "occurrence": 0,
+      "text": "明王がおっしゃるには、「ここへ参る者は、この経を唱えて入れ。"
+    },
+    {
+      "id": "word-aku-dawn-001",
+      "target": "明け",
+      "occurrence": 0,
+      "text": "夜が明けると、尾張の国へ出発しようとするので、"
+    },
+    {
+      "id": "word-aku-dawn-002",
+      "target": "明け",
+      "occurrence": 0,
+      "text": "二十一日が終わって、（夜が）明けようとする夜の夢に、"
+    },
+    {
+      "id": "word-aku-dawn-003",
+      "target": "明け",
+      "occurrence": 0,
+      "text": "昔、男が、思いがけない所に行って、夜が明けて帰ったのを、"
+    },
+    {
+      "id": "word-aku-dawn-004",
+      "target": "明け",
+      "occurrence": 0,
+      "text": "呼ばれて行って、一日中、一晩中、あれこれと遊ぶようにして夜が明けた。"
+    },
+    {
+      "id": "word-aku-dawn-005",
+      "target": "明くる",
+      "occurrence": 0,
+      "text": "と詠んで、夜がほのぼのと明ける頃に、泣く泣く帰った。"
+    },
+    {
+      "id": "word-aku-dawn-006",
+      "target": "明くる",
+      "occurrence": 0,
+      "text": "実家でも、夜が明けるとすぐに、これを大事として見に行かせる。"
+    },
+    {
+      "id": "word-aku-dawn-007",
+      "target": "明くれ",
+      "occurrence": 0,
+      "text": "と言って、夜が明けると、尾張の国へ越えて行った。"
+    },
+    {
+      "id": "word-aku-dawn-008",
+      "target": "明くれ",
+      "occurrence": 0,
+      "text": "女房たちと語り明かしては、夜が明けると、別れ別れになって、"
+    },
+    {
+      "id": "word-nageku-001",
+      "target": "歎か",
+      "occurrence": 0,
+      "text": "「多くの人を嘆かせるのを、どうしてお止めにならないのか」。"
+    },
+    {
+      "id": "word-nageku-002",
+      "target": "なげか",
+      "occurrence": 0,
+      "text": "と嘆くであろうところに、弟の七郎の前で討ち死にして、"
+    },
+    {
+      "id": "word-nageku-003",
+      "target": "嘆き",
+      "occurrence": 0,
+      "text": "人目を忍んで立って見ると、女が嘆いて寝ようとして、"
+    },
+    {
+      "id": "word-nageku-004",
+      "target": "嘆き",
+      "occurrence": 0,
+      "text": "やはり、同じ所で日を過ごすことを嘆いて、ある女が詠んだ歌は、"
+    },
+    {
+      "id": "word-nageku-005",
+      "target": "歎く",
+      "occurrence": 0,
+      "text": "たとえ都を追い出されても、嘆くべきことではない。"
+    },
+    {
+      "id": "word-nageku-006",
+      "target": "なげく",
+      "occurrence": 0,
+      "text": "道が分かれることを嘆く人もいたという。"
+    },
+    {
+      "id": "word-nageku-007",
+      "target": "歎く",
+      "occurrence": 0,
+      "text": "こうして、このなくした玉のことを嘆くうちに、"
+    },
+    {
+      "id": "word-nageku-008",
+      "target": "なげけ",
+      "occurrence": 0,
+      "text": "なんとかして漢へ帰ろうとばかり嘆くが、胡の王が許さないのでかなわない。"
+    },
+    {
+      "id": "word-yowaru-001",
+      "target": "よわり",
+      "occurrence": 1,
+      "text": "（言い終わりもせず）ただ弱りに弱ってしまったので、判官は涙をはらはらと流し、"
+    },
+    {
+      "id": "word-yowaru-002",
+      "target": "よわる",
+      "occurrence": 0,
+      "text": "馬の尻を深々と射られて、（馬が）弱るところに、"
+    },
+    {
+      "id": "word-yowaru-003",
+      "target": "よわれ",
+      "occurrence": 0,
+      "text": "馬の額を深々と射られて、（馬が）弱るので、川の中から弓を杖にして下り立った。"
+    },
+    {
+      "id": "word-kawaru-001",
+      "target": "変り",
+      "occurrence": 0,
+      "text": "明けていく空の様子は、昨日と変わったとは見えないが、"
+    },
+    {
+      "id": "word-kawaru-002",
+      "target": "変り",
+      "occurrence": 0,
+      "text": "（喪服の）御直衣や指貫で、様子の変わった気がするのもとても悲しいのに、"
+    },
+    {
+      "id": "word-kawaru-003",
+      "target": "変る",
+      "occurrence": 0,
+      "text": "ご臨終のことも変わるはずのないことかと、お思い申し上げるのに、"
+    },
+    {
+      "id": "word-kawaru-004",
+      "target": "変る",
+      "occurrence": 0,
+      "text": "気に留めない人には、一夜のうちに、それほど変わる様子も見えないのだろうか。"
+    },
+    {
+      "id": "word-kawaru-005",
+      "target": "変る",
+      "occurrence": 0,
+      "text": "お部屋の飾りをはじめ、以前と変わることもないが、"
+    },
+    {
+      "id": "word-miyu-001",
+      "target": "見え",
+      "occurrence": 0,
+      "text": "まったく愛情がないような場合には、どうして作り事ででも見られようと思うだろうか。"
+    },
+    {
+      "id": "word-miyu-002",
+      "target": "見え",
+      "occurrence": 0,
+      "text": "すばらしいと思う人の、がっかりさせられるような本性が見えるのは、残念だろう。"
+    },
+    {
+      "id": "word-miyu-003",
+      "target": "見え",
+      "occurrence": 0,
+      "text": "山も改めてお堂の前に動き出したように見えた。"
+    },
+    {
+      "id": "word-miyu-004",
+      "target": "見え",
+      "occurrence": 0,
+      "text": "「高瀬の淀に」とは、これを詠んだのだったようだと見えて（おもしろい）。"
+    },
+    {
+      "id": "word-miyu-005",
+      "target": "見ゆ",
+      "occurrence": 0,
+      "text": "「（五人は）優劣もおありでないので、ご愛情の程度は（贈り物で）見えるだろう。"
+    },
+    {
+      "id": "word-miyu-006",
+      "target": "見ゆ",
+      "occurrence": 0,
+      "text": "谷の底に、木の葉が茂って隔てている下なので、まったく見えるはずもない。"
+    },
+    {
+      "id": "word-miyu-007",
+      "target": "見ゆる",
+      "occurrence": 0,
+      "text": "満月の明るさを十合わせたほどで、そこにいる人の毛穴まで見えるほどである。"
+    },
+    {
+      "id": "word-miyu-008",
+      "target": "見ゆる",
+      "occurrence": 0,
+      "text": "宿の方を見やると、漁師の漁り火が多く見えるので、"
+    },
+    {
+      "id": "word-miyu-009",
+      "target": "見ゆれ",
+      "occurrence": 0,
+      "text": "（相手は）とても薄情に見えるが、お礼はしようと思う。"
+    },
+    {
+      "id": "word-miyu-010",
+      "target": "見ゆれ",
+      "occurrence": 0,
+      "text": "（冠に挿した）柳に、かざしの山吹が無理なように見えるが、"
+    },
+    {
+      "id": "word-kawaku-001",
+      "target": "かわき",
+      "occurrence": 0,
+      "text": "「まったく（水が）なく、乾いているのなら、そうも言おうが、"
+    },
+    {
+      "id": "word-kawaku-002",
+      "target": "乾き",
+      "occurrence": 0,
+      "text": "すぐに拾い上げて振ると、水は飛び散って、乾いてしまった。"
+    },
+    {
+      "id": "word-kawaku-003",
+      "target": "乾く",
+      "occurrence": 0,
+      "text": "彼も墨染めの袖の乾く所がないのを見て、涙を落とさない人はいない。"
+    },
+    {
+      "id": "word-kawaku-004",
+      "target": "渇け",
+      "occurrence": 0,
+      "text": "「喉が渇くので、水を飲ませてくれ」と言って、気を失いそうな様子なので、"
+    },
+    {
+      "id": "word-utsu-001",
+      "target": "打た",
+      "occurrence": 0,
+      "text": "「二人で打つようなら、（犬が）生きているだろうか」などと申し上げると、"
+    },
+    {
+      "id": "word-utsu-002",
+      "target": "打た",
+      "occurrence": 0,
+      "text": "盃を取ると酒を思い、さいころを取ると双六を打つことを思う。"
+    },
+    {
+      "id": "word-utsu-003",
+      "target": "打ち",
+      "occurrence": 0,
+      "text": "その男は、天の逆手を打って、のろっているそうだ。"
+    },
+    {
+      "id": "word-utsu-004",
+      "target": "打ち",
+      "occurrence": 0,
+      "text": "満腹して、船乗りたちは、腹鼓を打って、海までも驚かせて、波を立ててしまいそうだ。"
+    },
+    {
+      "id": "word-utsu-005",
+      "target": "打つ",
+      "occurrence": 0,
+      "text": "「ばくち打ちが負けきって、残りを全部賭けようとする時には、打ってはならない。"
+    },
+    {
+      "id": "word-utsu-006",
+      "target": "うつ",
+      "occurrence": 0,
+      "text": "「今は討つべき敵がいない」"
+    },
+    {
+      "id": "word-utsu-007",
+      "target": "打つ",
+      "occurrence": 0,
+      "text": "罪人をむちで打つ時は、拷問の台に寄せて縛り付けるのである。"
+    },
+    {
+      "id": "word-utsu-008",
+      "target": "うつ",
+      "occurrence": 0,
+      "text": "「太刀や長刀でこそ敵を討つが、小石で敵を打つことがあるか」。"
+    },
+    {
+      "id": "word-utsu-009",
+      "target": "打て",
+      "occurrence": 0,
+      "text": "雀が跳ね歩くのを、石を拾って、もしや（当たるか）と思って打つと、"
+    },
+    {
+      "id": "word-utsu-010",
+      "target": "うて",
+      "occurrence": 0,
+      "text": "（馬の腹を）あおってもあおっても、（むちで）打っても打っても動かない。"
+    },
+    {
+      "id": "word-utsu-011",
+      "target": "打て",
+      "occurrence": 0,
+      "text": "「お腰を打て」と言って、お休みになって、夜が明けた。"
+    },
+    {
+      "id": "word-oou-001",
+      "target": "覆ひ",
+      "occurrence": 0,
+      "text": "屋根の棟のような石が、中を空けて覆っている間を、船で通るのである。"
+    },
+    {
+      "id": "word-sasou-001",
+      "target": "誘ひ",
+      "occurrence": 0,
+      "text": "「さあ、行って見て来よう」と誘って行くので、"
+    },
+    {
+      "id": "word-yaku-001",
+      "target": "焼か",
+      "occurrence": 0,
+      "text": "慌てて舟に乗って、内裏を焼かせてしまったことが、くやしい。"
+    },
+    {
+      "id": "word-yaku-002",
+      "target": "焼き",
+      "occurrence": 0,
+      "text": "「やはり、これを焼いて試してみよう」と言う。"
+    },
+    {
+      "id": "word-yaku-003",
+      "target": "焼き",
+      "occurrence": 0,
+      "text": "大根を、何にでもよく効く薬だと言って、毎朝二つずつ焼いて食べたことが、"
+    },
+    {
+      "id": "word-amaru-001",
+      "target": "余り",
+      "occurrence": 0,
+      "text": "「私は、年が七十を越えた。"
+    },
+    {
+      "id": "word-amaru-002",
+      "target": "あまり",
+      "occurrence": 0,
+      "text": "身分の低い者の言葉には、必ず文字が余っている。"
+    },
+    {
+      "id": "word-amaru-003",
+      "target": "余る",
+      "occurrence": 0,
+      "text": "本当に、筆でも書き尽くせず、言葉にも余る心地がします。"
+    }
+  ]
+}

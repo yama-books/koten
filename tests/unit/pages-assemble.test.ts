@@ -71,8 +71,8 @@ test('conj: アプリが実行時に読むファイル（データ・画像・CS
   const adapter = readFileSync(path.join(root, 'conj/adjv-runtime-adapter.js'), 'utf8');
   assert.match(adapter, /const DEFAULT_BASE="\.\/data\/";/);
   const data = [...adapter.matchAll(/base\+"([^"]+\.json)"/g)].map((m) => `data/${m[1]}`);
-  // 活用表5・公開本文・CHJ 引用・語釈・助動詞の用例・助動詞の意味・助動詞の訳・動詞と形容詞の用例。減ったら抽出が壊れている。
-  assert.equal(new Set(data).size, 12, data.join(', '));
+  // 活用表5・公開本文・CHJ 引用・語釈・助動詞の用例・助動詞の意味・助動詞の訳・動詞と形容詞の用例・動詞の訳。減ったら抽出が壊れている。
+  assert.equal(new Set(data).size, 13, data.join(', '));
   for (const file of data) refs.add(file);
   for (const expected of ['adjv-runtime-adapter.js', 'branding.css', 'icon.svg', 'manifest.webmanifest',
     'img/hanamaru.png', 'img/record-cat.webp', 'img/result-ok.png', 'img/result-ng.png',
