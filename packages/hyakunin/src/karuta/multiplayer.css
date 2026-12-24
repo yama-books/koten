@@ -247,6 +247,8 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
   content: ''; position: absolute; inset-block-start: calc(100% - 1px); inset-inline-end: 1em; inline-size: .7em; block-size: .45em;
   background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
+/* While memorizing, the longer note wraps into a short, even block. */
+.karuta-clue-cat[data-memorizing] > span { max-inline-size: 8.5em; white-space: normal; text-align: center; text-wrap: balance; }
 .karuta-clue-cat:disabled { cursor: default; }
 .karuta-clue-cat[data-used] { opacity: .45; }
 .karuta-clue-cat:not(:disabled):active .karuta-cat { transform: scale(.92); }

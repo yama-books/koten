@@ -160,4 +160,16 @@ describe('the one look at the clues in a game with people', () => {
     await show();
     expect(cat().disabled).toBe(false);
   });
+  it('can be used while memorizing, and then not again in that game', async () => {
+    lobby(1, [{ seat: 1, ready: true }, { seat: 2, ready: true }]);
+    Object.assign((fake.battle as { snapshot: { payload: Record<string, unknown> } }).snapshot.payload, { capacity: 2 });
+    await show();
+    expect(cat().textContent).toBe('決まり字を1回だけ見ることができます');
+    await act(async () => { cat().click(); });
+    expect(clues()).toBe(slots.length);
+    open('m', 'r1');
+    await show();
+    expect(clues()).toBe(0);
+    expect(cat().disabled).toBe(true);
+  });
 });
