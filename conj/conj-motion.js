@@ -3,7 +3,7 @@
 (function(global){
   "use strict";
 
-  const PRESS_TARGET='button,summary,[role="button"],.example-toggle';
+  const PRESS_TARGET='button,summary,[role="button"]';
   // transform ではなく scale だけを動かす。ボタンが自分で持つ transform と重なっても位置が飛ばない。
   const WOBBLE=[
     {scale:"1"},

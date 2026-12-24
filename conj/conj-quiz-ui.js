@@ -1,8 +1,8 @@
 // Thin bridge to the classic index.html state, renderer and record storage.
 let quizEngine=null, quizAdapter=null, quizState=null, quizRecords=[], quizMaster=[], quizChoices=[];
-let quizLoadFailed=false, quizRowChoices=[], quizPreviousMode='table', quizExamplePreference=true;
+let quizLoadFailed=false, quizRowChoices=[];
 let quizMasterPractice={form:[],type:[],lemma:[]}, quizAutoScrolled=false, quizResolveItemId=null;
-const quizSettings={choiceScope:'auto',supportLevel:0,rowMode:'auto'};
+const quizSettings={choiceScope:'auto',supportLevel:0,rowMode:'auto',levels:{form:null,type:null,lemma:null}};
 function isIdentificationMode(){return document.getElementById('quizMode').value!=='table';}
 
 async function initQuizUI(){
@@ -33,41 +33,56 @@ async function initQuizUI(){
       if(['auto','near','part_of_speech','cross_pos','all'].includes(saved.choiceScope)) quizSettings.choiceScope=saved.choiceScope;
       if([0,1,2].includes(saved.supportLevel)) quizSettings.supportLevel=saved.supportLevel===2?2:0;
       // 行の「入力」は廃止した。以前に保存した「入力」は「選んで答える」として扱う。
+      for(const mode of Object.keys(quizSettings.levels)){
+        const level=saved.levels?.[mode];
+        if(Number.isInteger(level)&&level>=1&&level<=ConjLevel.MAX[mode]) quizSettings.levels[mode]=level;
+      }
       if(['auto','omitted','select','input'].includes(saved.rowMode)) quizSettings.rowMode=saved.rowMode==='input'?'select':saved.rowMode;
     }catch(_error){}
   }catch(_error){quizLoadFailed=true;}
-  for(const [id,value] of Object.entries(quizSettings)) document.getElementById(id).value=value;
+  for(const id of ['choiceScope','rowMode']) document.getElementById(id).value=quizSettings[id];
+  document.getElementById('supportLevel').checked=quizSettings.supportLevel===2;
   document.getElementById('quizMode').disabled=false;
   initQuizLemmaInput();
   document.getElementById('closeQuizTable').addEventListener('click',()=>document.getElementById('quizTableDialog').close());
   const shortcut=document.getElementById('openQuizModes');shortcut.hidden=false;
-  shortcut.addEventListener('click',()=>{
-    const dialog=document.getElementById('settingsDialog');window.activateSettingsTab?.('range');dialog.showModal();document.getElementById('quizMode').focus();
-  });
+  shortcut.addEventListener('click',()=>openStudySettings());
   document.querySelectorAll('[data-quiz-mode]').forEach(button=>{
     button.disabled=false;
     button.addEventListener('click',()=>{
-      const select=document.getElementById('quizMode');
-      if(select.value===button.dataset.quizMode)return;
-      select.value=button.dataset.quizMode;
-      select.dispatchEvent(new Event('change',{bubbles:true}));
+      const mode=button.dataset.quizMode;
+      if(document.getElementById('quizMode').value===mode)return;
+      whenRecordSaved(()=>{applyQuizMode(mode);restartQuestions();});
     });
   });
-  document.getElementById('quizMode').addEventListener('change',()=>{
-    const mode=document.getElementById('quizMode').value;
-    shortcut.textContent={table:'活用表 ▾',form:'活用形 ▾',type:'活用の種類 ▾',lemma:'終止形 ▾'}[mode];
-    document.querySelectorAll('[data-quiz-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quizMode===mode)));
-    if(quizPreviousMode==='table')quizExamplePreference=document.getElementById('showExample').checked;
-    if(mode==='table')document.getElementById('showExample').checked=quizExamplePreference;
-    quizPreviousMode=mode;closeEditor(false);
-    const dialog=document.getElementById('settingsDialog');if(dialog.open)dialog.close();
-    nextQuestion();
+  for(const id of ['choiceScope','rowMode']) document.getElementById(id).addEventListener('change',event=>{
+    quizSettings[id]=event.target.value;
+    saveQuizSettings();
+    studyEdited();
   });
-  for(const id of ['choiceScope','supportLevel','rowMode']) document.getElementById(id).addEventListener('change',()=>{
-    quizSettings[id]=id==='supportLevel'?Number(document.getElementById(id).value):document.getElementById(id).value;
-    try{localStorage.setItem('conjQuizPreferences',JSON.stringify(quizSettings));}catch(_error){}
-    if(isIdentificationMode()) nextQuestion();
+  document.getElementById('supportLevel').addEventListener('change',event=>{
+    quizSettings.supportLevel=event.target.checked?2:0;
+    saveQuizSettings();
+    applySupportLevel();
   });
+  syncStudyDialog();
+}
+function saveQuizSettings(){
+  try{localStorage.setItem('conjQuizPreferences',JSON.stringify(quizSettings));}catch(_error){}
+}
+// モードの表示だけを変える。問題は出し直さない。
+function applyQuizMode(mode){
+  document.getElementById('quizMode').value=mode;
+  document.getElementById('openQuizModes').textContent={table:'活用表 ▾',form:'活用形 ▾',type:'活用の種類 ▾',lemma:'終止形 ▾'}[mode];
+  document.querySelectorAll('[data-quiz-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quizMode===mode)));
+  closeEditor(false);
+}
+// 「活用表をいつも出す」は、解いている問題にもすぐ効く。一度見た表は、ヒントを使ったものとして残す。
+function applySupportLevel(){
+  if(!quizState || quizState.answered) return;
+  const level=quizSettings.supportLevel;
+  quizState={...quizState,initialSupportLevel:level,hintLevel:level,maxHintLevel:Math.max(quizState.maxHintLevel,level)};
+  renderQuizUI();
 }
 
 function quizEntryMatchesRange(entry){
@@ -167,7 +182,6 @@ function renderQuizUI(){
   card.classList.toggle('quiz-example-layout',active && !!quizState);
   card.classList.toggle('quiz-lemma-layout',active && quizState?.quizMode==='lemma');
   card.classList.toggle('quiz-lemma-graded',active && quizState?.quizMode==='lemma' && !!quizState.answered);
-  document.getElementById('showExample').closest('.example-toggle').hidden=active;
   updateLevelBadge();
   document.getElementById('quizPrompt').hidden=!active || !quizState;
   document.getElementById('quizAnswerPanel').hidden=!active || !quizState;
@@ -181,13 +195,10 @@ function renderQuizUI(){
   document.getElementById('quizChoices').hidden=!!lemmaMode;
   document.getElementById('quizLemmaAnswer').hidden=!lemmaMode;
   if(!active){
-    document.getElementById('showExample').disabled=false;
-    document.getElementById('showExample').closest('.example-toggle').hidden=false;
     document.getElementById('reveal').textContent='答えを見る';
     document.getElementById('check').textContent='採点';document.getElementById('check').disabled=false;
     applyQuizTableMask();return;
   }
-  document.getElementById('showExample').disabled=true;
   if(!quizState){
     document.getElementById('quizEmpty').textContent=quizLoadFailed?'問題を読み込めませんでした。活用表ドリルをご利用ください。':'この範囲の判別問題は準備中です。活用表ドリルで練習できます。';
     document.getElementById('feedback').textContent='';

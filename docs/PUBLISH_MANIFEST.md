@@ -173,6 +173,7 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 | `conj/conj-controls.css` | 現存 | 操作の文字・押せる範囲・手書きの印の位置（2026-12-24）。自作 |
 | `conj/conj-level.js` | 現存 | 学習のレベルの決まり（2026-12-24）。自作 |
 | `conj/conj-session-ui.css` / `conj/conj-session-ui.js` | 現存 | レベルのバッジと説明、レベルを画面につなぐ部分（2026-12-24）。自作 |
+| `conj/conj-study-ui.js` | 現存 | 出題設定の画面（2026-12-24）。自作 |
 | `conj/conj-motion.js` | 現存 | 押したときの揺れと画面の切り替わり（2026-12-24）。自作 |
 | `conj/branding.css` / `conj/icon.svg` / `conj/manifest.webmanifest` | 現存 | 実行時に読む。`icon.svg` は PNG を埋め込んだ SVG（外部参照なし） |
 | `conj/img/**` | 現存 | 4 点（はなまる・記録の猫・結果の丸／バツ）。自作 |

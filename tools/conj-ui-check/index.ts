@@ -8,8 +8,9 @@ import { fixes } from './fixes.ts';
 import { levels } from './levels.ts';
 import { marks } from './marks.ts';
 import { motion } from './motion.ts';
+import { settings } from './settings.ts';
 
-const groups: Record<string, Group> = { marks, controls, motion, fixes, bar, levels };
+const groups: Record<string, Group> = { marks, controls, motion, fixes, bar, levels, settings };
 
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter((name) => !groups[name]) ?? [];

@@ -183,7 +183,7 @@ async function dialog(context: Context): Promise<void> {
   assert.deepEqual(await steps(), { count: 3, here: 1, reached: 1 });
   await close();
 
-  await page.evaluate(() => { const select = document.getElementById('supportLevel') as HTMLSelectElement; select.value = '2'; select.dispatchEvent(new Event('change')); });
+  await page.evaluate(() => (document.getElementById('supportLevel') as HTMLElement).click());
   await settle(page);
   await page.locator('#levelBadge').click();
   assert.match(await body.innerText(), /活用表を出しているあいだは、レベルは上がりません/);
@@ -211,7 +211,7 @@ async function dialog(context: Context): Promise<void> {
   await close();
 
   // 自分で決めているとき。いちばん上の段でも、図は画面に収まる。
-  await page.evaluate(() => { const set = (id: string, value: string) => { const select = document.getElementById(id) as HTMLSelectElement; select.value = value; select.dispatchEvent(new Event('change')); }; set('tableLevelMode', 'manual'); set('tableManualLevel', '7'); });
+  await page.evaluate('setManualLevel("table",7);restartQuestions()');
   await settle(page);
   assert.equal(await badge(page), 'レベル7（固定）');
   await page.locator('#levelBadge').click();

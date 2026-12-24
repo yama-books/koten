@@ -435,8 +435,8 @@ select{margin-left:4px;padding:7px 8px;background:var(--card);border:1px solid v
 .settings-dialog{width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink,inherit);font-size:12px;line-height:1.6}
 .settings-dialog::backdrop{background:var(--source-backdrop)}
 .settings-dialog h2{margin:0 0 12px;font-size:15px}
-.settings-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 14px}
-.settings-tab{min-height:34px;padding:5px 3px;border:1px solid var(--line);border-radius:9px;background:var(--toolbar-bg);color:var(--ink);font:inherit;font-size:11px;cursor:pointer}
+.settings-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 14px}
+.settings-tab{min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:9px;background:var(--toolbar-bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .settings-tab[aria-selected="true"]{border-color:var(--accent-strong);background:var(--accent-soft);font-weight:700}
 .settings-tab:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .settings-panel[hidden]{display:none}
@@ -474,7 +474,7 @@ select{margin-left:4px;padding:7px 8px;background:var(--card);border:1px solid v
 .teacher-range{border:1px solid var(--line-strong);border-radius:12px;padding:10px;background:var(--toolbar-bg)}
 .teacher-range h3{color:var(--ink);font-size:13px}
 .teacher-range-row{display:flex;align-items:center;gap:6px;margin:8px 0}
-.teacher-range-row input{flex:1;min-width:0;width:100%;min-height:44px;font:inherit;text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.teacher-range-row input{flex:1;min-width:0;width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:center;letter-spacing:.06em;text-transform:uppercase}
 .teacher-range-row button,.teacher-range-actions button{min-height:44px;white-space:nowrap}
 .teacher-range-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .teacher-range-actions button{flex:1}
@@ -522,7 +522,7 @@ main.card[data-range-empty="true"]>:not(.quiz-mode-tabs):not(#tableRangeEmpty){d
 .settings-erase-confirm__text{margin:0 0 8px;color:var(--danger-ink)}
 .settings-record-status{margin:8px 0 0;min-height:1.4em;font-size:11px;color:var(--muted)}
 .settings-record-status[data-tone="danger"]{color:var(--danger-ink)}
-.settings-dialog #closeSettings{display:block;margin:16px auto 0}
+.settings-dialog #closeSettings{display:block;min-height:44px;min-width:120px;margin:16px auto 0;font-size:14px}
 /* Prose examples can exceed one column; poems keep their single line. */
 .example-text.is-prose{white-space:normal !important}
 
@@ -1781,18 +1781,6 @@ td.wrong{background:var(--bad)!important}
     margin-left:2px;
     padding:4px 3px;
   }
-  .example-toggle{
-    display:flex;
-    align-items:center;
-    gap:2px;
-    white-space:nowrap;
-    font-size:10px !important;
-  }
-  .example-toggle input{
-    width:18px;
-    height:18px;
-    margin:0;
-  }
   .record-shell{
     padding:10px 9px 28px;
   }
@@ -2945,7 +2933,7 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui2">
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui3">
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
@@ -2996,8 +2984,8 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
-<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui2">
-<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui2">
+<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui3">
+<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui3">
 </head>
 <body>
 <div class="wrap">
@@ -3017,7 +3005,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   </header>
 
   <div class="toolbar">
-    <button class="ghost range-chip" id="rangeChip" type="button" aria-haspopup="dialog"><span>範囲：すべて</span></button>
+    <button class="ghost range-chip" id="rangeChip" type="button" aria-haspopup="dialog"><span>出題：すべて</span> <i aria-hidden="true">▾</i></button>
     <label class="pos-control" hidden>品詞
       <select id="pos" tabindex="-1" aria-hidden="true">
         <option value="all">すべて</option>
@@ -3028,7 +3016,6 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       </select>
     </label>
     <button class="level-badge" id="levelBadge" type="button" aria-haspopup="dialog" hidden></button>
-    <label class="example-toggle"><input type="checkbox" id="showExample" checked> 用例</label>
     <span class="spacer"></span>
   </div>
 
@@ -3125,107 +3112,10 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">設定</h2>
     <div class="settings-tabs" role="tablist" aria-label="設定の項目">
-      <button class="settings-tab" type="button" role="tab" id="settingsTabRange" data-settings-tab="range" aria-controls="settingsPanelRange" aria-selected="true">範囲</button>
-      <button class="settings-tab" type="button" role="tab" id="settingsTabDifficulty" data-settings-tab="difficulty" aria-controls="settingsPanelDifficulty" aria-selected="false">難しさ</button>
-      <button class="settings-tab" type="button" role="tab" id="settingsTabDisplay" data-settings-tab="display" aria-controls="settingsPanelDisplay" aria-selected="false">表示</button>
+      <button class="settings-tab" type="button" role="tab" id="settingsTabDisplay" data-settings-tab="display" aria-controls="settingsPanelDisplay" aria-selected="true">表示</button>
       <button class="settings-tab" type="button" role="tab" id="settingsTabRecord" data-settings-tab="record" aria-controls="settingsPanelRecord" aria-selected="false">記録</button>
     </div>
-    <section class="settings-panel" id="settingsPanelRange" role="tabpanel" aria-labelledby="settingsTabRange" data-settings-panel="range">
-      <div class="settings-section">
-        <h3>学習モード</h3>
-        <label class="mode-control">学習
-          <select id="quizMode" disabled>
-            <option value="table">活用表ドリル</option>
-            <option value="form">活用形</option>
-            <option value="type">活用の種類</option>
-            <option value="lemma">終止形</option>
-          </select>
-        </label>
-      </div>
-      <div class="settings-section">
-        <h3>出題する範囲</h3>
-        <div class="range-presets" id="rangePresets" role="radiogroup" aria-label="出題する範囲">
-          <label><input type="radio" name="rangePreset" value="all"> すべて</label>
-          <label><input type="radio" name="rangePreset" value="verb"> 動詞</label>
-          <label><input type="radio" name="rangePreset" value="adjective"> 形容詞・形容動詞</label>
-          <label><input type="radio" name="rangePreset" value="aux"> 助動詞</label>
-        </div>
-        <details class="range-details" id="rangeDetails">
-          <summary>詳しく選ぶ</summary>
-          <div class="range-bulk"><button class="ghost" type="button" id="rangeCheckAll">すべて選ぶ</button><button class="ghost" type="button" id="rangeUncheckAll">すべて外す</button></div>
-          <fieldset class="range-group"><legend>動詞</legend><div id="rangeVerbList" class="range-list"></div></fieldset>
-          <fieldset class="range-group"><legend>形容詞・形容動詞</legend><div id="rangeAdjList" class="range-list"></div></fieldset>
-          <fieldset class="range-group"><legend>助動詞</legend><div id="rangeAuxList" class="range-list"></div></fieldset>
-        </details>
-        <div class="range-overview"><span id="rangeCount" class="range-count"></span><div class="range-progress" aria-hidden="true"><span id="rangeProgress"></span></div></div>
-        <p class="settings-note" id="rangeMessage" role="status"></p>
-        <section class="teacher-range" aria-labelledby="teacherRangeTitle">
-          <h3 id="teacherRangeTitle">先生の範囲</h3>
-          <div id="teacherRangeActive" hidden>
-            <strong>先生の範囲を使用中</strong>
-            <p id="teacherRangeSummary" class="settings-note"></p>
-            <button class="ghost" id="teacherRangeRelease" type="button">解除して元の範囲に戻る</button>
-          </div>
-          <label class="settings-note" for="rangeCodeInput">配布された範囲コードを入力</label>
-          <div class="teacher-range-row">
-            <input id="rangeCodeInput" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="0000-0000-000">
-            <button class="primary" id="rangeCodeApply" type="button">適用</button>
-          </div>
-          <details id="rangeShareDetails">
-            <summary>この範囲を配布する</summary>
-            <p class="settings-note">上で選んだ範囲を共有します。学習モードや難しさ、学習記録は含まれません。</p>
-            <button class="ghost" id="rangeCodeGenerate" type="button">範囲コードを作成</button>
-            <div id="rangeShareResult" hidden>
-              <output id="rangeCodeOutput"></output>
-              <div class="teacher-range-actions">
-                <button class="ghost" id="rangeCopyCode" type="button">コードをコピー</button>
-                <button class="ghost" id="rangeCopyLink" type="button">URLをコピー</button>
-                <button class="ghost" id="rangeShowQR" type="button">QR</button>
-              </div>
-              <input id="rangeShareLink" aria-label="範囲共有URL" type="url" readonly style="width:100%;box-sizing:border-box;font-size:12px">
-              <canvas id="rangeQRCanvas" aria-label="範囲共有QRコード" role="img" hidden></canvas>
-            </div>
-          </details>
-          <p class="settings-note" id="rangeCodeMessage" role="status"></p>
-        </section>
-      </div>
-    </section>
-    <section class="settings-panel" id="settingsPanelDifficulty" role="tabpanel" aria-labelledby="settingsTabDifficulty" data-settings-panel="difficulty" hidden>
-      <div class="settings-section">
-        <h3>活用表ドリルの難しさ</h3>
-        <div class="settings-difficulty-grid">
-          <label>決め方
-            <select id="tableLevelMode"><option value="auto">自動（既定）</option><option value="manual">手動</option></select>
-          </label>
-          <label id="tableManualLevelWrap" hidden>レベル
-            <select id="tableManualLevel"><option value="1">レベル1</option><option value="2">レベル2</option><option value="3">レベル3</option><option value="4">レベル4</option><option value="5">レベル5</option><option value="6">レベル6</option><option value="7">レベル7</option></select>
-          </label>
-        </div>
-        <p class="settings-note" id="tableLevelNote"></p>
-      </div>
-      <div class="settings-section">
-        <h3>判別（活用形・活用の種類・終止形）</h3>
-        <div class="settings-difficulty-grid">
-          <label>活用表
-            <select id="supportLevel"><option value="0">ヒントで表示</option><option value="2">常に表示</option></select>
-          </label>
-        </div>
-        <p class="settings-note">「ヒントで表示」は、ヒントを押すまで活用表を隠します。「常に表示」は最初から例文の横に出します。</p>
-      </div>
-      <div class="settings-section">
-        <h3>活用の種類の判別</h3>
-        <div class="settings-difficulty-grid">
-          <label>選択肢
-            <select id="choiceScope"><option value="auto">習熟度に合わせる</option><option value="near">近い型</option><option value="part_of_speech">同じ品詞</option><option value="cross_pos">品詞をまたぐ</option><option value="all">全候補</option></select>
-          </label>
-          <label>動詞の行
-            <select id="rowMode"><option value="auto">習熟度に合わせる</option><option value="omitted">答えない</option><option value="select">選んで答える</option></select>
-          </label>
-        </div>
-        <p class="settings-note">「選択肢」は並べる活用の種類の数、「動詞の行」は種類と一緒に行（カ行など）も答えるかどうかです。「習熟度に合わせる」では、レベルに沿って自動で変わります。</p>
-      </div>
-    </section>
-    <section class="settings-panel" id="settingsPanelDisplay" role="tabpanel" aria-labelledby="settingsTabDisplay" data-settings-panel="display" hidden>
+    <section class="settings-panel" id="settingsPanelDisplay" role="tabpanel" aria-labelledby="settingsTabDisplay" data-settings-panel="display">
       <div class="settings-section">
         <h3>配色</h3>
         <div class="theme-picker" id="themePicker" role="group" aria-label="配色テーマ">
@@ -3256,6 +3146,101 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     </section>
     <button class="ghost" id="closeSettings" type="button">閉じる</button>
   </dialog>
+  <dialog class="study-dialog" id="studyDialog" aria-labelledby="studyTitle">
+    <header class="study-head">
+      <h2 id="studyTitle" tabindex="-1">出題設定</h2>
+      <button class="ghost" id="closeStudy" type="button">とじる</button>
+    </header>
+    <div class="study-body">
+      <h3>何を練習する？</h3>
+      <div class="range-presets" role="radiogroup" aria-label="何を練習する？">
+        <label><input type="radio" name="studyMode" value="table"> 活用表</label>
+        <label><input type="radio" name="studyMode" value="form"> 活用形</label>
+        <label><input type="radio" name="studyMode" value="type"> 活用の種類</label>
+        <label><input type="radio" name="studyMode" value="lemma"> 終止形</label>
+      </div>
+      <select id="quizMode" hidden disabled aria-hidden="true">
+        <option value="table">活用表ドリル</option>
+        <option value="form">活用形</option>
+        <option value="type">活用の種類</option>
+        <option value="lemma">終止形</option>
+      </select>
+      <h3>どこから出す？</h3>
+      <div id="teacherRangeActive" hidden>
+        <strong>先生の範囲を使用中</strong>
+        <p id="teacherRangeSummary" class="settings-note"></p>
+        <button class="ghost" id="teacherRangeRelease" type="button">解除して元の範囲に戻る</button>
+      </div>
+      <div class="range-presets" id="rangePresets" role="radiogroup" aria-label="出題する範囲">
+        <label><input type="radio" name="rangePreset" value="all"> すべて</label>
+        <label><input type="radio" name="rangePreset" value="verb"> 動詞</label>
+        <label><input type="radio" name="rangePreset" value="adjective"> 形容詞・形容動詞</label>
+        <label><input type="radio" name="rangePreset" value="aux"> 助動詞</label>
+      </div>
+      <details class="range-details" id="rangeDetails">
+        <summary>細かく選ぶ</summary>
+        <div class="range-bulk"><button class="ghost" type="button" id="rangeCheckAll">すべて選ぶ</button><button class="ghost" type="button" id="rangeUncheckAll">すべて外す</button></div>
+        <fieldset class="range-group"><legend>動詞</legend><div id="rangeVerbList" class="range-list"></div></fieldset>
+        <fieldset class="range-group"><legend>形容詞・形容動詞</legend><div id="rangeAdjList" class="range-list"></div></fieldset>
+        <fieldset class="range-group"><legend>助動詞</legend><div id="rangeAuxList" class="range-list"></div></fieldset>
+      </details>
+      <div class="range-overview"><span id="rangeCount" class="range-count"></span><div class="range-progress" aria-hidden="true"><span id="rangeProgress"></span></div></div>
+      <p class="settings-note" id="rangeMessage" role="status"></p>
+      <details class="teacher-range" id="teacherRangeDetails">
+        <summary>先生のコード</summary>
+        <label class="settings-note" for="rangeCodeInput">配布された範囲コードを入力</label>
+        <div class="teacher-range-row">
+          <input id="rangeCodeInput" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="0000-0000-000">
+          <button class="primary" id="rangeCodeApply" type="button">適用</button>
+        </div>
+        <details id="rangeShareDetails">
+          <summary>この範囲を配布する</summary>
+          <p class="settings-note">上で選んだ範囲を共有します。学習モードや難しさ、学習記録は含まれません。</p>
+          <button class="ghost" id="rangeCodeGenerate" type="button">範囲コードを作成</button>
+          <div id="rangeShareResult" hidden>
+            <output id="rangeCodeOutput"></output>
+            <div class="teacher-range-actions">
+              <button class="ghost" id="rangeCopyCode" type="button">コードをコピー</button>
+              <button class="ghost" id="rangeCopyLink" type="button">URLをコピー</button>
+              <button class="ghost" id="rangeShowQR" type="button">QR</button>
+            </div>
+            <input id="rangeShareLink" aria-label="範囲共有URL" type="url" readonly style="width:100%;box-sizing:border-box;font-size:12px">
+            <canvas id="rangeQRCanvas" aria-label="範囲共有QRコード" role="img" hidden></canvas>
+          </div>
+        </details>
+        <p class="settings-note" id="rangeCodeMessage" role="status"></p>
+      </details>
+      <h3 id="studyLevelTitle" tabindex="-1">難しさは？</h3>
+      <div class="range-presets" role="radiogroup" aria-label="難しさは？">
+        <label><input type="radio" name="levelMode" value="auto"> おまかせ</label>
+        <label><input type="radio" name="levelMode" value="manual"> 自分で決める</label>
+      </div>
+      <p class="study-note" id="studyLevelNow"></p>
+      <div id="levelManual" hidden>
+        <div class="level-slider">
+          <label for="levelSlider" id="levelSliderLabel"></label>
+          <input type="range" id="levelSlider" min="1" max="7" step="1">
+        </div>
+        <div class="level-sample" id="levelSample" role="img"></div>
+        <p class="study-note" id="studyLevelNote"></p>
+      </div>
+      <details class="range-details" id="typeDetails" hidden>
+        <summary>細かく決める</summary>
+        <div class="settings-difficulty-grid">
+          <label>選択肢
+            <select id="choiceScope"><option value="auto">おまかせ</option><option value="near">近い型</option><option value="part_of_speech">同じ品詞</option><option value="cross_pos">品詞をまたぐ</option><option value="all">全候補</option></select>
+          </label>
+          <label>動詞の行
+            <select id="rowMode"><option value="auto">おまかせ</option><option value="omitted">答えない</option><option value="select">選んで答える</option></select>
+          </label>
+        </div>
+      </details>
+      <h3>見せ方</h3>
+      <label class="study-check" id="showExampleRow"><input type="checkbox" id="showExample" checked> 用例を出す</label>
+      <label class="study-check" id="supportLevelRow" hidden><input type="checkbox" id="supportLevel"> 活用表をいつも出す</label>
+    </div>
+    <footer class="study-foot"><button class="primary" id="startStudy" type="button">この設定で始める</button></footer>
+  </dialog>
   <dialog class="settings-dialog empty-grade-confirm" id="emptyGradeConfirm" aria-labelledby="emptyGradeText">
     <p id="emptyGradeText">まだ何も書いていません。このまま採点しますか？</p>
     <form method="dialog">
@@ -3268,7 +3253,10 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <ol class="level-steps" id="levelSteps"></ol>
     <p class="level-next" id="levelNext"></p>
     <p id="levelDescription"></p>
-    <button class="ghost" id="closeLevelDialog" type="button">閉じる</button>
+    <div class="level-actions">
+      <button class="ghost" id="closeLevelDialog" type="button">閉じる</button>
+      <button class="ghost" id="openLevelSettings" type="button">難しさを変える</button>
+    </div>
   </dialog>
 </div>
 
@@ -3375,10 +3363,11 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
 <script src="./conj-range.js?v=20261224-ui2"></script>
 <script src="./conj-level.js?v=20261224-ui2"></script>
-<script src="./conj-motion.js?v=20261224-ui1"></script>
+<script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261224-ui2"></script>
-<script src="./conj-session-ui.js?v=20261224-ui2"></script>
+<script src="./conj-quiz-ui.js?v=20261224-ui3"></script>
+<script src="./conj-session-ui.js?v=20261224-ui3"></script>
+<script src="./conj-study-ui.js?v=20261224-ui3"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;
@@ -4154,13 +4143,16 @@ function shuffle(arr){
   }
   return a;
 }
+function blankCount(total,ratio){
+  return Math.max(1,Math.ceil(total*ratio));
+}
 function chooseBlankSlots(){
   questionLevel=levelForPos();
   const all=allAnswerSlots();
   const p=(current.pos==="aux" ? auxLevelPresets : generalLevelPresets)[questionLevel];
   const eligible=current.pos==="aux" && !p.includeZero ? all.filter(s=>!slotIsZero(s.row,s.i)) : all;
   // 数は表のマス全体から決める。〇を除いたマスから決めると、〇の多い助動詞で前のレベルと同じ数になる。
-  const count=Math.max(1,Math.ceil(all.length*p.ratio));
+  const count=blankCount(all.length,p.ratio);
   blankSlots=new Set(
     shuffle(eligible).slice(0,Math.min(count,eligible.length)).map(s=>key(s.row,s.i))
   );
@@ -5353,11 +5345,7 @@ function render(){
   const compactExample=(current.example||"").replace(/[　 ]+/g,"");
   document.getElementById("exampleText").innerHTML=highlightExample(current);
   document.getElementById("exampleText").classList.toggle("is-prose",!current.poem);
-  const exampleToggle=document.getElementById("showExample");
   const hasExample=current.exampleAvailable!==false && compactExample.length>0;
-  exampleToggle.disabled=!hasExample;
-  const exampleToggleLabel=exampleToggle.closest("label");
-  if(exampleToggleLabel) exampleToggleLabel.style.opacity=hasExample?"":"0.55";
 
   if(!hasExample){
     document.getElementById("exampleFoot").textContent="活用表ドリル";
@@ -5907,7 +5895,7 @@ function confirmEraseRecord(){
 function activateSettingsTab(name){
   const tabs=[...document.querySelectorAll("[data-settings-tab]")];
   const panels=[...document.querySelectorAll("[data-settings-panel]")];
-  const target=tabs.some(tab=>tab.dataset.settingsTab===name)?name:"range";
+  const target=tabs.some(tab=>tab.dataset.settingsTab===name)?name:"display";
   tabs.forEach(tab=>{
     const active=tab.dataset.settingsTab===target;
     tab.setAttribute("aria-selected",String(active));
@@ -5921,7 +5909,7 @@ document.getElementById("openSettings").addEventListener("click",()=>{
   setSettingsRecordStatus("");
   resetEraseRecordArm();
   document.getElementById("settingsDialog").showModal();
-  activateSettingsTab("range");
+  activateSettingsTab("display");
 });
 document.getElementById("closeSettings").addEventListener("click",()=>{
   document.getElementById("settingsDialog").close();
@@ -6359,16 +6347,10 @@ document.querySelectorAll("[data-review-pos]").forEach(button=>{
 
 function updateLevelUI(){
   updateLevelBadge();
-  const manual=tablePrefs.mode==="manual";
-  document.getElementById("tableLevelMode").value=tablePrefs.mode;
-  document.getElementById("tableManualLevel").value=String(tablePrefs.manualLevel);
-  document.getElementById("tableManualLevelWrap").hidden=!manual;
-  document.getElementById("tableLevelNote").textContent=manual
-    ? `レベル${tablePrefs.manualLevel}で固定します。判別モードには影響しません。`
-    : "用言と助動詞それぞれの正答の記録から決まります。判別モードには影響しません。";
+  syncStudyDialog();
 }
 
-// ===== 範囲（設定タブ・範囲チップ） =====
+// ===== 範囲（出題設定の画面） =====
 const RANGE_VERB_NAMES={yodan:"四段",kami_ichidan:"上一段",kami_nidan:"上二段",shimo_ichidan:"下一段",shimo_nidan:"下二段",ka_hen:"カ変",sa_hen:"サ変",na_hen:"ナ変",ra_hen:"ラ変"};
 const RANGE_ADJ_NAMES={ku:"ク活用",shiku:"シク活用",nari:"ナリ活用",tari:"タリ活用"};
 function buildRangeChecks(){
@@ -6400,7 +6382,7 @@ function buildRangeChecks(){
 function syncRangeUI(){
   const sel=rangeSelection;
   const chip=document.getElementById("rangeChip");
-  if(chip){chip.querySelector("span").textContent="範囲："+(teacherRangeCode?"先生指定":window.ConjRange.presetLabel(sel));chip.dataset.teacher=String(!!teacherRangeCode);}
+  if(chip){chip.querySelector("span").textContent="出題："+(teacherRangeCode?"先生指定":window.ConjRange.presetLabel(sel));chip.dataset.teacher=String(!!teacherRangeCode);}
   document.querySelectorAll('input[name="rangePreset"]').forEach(r=>{ r.checked=r.value===sel.preset; r.disabled=!!teacherRangeCode; });
   const groups={verb:sel.verbFamilies,adj:sel.adjectiveFamilies,aux:sel.auxiliaryItemIds};
   document.querySelectorAll("input[data-range-group]").forEach(c=>{
@@ -6438,7 +6420,7 @@ function applyRangeFromUI(next){
   if(teacherRangeCode){syncRangeUI();return;}
   setRangeSelection(next);freeRangeSelection=rangeSelection;
   setRangeMessage("");
-  nextQuestion();
+  studyEdited();
 }
 buildRangeChecks();
 document.querySelectorAll('input[name="rangePreset"]').forEach(r=>{
@@ -6464,17 +6446,6 @@ for(const [id,checked] of [["rangeCheckAll",true],["rangeUncheckAll",false]]){
     boxes[0]?.dispatchEvent(new Event("change",{bubbles:true}));
   });
 }
-document.getElementById("rangeChip").addEventListener("click",()=>{
-  document.getElementById("openSettings").click();
-});
-document.getElementById("tableLevelMode").addEventListener("change",event=>{
-  tablePrefs=window.ConjRange.saveTablePrefs(localStorage,{...tablePrefs,mode:event.target.value});
-  nextQuestion();
-});
-document.getElementById("tableManualLevel").addEventListener("change",event=>{
-  tablePrefs=window.ConjRange.saveTablePrefs(localStorage,{...tablePrefs,manualLevel:Number(event.target.value)});
-  nextQuestion();
-});
 syncRangeUI();
 
 function rangeCodeMessage(message,error=false){
@@ -6490,7 +6461,7 @@ function teacherRangeApply(raw,{draw=true}={}){
   setRangeSelection(result.selection,{persist:false});
   document.getElementById("rangeCodeInput").value=result.code;
   rangeCodeMessage(saved?"先生の範囲を設定しました。":"設定しましたが、端末への保存はできませんでした。",!saved);
-  if(draw)nextQuestion();
+  if(draw)studyEdited();
   return saved;
 }
 document.getElementById("rangeCodeApply").onclick=()=>{
@@ -6512,17 +6483,17 @@ document.getElementById("teacherRangeRelease").onclick=()=>{
   if(url.searchParams.has("range")){url.searchParams.delete("range");history.replaceState(null,"",url.href);}
   setRangeSelection(freeRangeSelection,{persist:false});
   document.getElementById("rangeCodeInput").value="";
-  rangeCodeMessage("元の学習範囲に戻しました。");nextQuestion();
+  rangeCodeMessage("元の学習範囲に戻しました。");studyEdited();
 };
 function restoreTeacherRange(){
   const url=new URL(location.href), incoming=url.searchParams.get("range");
   let saved=null;
   try{saved=localStorage.getItem(window.ConjRange.TEACHER_KEY);}catch(_error){}
-  if(saved){try{teacherRangeApply(saved,{draw:false});}catch(error){rangeCodeMessage("保存済みの範囲を読み込めません："+error.message,true);document.getElementById("openSettings").click();}}
+  if(saved){try{teacherRangeApply(saved,{draw:false});}catch(error){rangeCodeMessage("保存済みの範囲を読み込めません："+error.message,true);openStudySettings("rangeCodeInput");}}
   if(incoming!==null){
     try{
       if(teacherRangeApply(incoming,{draw:false})){url.searchParams.delete("range");history.replaceState(null,"",url.href);}
-    }catch(error){rangeCodeMessage(error.message,true);document.getElementById("rangeCodeInput").value=incoming.slice(0,32);document.getElementById("openSettings").click();}
+    }catch(error){rangeCodeMessage(error.message,true);document.getElementById("rangeCodeInput").value=incoming.slice(0,32);openStudySettings("rangeCodeInput");}
   }
 }
 document.getElementById("rangeCodeGenerate").onclick=()=>{
@@ -6554,6 +6525,7 @@ document.getElementById("rangeShowQR").onclick=async()=>{
 };
 
 initLevelUI();
+initStudyUI();
 updateLevelUI();
 window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
 
@@ -6568,6 +6540,7 @@ document.addEventListener("keydown",e=>{
   if(!document.getElementById("recordScreen").hidden) return;
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
+  if(document.getElementById("studyDialog").open) return;
   if(document.getElementById("levelDialog").open) return;
   if(document.getElementById("emptyGradeConfirm").open) return;
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。

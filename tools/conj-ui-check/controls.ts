@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { settle, type Context } from './harness.ts';
 
 const sizes = [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 1280, height: 800 }];
-const pressable = ['#rangeChip', '#levelBadge', '#openRecord', '#openSettings', '#kdEntry', '#check', '#reveal', '#next', '[data-quiz-mode]', '.example-toggle'];
+const pressable = ['#rangeChip', '#levelBadge', '#openRecord', '#openSettings', '#kdEntry', '#check', '#reveal', '#next', '[data-quiz-mode]'];
 const modes = ['table', 'form', 'type', 'lemma'];
 
 export async function controls(context: Context): Promise<void> {
@@ -40,7 +40,7 @@ export async function controls(context: Context): Promise<void> {
           }
           return out;
         }, pressable);
-        check(found.length >= 10, `${tag} ${phase}: 操作が ${found.length} 個しか見えない`);
+        check(found.length >= 9, `${tag} ${phase}: 操作が ${found.length} 個しか見えない`);
         for (const one of found) {
           check(one.font >= (one.primary ? 16 : 14), `${tag} ${phase} ${one.name}: 文字が ${one.font}px`);
           check(one.hit, `${tag} ${phase} ${one.name}: 縦44pxの範囲で押せない`);

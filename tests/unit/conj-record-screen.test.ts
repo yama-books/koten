@@ -168,7 +168,7 @@ test('conj: every table level changes the question, with the same blank ratios f
   assert.ok(ratios.every((ratio, index) => index === 0 || ratio >= ratios[index - 1]));
   assert.match(html, /4:\{ratio:\.66, includeZero:true,\s+hideKind:false/);
   assert.match(html, /5:\{ratio:\.66, includeZero:true,\s+hideKind:true/);
-  assert.match(html, /count=Math\.max\(1,Math\.ceil\(all\.length\*p\.ratio\)\)/);
+  assert.match(html, /function blankCount\(total,ratio\)\{\s*return Math\.max\(1,Math\.ceil\(total\*ratio\)\);\s*\}[\s\S]*count=blankCount\(all\.length,p\.ratio\)/);
 });
 
 test('conj: record colors keep the palette but map red yellow green navy in POS order', () => {
@@ -843,20 +843,17 @@ test('conj: record screen entrance motion follows the final prototype without ch
 });
 
 
-test('conj: settings are tabbed and stage UI is added without replacing the current part-of-speech range', () => {
-  const dialog=html.match(/<dialog class="settings-dialog" id="settingsDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
-  assert.match(dialog, /data-settings-tab="range"[^>]*>範囲<\/button>/);
-  assert.match(dialog, /data-settings-tab="difficulty"[^>]*>難しさ<\/button>/);
-  assert.match(dialog, /data-settings-tab="display"[^>]*>表示<\/button>/);
-  assert.match(dialog, /data-settings-tab="record"[^>]*>記録<\/button>/);
-  assert.match(dialog, /data-settings-panel="range"/);
-  assert.match(dialog, /data-settings-panel="difficulty"/);
-  assert.match(dialog, /data-settings-panel="display"/);
-  assert.match(dialog, /data-settings-panel="record"/);
-  assert.match(dialog, /id="rowMode"[\s\S]*?<option value="auto">習熟度に合わせる<\/option>/);
-  assert.match(dialog, /id="choiceScope"[\s\S]*?<option value="auto">習熟度に合わせる<\/option>/);
-  assert.doesNotMatch(dialog, /id="rowMode"[^<]*(?:<option[^>]*>[^<]*<\/option>)*<option value="input"/,'the row text-input mode is retired');
-  assert.match(dialog, /id="supportLevel"[\s\S]*?<option value="0">ヒントで表示<\/option>/);
+test('conj: practice settings live in one dialog, and the gear keeps only display and record', () => {
+  const settings=html.match(/<dialog class="settings-dialog" id="settingsDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  assert.deepEqual([...settings.matchAll(/data-settings-tab="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(match=>[match[1],match[2]]),[['display','表示'],['record','記録']]);
+  assert.deepEqual([...settings.matchAll(/data-settings-panel="(\w+)"/g)].map(match=>match[1]),['display','record']);
+  const study=html.match(/<dialog class="study-dialog" id="studyDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  assert.match(study, /id="rowMode"[\s\S]*?<option value="auto">おまかせ<\/option>/);
+  assert.match(study, /id="choiceScope"[\s\S]*?<option value="auto">おまかせ<\/option>/);
+  assert.doesNotMatch(study, /id="rowMode"[^<]*(?:<option[^>]*>[^<]*<\/option>)*<option value="input"/,'the row text-input mode is retired');
+  assert.match(study, /id="supportLevel"> 活用表をいつも出す/);
+  for(const id of ['rangePresets','rangeDetails','rangeCodeInput','teacherRangeRelease','showExample','quizMode','levelSlider']) assert.match(study,new RegExp(`id="${id}"`),id);
+  assert.doesNotMatch(html, /習熟度に合わせる|tableLevelMode|tableManualLevel/);
   assert.match(html, /<label class="pos-control" hidden>品詞[\s\S]*?<select id="pos"/,'the old 品詞 select stays hidden as a compatibility bridge');
   assert.match(html, /id="rangeChip"/,'the range chip replaces the visible 品詞 select');
   assert.doesNotMatch(html, /id="quizControls"/,'card-local detailed controls moved into settings');

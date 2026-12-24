@@ -116,18 +116,25 @@ async function chooseMode(page:any,mode:string){
   if(await page.locator('.quiz-mode-tabs').isVisible())await page.locator(`[data-quiz-mode="${mode}"]`).click();
   else{
     await page.locator('#openQuizModes').click();
-    assert.equal(await page.locator('#quizMode').isVisible(),true,'mobile mode shortcut must reveal the mode select');
-    assert.equal(await page.locator('[data-settings-tab="range"]').getAttribute('aria-selected'),'true');
-    await page.selectOption('#quizMode',mode);
+    await page.locator(`#studyDialog label:has(input[name="studyMode"][value="${mode}"])`).click();
+    await page.locator('#startStudy').click();
   }
   assert.equal(await page.locator(`[data-quiz-mode="${mode}"]`).getAttribute('aria-pressed'),'true');
   if(await page.locator('#openQuizModes').isVisible())assert.match(await page.locator('#openQuizModes').innerText(),{table:/活用表/,form:/活用形/,type:/活用の種類/,lemma:/終止形/}[mode]);
 }
+async function setExample(page:any,shown:boolean){
+  await page.locator('#rangeChip').click();
+  await page.locator('#showExample').setChecked(shown);
+  await page.locator('#startStudy').click();
+}
 async function setAdvanced(page:any,id:string,value:string){
-  await page.locator('#openSettings').click();
-  await page.locator('[data-settings-tab="difficulty"]').click();
-  await page.selectOption('#'+id,value);
-  await page.locator('#closeSettings').click();
+  await page.locator('#rangeChip').click();
+  if(id==='supportLevel')await page.locator('#supportLevel').setChecked(value==='2');
+  else{
+    if(!await page.locator('#typeDetails').evaluate((el:HTMLDetailsElement)=>el.open))await page.locator('#typeDetails > summary').click();
+    await page.selectOption('#'+id,value);
+  }
+  await page.locator('#startStudy').click();
 }
 try{
   // Range sharing uses real UI, separate contexts, and the same four quiz modes.
@@ -145,6 +152,7 @@ try{
     assert.match(await teacher.locator('#rangeCount').innerText(),/^1 \/ 41/);
     assert.ok(await teacher.locator('#rangeVerbList label').evaluateAll(labels=>labels.every(el=>el.getBoundingClientRect().height>=44)));
     assert.equal(await teacher.locator('#rangeProgress').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+    await teacher.locator('#teacherRangeDetails > summary').click();
     await teacher.locator('#rangeShareDetails summary').click();
     await teacher.locator('#rangeCodeGenerate').click();
     const code=await teacher.locator('#rangeCodeOutput').innerText();
@@ -158,7 +166,7 @@ try{
     });
     const {default:jsQR}=await import('jsqr');
     assert.equal(jsQR(new Uint8ClampedArray(qr.pixels),qr.width,qr.height)?.data,url,'range QR contains only the share URL');
-    assert.ok(await teacher.locator('#settingsDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'range dialog no horizontal overflow');
+    assert.ok(await teacher.locator('#studyDialog .study-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'range dialog no horizontal overflow');
     const studentContext=await browser.newContext({viewport:{width,height:width===320?568:1180}});
     const student=await studentContext.newPage();
     await student.goto(`http://127.0.0.1:${port}/conj/`);
@@ -178,7 +186,7 @@ try{
     await student.locator('#rangeCodeApply').click();
     assert.equal(await student.locator('#rangeCodeMessage').getAttribute('data-error'),'true');
     assert.equal(await student.evaluate(()=>localStorage.getItem('conjTeacherRangeCode')),code);
-    await student.locator('#closeSettings').click();
+    await student.locator('#closeStudy').click();
     await student.reload();
     await student.waitForFunction("window.ConjRecordReady && !document.getElementById('quizMode').disabled");
     assert.match(await student.locator('#rangeChip').innerText(),/先生指定/);
@@ -268,7 +276,7 @@ try{
     {form:124,type:180,lemma:180},'the actual runtime must include every cleared source example');
   assert.equal(await empty.locator('.quiz-mode-tabs button').count(),4,'all modes exist in the main card');
   assert.ok(await empty.locator('.quiz-mode-tabs').isVisible() || await empty.locator('#openQuizModes').isVisible(),'mode entry is visible on the main screen');
-  await empty.locator('#showExample').uncheck();
+  await setExample(empty,false);
   await chooseMode(empty,'form');await empty.locator('#quizPrompt').waitFor({state:'visible'});
   assert.equal(await empty.locator('#quizEmpty').isHidden(),true);
   assert.equal(await empty.locator('#quizChoices button').count(),6);
@@ -452,13 +460,13 @@ try{
   }
   await setPos(empty,'verb');
   await chooseMode(empty,'table');assert.ok(await empty.locator('#formBody > tr').count()===6);
-  await empty.locator('#openSettings').click();await empty.selectOption('#quizMode','type');
+  await empty.locator('#rangeChip').click();await empty.locator('#studyDialog label:has(input[name="studyMode"][value="type"])').click();await empty.locator('#startStudy').click();
   assert.equal(await empty.locator('[data-quiz-mode="type"]').getAttribute('aria-pressed'),'true','settings mode stays in sync');
   assert.equal(await empty.locator('#quizEmpty').isHidden(),true);
   await chooseMode(empty,'table');
   assert.equal(await empty.locator('#showExample').isChecked(),false,'drill example preference is preserved');
   assert.equal(await empty.locator('#showExample').isEnabled(),true,'drill example control is restored');
-  await empty.locator('#showExample').check();
+  await setExample(empty,true);
   assert.equal(await empty.locator('#examplePanel').isVisible(),true,'drill example control still works');
   await chooseMode(empty,'type');await setPos(empty,'verb');
   await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));nextQuestion();});
@@ -616,7 +624,7 @@ try{
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'hidden',tag);
           assert.equal(await page.locator('#kind').innerText(),'',tag+' answer leak');
           assert.equal(await page.locator('#check').isHidden(),true,tag);
-          assert.equal(await page.locator('#levelBadge').innerText(),mode==='type'?'自分で設定':(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
+          assert.equal(await page.locator('#levelBadge').innerText(),(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
           if(output && theme==='coffee' && mode==='form' && pos==='verb' && viewport.width===375 && viewport.height===812){
             await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'quiz-before-hint.png'),fullPage:true,timeout:15000});
           }

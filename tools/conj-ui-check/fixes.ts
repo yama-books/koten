@@ -1,4 +1,4 @@
-// 使えない用例の欄を隠す。何も書かずに採点するときは確かめる。
+// 用例を出すかどうかの選択は、判別を挟んでも残る。何も書かずに採点するときは確かめる。
 import assert from 'node:assert/strict';
 import { fillTable, saved, settle, showTable, type Context } from './harness.ts';
 
@@ -9,16 +9,17 @@ export async function fixes(context: Context): Promise<void> {
   for (const size of [{ width: 375, height: 667 }, { width: 1280, height: 800 }]) {
     const tag = `${size.width}×${size.height}`;
     const page = await context.open(size);
-    const toggle = page.locator('.example-toggle');
+    await page.locator('#rangeChip').click();
     await page.locator('#showExample').uncheck();
+    await page.locator('#startStudy').click();
     for (const name of ['form', 'type', 'lemma']) {
       await mode(page, name);
       await settle(page);
-      assert.equal(await toggle.isVisible(), false, `${tag} ${name}: 使えない用例の欄が見える`);
+      assert.equal(await page.locator('#examplePanel').isVisible(), true, `${tag} ${name}: 判別の例文が消える`);
     }
     await mode(page, 'table');
-    assert.equal(await toggle.isVisible(), true, `${tag}: 活用表に用例の欄がない`);
-    assert.equal(await page.locator('#showExample').isChecked(), false, `${tag}: 前の選択が残らない`);
+    await settle(page);
+    assert.equal(await page.locator('#examplePanel').isVisible(), false, `${tag}: 前の選択が残らない`);
     assert.equal(await page.locator('[data-settings-tab="record"]').textContent(), '記録');
 
     // 何も書かずに「採点」。確かめてから採点する。
@@ -79,14 +80,14 @@ export async function fixes(context: Context): Promise<void> {
     await page.evaluate('closeRecord()');
 
     // ボタンに焦点があるときの Enter は、そのボタンを押すだけで、採点にも確認にもつながらない。
-    for (const [selector, opened] of [['#openSettings', '#settingsDialog'], ['#rangeChip', '#settingsDialog'], ['#openRecord', '#recordScreen']]) {
+    for (const [selector, opened] of [['#openSettings', '#settingsDialog'], ['#rangeChip', '#studyDialog'], ['#openRecord', '#recordScreen']]) {
       await showTable(page, 'naku');
       await page.locator(selector).focus();
       await page.keyboard.press('Enter');
       assert.equal(await page.locator(opened).isVisible(), true, `${tag}: Enter で ${selector} が開かない`);
       assert.equal(await confirm.isVisible(), false, `${tag}: ${selector} の Enter で確認が出る`);
       assert.equal((await state(page)).answered, false);
-      await page.evaluate("settingsDialog.close();if(!recordScreen.hidden)closeRecord()");
+      await page.evaluate("settingsDialog.close();studyDialog.close();if(!recordScreen.hidden)closeRecord()");
     }
     await showTable(page, 'naku');
     await page.locator('#check').focus();

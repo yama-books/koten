@@ -100,3 +100,204 @@
   margin:0 auto;
   font-size:14px;
 }
+
+.level-dialog .level-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+}
+.level-dialog .level-actions .ghost{
+  margin:0;
+}
+
+/* ===== 出題設定 ===== 見出しと「この設定で始める」を固定し、あいだだけを送る。 */
+.study-dialog{
+  box-sizing:border-box;
+  width:min(520px,calc(100vw - 16px));
+  max-width:none;
+  max-height:min(820px,calc(100dvh - 16px));
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--card);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.6;
+}
+.study-dialog[open]{
+  display:flex;
+  flex-direction:column;
+}
+.study-dialog::backdrop{
+  background:var(--source-backdrop);
+}
+.study-dialog button{
+  min-height:44px;
+  padding:6px 14px;
+  font-size:14px;
+}
+.study-dialog :is(h2,h3):focus{
+  outline:none;
+}
+.study-dialog .study-head{
+  display:flex;
+  flex:none;
+  align-items:center;
+  justify-content:space-between;
+  margin:0;
+  padding:8px 10px 8px 16px;
+  border-bottom:1px solid var(--line);
+}
+.study-head h2{
+  margin:0;
+  font-size:17px;
+}
+.study-body{
+  flex:1 1 auto;
+  min-height:0;
+  padding:0 16px 14px;
+  overflow:hidden auto;
+  overscroll-behavior:contain;
+}
+.study-body h3{
+  margin:16px 0 8px;
+  color:var(--ink);
+  font-size:15px;
+}
+.study-foot{
+  flex:none;
+  padding:10px 16px;
+  border-top:1px solid var(--line);
+}
+.study-dialog #startStudy{
+  display:block;
+  width:100%;
+  min-height:48px;
+  font-size:16px;
+  font-weight:700;
+}
+.study-body label:has(> input:is([type="radio"],[type="checkbox"])){
+  font-size:14px;
+}
+.study-body .range-details{
+  margin-top:6px;
+}
+.study-body summary{
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  padding:0;
+  font-size:14px;
+  cursor:pointer;
+}
+.study-body summary::before{
+  content:"";
+  flex:none;
+  width:6px;
+  height:6px;
+  margin:0 10px 0 4px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(-45deg);
+}
+.study-body details[open] > summary::before{
+  transform:rotate(45deg);
+}
+.study-body summary::-webkit-details-marker{
+  display:none;
+}
+.study-body :is(.settings-note,.range-count,.range-group legend){
+  font-size:12px;
+}
+.study-body .teacher-range{
+  margin-top:6px;
+  padding:0 10px;
+}
+.study-body .teacher-range[open]{
+  padding-bottom:10px;
+}
+.study-body .teacher-range-row input{
+  font-size:16px;
+}
+.study-body #teacherRangeActive{
+  margin-bottom:8px;
+  padding:10px;
+  border-radius:12px;
+  background:var(--accent-soft);
+}
+.study-body #teacherRangeActive p{
+  margin:2px 0 8px;
+}
+.study-body .settings-difficulty-grid select{
+  min-height:44px;
+  font-size:16px;
+}
+.study-note{
+  margin:8px 0 0;
+  font-size:13px;
+}
+.study-check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  cursor:pointer;
+}
+.study-body [hidden]{
+  display:none;
+}
+.study-check input,
+.level-slider input{
+  accent-color:var(--accent-strong);
+}
+.study-check input{
+  width:18px;
+  height:18px;
+}
+.level-slider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:6px;
+}
+.level-slider label{
+  flex:none;
+  min-width:4.4em;
+  font-size:16px;
+  font-weight:700;
+}
+.level-slider input{
+  flex:1;
+  min-width:0;
+  height:44px;
+  margin:0;
+}
+.level-sample{
+  text-align:center;
+}
+.level-sample-kind{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+}
+.level-sample-cells{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+}
+.level-sample-cells > span{
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  width:36px;
+  height:36px;
+  border:1px solid transparent;
+  border-radius:8px;
+  font:600 18px/1 "Yu Mincho","Hiragino Mincho ProN",serif;
+}
+.level-sample-cells > [data-blank="true"]{
+  border-color:var(--line-strong);
+  background:var(--toolbar-bg);
+}

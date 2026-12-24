@@ -32,13 +32,11 @@
 .level-badge,
 .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings),
 .quiz-mode-tabs button,
-.actions .ghost,
-.toolbar .example-toggle{
+.actions .ghost{
   position:relative;
 }
 .range-chip,
-.quiz-mode-tabs button,
-.toolbar .example-toggle{
+.quiz-mode-tabs button{
   font-size:14px !important;
 }
 .actions .primary{
@@ -49,17 +47,12 @@
 .level-badge::after,
 .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings)::after,
 .quiz-mode-tabs button::after,
-.actions button::after,
-.example-toggle::after{
+.actions button::after{
   content:"";
   position:absolute;
   inset:50% 0 auto;
   height:44px;
   transform:translateY(-50%);
-}
-.example-toggle input{
-  position:relative;
-  z-index:1;
 }
 .actions .ghost,
 .actions .primary{
@@ -71,7 +64,13 @@
 }
 /* 範囲の名前が長いときは、はみ出す分だけを「…」にする。ボタンに overflow を付けると、押せる範囲も切れる。 */
 .range-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
   overflow:visible;
+}
+.range-chip > i{
+  font-style:normal;
 }
 .range-chip > span{
   display:block;
@@ -117,10 +116,7 @@
     font-size:max(11px,.69rem);
   }
   .toolbar{
-    grid-template-columns:minmax(0,max-content) max-content minmax(max-content,1fr);
-  }
-  .toolbar .example-toggle{
-    justify-self:end;
+    grid-template-columns:minmax(0,max-content) max-content;
   }
 }
 
@@ -173,11 +169,6 @@
     padding-block:8px;
     background:var(--card);
   }
-}
-
-/* 使えないときの用例の欄（hidden）を、display の指定で見せない。 */
-.toolbar .example-toggle[hidden]{
-  display:none !important;
 }
 
 .empty-grade-confirm p{

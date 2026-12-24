@@ -57,11 +57,10 @@ function forgetLevels(){
 }
 
 function isManualLevel(mode){
-  if(mode==="table") return tablePrefs.mode==="manual";
-  return mode==="type" && (quizSettings.choiceScope!=="auto" || quizSettings.rowMode!=="auto");
+  return mode==="table" ? tablePrefs.mode==="manual" : quizSettings.levels[mode]!==null;
 }
 function levelFor(mode,group){
-  if(mode==="table" && isManualLevel(mode)) return tablePrefs.manualLevel;
+  if(isManualLevel(mode)) return mode==="table" ? tablePrefs.manualLevel : quizSettings.levels[mode];
   if(!activeLevels) raiseLevels();
   return activeLevels[mode][group];
 }
@@ -86,8 +85,7 @@ function updateLevelBadge(){
   const {mode,group}=subject, level=levelFor(mode,group), manual=isManualLevel(mode);
   badge.dataset.manual=String(manual);
   badge.dataset.level=levelColor(mode,level);
-  badge.textContent=!manual ? `${ConjLevel.GROUP_NAMES[group]} レベル${level}`
-    : mode==="table" ? `レベル${level}（固定）` : "自分で設定";
+  badge.textContent=manual ? `レベル${level}（固定）` : `${ConjLevel.GROUP_NAMES[group]} レベル${level}`;
 }
 
 // 階段の図。達した段に色を付け、いまの段に「いまここ」、次の段には進み具合（0〜1）の分だけ色を付ける。
@@ -120,9 +118,10 @@ function openLevelDialog(){
   const progress=mode==="table" && !manual ? ConjLevel.tableProgress(tableMasteryFor(group),level) : null;
   document.getElementById("levelTitle").textContent=`${ConjLevel.MODE_NAMES[mode]}（${ConjLevel.GROUP_NAMES[group]}） レベル${level}`;
   renderLevelSteps(document.getElementById("levelSteps"),mode,level,progress);
-  document.getElementById("levelDescription").textContent=ConjLevel.describe(mode,group);
+  const custom=mode==="type" && (quizSettings.choiceScope!=="auto" || quizSettings.rowMode!=="auto");
+  document.getElementById("levelDescription").textContent=custom ? "選択肢と動詞の行は、自分で決めた内容で出題しています。" : ConjLevel.describe(mode,group);
   let next="";
-  if(manual) next="自分で決めたレベルで出題しています。「設定」の「難しさ」でおまかせに戻せます。";
+  if(manual) next="自分で決めたレベルで出題しています。";
   else if(level>=ConjLevel.MAX[mode]) next="いちばん上のレベルです。";
   else if(earned>level) next=`次の問題から、レベル${earned}になります。`;
   else if(mode==="table") next=`次のレベルまで ${Math.floor(progress*100)}%`;
@@ -138,5 +137,6 @@ function initLevelUI(){
   const dialog=document.getElementById("levelDialog");
   document.getElementById("levelBadge").addEventListener("click",openLevelDialog);
   document.getElementById("closeLevelDialog").addEventListener("click",()=>dialog.close());
+  document.getElementById("openLevelSettings").addEventListener("click",()=>{dialog.close();openStudySettings("studyLevelTitle");});
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
 }

@@ -1,7 +1,5 @@
 /* Identification mode extends the existing card, table and five theme tokens. */
 .quiz-controls[hidden],#quizAnswerPanel[hidden],#quizEmpty[hidden],#quizPrompt[hidden]{display:none!important}
-.mode-control{display:flex;align-items:center;gap:5px;font-size:12px}
-.mode-control select{max-width:100%;min-height:34px}
 .quiz-mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:9px}
 .quiz-mode-tabs button{min-width:0;min-height:38px;padding:5px 4px;border:1px solid var(--line);border-radius:10px;background:var(--toolbar-bg);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .quiz-mode-tabs button[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--good);font-weight:700}
@@ -161,7 +159,6 @@
 /* 範囲の「詳しく選ぶ」：すべて選ぶ／すべて外す */
 .range-bulk{display:flex;gap:6px;margin:6px 0}
 .range-bulk button{min-height:32px;padding:0 10px;font-size:12px}
-#tableManualLevelWrap[hidden]{display:none!important}
 /* 段（4段階）とレベル（7段階）の色。レベルは4色の間に中間色を挟む
    （1=1色目、2=1色目と2色目の中間、3=2色目 … 7=4色目。段の数が少ないモードは conj-session-ui.js の levelColor で割り当てる）。文字色は全テーマ共通の濃い茶。 */
 :root{--stage-c1:#f2e2b8;--stage-c2:#d3e7c5;--stage-c3:#c4dcef;--stage-c4:#dccbee;--stage-ink:#3a2f25}
