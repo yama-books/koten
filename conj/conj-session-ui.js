@@ -311,6 +311,11 @@ function renderLowerLevel({low},ups){
   button.textContent=`レベル${level}に下げて次の10問`;
 }
 function initSessionUI(){
+  // カードは採点のあとで届く。10問目の分は、結果を開いたあとになることがある。
+  window.addEventListener("koten:conj-card",event=>{
+    session=ConjSession.addCard(session,event.detail.id);
+    if(resultOpen()) renderResultGain();
+  });
   const on=(id,run)=>document.getElementById(id).addEventListener("click",run);
   on("nextSession",()=>startSession());
   on("retryMissed",()=>startSession({kind:"retry",queue:ConjSession.summary(session).missed}));

@@ -26,7 +26,7 @@
     return session.queue?.[session.results.length] ?? null;
   }
   function addCard(session,id){
-    return session.cards.includes(id) ? session : {...session,cards:[...session.cards,id]};
+    return {...session,cards:[...session.cards,id]};
   }
   // 答えを見た問題は、成績に入れない。
   function summary(session){

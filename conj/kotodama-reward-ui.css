@@ -563,7 +563,7 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
 }
 .kd-reward-compact .kd-reward-dismiss::after { inset-block-start: calc(50% - .5em); }
 .kd-reward-compact {
-  inset: auto 10px max(10px, env(safe-area-inset-bottom)) auto;
+  inset: calc(env(safe-area-inset-top) + 6px) 10px auto auto;
   grid-auto-flow: column;
   min-width: auto;
   transform: none;

@@ -473,3 +473,10 @@ main.card .meta{
   text-underline-offset:3px;
   cursor:pointer;
 }
+.settings-check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  font-size:14px;
+}

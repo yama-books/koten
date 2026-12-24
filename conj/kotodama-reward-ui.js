@@ -313,6 +313,7 @@ function refresh(){
     state=r.state;
     setStatus("");
     render();
+    for(const {id} of r.granted)window.dispatchEvent(new CustomEvent("koten:conj-card",{detail:{id}}));
     if(r.granted.length)afterGrade(()=>showReward(r.granted.at(-1).id));
   }).catch(()=>setStatus("カード記録を読み込めません。学習記録には影響しません。"));
 }
@@ -325,8 +326,12 @@ function hideReward(){
   $("kdReward").hidden=true;
 }
 function setCompactNotice(compact){
-  $("kdCompactNotice").checked=compact;
+  for(const id of ["kdCompactNotice","compactCardNotice"])$(id).checked=compact;
   try{localStorage.setItem(store.KEY+":compact-notice",String(compact))}catch{}
+}
+// 初めは小さい通知。大きい通知を選んだ人だけ "false" が残っている。
+function storedCompactNotice(){
+  try{return localStorage.getItem(store?.KEY+":compact-notice")!=="false"}catch{return true}
 }
 function showReward(id){
   const v=trialById.get(id);
@@ -637,8 +642,11 @@ function mount(context){
     <p class="kd-drag-hint">左右の端をタップして裏返す</p>`;
 
   document.body.append(box,d,reward);
-  try{$("kdCompactNotice").checked=localStorage.getItem(store?.KEY+":compact-notice")==="true"}catch{}
-  $("kdCompactNotice").onchange=event=>setCompactNotice(event.target.checked);
+  for(const id of ["kdCompactNotice","compactCardNotice"]){
+    $(id).checked=storedCompactNotice();
+    $(id).onchange=event=>setCompactNotice(event.target.checked);
+  }
+  $("cardNoticeSettings").hidden=false;
   $("kdSimplify").onclick=()=>{setCompactNotice(true);hideReward();$("next").focus({preventScroll:true})};
   $("kdRewardDismiss").onclick=()=>{
     const restore=reward.contains(document.activeElement);

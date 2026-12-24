@@ -60,8 +60,8 @@ test('session: もう一度は、渡した問題を同じ順に、その数だ�
   assert.equal(nextEntry(after(1)),null,'ふつうの10問は、出すものを決めておかない');
 });
 
-test('session: 同じカードは1回だけ数える',()=>{
-  assert.deepEqual(addCard(addCard(addCard(create({mode:'table'}),'ki'),'keri'),'ki').cards,['ki','keri']);
+test('session: 同じカードを2回もらったら、2枚と数える',()=>{
+  assert.deepEqual(addCard(addCard(addCard(create({mode:'table'}),'ki'),'keri'),'ki').cards,['ki','keri','ki']);
 });
 
 test('session: 渡した状態を書き換えない',()=>{

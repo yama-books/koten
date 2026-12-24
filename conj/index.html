@@ -2934,7 +2934,7 @@ body.review-modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui3">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261224-ui4">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -3147,6 +3147,10 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
           <button class="theme-swatch" type="button" data-theme="sumi" aria-pressed="false"><span class="theme-swatch__dot" aria-hidden="true"></span>墨</button>
           <button class="theme-swatch" type="button" data-theme="sakura" aria-pressed="false"><span class="theme-swatch__dot" aria-hidden="true"></span>桜</button>
         </div>
+      </div>
+      <div class="settings-section" id="cardNoticeSettings" hidden>
+        <h3>カード</h3>
+        <label class="settings-check"><input type="checkbox" id="compactCardNotice"> カード通知を簡略化</label>
       </div>
     </section>
     <section class="settings-panel" id="settingsPanelRecord" role="tabpanel" aria-labelledby="settingsTabRecord" data-settings-panel="record" hidden>
@@ -7015,7 +7019,7 @@ window.addEventListener('storage',event=>{
 (async()=>{
   // Cards are on for everyone; ?kotodama=0 turns them off for this page.
   if(new URLSearchParams(location.search).get("kotodama")!=="0"){
-    try{await import("./kotodama-reward-ui.js?v=card-release-20261216")}
+    try{await import("./kotodama-reward-ui.js?v=20261224-ui4")}
     catch(error){console.warn("Cards unavailable",error)}
   }
   await bootConj();

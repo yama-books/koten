@@ -47,7 +47,7 @@ const pick = (page: Page, name: string, value: string) => page.locator(`#studyDi
 
 export async function session(context: Context): Promise<void> {
   await Promise.all([progress(context), visible(context), restart(context), edges(context), levelUps(context), silent(context)]);
-  await Promise.all([scores(context), retry(context), lower(context), screens(context)]);
+  await Promise.all([scores(context), retry(context), lower(context), screens(context), cards(context)]);
 }
 
 async function progress(context: Context): Promise<void> {
@@ -372,4 +372,70 @@ async function screens(context: Context): Promise<void> {
     assert.equal(await result(page).innerText(), shown, tag);
     await page.context().close();
   }));
+}
+
+/** カードの通知。初めは小さく、答えや解説に重ねない。もらった分は結果にまとめる。 */
+async function cards(context: Context): Promise<void> {
+  const compactKey = 'koten:conj:kotodama:trial:v1:compact-notice';
+  const aux = { conjRangePreferences: JSON.stringify({ version: 1, preset: 'aux' }) };
+  await Promise.all([{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 820, height: 1180 }].map(async (size) => {
+    const page = await context.open(size, { storage: aux });
+    await page.evaluate("window.__cards=[];addEventListener('koten:conj-card',event=>window.__cards.push(event.detail.id))");
+    let seen = 0;
+    for (let index = 0; index < 10; index++) {
+      if (index) await page.evaluate("document.getElementById('next').click()");
+      const before = await page.evaluate('window.__cards.length');
+      await answer(page);
+      await settle(page);
+      if (await page.evaluate('window.__cards.length') === before) continue;
+      seen++;
+      await page.locator('#kdReward').waitFor({ state: 'visible' });
+      const hits = await page.evaluate(() => {
+        const notice = document.getElementById('kdReward')!, box = notice.getBoundingClientRect();
+        const over = [...document.querySelectorAll<HTMLElement>('#next,#feedback,.card .katsuyo,#gloss,#exampleTranslation,#sessionCount')].filter((one) => {
+          const other = one.getBoundingClientRect();
+          return other.width && other.height && other.left < box.right && other.right > box.left && other.top < box.bottom && other.bottom > box.top;
+        }).map((one) => one.id || one.className);
+        return { over, small: notice.classList.contains('kd-reward-compact'), inside: box.top >= 0 && box.right <= innerWidth };
+      });
+      assert.deepEqual(hits, { over: [], small: true, inside: true }, `${size.width}`);
+    }
+    assert.ok(seen > 0, 'カードが1枚も出ていない');
+    await finish(page);
+    const got = await page.evaluate('window.__cards.length');
+    assert.ok((await page.locator('#resultGain').innerText()).endsWith(`札 ${got}枚`), await page.locator('#resultGain').innerText());
+    assert.equal(await page.locator('#kdReward').isVisible(), false, '結果の上に通知が残る');
+    // 結果を開いたあとに届いた分も足す。
+    await page.evaluate("dispatchEvent(new CustomEvent('koten:conj-card',{detail:{id:'x'}}))");
+    assert.ok((await page.locator('#resultGain').innerText()).endsWith(`札 ${got + 1}枚`));
+    await page.locator('#nextSession').click();
+    assert.equal(await page.evaluate('session.cards.length'), 0);
+    await page.context().close();
+  }));
+
+  const page = await context.open({ width: 375, height: 667 }, { storage: { ...aux, [compactKey]: 'false' } });
+  const both = () => page.evaluate("[document.getElementById('compactCardNotice').checked,document.getElementById('kdCompactNotice').checked]");
+  assert.deepEqual(await both(), [false, false], '大きい通知を選んだ人が、小さい通知になる');
+  await page.locator('#openSettings').click();
+  await page.locator('#compactCardNotice').check();
+  assert.deepEqual([await both(), await page.evaluate(`localStorage.getItem('${compactKey}')`)], [[true, true], 'true']);
+  await page.locator('#closeSettings').click();
+  await page.locator('#kdEntry').click();
+  await page.locator('#kdCompactNotice').uncheck();
+  assert.deepEqual([await both(), await page.evaluate(`localStorage.getItem('${compactKey}')`)], [[false, false], 'false']);
+  // 札の図鑑を開いているあいだの Enter は、後ろの問題に効かない。
+  await page.locator('#kdClose').click();
+  await answer(page);
+  const before = await sessionState(page);
+  await page.locator('#kdEntry').click();
+  await page.locator('#kdProgress').evaluate((one: HTMLElement) => { one.tabIndex = -1; one.focus(); });
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await sessionState(page), before);
+  await page.context().close();
+
+  // カードを使わないときは、設定も出さない。
+  const off = await context.open({ width: 375, height: 667 }, { path: '?kotodama=0' });
+  await off.locator('#openSettings').click();
+  assert.equal(await off.locator('#compactCardNotice').isVisible(), false);
+  await off.context().close();
 }
