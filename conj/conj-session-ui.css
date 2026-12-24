@@ -523,3 +523,46 @@ main.card .meta{
   min-height:44px;
   font-size:14px;
 }
+
+/* ===== 記録 ===== */
+.record-screen .record-header button,
+.record-screen .review-filters button,
+.review-modal .review-modal-close{
+  min-height:44px;
+  padding-inline:12px;
+  font-size:14px;
+}
+.record-practice,
+.record-settings{
+  display:block;
+  width:100%;
+  min-height:48px;
+  margin-top:14px;
+  font-size:15px;
+}
+.record-practice[hidden]{
+  display:none;
+}
+.record-levels{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+.record-levels :is(th,td){
+  padding:7px 8px;
+  border-bottom:1px solid var(--line);
+  text-align:center;
+}
+.record-levels tbody th{
+  font-weight:500;
+  text-align:left;
+}
+.record-levels tbody td{
+  font-size:17px;
+  font-weight:700;
+}
+.review-modal #practiceKind:not([hidden]){
+  position:sticky;
+  z-index:2;
+  bottom:0;
+}

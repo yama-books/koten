@@ -107,7 +107,8 @@ function initStudyUI(){
   document.getElementById("rangeChip").addEventListener("click",()=>openStudySettings());
   document.getElementById("closeStudy").addEventListener("click",()=>dialog.close());
   document.getElementById("startStudy").addEventListener("click",()=>{
-    if(resultOpen()) studyBaseline="";   // 結果を見ているときは、何も変えていなくても、次の10問を始める
+    // 結果を見ているときや、種類をしぼった練習の途中なら、何も変えていなくても、いつもの出題を始める。
+    if(resultOpen() || session.itemIds) studyBaseline="";
     dialog.close();
   });
   // 外側を押したときだけ閉じる。欄の文字をなぞって外側で離したときも、click は dialog に届く。

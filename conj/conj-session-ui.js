@@ -169,6 +169,7 @@ function startSession(options={}){
   const ups=raiseEarnedLevels();
   hideResult();
   session=ConjSession.create({mode:document.getElementById("quizMode").value,...options});
+  updateRangeChip();
   drawQuestion();
   announceLevels(ups);
 }
@@ -274,6 +275,8 @@ function showResult(){
   renderResultMissed(summary.missed);
   renderResultGain();
   renderLowerLevel(summary,ups);
+  document.getElementById("nextSession").textContent=session.itemIds ? "もう10問" : "次の10問へ";
+  document.getElementById("normalSession").hidden=!session.itemIds;
   document.querySelector("main.card").hidden=true;
   section.hidden=false;
   window.scrollTo({top:0});
@@ -360,8 +363,9 @@ function initSessionUI(){
     if(resultOpen()) renderResultGain();
   });
   const on=(id,run)=>document.getElementById(id).addEventListener("click",run);
-  on("nextSession",()=>startSession());
-  on("retryMissed",()=>startSession({kind:"retry",queue:ConjSession.summary(session).missed}));
+  on("nextSession",()=>startSession(session.itemIds ? {kind:"weak",...practiceScope()} : {}));
+  on("normalSession",()=>startSession());
+  on("retryMissed",()=>startSession({kind:"retry",queue:ConjSession.summary(session).missed,...practiceScope()}));
   on("resultRecord",enterRecord);
   on("resultMore",event=>{
     const hidden=document.querySelectorAll("#resultMissedList li[hidden]");
@@ -372,6 +376,82 @@ function initSessionUI(){
   });
   on("lowerLevel",event=>{
     setManualLevel(session.mode,Number(event.target.dataset.lowerTo));
-    startSession();
+    startSession(practiceScope());
   });
+}
+
+// ===== 記録から練習へ =====
+
+// いまの練習で出す語と名前。やり直しや「もう10問」に引き継ぐ。
+function practiceScope(){
+  return {itemIds:session.itemIds,label:session.label};
+}
+function updateRangeChip(){
+  const chip=document.getElementById("rangeChip");
+  chip.querySelector("span").textContent=session?.itemIds ? session.label
+    : "出題："+(teacherRangeCode ? "先生指定" : ConjRange.presetLabel(rangeSelection));
+  chip.dataset.teacher=String(!!teacherRangeCode);
+}
+function ringName(ring){
+  const {pos}=ring.exampleItems[0];
+  if(pos==="aux") return ring.label+(ring.note ? `（${ring.note}）` : "");
+  return pos==="verb" ? ring.label : `${ring.label}活用`;
+}
+// 先生の範囲を使っているあいだは、その中の語だけ。
+// 判別の例文には、活用表の問題にない語（着る など）もあるので、同じ種類なら加える。
+function practiceIds(ring){
+  const {pos,kind}=ring.exampleItems[0], known=new Set(items.map(item=>item.id));
+  const others=pos==="aux" ? [] : quizRecords.filter(entry=>!known.has(entry.itemId)).map(entry=>entry.tableItem)
+    .filter(item=>item?.pos===pos && broadKind(item.kind)===broadKind(kind));
+  return [...ring.exampleItems,...others].filter(item=>!teacherRangeCode || rangeAllowsItem(item)).map(item=>item.id);
+}
+// 4つの品詞の、枠付きの種類のうち、いちばん低いもの。
+function weakestRing(){
+  const byItem=itemRecordTotals();
+  return ["verb","adj","adjv","aux"].flatMap(pos=>kindRings(pos,byItem))
+    .filter(ring=>ring.weak && practiceIds(ring).length)
+    .sort((a,b)=>a.value-b.value || a.c/a.n-b.c/b.n)[0] ?? null;
+}
+function modeHasQuestions(mode,itemIds){
+  if(mode==="table") return true;
+  const matches=entry=>itemIds.includes((items.find(item=>item.id===entry.itemId) || entry.tableItem)?.id);
+  return quizRecords.some(entry=>quizEngine.isPublicQuizEligible(entry,mode) && matches(entry)) || quizMasterPractice[mode].some(matches);
+}
+function practiceKind(ring,prefix){
+  const itemIds=practiceIds(ring);
+  whenRecordSaved(()=>{
+    if(!modeHasQuestions(document.getElementById("quizMode").value,itemIds)) applyQuizMode("table");
+    closeRecord();
+    document.activeElement?.blur?.();
+    startSession({kind:"weak",itemIds,label:`${prefix}：${ringName(ring)}`});
+    window.scrollTo({top:0});
+    window.ConjMotion.enter(document.querySelector(".wrap"),"forward");
+  });
+}
+function renderRecordPractice(){
+  const button=document.getElementById("practiceWeak"), ring=weakestRing();
+  button.hidden=!ring;
+  if(ring) button.textContent=`苦手な${ringName(ring)}を10問練習`;
+  button.onclick=()=>practiceKind(ring,"苦手");
+}
+function offerPractice(ring){
+  const button=document.getElementById("practiceKind");
+  button.hidden=!practiceIds(ring).length;
+  button.textContent=`${ringName(ring)}を10問練習`;
+  button.onclick=()=>practiceKind(ring,"練習");
+}
+function renderRecordLevels(){
+  const modes=Object.keys(ConjLevel.MODE_NAMES);
+  document.querySelector("#recordLevels tbody").replaceChildren(...modes.map(mode=>{
+    const row=document.createElement("tr"), name=document.createElement("th");
+    name.scope="row";
+    name.textContent=ConjLevel.MODE_NAMES[mode];
+    row.append(name,...["yogen","aux"].map(group=>{
+      const cell=document.createElement("td");
+      cell.textContent=String(activeLevels[mode][group]);
+      return cell;
+    }));
+    return row;
+  }));
+  document.getElementById("recordLevelsNote").hidden=!modes.some(isManualLevel);
 }

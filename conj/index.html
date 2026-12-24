@@ -2984,7 +2984,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
-<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui4">
+<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui5">
 <link rel="stylesheet" href="./conj-controls.css?v=20261224-ui3">
 </head>
 <body>
@@ -3111,6 +3111,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <div class="result-actions">
       <button class="primary" id="nextSession" type="button">次の10問へ</button>
       <button class="ghost" id="retryMissed" type="button"></button>
+      <button class="ghost" id="normalSession" type="button">いつもの出題に戻る</button>
       <button class="ghost" id="resultRecord" type="button">記録を見る</button>
       <button class="result-lower" id="lowerLevel" type="button"></button>
     </div>
@@ -3344,13 +3345,24 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       </div>
       <ul class="kind-rings" id="kindRings"></ul>
       <p class="kind-rings-rule">枠付きは、習熟度の特に低い種類です。円を押すと例題を開きます。</p>
+      <button class="primary record-practice" id="practiceWeak" type="button" hidden></button>
     </section>
 
     <section class="record-section">
       <h3>活用形</h3>
       <ul class="form-bars" id="formBars"></ul>
     </section>
+
+    <section class="record-section">
+      <h3>いまのレベル</h3>
+      <table class="record-levels" id="recordLevels">
+        <thead><tr><td></td><th scope="col">用言</th><th scope="col">助動詞</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="kind-rings-rule" id="recordLevelsNote" hidden>「自分で決める」にしているモードは、おまかせに戻したときのレベルです。</p>
+    </section>
     </div>
+    <button class="ghost record-settings" id="openRecordSettings" type="button">書き出し・読み込み・同期</button>
 
   </div>
 </section>
@@ -3383,6 +3395,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       </section>
     </div>
     <dl class="gloss gloss-review" id="reviewGloss" hidden></dl>
+    <button class="primary record-practice" id="practiceKind" type="button"></button>
   </section>
 </div>
 
@@ -3393,8 +3406,8 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
 <script src="./conj-quiz-ui.js?v=20261224-ui4"></script>
 <script src="./conj-session.js?v=20261224-ui4"></script>
-<script src="./conj-session-ui.js?v=20261224-ui4"></script>
-<script src="./conj-study-ui.js?v=20261224-ui4"></script>
+<script src="./conj-session-ui.js?v=20261224-ui5"></script>
+<script src="./conj-study-ui.js?v=20261224-ui5"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;
@@ -5732,10 +5745,13 @@ function renderRecord(){
     button.innerHTML=`<span class="kind-ring-meter" style="--p:${ring.value}" aria-hidden="true"><b>${ring.n ? `${ring.value}<small>%</small>` : "未"}</b></span>`
       +`<span class="kind-ring-label">${ring.label}${recordRingPos==="aux" ? `<small>${ring.note||"&nbsp;"}</small>` : ""}</span>`
       +`<span class="kind-ring-count" aria-hidden="true">${ring.n}回</span>`;
-    button.addEventListener("click",()=>openReviewModal(randomReviewItem(ring.exampleItems)));
+    button.addEventListener("click",()=>{offerPractice(ring);openReviewModal(randomReviewItem(ring.exampleItems));});
     li.appendChild(button);
     ringList.appendChild(li);
   });
+
+  renderRecordPractice();
+  renderRecordLevels();
 
   // 活用形：表の穴埋めと判別モード（活用形を答える問題）の正答率。6つとも全員が解くので範囲は掛けない。
   const forms=formKeys.map((key,i)=>{
@@ -5945,6 +5961,10 @@ document.getElementById("openSettings").addEventListener("click",()=>{
   resetEraseRecordArm();
   document.getElementById("settingsDialog").showModal();
   activateSettingsTab("display");
+});
+document.getElementById("openRecordSettings").addEventListener("click",()=>{
+  document.getElementById("openSettings").click();
+  activateSettingsTab("record");
 });
 document.getElementById("closeSettings").addEventListener("click",()=>{
   document.getElementById("settingsDialog").close();
@@ -6432,8 +6452,7 @@ function buildRangeChecks(){
 }
 function syncRangeUI(){
   const sel=rangeSelection;
-  const chip=document.getElementById("rangeChip");
-  if(chip){chip.querySelector("span").textContent="出題："+(teacherRangeCode?"先生指定":window.ConjRange.presetLabel(sel));chip.dataset.teacher=String(!!teacherRangeCode);}
+  updateRangeChip();
   document.querySelectorAll('input[name="rangePreset"]').forEach(r=>{ r.checked=r.value===sel.preset; r.disabled=!!teacherRangeCode; });
   const groups={verb:sel.verbFamilies,adj:sel.adjectiveFamilies,aux:sel.auxiliaryItemIds};
   document.querySelectorAll("input[data-range-group]").forEach(c=>{
