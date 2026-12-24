@@ -2,9 +2,10 @@
 // 使い方: npm run check:conj-ui -- [--webkit] [--only=marks,controls]
 import { chromium, webkit } from 'playwright';
 import { createContext, startServer, type Group } from './harness.ts';
+import { controls } from './controls.ts';
 import { marks } from './marks.ts';
 
-const groups: Record<string, Group> = { marks };
+const groups: Record<string, Group> = { marks, controls };
 
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter((name) => !groups[name]) ?? [];
