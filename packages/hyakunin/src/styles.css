@@ -989,6 +989,9 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .grade-picker p { margin: 0; }
 .stats-notice__confirm { justify-self: start; background: var(--color-ink); color: var(--color-paper); font-weight: 700; }
 .stats-notice__help { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.grade-survey__lead, .grade-survey__thanks { margin: 0; font-weight: 700; }
+.grade-survey .grade-picker { padding-block-end: 0; }
+.grade-survey__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 /* 枠の上の線は引かない。初回設定の中の区切りは余白で足りる（依頼者指示・2026-09-07）。 */
 .grade-picker { padding-block-end: var(--space-lg); }
 /* 見出しは1行に収める。既定の h3 より小さい見出し用の大きさを使う。 */

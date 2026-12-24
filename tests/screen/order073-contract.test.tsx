@@ -22,20 +22,16 @@ test('073-3: フィードバックは白い箱を出さず答え欄の左端に�
   expect(styles()).toContain('.feedback-mark img, .perfect-mark img { mix-blend-mode: darken; }');
   expect(styles()).toContain('.answer-retained .feedback-mark { grid-column: 1;');
 });
-test('073-4a: 初回設定のDOM順は学年、統計説明、OK', () => {
+// 学年は3日目のアンケートへ移した（2026-12-24 利用者指示）。初回は統計の説明と OK だけになり、学年ごとの初期範囲もなくなった。
+test('073-4a: 初回設定のDOM順は統計説明、OK。学年はアンケートで聞く', () => {
   const value = home();
-  const grade = value.indexOf('<GradePicker value={pendingGrade}');
   const notice = value.indexOf('<StatsNotice');
   const confirm = value.indexOf('>OK</button>');
-  expect(grade).toBeGreaterThanOrEqual(0);
+  const grade = value.indexOf('<GradePicker value={pendingGrade}');
   expect(notice).toBeGreaterThanOrEqual(0);
-  expect(confirm).toBeGreaterThanOrEqual(0);
-  expect(grade).toBeLessThan(notice);
   expect(notice).toBeLessThan(confirm);
-});
-test('073-4b: 学年の初期範囲は4区分を持つ', () => {
-  const value = home();
-  for (const fragment of ['中一: { from: 1, to: 20 }', '中二: { from: 21, to: 60 }', '中三: { from: 61, to: 100 }']) expect(value).toContain(fragment);
+  expect(confirm).toBeLessThan(grade);
+  expect(value.indexOf('>答える</button>')).toBeGreaterThan(grade);
 });
 test('073-5: standaloneの表示判定はJSだけにある', () => {
   expect(styles()).not.toContain('display-mode: standalone');

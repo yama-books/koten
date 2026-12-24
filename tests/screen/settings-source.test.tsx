@@ -73,10 +73,17 @@ async function click(label: string) {
   await settle();
 }
 
-/** 「はじめに」で学年を選んで OK を押す。ここが依頼者の経路の出発点である。 */
-async function confirmNotice(grade = '中一') {
+/**
+ * 学年はアンケートで答え済みとして保存領域に置き、「はじめに」の OK を押す。ここが依頼者の経路の出発点である。
+ * 学年は3日目のアンケートで聞くようにした（2026-12-24）。消えてはならないことは変わらない。
+ */
+async function seeded(grade = '中一') {
+  const port = createMemoryPort();
+  await port.saveSettings({ key: 'user', reading: 'no-ruby', writing: 'vertical', order: 'number', soundEnabled: false, noticeConfirmed: false, grade });
+  return port;
+}
+async function confirmNotice() {
   expect(root!.querySelector('.onboarding__dialog'), '初回設定が出ていない状態では、この経路を測れない').not.toBeNull();
-  await click(grade);
   await click('OK');
   expect(root!.querySelector('.onboarding__dialog')).toBeNull();
 }
@@ -95,7 +102,7 @@ async function goHome() {
 }
 
 test('074-1a: 学年を選んだあと出題画面で読みを変えても、ホームで「はじめに」が出ない', async () => {
-  const port = createMemoryPort();
+  const port = await seeded();
   await mount(port);
   await confirmNotice();
   await click('とりあえず始める');
@@ -106,9 +113,9 @@ test('074-1a: 学年を選んだあと出題画面で読みを変えても、ホ
 });
 
 test('074-1b: 同じ経路で学年が保存領域に残る', async () => {
-  const port = createMemoryPort();
+  const port = await seeded('中二');
   await mount(port);
-  await confirmNotice('中二');
+  await confirmNotice();
   await click('とりあえず始める');
   await click('表記を切り替える（今は原文）');
   await goHome();
@@ -119,9 +126,9 @@ test('074-1b: 同じ経路で学年が保存領域に残る', async () => {
 });
 
 test('074-1c: 「横書きにする」でも学年と確認済みが消えない', async () => {
-  const port = createMemoryPort();
+  const port = await seeded('中三');
   await mount(port);
-  await confirmNotice('中三');
+  await confirmNotice();
   await click('とりあえず始める');
   await click('横書き');
   const saved = await port.loadSettings();
@@ -133,7 +140,7 @@ test('074-1c: 「横書きにする」でも学年と確認済みが消えない
 });
 
 test('074-1d: Home から書いても Session から書いても、互いの項目が消えない', async () => {
-  const port = createMemoryPort();
+  const port = await seeded();
   await mount(port);
   await confirmNotice();
   // Home 側の設定操作（歌を確認する画面）で縦横書きを変える。

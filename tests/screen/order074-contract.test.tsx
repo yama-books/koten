@@ -9,7 +9,7 @@ const picker = () => source('packages/hyakunin/src/ui/screens/RangePicker.tsx');
 const overflow = () => source('tools/overflow-check/index.ts');
 
 test('074-2: 初回設定は見た目の順でも説明が OK のすぐ上に来る', () => {
-  // DOM 順は 073-4a が見ている。ここは `order` で説明と OK の間へ学年が割り込まないことを見る。
+  // 学年は3日目のアンケートに移した（2026-12-24）。それでも `order` で並びを入れ替えない。
   const value = styles();
   expect(value).not.toContain('.onboarding__dialog > .stats-notice { order:');
   expect(value).not.toContain('.onboarding__dialog > .grade-picker { order:');
