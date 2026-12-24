@@ -270,7 +270,8 @@ try {
           }, `${16 * zoom}px`);
           onboardingReflowCases += 1;
           if (!measured.dialog) onboardingReflowFindings.push({ width, zoom, key: 'dialogPresent', observed: false });
-          if (measured.confirmDisabled !== true) onboardingReflowFindings.push({ width, zoom, key: 'confirmRequiresGrade', observed: measured.confirmDisabled });
+          // 学年は3日目のアンケートで聞く（2026-12-24）。初回の OK は最初から押せる。
+          if (measured.confirmDisabled !== false) onboardingReflowFindings.push({ width, zoom, key: 'confirmEnabled', observed: measured.confirmDisabled });
           if (measured.overflow > 1) onboardingReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
           if (measured.clipped.length) onboardingReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
         } finally {
