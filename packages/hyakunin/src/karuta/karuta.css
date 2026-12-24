@@ -1791,6 +1791,12 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .mission-clear { position: relative; display: grid; justify-items: center; justify-self: stretch; inline-size: 100%; container-type: inline-size; gap: 0; padding-block-start: var(--space-xs); }
 .tomofuda-summary:has(> .mission-clear) { text-align: center; }
 .tomofuda-summary > .mission-clear + p { justify-self: center; margin-block: var(--space-2xs) 0; font-weight: 700; }
+/* 結果画面のボタン（2026-12-24）。幅があれば「つづける」「ここで終える」を同じ幅で横に並べ、狭ければ縦に積む。文字は1行。 */
+.friend-summary .friend-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-xs); margin-block-start: var(--space-2xs);
+}
+.karuta-screen .friend-summary .friend-actions button { min-width: 0; justify-self: stretch; min-block-size: 48px; white-space: nowrap; overflow-wrap: normal; }
 .mission-clear .mission-clear__bubble {
   position: relative; margin: 0 0 .55rem; padding: .35em 1em;
   border: var(--rule-thin) solid var(--color-rule); border-radius: 999px;

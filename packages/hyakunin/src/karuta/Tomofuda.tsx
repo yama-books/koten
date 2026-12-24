@@ -198,7 +198,7 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
   };
   const [activeChapter, setActiveChapter] = useState<number>();
   const [selectedMission, setSelectedMission] = useState<string | null>();
-  const [summary, setSummary] = useState<{ cleared: boolean; chapterCleared: boolean; title: string; missionId: string; runId: string; exam?: boolean; passed?: boolean }>();
+  const [summary, setSummary] = useState<{ cleared: boolean; chapterCleared: boolean; title: string; missionId: string; chapter: number; runId: string; exam?: boolean; passed?: boolean }>();
   const [award, setAward] = useState<number>();
   /** 今の問題で終えた段階（2026-12-02 利用者裁定）。「次へ」で確認を出す。 */
   const [stageClear, setStageClear] = useState<{ stage: MissionEvent['stage']; next?: MissionEvent['stage']; open?: true }>();
@@ -263,7 +263,7 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
       const chapter = missions.filter(item => item.chapter === current.mission.chapter && !item.optional);
       setRun(undefined);
       setQuestion(undefined);
-      setSummary({ cleared, title: current.mission.title, missionId: current.mission.id, runId: current.id, exam: current.exam === true, passed: current.exam === true && state.passed,
+      setSummary({ cleared, title: current.mission.title, missionId: current.mission.id, chapter: current.mission.chapter, runId: current.id, exam: current.exam === true, passed: current.exam === true && state.passed,
         chapterCleared: cleared && !current.mission.optional && chapter.every(item => progress.states.get(item.id)?.complete) });
     };
     if (current.mode !== 'lesson') {
@@ -598,7 +598,7 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
       {summary.passed || summary.cleared
         // クリアしたら、その課題の花付きの猫が出てきて吹き出しで知らせる（2026-12-24 利用者指示）。
         ? <div class="mission-clear" data-result={summary.passed ? 'passed' : summary.chapterCleared ? 'chapter' : 'clear'}>
-          <h2 ref={heading} tabIndex={-1} class="mission-clear__bubble">{summary.passed ? '合格！' : summary.chapterCleared ? '章クリア！' : 'クリア！'}</h2>
+          <h2 ref={heading} tabIndex={-1} class="mission-clear__bubble">{summary.passed ? '合格！' : summary.chapterCleared ? `第${summary.chapter}章クリア！` : 'クリア！'}</h2>
           <img class="mission-clear__cat" src={flowerCatUrl(missionCat(summary.missionId))} alt="" width={176} height={176} decoding="async" />
         </div>
         : <h2 ref={heading} tabIndex={-1}>{summary.exam ? '試験の記録を保存しました' : '練習完了'}</h2>}
