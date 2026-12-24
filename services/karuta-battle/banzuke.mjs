@@ -6,9 +6,14 @@ const FIRST_MONDAY = 4 * 24 * HOUR - 9 * HOUR;
 export const weekOf = (now) => Math.floor((now - FIRST_MONDAY) / WEEK_MS);
 export const weekStart = (week) => FIRST_MONDAY + week * WEEK_MS;
 
-/** Of a week's matches against the CPU only the latest fifteen count, so playing longer does not decide the order. Matches between people all count (2026-12-24 利用者指示). */
-export const MAX_CPU_BOUTS = 15;
-/** The matches that count, oldest first: every one with a person, and the latest fifteen against the CPU. */
+/**
+ * Every match against the CPU counts, the newer the heavier: one fifteen matches older weighs half as much, so nothing stops at a limit
+ * and playing longer still does not decide the order (2026-12-24 利用者指示「頭打ちにしない」). Matches between people all count in full.
+ */
+export const CPU_HALF_LIFE = 15;
+/** Kept against the CPU at most: the hundredth newest weighs about one part in a hundred. */
+export const MAX_CPU_BOUTS = 100;
+/** The matches kept, oldest first: every one with a person, and the latest hundred against the CPU. */
 export function countedBouts(bouts, isCpu) {
   let over = bouts.filter(isCpu).length - MAX_CPU_BOUTS;
   return bouts.filter((bout) => !isCpu(bout) || over-- <= 0);
@@ -42,13 +47,15 @@ const START_SPREAD = 3;
 /** The service cannot check a CPU result, so it weighs a quarter of a match between people. */
 const CPU_WEIGHT = 0.5;
 const PERSON_WEIGHT = 2;
+/** The weight of a match against the CPU with this many newer ones after it. */
+export const cpuWeight = (newer) => CPU_WEIGHT * 0.5 ** (newer / CPU_HALF_LIFE);
 /** Only someone who beat a person this week holds one of the first four offices (the ministers). */
 const MINISTERS = 4;
 const SCORE = { W: 1, D: 0.5, L: 0 };
 
 /**
  * The strength that explains this week's matches best, by id. A bout is [opponent id or null for a CPU, result, CPU step or null].
- * All matches are weighed together, so their order does not matter, and beating a weak opponent again hardly changes anything.
+ * All matches are weighed together; only those against the CPU fade with age, and beating a weak opponent again hardly changes anything.
  * Nothing is carried over: every week starts anew.
  */
 export function ratings(entries) {
@@ -57,16 +64,18 @@ export function ratings(entries) {
   const known = new Set(entries.map(({ id }) => id));
   for (const { id, record, bouts = [] } of entries) {
     const own = node(id);
-    // Results kept before the opponent was: about a third-step CPU.
-    for (const result of record.slice(0, Math.max(0, record.length - bouts.length))) own.bouts.push({ fixed: START, score: SCORE[result], weight: CPU_WEIGHT });
+    const cpu = [];
+    // Results kept before the opponent was: about a third-step CPU, and older than any kept bout.
+    for (const result of record.slice(0, Math.max(0, record.length - bouts.length))) cpu.push({ fixed: START, score: SCORE[result] });
     for (const [opponent, result, level] of bouts) {
-      if (opponent === null) own.bouts.push({ fixed: CPU_RATING[level - 1] ?? START, score: SCORE[result], weight: CPU_WEIGHT });
+      if (opponent === null) cpu.push({ fixed: CPU_RATING[level - 1] ?? START, score: SCORE[result] });
       else {
         own.bouts.push({ other: node(opponent), score: SCORE[result], weight: PERSON_WEIGHT });
         // Someone who is not on the table still has a strength, known only from the people who met them.
         if (!known.has(opponent)) node(opponent).bouts.push({ other: own, score: 1 - SCORE[result], weight: PERSON_WEIGHT });
       }
     }
+    cpu.forEach((bout, at) => own.bouts.push({ ...bout, weight: cpuWeight(cpu.length - 1 - at) }));
   }
   for (let round = 0, moved = 1; round < 200 && moved > 1e-5; round++) {
     moved = 0;

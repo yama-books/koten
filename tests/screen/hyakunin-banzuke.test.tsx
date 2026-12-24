@@ -26,14 +26,14 @@ const sent = () => ask.mock.calls.map(([url, init]) => [String(url).replace('htt
 beforeEach(() => { localStorage.clear(); ask.mockReset(); vi.stubGlobal('fetch', ask); root = document.createElement('div'); document.body.append(root); });
 afterEach(() => { render(null, root); root.remove(); vi.unstubAllGlobals(); });
 
-it('keeps one result a match, the latest fifteen against the CPU, and starts again on Monday', () => {
+it('keeps one result a match, the latest hundred against the CPU, and starts again on Monday', () => {
   const now = Date.UTC(2026, 11, 23);
   addBout('a', 'W', now); addBout('a', 'L', now); addBout('b', 'D', now);
   expect(weekBouts(now)).toEqual(['W', 'D']);
-  for (let i = 0; i < 20; i++) addBout('n' + i, i < 5 ? 'W' : 'L', now, true);
-  expect(weekBouts(now)).toEqual(['W', 'D', ...Array(15).fill('L')]);
+  for (let i = 0; i < 105; i++) addBout('n' + i, i < 5 ? 'W' : 'L', now, true);
+  expect(weekBouts(now)).toEqual(['W', 'D', ...Array(100).fill('L')]);
   addBout('c', 'W', now);
-  expect(weekBouts(now)).toHaveLength(18);
+  expect(weekBouts(now)).toHaveLength(103);
   expect(weekBouts(now + WEEK_MS)).toEqual([]);
 });
 
