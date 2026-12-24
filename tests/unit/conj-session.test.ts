@@ -20,7 +20,7 @@ test('session: 10問で終わり、11問目は足さない',()=>{
 });
 
 test('session: いま何問目か。答えが出るまでは次の番号、出たらその番号',()=>{
-  assert.deepEqual([position(after(0),false),position(after(3),false),position(after(4),true),position(after(9),false),position(after(10),true),position(after(10),false)],[1,4,4,10,10,10]);
+  assert.deepEqual([position(after(0),false),position(after(3),false),position(after(4),true),position(after(9),false),position(after(10),true),position(after(10),false),position(after(0),true)],[1,4,4,10,10,10,1]);
 });
 
 test('session: 答えを見た問題は、1問進むが成績に入れない',()=>{

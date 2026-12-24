@@ -46,7 +46,7 @@ function raiseLevels(){
   let reached=stored && reachedLevels ? ConjLevel.raise(stored,reachedLevels).reached : stored || reachedLevels;
   const first=!reached;
   if(first) reached=ConjLevel.raise(null,previousTableLevels()).reached;
-  const next=ConjLevel.raise(reached,computeLevels());
+  const next=ConjLevel.raise(reached,ConjLevel.raise(seenLevels,computeLevels()).reached);
   activeLevels=next.reached;
   seenLevels=null;
   // 記録と判別の部品がそろうまでは、計算した値を使うだけで、到達したことにはしない。
@@ -62,13 +62,15 @@ function noteLevels(own){
   seenLevels=next.reached;
 }
 // 上げたうえで、知らせるものを返す。自分で決めているモードは知らせない。
+// 比べる相手は、この画面で使っていたレベル（保存した値は、別のタブが先に上げていることがある）。
 function raiseEarnedLevels(){
-  const earned=earnedLevels;
+  const earned=earnedLevels, before=activeLevels;
   earnedLevels=new Set();
-  return raiseLevels().filter(up=>earned.has(`${up.mode}:${up.group}`) && !isManualLevel(up.mode));
+  raiseLevels();
+  return ConjLevel.raise(before,activeLevels).ups.filter(up=>earned.has(`${up.mode}:${up.group}`) && !isManualLevel(up.mode));
 }
 function forgetLevels(){
-  reachedLevels=null;
+  reachedLevels=seenLevels=null;
   try{localStorage.removeItem(ConjLevel.STORAGE_KEY);}catch(_error){}
 }
 
@@ -130,7 +132,7 @@ function openLevelDialog(){
   const subject=levelSubject();
   if(!subject) return;
   const {mode,group}=subject, level=levelFor(mode,group), manual=isManualLevel(mode);
-  const earned=manual ? level : ConjLevel.raise(activeLevels,computeLevels()).reached[mode][group];
+  const earned=manual ? level : ConjLevel.raise(seenLevels || activeLevels,computeLevels()).reached[mode][group];
   const progress=mode==="table" && !manual ? ConjLevel.tableProgress(tableMasteryFor(group),level) : null;
   document.getElementById("levelTitle").textContent=`${ConjLevel.MODE_NAMES[mode]}（${ConjLevel.GROUP_NAMES[group]}） レベル${level}`;
   renderLevelSteps(document.getElementById("levelSteps"),mode,level,progress);
@@ -233,11 +235,35 @@ function announceLevels(ups){
   if(ups.length) showSessionNotice(ups.map(up=>`${ConjLevel.MODE_NAMES[up.mode]}：${levelUpText(up)}`).join("、"));
 }
 
+// 「次の問題」や「結果を見る」を押すと、同じ場所に別のボタンが出る。二度押しの2回目でそれを押さないよう、
+// 入れ替わった直後に同じ場所を押したものは受け取らない。別の場所を押すか、入力すれば、すぐに解ける。
+const SAME_PRESS_MS=500, SAME_PRESS_PX=24;
+let lastPress=null, swapPress=null;
+function noteScreenSwap(){
+  swapPress=lastPress;
+}
+function initSamePressGuard(){
+  document.addEventListener("click",event=>{
+    if(!event.detail) return;      // キーボードから
+    const press={x:event.clientX,y:event.clientY,at:event.timeStamp};
+    if(swapPress && press.at-swapPress.at<SAME_PRESS_MS && Math.hypot(press.x-swapPress.x,press.y-swapPress.y)<SAME_PRESS_PX){
+      swapPress.at=press.at;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    swapPress=null;
+    lastPress=press;
+  },true);
+  for(const type of ["keydown","input"]) document.addEventListener(type,()=>{swapPress=null;},true);
+}
+
 function hideResult(){
   document.getElementById("sessionResult").hidden=true;
   document.querySelector("main.card").hidden=false;
 }
 function showResult(){
+  noteScreenSwap();
   const summary=ConjSession.summary(session), ups=raiseEarnedLevels();
   const section=document.getElementById("sessionResult");
   hideSessionNotice();
@@ -327,6 +353,7 @@ function renderLowerLevel({low},ups){
   button.textContent=`レベル${level}に下げて次の10問`;
 }
 function initSessionUI(){
+  initSamePressGuard();
   // カードは採点のあとで届く。10問目の分は、結果を開いたあとになることがある。
   window.addEventListener("koten:conj-card",event=>{
     session=ConjSession.addCard(session,event.detail.id);

@@ -20,7 +20,7 @@
     return isDone(session) ? session : {...session,results:[...session.results,result]};
   }
   function position(session,answered){
-    return Math.min(session.size,session.results.length+(answered ? 0 : 1));
+    return Math.max(1,Math.min(session.size,session.results.length+(answered ? 0 : 1)));
   }
   function nextEntry(session){
     return session.queue?.[session.results.length] ?? null;

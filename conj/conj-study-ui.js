@@ -105,7 +105,11 @@ function openStudySettings(focusId){
 function initStudyUI(){
   const dialog=document.getElementById("studyDialog");
   document.getElementById("rangeChip").addEventListener("click",()=>openStudySettings());
-  for(const id of ["startStudy","closeStudy"]) document.getElementById(id).addEventListener("click",()=>dialog.close());
+  document.getElementById("closeStudy").addEventListener("click",()=>dialog.close());
+  document.getElementById("startStudy").addEventListener("click",()=>{
+    if(resultOpen()) studyBaseline="";   // 結果を見ているときは、何も変えていなくても、次の10問を始める
+    dialog.close();
+  });
   // 外側を押したときだけ閉じる。欄の文字をなぞって外側で離したときも、click は dialog に届く。
   let pressedOutside=false;
   dialog.addEventListener("pointerdown",event=>{pressedOutside=event.target===dialog;});

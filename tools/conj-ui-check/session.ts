@@ -50,6 +50,7 @@ const pick = (page: Page, name: string, value: string) => page.locator(`#studyDi
 export async function session(context: Context): Promise<void> {
   await Promise.all([progress(context), visible(context), restart(context), edges(context), levelUps(context), silent(context)]);
   await Promise.all([scores(context), retry(context), lower(context), screens(context), cards(context)]);
+  await Promise.all([twice(context), peak(context), otherTab(context)]);
 }
 
 async function progress(context: Context): Promise<void> {
@@ -307,9 +308,11 @@ async function retry(context: Context): Promise<void> {
   const total = await page.evaluate('stats.total');
   await finish(page);
   assert.equal(await page.locator('#retryMissed').innerText(), 'まちがえた2問をもう一度');
+  await page.evaluate('questionLevel=7');
   await page.locator('#retryMissed').click();
   await settle(page);
   assert.equal(await count(page), '1 / 2');
+  assert.equal(await page.evaluate('questionLevel'), 3, 'やり直しの問題を、別のレベルとして採点する');
   const shown = () => page.evaluate('({id:current.id,blanks:[...blankSlots].sort()})');
   assert.deepEqual(await shown(), missed[0]);
   await answer(page);
@@ -353,6 +356,79 @@ async function lower(context: Context): Promise<void> {
   assert.deepEqual([await count(page), await page.locator('#levelBadge').innerText(), await page.evaluate('quizState.masteryStage')], ['1 / 10', 'レベル2（固定）', 1]);
   await page.evaluate("setManualLevel('form',null);restartQuestions()");
   assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル3', 'おまかせに戻すと、達したレベル');
+  await page.context().close();
+}
+
+/** 押した場所に別のボタンが入れ替わって出ても、続けて押した2回目では動かない。少し待てば押せる。 */
+async function twice(context: Context): Promise<void> {
+  for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const page = await context.open(size, { storage: verb, reducedMotion: 'reduce' });
+    const tag = `${size.width}`;
+    const press = async () => {
+      await page.locator('#next').scrollIntoViewIfNeeded();
+      const box = await page.locator('#next').boundingBox();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.click(x, y); await page.waitForTimeout(150); await page.mouse.click(x, y); await settle(page);
+      return [x, y] as const;
+    };
+    await answer(page);
+    await settle(page);
+    const at = await press();
+    assert.deepEqual([await count(page), await page.evaluate('answered'), await page.evaluate('session.results.length')], ['2 / 10', false, 1], `${tag}: 次の問題の二度押しで、答えが出る`);
+    if (await page.evaluate(([x, y]: number[]) => document.elementFromPoint(x, y)?.id, at) === 'reveal') {
+      await page.waitForTimeout(600);
+      await page.mouse.click(...at);
+      await saved(page);
+      assert.equal(await page.evaluate('answered'), true, `${tag}: 待っても押せない`);
+    }
+    await page.evaluate("setManualLevel('form',3)");
+    await mode(page, 'form');
+    await solve(page, 'xxxxxxxxxx');
+    await press();
+    assert.deepEqual([await result(page).isVisible(), await page.evaluate("[session.kind,levelFor('form','yogen'),document.getElementById('sourceCredits').open]")], [true, ['normal', 3, false]], `${tag}: 結果を見るの二度押しで、結果のボタンまで押す`);
+    await page.context().close();
+  }
+}
+
+/** 途中で届いたレベルは、そのあと正答率が下がっても、結果で知らせて使う。 */
+async function peak(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  await page.evaluate("window.__compute=computeLevels;computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===2?6:5,aux:1}});activeLevels.table.yogen=5;reachedLevels.table.yogen=5;ConjLevel.save(localStorage,reachedLevels);startSession()");
+  await solve(page, 'ooo');
+  await page.locator('#levelBadge').click();
+  assert.equal(await page.locator('#levelNext').innerText(), '次の10問から、レベル6になります。');
+  await page.locator('#closeLevelDialog').click();
+  await page.evaluate('nextQuestion()');
+  await solve(page, 'ooooooo');
+  await finish(page);
+  assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル6に上がりました/);
+  assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル6');
+  // 記録を消したら、途中で届いたレベルも残さない。
+  await page.evaluate("computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===1?7:1,aux:1}});startSession()");
+  await answer(page);
+  assert.equal(await page.evaluate('seenLevels.table.yogen'), 7);
+  await page.evaluate("computeLevels=window.__compute;confirmEraseRecord()");
+  await saved(page);
+  assert.equal(await page.evaluate('activeLevels.table.yogen'), 1, '消した記録からレベルが戻る');
+  await page.context().close();
+}
+
+/** 別のタブが先に新しいレベルを保存しても、解いたタブで知らせる。 */
+async function otherTab(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  await mode(page, 'type');
+  await solve(page, 'oooooooooo');
+  await page.evaluate("ConjLevel.save(localStorage,ConjLevel.raise(activeLevels,computeLevels()).reached)");
+  await finish(page);
+  assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル[23]に上がりました/);
+  // 上がった知らせは、結果で Enter を押しても消えない。
+  await page.locator('#sessionResultTitle').press('Enter');
+  assert.equal(await page.locator('#resultLevelUp').isVisible(), true, '結果の Enter で知らせが消える');
+  // 何も変えずに「この設定で始める」を押しても、次の10問が始まる。
+  await page.locator('#rangeChip').click();
+  await page.locator('#startStudy').click();
+  await settle(page);
+  assert.deepEqual([await result(page).isVisible(), await count(page)], [false, '1 / 10'], '「この設定で始める」で始まらない');
   await page.context().close();
 }
 
