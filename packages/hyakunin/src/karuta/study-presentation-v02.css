@@ -62,7 +62,6 @@
 .hy-memorize-v02-actions > button { inline-size: 100%; box-sizing: border-box; }
 .hy-recall-v02-stage { inline-size: 100%; box-sizing: border-box; }
 .tomofuda-panel > .hy-recall-v02-stage { inline-size: min(100%, 28rem); justify-self: center; }
-.friend-result-mark[data-result="passed"] { color: var(--mastery-green); inline-size: 2.6rem; }
 
 /* Compact recall only, not the timed board or other routes. Preserve 44px targets. */
 .karuta-screen:has(.hy-recall-v02) { padding-block: var(--space-xs); }

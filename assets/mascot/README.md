@@ -41,10 +41,10 @@
 
 ## 花付きの猫（2026-12-24）
 
-`flower-cats/01.png`〜`flower-cats/50.png`。© 2026 koten contributors / CC BY 4.0。百人一首アプリ用に作り、承認された花付きの猫50種。まだ画面では使っていない。
+`flower-cats/01.png`〜`flower-cats/50.png`。© 2026 koten contributors / CC BY 4.0。百人一首アプリ用に作り、承認された花付きの猫50種。ミッションの課題をクリアしたときの画面に出す（課題と猫の対応は `packages/hyakunin/src/karuta/mission-cat.ts`）。
 
 - `flower-cats/reference.png` は回収した一覧の原本（1774×887、10列×5行、SHA-256 7df2d387f21f2dc6dafc5974989cb9bc9f1a8a2b18ef2529d87a6420cfa1e18f）。
 - 番号は原本の上の段の左から右への順。
 - 原本を格子どおりに切り出しただけで、拡大縮小も描き直しもしていない。176×176 の透過 PNG で、猫は左右の中央、地面の線は下から 4px にそろえた。
 - 原本の外側に残っていた、ほぼ見えない縁（透明度 16 未満、黄や赤）だけを完全な透明にした。
-- 使うときは、画面用に縮小した WebP を別に作る（`cats/` と同じ扱い）。
+- 画面では `flower-cats/01.webp`〜`50.webp` を使う。PNG から大きさを変えずに WebP（品質 90）にしたもの。
