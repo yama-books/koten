@@ -29,6 +29,7 @@
 /* ===== 操作の文字と押せる範囲 =====
    押すものは14px以上、主なボタンは16px。見た目が低いボタンは、::after で縦44pxまで押せる範囲だけを広げる。 */
 .range-chip,
+.level-badge,
 .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings),
 .quiz-mode-tabs button,
 .actions .ghost,
@@ -45,6 +46,7 @@
   font-size:16px;
 }
 .range-chip::after,
+.level-badge::after,
 .header-record:has(.kd-entry) :is(.kd-entry,#openRecord,#openSettings)::after,
 .quiz-mode-tabs button::after,
 .actions button::after,
@@ -81,16 +83,14 @@
   grid-template-columns:repeat(4,auto);
 }
 
-/* 補足の文字は11px以上。 */
-.header-record:has(.kd-entry) .score-label,
+/* 補足の文字は11px以上。 */.header-record:has(.kd-entry) .score-label,
 .posTag,
 #posTag,
 .gloss dt,
 .row-note,
 .quiz-choice-pos,
 .quiz-lemma-answer small,
-.table-panel .row-note,
-.quiz-stage-badge{
+.table-panel .row-note{
   font-size:max(11px,.69rem);
 }
 .table-panel .track-heads > span{

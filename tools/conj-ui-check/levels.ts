@@ -1,0 +1,178 @@
+// レベルの表示と保存。用言と助動詞を分けて数え、一度上がったら下がらない。
+import assert from 'node:assert/strict';
+import { answerQuiz, fillTable, saved, settle, showTable, type Context } from './harness.ts';
+
+const badge = (page: any) => page.locator('#levelBadge').innerText();
+const mode = async (page: any, name: string) => { await page.evaluate((value: string) => (document.querySelector(`[data-quiz-mode="${value}"]`) as HTMLElement).click(), name); await settle(page); };
+const range = async (page: any, selection: object) => { await page.evaluate((value: object) => { (globalThis as any).setRangeSelection(value); }, selection); await page.evaluate('nextQuestion()'); await settle(page); };
+const pos = async (page: any, value: string) => { await page.evaluate((next: string) => { const select = document.getElementById('pos') as HTMLSelectElement; select.value = next; select.dispatchEvent(new Event('change')); }, value); await settle(page); };
+const active = (page: any) => page.evaluate('activeLevels');
+const kept = (page: any) => page.evaluate(() => JSON.parse(localStorage.getItem('conjLevels') || 'null')?.reached ?? null);
+const events = (count: number, quizMode: string, partOfSpeech: string) => Array.from({ length: count }, (_, index) => ({ exampleId: `level-${index}`, quizMode, partOfSpeech, correct: true, maxHintLevel: 0 }));
+/** 前の版の記録。動詞のマスを count 個、1回ずつ正解している。 */
+const oldRecord = (count: number) => JSON.stringify({ slots: Object.fromEntries(['naku', 'omou', 'miru', 'nu_verb', 'kohu', 'ari'].flatMap((id) => [0, 1, 2, 3, 4, 5].map((i) => `${id}:main:${i}`)).slice(0, count).map((slot) => [slot, { c: 1, w: 0 }])) });
+const allOnes = { table: { yogen: 1, aux: 1 }, form: { yogen: 1, aux: 1 }, type: { yogen: 1, aux: 1 }, lemma: { yogen: 1, aux: 1 } };
+
+export async function levels(context: Context): Promise<void> {
+  await Promise.all([separate(context), firstOpen(context), broken(context), erase(context), dialog(context)]);
+}
+
+async function separate(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 });
+  await mode(page, 'type');
+  await pos(page, 'verb');
+  assert.equal(await badge(page), '用言 レベル1');
+  assert.equal(await page.evaluate('quizState.shortLabels'), false);
+  await page.evaluate((list: object[]) => { stats.quiz.events = list; nextQuestion(); }, events(20, 'type', '動詞'));
+  await settle(page);
+  assert.equal(await badge(page), '用言 レベル4');
+  assert.deepEqual(await page.evaluate('[quizState.shortLabels,quizState.choiceScope,quizState.rowMode]'), [true, 'all', 'select']);
+  await pos(page, 'adj');
+  assert.equal(await badge(page), '用言 レベル4', '形容詞も用言のレベルを使う');
+  assert.equal(await page.evaluate('quizState.shortLabels'), true);
+  await pos(page, 'aux');
+  assert.equal(await badge(page), '助動詞 レベル1');
+  assert.equal(await page.evaluate('quizState.shortLabels'), false);
+  await mode(page, 'form');
+  assert.equal(await badge(page), '助動詞 レベル1');
+
+  // 誤答が続いても、開き直しても、下がらない。
+  await mode(page, 'type');
+  await pos(page, 'verb');
+  await answerQuiz(page, false);
+  await page.evaluate("stats.quiz.events=stats.quiz.events.map(event=>({...event,correct:false}));nextQuestion()");
+  await settle(page);
+  assert.equal(await badge(page), '用言 レベル4', '到達レベルは下がらない');
+  assert.equal((await kept(page)).type.yogen, 4);
+  assert.doesNotMatch(await page.locator('body').innerText(), /ステージ|Lv\d/);
+  await page.context().close();
+}
+
+async function firstOpen(context: Context): Promise<void> {
+  // 動詞 20 マスを正解 → 20/24=.83 → 前の版のレベル6。
+  const page = await context.open({ width: 1280, height: 800 }, { storage: { katsuyoProtoV37: oldRecord(20) } });
+  await pos(page, 'verb');
+  assert.equal(await badge(page), '用言 レベル6');
+  assert.equal((await kept(page)).table.yogen, 6);
+  assert.equal((await kept(page)).table.aux, 6, '範囲が「すべて」のとき、前の版は助動詞にも同じレベルを見せていた');
+  // 範囲を変えても、用言のレベルは同じ。
+  for (const selection of [{ version: 1, preset: 'verb' }, { version: 1, preset: 'custom', verbFamilies: ['yodan'], adjectiveFamilies: [], auxiliaryItemIds: [] }, { version: 1, preset: 'all' }]) {
+    await range(page, selection);
+    assert.equal((await active(page)).table.yogen, 6, JSON.stringify(selection));
+  }
+  await page.context().close();
+
+  // 前の版は、選んだ範囲だけで数えていた。狭い範囲で高かった人のレベルを下げない（カ変だけを全部正解 → レベル7）。
+  const narrow = JSON.stringify({ version: 1, preset: 'custom', verbFamilies: ['ka_hen'], adjectiveFamilies: [], auxiliaryItemIds: [] });
+  const slots = await (async () => { const probe = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: narrow } }); const keys = await probe.evaluate('selectableSlotKeys()'); await probe.context().close(); return keys as string[]; })();
+  assert.ok(slots.length > 0 && slots.length < 18, `カ変のマスが ${slots.length} 個`);
+  const old = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: narrow, katsuyoProtoV37: JSON.stringify({ slots: Object.fromEntries(slots.map((slot) => [slot, { c: 1, w: 0 }])) }) } });
+  assert.equal((await kept(old)).table.yogen, 7, '更新前に見えていたレベルより下がる');
+  assert.equal((await kept(old)).table.aux, 1, '範囲にない助動詞まで上がる');
+  await old.context().close();
+}
+
+async function broken(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: { conjLevels: '{bad', katsuyoProtoV37: oldRecord(12) } });
+  await pos(page, 'verb');
+  assert.equal(await badge(page), '用言 レベル4');
+  // conjLevels だけ書けないとき。採点と記録は続き、上がったレベルも開いているあいだは保つ。
+  await page.evaluate(() => {
+    localStorage.removeItem('conjLevels');
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) { if (key === 'conjLevels') throw new DOMException('full', 'QuotaExceededError'); original.call(this, key, value); };
+  });
+  await showTable(page, 'naku');
+  await fillTable(page);
+  await page.locator('#check').click();
+  await saved(page);
+  assert.equal(await page.evaluate('stats.gradedCells'), 18);
+  await page.evaluate('stats.slots={};nextQuestion()');
+  await settle(page);
+  assert.equal(await badge(page), '用言 レベル4');
+  assert.equal(await kept(page), null);
+  await page.context().close();
+}
+
+async function erase(context: Context): Promise<void> {
+  const page = await context.open({ width: 1280, height: 800 }, { storage: { katsuyoProtoV37: oldRecord(20) } });
+  await pos(page, 'verb');
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await other.waitForFunction("!document.getElementById('quizMode').disabled && window.ConjRecordReady===true");
+  await pos(other, 'verb');
+  assert.equal(await badge(other), '用言 レベル6');
+  const question = (target: any) => target.evaluate("({id:current.id,blanks:[...blankSlots].sort(),kind:document.getElementById('kind').className})");
+  const before = [await question(page), await question(other)];
+  assert.match(before[1].kind, /kind-hidden/, 'レベル6では活用の型を隠す');
+  await page.evaluate('confirmEraseRecord()');
+  assert.deepEqual(await active(page), allOnes);
+  assert.equal(await badge(page), '用言 レベル1');
+  await other.waitForFunction('activeLevels.table.yogen===1');
+  assert.deepEqual(await active(other), allOnes, '別のタブも、消したレベルを戻さない');
+  assert.notEqual((await other.evaluate(() => localStorage.getItem('conjLevels')) ?? '').includes('6'), true);
+  assert.deepEqual([await question(page), await question(other)], before, '解いている問題は変わらない');
+  // 隠して始めた活用の型は、レベルが変わったあとの採点でも見せる。
+  await fillTable(other);
+  await other.evaluate('grade(false)');
+  await saved(other);
+  assert.match(await other.locator('#kind').getAttribute('class'), /kind-answer-badge/);
+  await page.context().close();
+}
+
+async function dialog(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 });
+  const body = page.locator('#levelDialog');
+  const items = () => page.locator('#levelSteps li').allInnerTexts();
+  await mode(page, 'type');
+  await pos(page, 'verb');
+  await page.locator('#levelBadge').click();
+  assert.match(await body.innerText(), /用言/);
+  assert.match(await body.innerText(), /ヒントなしの正解が、あと最短5問続くと上がります/);
+  assert.equal((await items()).length, 4);
+  assert.match((await items())[0], /近い型から選ぶ[\s\S]*いまここ/);
+  assert.equal((await body.innerText()).match(/いまここ/g)?.length, 1);
+  // 説明を開いているあいだの Enter は、後ろの問題に効かない。閉じると、押したボタンへ戻る。
+  const id = await page.evaluate('quizState.example.exampleId');
+  await page.locator('#levelTitle').press('Enter');
+  assert.deepEqual(await page.evaluate('[quizState.answered,quizState.example.exampleId]'), [false, id]);
+  await page.locator('#closeLevelDialog').click();
+  assert.equal(await body.isVisible(), false);
+  assert.equal(await page.evaluate('document.activeElement.id'), 'levelBadge');
+
+  await mode(page, 'lemma');
+  await page.locator('#levelBadge').click();
+  const lemma = await items();
+  assert.equal(lemma.length, 3);
+  assert.match(lemma[0], /ヒントに品詞と活用の種類が出る/);
+  await page.locator('#closeLevelDialog').click();
+
+  await page.evaluate(() => { const select = document.getElementById('supportLevel') as HTMLSelectElement; select.value = '2'; select.dispatchEvent(new Event('change')); });
+  await settle(page);
+  await page.locator('#levelBadge').click();
+  assert.match(await body.innerText(), /活用表を出しているあいだは、レベルは上がりません/);
+  assert.doesNotMatch(await body.innerText(), /あと最短/);
+  await page.locator('#closeLevelDialog').click();
+
+  await mode(page, 'table');
+  await page.locator('#levelBadge').click();
+  assert.equal((await items()).length, 7);
+  assert.equal(await page.locator('#levelProgress').isVisible(), true);
+  assert.match(await body.innerText(), /次のレベルまで/);
+  await page.locator('#closeLevelDialog').click();
+  await pos(page, 'aux');
+  await page.locator('#levelBadge').click();
+  assert.match((await items())[4], /活用の型と接続を隠す/);
+  await page.locator('#closeLevelDialog').click();
+
+  // 自分で決めているとき。
+  await page.evaluate(() => { const set = (id: string, value: string) => { const select = document.getElementById(id) as HTMLSelectElement; select.value = value; select.dispatchEvent(new Event('change')); }; set('tableLevelMode', 'manual'); set('tableManualLevel', '3'); });
+  await settle(page);
+  assert.equal(await badge(page), 'レベル3（固定）');
+  await page.locator('#levelBadge').click();
+  assert.match(await body.innerText(), /自分で決めたレベル/);
+  assert.match((await items())[2], /いまここ/);
+  assert.equal(await page.locator('#levelProgress').isVisible(), false);
+  assert.ok((await body.boundingBox()).height <= 667);
+  await page.context().close();
+}

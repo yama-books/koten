@@ -294,9 +294,6 @@ export function quizMasteryStage(history, partOfSpeech, quizMode='type') {
   for(let end=1;end<=historyForDomain.length;end++)peak=Math.max(peak,stageAt(historyForDomain.slice(Math.max(0,end-20),end)));
   return peak;
 }
-export function shouldUseShortTypeLabels(history, partOfSpeech) {
-  return quizMasteryStage(history,partOfSpeech,'type')>=2;
-}
 export function scopeForMasteryStage(stage) {
   return [CHOICE_SCOPE.NEAR,CHOICE_SCOPE.PART_OF_SPEECH,CHOICE_SCOPE.CROSS_POS,CHOICE_SCOPE.ALL][Math.max(0,Math.min(3,Number(stage)||0))];
 }

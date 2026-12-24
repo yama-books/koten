@@ -7,7 +7,7 @@ function isIdentificationMode(){return document.getElementById('quizMode').value
 
 async function initQuizUI(){
   try{
-    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261015-lemma-01'),import('./conj-quiz-adapter.mjs?v=20261015-example-bubble-01')]);
+    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261224-ui2')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
@@ -66,14 +66,8 @@ async function initQuizUI(){
   for(const id of ['choiceScope','supportLevel','rowMode']) document.getElementById(id).addEventListener('change',()=>{
     quizSettings[id]=id==='supportLevel'?Number(document.getElementById(id).value):document.getElementById(id).value;
     try{localStorage.setItem('conjQuizPreferences',JSON.stringify(quizSettings));}catch(_error){}
-    if(isIdentificationMode()) nextQuestion(); else updateQuizStageUI();
+    if(isIdentificationMode()) nextQuestion();
   });
-  document.getElementById('openQuizStageHelp').addEventListener('click',()=>{
-    updateQuizStageUI();
-    const dialog=document.getElementById('quizStageDialog');if(!dialog.open)dialog.showModal();
-  });
-  document.getElementById('closeQuizStage').addEventListener('click',()=>document.getElementById('quizStageDialog').close());
-  document.getElementById('quizStageDialog').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});
 }
 
 function quizEntryMatchesRange(entry){
@@ -93,7 +87,8 @@ function nextQuizQuestion(){
     renderQuizUI();return;
   }
   current={...ex.tableItem};answers={};selected=null;answered=false;blankSlots=new Set();
-  const masteryStage=quizEngine.quizMasteryStage?.(stats.quiz,ex.partOfSpeech,mode)??0;
+  questionLevel=null;
+  const masteryStage=levelFor(mode,ConjLevel.groupOf(ex))-1;
   const resolvedScope=quizSettings.choiceScope==='auto'
     ? (quizEngine.scopeForMasteryStage?.(masteryStage)??['near','part_of_speech','cross_pos','all'][Math.min(3,masteryStage)])
     : quizSettings.choiceScope;
@@ -101,7 +96,7 @@ function nextQuizQuestion(){
     ?? (quizSettings.rowMode==='auto'?(masteryStage>=2?'select':'omitted'):quizSettings.rowMode);
   quizState=quizEngine.createQuizState({example:ex,quizMode:mode,...quizSettings,choiceScope:resolvedScope,rowMode:resolvedRowMode});
   quizState.rowSetting=quizSettings.rowMode;
-  quizState.shortLabels=mode==='type' && (quizEngine.shouldUseShortTypeLabels?.(stats.quiz,ex.partOfSpeech)??false);
+  quizState.shortLabels=mode==='type' && masteryStage>=2;
   quizState.masteryStage=masteryStage;
   quizRowChoices=[];
   const tableDialog=document.getElementById('quizTableDialog');if(tableDialog.open)tableDialog.close();
@@ -110,39 +105,6 @@ function nextQuizQuestion(){
   quizChoices=mode==='lemma'?[]:mode==='form'?quizEngine.buildFormChoices():quizEngine.buildTypeChoices({example:ex,masterEntries:quizMaster,scope:quizState.choiceScope});
   quizRowChoices=mode==='type'?quizEngine.buildRowChoicesForTypes(quizMaster,quizChoices):[];
   render();
-}
-
-function quizDifficultyIsAutomatic(mode=document.getElementById('quizMode').value){
-  if(mode==='table')return true;
-  if(Number(quizSettings.supportLevel)!==0)return false;
-  if(mode==='form'||mode==='lemma')return true;
-  return quizSettings.choiceScope==='auto'&&quizSettings.rowMode==='auto';
-}
-function updateQuizStageUI(){
-  const status=document.getElementById('quizStageStatus');
-  if(!status)return;
-  const mode=document.getElementById('quizMode').value;
-  const active=mode!=='table'&&!!quizState;
-  status.hidden=!active;
-  if(!active)return;
-  const manual=!quizDifficultyIsAutomatic(mode);
-  const stage=quizEngine?.quizMasteryStage?.(stats.quiz,quizState.example.partOfSpeech,mode)??quizState.masteryStage??0;
-  const badge=document.getElementById('quizStageBadge');
-  badge.textContent=manual?'手動':`ステージ ${stage+1}/4`;
-  badge.dataset.stage=String(stage+1);
-  badge.dataset.manual=String(manual);
-  document.getElementById('quizStageCurrent').textContent=manual
-    ? '現在は設定した難しさで出題しています。'
-    : `現在はステージ ${stage+1}/4 です。学習のステージに応じた難易度で出題されます。`;
-  const next=[
-    '次のステージ：直近8問のうち5問以上に取り組み、ヒントなし正解3問以上・誤答1問以下。',
-    '次のステージ：直近12問のうち10問以上に取り組み、ヒントなし正解9問以上・誤答1問以下。',
-    '次のステージ：直近20問のうち18問以上に取り組み、ヒントなし正解16問以上・誤答2問以下。',
-    '最高のステージです。'
-  ][stage]||'';
-  document.getElementById('quizStageNext').textContent=manual
-    ? '「難しさ」で習熟度に合わせる設定へ戻すと、ステージに応じた自動調整を再開します。'
-    : next;
 }
 
 function applyQuizTableMask(){
@@ -205,9 +167,8 @@ function renderQuizUI(){
   card.classList.toggle('quiz-example-layout',active && !!quizState);
   card.classList.toggle('quiz-lemma-layout',active && quizState?.quizMode==='lemma');
   card.classList.toggle('quiz-lemma-graded',active && quizState?.quizMode==='lemma' && !!quizState.answered);
-  document.getElementById('levelMeters').hidden=active;
   document.getElementById('showExample').closest('.example-toggle').hidden=active;
-  updateQuizStageUI();
+  updateLevelBadge();
   document.getElementById('quizPrompt').hidden=!active || !quizState;
   document.getElementById('quizAnswerPanel').hidden=!active || !quizState;
   document.getElementById('quizEmpty').hidden=!active || !!quizState;

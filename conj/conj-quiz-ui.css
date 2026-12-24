@@ -1,5 +1,5 @@
 /* Identification mode extends the existing card, table and five theme tokens. */
-.quiz-controls[hidden],#quizAnswerPanel[hidden],#quizEmpty[hidden],#quizPrompt[hidden],#levelMeters[hidden]{display:none!important}
+.quiz-controls[hidden],#quizAnswerPanel[hidden],#quizEmpty[hidden],#quizPrompt[hidden]{display:none!important}
 .mode-control{display:flex;align-items:center;gap:5px;font-size:12px}
 .mode-control select{max-width:100%;min-height:34px}
 .quiz-mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:9px}
@@ -7,19 +7,7 @@
 .quiz-mode-tabs button[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--good);font-weight:700}
 .quiz-mode-tabs button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .quiz-mode-tabs button:disabled{opacity:.6;cursor:default}
-.quiz-stage-status{display:inline-flex;align-items:center;gap:4px;margin-left:2px}
-.quiz-stage-status[hidden]{display:none!important}
-.quiz-stage-badge{display:inline-flex;align-items:center;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);font-size:11px;font-weight:700;white-space:nowrap}
-.quiz-stage-badge[data-manual="true"]{background:var(--toolbar-bg);color:var(--ink)}
-.quiz-stage-help{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer}
-.quiz-stage-help:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .quiz-mode-shortcut{display:none}
-@media(max-width:700px){
-  /* Keep the new stage control inside the toolbar's pre-existing compact row.
-     Its outer height must not make the short-phone quiz canvas shorter. */
-  .quiz-stage-badge{min-height:24px;padding:1px 7px;font-size:10px}
-  .quiz-stage-help{width:26px;height:26px;font-size:12px}
-}
 @media(max-width:700px) and (max-height:700px){
   .quiz-mode-tabs{display:none}
   .quiz-mode-shortcut:not([hidden]){display:inline-flex;align-items:center;min-height:28px;padding:3px 4px;font-size:9px;white-space:nowrap}
@@ -174,8 +162,8 @@
 .range-bulk{display:flex;gap:6px;margin:6px 0}
 .range-bulk button{min-height:32px;padding:0 10px;font-size:12px}
 #tableManualLevelWrap[hidden]{display:none!important}
-/* ステージ（4段階）とドリルのレベル（7段階）の色。レベルはステージの4色の間に中間色を挟む
-   （Lv1=ステージ1、Lv2=1と2の中間、Lv3=ステージ2 … Lv7=ステージ4）。文字色は全テーマ共通の濃い茶。 */
+/* 段（4段階）とレベル（7段階）の色。レベルは4色の間に中間色を挟む
+   （1=1色目、2=1色目と2色目の中間、3=2色目 … 7=4色目。段の数が少ないモードは conj-session-ui.js の levelColor で割り当てる）。文字色は全テーマ共通の濃い茶。 */
 :root{--stage-c1:#f2e2b8;--stage-c2:#d3e7c5;--stage-c3:#c4dcef;--stage-c4:#dccbee;--stage-ink:#3a2f25}
 [data-stage="1"],[data-level="1"]{--stage-bg:var(--stage-c1)}
 [data-level="2"]{--stage-bg:color-mix(in oklab,var(--stage-c1),var(--stage-c2))}
@@ -183,13 +171,10 @@
 [data-level="4"]{--stage-bg:color-mix(in oklab,var(--stage-c2),var(--stage-c3))}
 [data-stage="3"],[data-level="5"]{--stage-bg:var(--stage-c3)}
 [data-level="6"]{--stage-bg:color-mix(in oklab,var(--stage-c3),var(--stage-c4))}
-[data-stage="4"],[data-level="7"]{--stage-bg:var(--stage-c4)}
-.stage-badge,.quiz-stage-badge[data-stage],.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
-.quiz-stage-badge[data-manual="true"]{background:var(--toolbar-bg);color:var(--ink);border-color:var(--line)}
+[data-stage="4"],[data-level="7"]{--stage-bg:var(--stage-c4)}.stage-badge,.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
 .stage-badge{display:inline-flex;align-items:center;flex:none;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .stage-list{list-style:none;margin:10px 0 0;padding-left:0}
 .stage-list li{display:flex;align-items:center;gap:6px;margin:5px 0}
-.table-level-badge.level-badge{min-height:0;padding:2px 9px;border-radius:999px;font-size:11px}
 
 /* Typed terminal-form question: reuse the quiz panel and its five theme colors. */
 .quiz-choices[hidden],.quiz-lemma-answer[hidden]{display:none!important}

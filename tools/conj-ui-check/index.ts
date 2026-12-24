@@ -1,14 +1,15 @@
-// 活用ノートの画面試験（conj/HANDOFF.md §60）。組ごとに別の画面を開くので、並行に走らせる。
+// 活用ノートの画面試験（conj/HANDOFF.md §60・§61）。組ごとに別の画面を開くので、並行に走らせる。
 // 使い方: npm run check:conj-ui -- [--webkit] [--only=marks,controls]
 import { chromium, webkit } from 'playwright';
 import { createContext, startServer, type Group } from './harness.ts';
 import { bar } from './bar.ts';
 import { controls } from './controls.ts';
 import { fixes } from './fixes.ts';
+import { levels } from './levels.ts';
 import { marks } from './marks.ts';
 import { motion } from './motion.ts';
 
-const groups: Record<string, Group> = { marks, controls, motion, fixes, bar };
+const groups: Record<string, Group> = { marks, controls, motion, fixes, bar, levels };
 
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter((name) => !groups[name]) ?? [];

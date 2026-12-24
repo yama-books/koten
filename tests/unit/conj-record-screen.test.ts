@@ -598,7 +598,7 @@ test('conj: work4 settings screen hosts the theme picker plus record export/impo
   assert.match(script, /document\.getElementById\("eraseConfirmCancel"\)\.addEventListener\("click",resetEraseRecordArm\);/);
 
   assert.match(script, /const RECORD_STORAGE_KEY="katsuyoProtoV37";/);
-  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*refreshTableLevel\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
+  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*raiseLevels\(\{silent:true\}\);\s*updateLevelUI\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
 
   // opening the settings dialog resets any leftover erase confirmation state from a previous visit
   assert.match(script, /document\.getElementById\("openSettings"\)\.addEventListener\("click",\(\)=>\{\s*setSettingsRecordStatus\(""\);\s*resetEraseRecordArm\(\);\s*document\.getElementById\("settingsDialog"\)\.showModal\(\);/);
@@ -859,8 +859,8 @@ test('conj: settings are tabbed and stage UI is added without replacing the curr
   assert.match(html, /<label class="pos-control" hidden>品詞[\s\S]*?<select id="pos"/,'the old 品詞 select stays hidden as a compatibility bridge');
   assert.match(html, /id="rangeChip"/,'the range chip replaces the visible 品詞 select');
   assert.doesNotMatch(html, /id="quizControls"/,'card-local detailed controls moved into settings');
-  assert.match(html, /id="quizStageBadge" data-stage="1">ステージ 1\/4<\/span>/);
-  assert.match(html, /id="openQuizStageHelp"[^>]*>？<\/button>/);
-  assert.match(html, /id="quizStageDialog"[\s\S]*?学習のステージ/);
+  assert.match(html, /<button class="level-badge" id="levelBadge" type="button"/,'one badge opens the explanation of the current level');
+  assert.match(html, /<dialog [^>]*id="levelDialog"/);
+  assert.doesNotMatch(html, /quizStage|ステージ|\bLv\d/);
   assert.match(html, /function activateSettingsTab\(name\)/);
 });

@@ -1,0 +1,80 @@
+/* レベルのバッジと、レベルの説明。色は conj-quiz-ui.css の [data-level] を使う。 */
+.level-badge{
+  position:relative;
+  min-height:30px;
+  padding:3px 10px;
+  border-radius:999px;
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.level-badge[hidden]{
+  display:none;
+}
+.level-badge[data-manual="true"]{
+  border-color:var(--line);
+  background:var(--toolbar-bg);
+  color:var(--ink);
+}
+.level-badge:focus-visible{
+  outline:2px solid var(--accent-strong);
+  outline-offset:2px;
+}
+.level-dialog{
+  width:min(420px,calc(100vw - 24px));
+}
+.level-dialog h2{
+  margin:0 0 8px;
+  font-size:17px;
+}
+.level-dialog .stage-list{
+  margin:0 0 10px;
+}
+.level-dialog .stage-list li{
+  margin:0;
+  padding:5px 6px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.4;
+}
+.level-dialog .stage-list li[aria-current]{
+  background:var(--soft);
+}
+.level-step{
+  flex:1;
+  min-width:0;
+}
+.level-here{
+  flex:none;
+  font-size:12px;
+}
+.level-progress{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:8px;
+  margin:0 0 8px;
+  font-size:13px;
+}
+.level-progress[hidden]{
+  display:none;
+}
+.level-progress progress{
+  width:100%;
+  height:10px;
+  accent-color:var(--accent-strong);
+}
+.level-dialog p{
+  margin:0 0 12px;
+  font-size:13px;
+  line-height:1.6;
+}
+.level-dialog #closeLevelDialog{
+  display:block;
+  min-width:120px;
+  min-height:44px;
+  margin:0 auto;
+  font-size:14px;
+}

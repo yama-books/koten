@@ -60,12 +60,10 @@
   --source-backdrop:rgba(0,0,0,.35);
   --focus-ring-soft:rgba(166,140,111,.16);
   --focus-ring:rgba(166,140,111,.24);
-  --level-meter-bg:rgba(255,255,255,.82);
   --surface-glass:rgba(255,255,255,.72);
 
   /* Level/help text */
   --level-tick-ink:#938b82;
-  --level-desc-ink:#786f65;
   --level-note-ink:#787066;
   --level-aux-border:#dcd3c9;
 
@@ -129,10 +127,8 @@
   --example-mark-bg:rgba(142,211,191,.36);
   --focus-ring-soft:rgba(111,166,150,.16);
   --focus-ring:rgba(111,166,150,.24);
-  --level-meter-bg:rgba(255,255,255,.82);
   --surface-glass:rgba(255,255,255,.72);
   --level-tick-ink:#82938e;
-  --level-desc-ink:#657872;
   --level-note-ink:#667873;
   --level-aux-border:#c9dcd6;
   --record-points-border:#d2dfe5;
@@ -187,10 +183,8 @@
   --example-mark-bg:rgba(142,160,211,.36);
   --focus-ring-soft:rgba(111,126,166,.16);
   --focus-ring:rgba(111,126,166,.24);
-  --level-meter-bg:rgba(255,255,255,.82);
   --surface-glass:rgba(255,255,255,.72);
   --level-tick-ink:#828793;
-  --level-desc-ink:#656b78;
   --level-note-ink:#666b78;
   --level-aux-border:#c9cfdc;
   --record-points-border:#d8d2e5;
@@ -245,10 +239,8 @@
   --example-mark-bg:rgba(172,181,178,.36);
   --focus-ring-soft:rgba(135,142,140,.16);
   --focus-ring:rgba(135,142,140,.24);
-  --level-meter-bg:rgba(255,255,255,.82);
   --surface-glass:rgba(255,255,255,.72);
   --level-tick-ink:#898c8b;
-  --level-desc-ink:#6d706f;
   --level-note-ink:#6e706f;
   --level-aux-border:#d1d4d3;
   --record-points-border:#dadcdd;
@@ -303,10 +295,8 @@
   --example-mark-bg:rgba(211,142,163,.36);
   --focus-ring-soft:rgba(166,111,127,.16);
   --focus-ring:rgba(166,111,127,.24);
-  --level-meter-bg:rgba(255,255,255,.82);
   --surface-glass:rgba(255,255,255,.72);
   --level-tick-ink:#938287;
-  --level-desc-ink:#78656b;
   --level-note-ink:#78666b;
   --level-aux-border:#dcc9cf;
   --record-points-border:#e5d8d2;
@@ -455,8 +445,7 @@ select{margin-left:4px;padding:7px 8px;background:var(--card);border:1px solid v
 .settings-note{margin:6px 0 0;color:var(--muted);font-size:11px}
 .pos-control[hidden]{display:none !important}
 .range-chip{white-space:nowrap;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-height:34px;padding:4px 10px;font-size:12px}
-@media(max-width:700px){.range-chip{padding:4px 6px;font-size:11px}.table-level-badge{font-size:11px;padding:0 2px;min-height:34px}}
-.table-level-badge{display:inline-flex;align-items:center;min-height:34px;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--muted)}
+@media(max-width:700px){.range-chip{padding:4px 6px;font-size:11px}}
 .range-presets{display:flex;flex-wrap:wrap;gap:6px 14px}
 .range-presets label,.range-list label{display:inline-flex;align-items:center;gap:4px;font-size:13px}
 .range-details{margin-top:10px}
@@ -504,11 +493,6 @@ main.card[data-range-empty="true"]>:not(.quiz-mode-tabs):not(#tableRangeEmpty){d
 .settings-difficulty-grid{display:grid;gap:9px}
 .settings-difficulty-grid label{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px}
 .settings-difficulty-grid select{min-height:34px;min-width:0}
-.settings-stage-list{margin:10px 0 0;padding-left:1.5em;color:var(--muted);font-size:11px}
-.quiz-stage-dialog{width:min(390px,calc(100vw - 32px))}
-.quiz-stage-dialog p{margin:7px 0}
-.quiz-stage-dialog ul{margin:10px 0 14px;padding-left:1.5em;color:var(--muted)}
-.quiz-stage-dialog #closeQuizStage{display:block;margin:0 auto}
 /* 横スクロール枠の内側に、フォーカス枠（outline 3px + offset 2px）が収まる余白を取る。無いと選択中の枠の周りが切れて見える。 */
 .theme-picker{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px;margin:-6px}
 .theme-swatch{display:inline-flex;align-items:center;flex:none;gap:4px;padding:5px 7px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
@@ -1457,158 +1441,15 @@ td.wrong{background:var(--bad)!important}
 
 
 /* ===== v32: level meters ===== */
-.level-meters{
-  display:flex;
-  gap:12px;
-  align-items:flex-start;
-  flex-wrap:wrap;
-}
-.level-meter{
-  width:205px;
-  padding:8px 10px 7px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--level-meter-bg);
-}
-.level-meter-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:2px;
-  color:var(--muted);
-  font-size:10px;
-}
-.level-meter-head strong{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:24px;
-  height:24px;
-  border-radius:50%;
-  background:var(--accent-strong);
-  color:var(--on-accent);
-  font-size:12px;
-  line-height:1;
-}
-.level-range{
-  display:block;
-  width:100%;
-  margin:2px 0 0;
-  accent-color:var(--accent);
-  cursor:pointer;
-}
-.level-ticks{
-  display:grid;
-  grid-template-columns:repeat(7,1fr);
-  color:var(--level-tick-ink);
-  font-size:8px;
-  text-align:center;
-  line-height:1;
-  margin-top:-1px;
-}
-.level-desc{
-  min-height:2.3em;
-  margin-top:5px;
-  color:var(--level-desc-ink);
-  font-size:9px;
-  line-height:1.3;
-}
-.aux-meter{
-  border-color:var(--level-aux-border);
-  background:var(--surface-faint);
-}
-@media(max-width:700px){
-  .level-meters{width:100%; gap:8px}
-  .level-meter{width:min(100%,220px); padding:7px 9px 6px}
-  .level-desc{font-size:8px}
-}
 
 
 /* ===== v33: category-specific independent meters ===== */
-.level-meter[hidden],
-.level-all-note[hidden]{display:none !important}
-.level-all-note{
-  max-width:360px;
-  padding:7px 10px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  color:var(--level-note-ink);
-  background:var(--surface-glass);
-  font-size:9px;
-  line-height:1.45;
-}
 
 
 /* ===== v35: minimal independent/common meter UI ===== */
-.level-meters{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.level-meter{
-  width:205px;
-  display:grid;
-  grid-template-columns:28px 1fr;
-  grid-template-rows:auto auto;
-  column-gap:8px;
-  row-gap:0;
-  align-items:center;
-  padding:7px 10px 6px;
-}
-.level-meter[hidden]{display:none !important}
-.level-number{
-  grid-row:1 / span 2;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:25px;
-  height:25px;
-  border-radius:50%;
-  background:var(--accent-strong);
-  color:var(--on-accent);
-  font-size:12px;
-  line-height:1;
-}
-.level-range{
-  grid-column:2;
-  grid-row:1;
-  margin:0;
-}
-.level-ticks{
-  grid-column:2;
-  grid-row:2;
-  margin-top:-1px;
-}
-@media(max-width:700px){
-  .level-meter{
-    width:min(100%,220px);
-    grid-template-columns:26px 1fr;
-    padding:6px 9px 5px;
-  }
-  .level-number{width:23px;height:23px;font-size:11px}
-}
 
 
 /* ===== v36: clearer level badge ===== */
-.level-number{
-  width:34px;
-  min-width:34px;
-  border-radius:999px;
-  font-size:10px;
-  letter-spacing:.01em;
-}
-.level-meter{
-  grid-template-columns:36px 1fr;
-}
-@media(max-width:700px){
-  .level-meter{grid-template-columns:34px 1fr}
-  .level-number{
-    width:32px;
-    min-width:32px;
-    font-size:9px;
-  }
-}
 
 
 /* ===== v37: two forms in one conjugation cell ===== */
@@ -1940,31 +1781,6 @@ td.wrong{background:var(--bad)!important}
     margin-left:2px;
     padding:4px 3px;
   }
-  .level-meters{
-    width:auto !important;
-    min-width:0;
-    gap:0 !important;
-  }
-  .level-meter{
-    width:100% !important;
-    min-width:0;
-    grid-template-columns:32px minmax(0,1fr) !important;
-    padding:4px 5px 3px !important;
-    border-radius:9px;
-    column-gap:5px;
-  }
-  .level-number{
-    width:30px !important;
-    min-width:30px !important;
-    height:25px;
-    font-size:9px !important;
-  }
-  .level-range{
-    min-width:0;
-  }
-  .level-ticks{
-    font-size:7px;
-  }
   .example-toggle{
     display:flex;
     align-items:center;
@@ -2029,28 +1845,20 @@ td.wrong{background:var(--bad)!important}
   font-weight:700;
 }
 
-/* 品詞の白枠とレベルの白枠を同じ高さにする。 */
-.pos-control select,
-.level-meter{
+/* 品詞の白枠とレベルの白枠を同じ高さにする。 */.pos-control select{
   min-height:40px;
 }
 
 @media(max-width:700px){
   .katsuyo th.label{
     line-height:31px !important;
-  }
-  .pos-control select,
-  .level-meter{
+  }  .pos-control select{
     height:34px !important;
     min-height:34px !important;
   }
   .pos-control select{
     padding-top:0 !important;
     padding-bottom:0 !important;
-  }
-  .level-meter{
-    padding-top:3px !important;
-    padding-bottom:2px !important;
   }
 }
 
@@ -3009,7 +2817,7 @@ body.review-modal-open{overflow:hidden}
 /* 助動詞の活用型の行に接続を並べる（下二段型 ｜ 未然形接続）。 */
 .kind .kind-sep{margin:0 .6em;color:var(--line-strong)}
 .kind.kind-answer-badge .kind-sep{color:inherit;opacity:.55}
-/* Lv5–7 で答えの後に出るバッジも、出題中の行（30px／スマホ 27px）と同じ高さに収め、表を動かさない。
+/* レベル5–7 で答えの後に出るバッジも、出題中の行（30px／スマホ 27px）と同じ高さに収め、表を動かさない。
    上の余白は漢字補助の下余白（2px）と相殺されるため 8px（実質 +6px）とし、下の余白は付けない。 */
 #kind.kind-answer-badge{height:24px;min-height:0;margin:8px auto 0;padding-top:0;padding-bottom:0}
 @media(max-width:700px){#kind.kind-answer-badge{height:21px}}
@@ -3137,7 +2945,7 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui1">
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui2">
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
@@ -3188,7 +2996,8 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
-<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui1">
+<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui2">
+<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui2">
 </head>
 <body>
 <div class="wrap">
@@ -3218,42 +3027,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
         <option value="aux">助動詞</option>
       </select>
     </label>
-    <div class="quiz-stage-status" id="quizStageStatus" hidden>
-      <span class="quiz-stage-badge" id="quizStageBadge" data-stage="1">ステージ 1/4</span>
-      <button class="quiz-stage-help" id="openQuizStageHelp" type="button" aria-label="学習のステージの説明">？</button>
-    </div>
-    <div class="level-meters" id="levelMeters">
-      <span class="table-level-badge level-badge" id="tableLevelBadge" role="status" data-level="1">Lv1（自動）</span>
-      <div class="level-meter" id="allMeterWrap" hidden>
-        <strong class="level-number" id="allLevelValue">Lv4</strong>
-        <input class="level-range" id="allLevel" type="range" min="1" max="7" step="1" value="4" aria-label="レベル">
-        <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      </div>
-
-      <div class="level-meter" id="verbMeterWrap" hidden>
-        <strong class="level-number" id="verbLevelValue">Lv4</strong>
-        <input class="level-range" id="verbLevel" type="range" min="1" max="7" step="1" value="4" aria-label="レベル">
-        <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      </div>
-
-      <div class="level-meter" id="adjMeterWrap" hidden>
-        <strong class="level-number" id="adjLevelValue">Lv4</strong>
-        <input class="level-range" id="adjLevel" type="range" min="1" max="7" step="1" value="4" aria-label="レベル">
-        <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      </div>
-
-      <div class="level-meter" id="adjvMeterWrap" hidden>
-        <strong class="level-number" id="adjvLevelValue">Lv4</strong>
-        <input class="level-range" id="adjvLevel" type="range" min="1" max="7" step="1" value="4" aria-label="レベル">
-        <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      </div>
-
-      <div class="level-meter aux-meter" id="auxMeterWrap" hidden>
-        <strong class="level-number" id="auxLevelValue">Lv4</strong>
-        <input class="level-range" id="auxLevel" type="range" min="1" max="7" step="1" value="4" aria-label="レベル">
-        <div class="level-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      </div>
-    </div>
+    <button class="level-badge" id="levelBadge" type="button" aria-haspopup="dialog" hidden></button>
     <label class="example-toggle"><input type="checkbox" id="showExample" checked> 用例</label>
     <span class="spacer"></span>
   </div>
@@ -3424,7 +3198,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
             <select id="tableLevelMode"><option value="auto">自動（既定）</option><option value="manual">手動</option></select>
           </label>
           <label id="tableManualLevelWrap" hidden>レベル
-            <select id="tableManualLevel"><option value="1">Lv1</option><option value="2">Lv2</option><option value="3">Lv3</option><option value="4">Lv4</option><option value="5">Lv5</option><option value="6">Lv6</option><option value="7">Lv7</option></select>
+            <select id="tableManualLevel"><option value="1">レベル1</option><option value="2">レベル2</option><option value="3">レベル3</option><option value="4">レベル4</option><option value="5">レベル5</option><option value="6">レベル6</option><option value="7">レベル7</option></select>
           </label>
         </div>
         <p class="settings-note" id="tableLevelNote"></p>
@@ -3448,13 +3222,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
             <select id="rowMode"><option value="auto">習熟度に合わせる</option><option value="omitted">答えない</option><option value="select">選んで答える</option></select>
           </label>
         </div>
-        <p class="settings-note">「選択肢」は並べる活用の種類の数、「動詞の行」は種類と一緒に行（カ行など）も答えるかどうかです。「習熟度に合わせる」では、次のステージに沿って自動で変わります。</p>
-        <ul class="settings-stage-list stage-list">
-          <li><span class="stage-badge" data-stage="1">ステージ1</span>近い型・正式名・行は答えない</li>
-          <li><span class="stage-badge" data-stage="2">ステージ2</span>同じ品詞・正式名・行は答えない</li>
-          <li><span class="stage-badge" data-stage="3">ステージ3</span>品詞をまたぐ・略称・動詞の行を選ぶ</li>
-          <li><span class="stage-badge" data-stage="4">ステージ4</span>全候補・略称・動詞の行を選ぶ</li>
-        </ul>
+        <p class="settings-note">「選択肢」は並べる活用の種類の数、「動詞の行」は種類と一緒に行（カ行など）も答えるかどうかです。「習熟度に合わせる」では、レベルに沿って自動で変わります。</p>
       </div>
     </section>
     <section class="settings-panel" id="settingsPanelDisplay" role="tabpanel" aria-labelledby="settingsTabDisplay" data-settings-panel="display" hidden>
@@ -3495,17 +3263,16 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       <button class="primary" value="grade">採点する</button>
     </form>
   </dialog>
-  <dialog class="settings-dialog quiz-stage-dialog" id="quizStageDialog" aria-labelledby="quizStageTitle">
-    <h2 id="quizStageTitle">学習のステージ</h2>
-    <p id="quizStageCurrent">学習のステージに応じた難易度で出題されます。</p>
-    <p id="quizStageNext"></p>
-    <ul class="stage-list">
-      <li><span class="stage-badge" data-stage="1">ステージ1</span>近い型から選ぶ</li>
-      <li><span class="stage-badge" data-stage="2">ステージ2</span>同じ品詞から選ぶ</li>
-      <li><span class="stage-badge" data-stage="3">ステージ3</span>品詞をまたぎ、動詞は行も選ぶ</li>
-      <li><span class="stage-badge" data-stage="4">ステージ4</span>全候補から選び、動詞は行も選ぶ</li>
-    </ul>
-    <button class="ghost" id="closeQuizStage" type="button">閉じる</button>
+  <dialog class="settings-dialog level-dialog" id="levelDialog" aria-labelledby="levelTitle">
+    <h2 id="levelTitle" tabindex="-1"></h2>
+    <ol class="stage-list" id="levelSteps"></ol>
+    <div class="level-progress" id="levelProgressRow" hidden>
+      <label for="levelProgress">次のレベルまで</label>
+      <progress id="levelProgress" max="1" value="0"></progress>
+      <span id="levelProgressText"></span>
+    </div>
+    <p id="levelNote"></p>
+    <button class="ghost" id="closeLevelDialog" type="button">閉じる</button>
   </dialog>
 </div>
 
@@ -3610,10 +3377,12 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 </div>
 
 <script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
-<script src="./conj-range.js?v=20261127-range-01"></script>
+<script src="./conj-range.js?v=20261224-ui2"></script>
+<script src="./conj-level.js?v=20261224-ui2"></script>
 <script src="./conj-motion.js?v=20261224-ui1"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261224-ui1"></script>
+<script src="./conj-quiz-ui.js?v=20261224-ui2"></script>
+<script src="./conj-session-ui.js?v=20261224-ui2"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;
@@ -4161,7 +3930,7 @@ function kansuji(n){
 
 const names=["未然形","連用形","終止形","連体形","已然形","命令形"];
 const formKeys=["mizen","renyo","shushi","rentai","izen","meirei"];
-let allLevel=4, verbLevel=4, adjLevel=4, adjvLevel=4, auxLevel=4, current=null, blankSlots=new Set(), answered=false, answers={}, selected=null;
+let current=null, blankSlots=new Set(), answered=false, answers={}, selected=null;
 function slotTotals(slots){
   return Object.values(slots||{}).reduce((sum,value)=>{
     const c=Number(value?.c)||0;
@@ -4311,31 +4080,8 @@ const auxLevelPresets={
   7:{ratio:1.00,includeZero:true,  hideKind:true,  label:"全部空欄・〇も出題・活用型・接続なし"}
 };
 
-// 活用表ドリルの難しさ。手動なら保存したLv、自動なら範囲内のマス別履歴から算出したLv。
-// 有効なLvは levelForPos() 一箇所から取り出す（品詞ごとのスライダーは使わない）。
+// 活用表ドリルの難しさ。自分で決めたレベルか、到達レベル（conj-session-ui.js の levelForPos）を使う。
 let tablePrefs=window.ConjRange.loadTablePrefs(localStorage);
-let autoLevelCache=1;
-function selectableSlotKeys(){
-  const saved=current, keys=[];
-  try{
-    for(const item of pool()){
-      current=item;
-      for(const s of allAnswerSlots()) keys.push(`${item.id}:${s.row}:${s.i}`);
-    }
-  }finally{ current=saved; }
-  return keys;
-}
-function refreshTableLevel(){
-  if(tablePrefs.mode==="auto") autoLevelCache=window.ConjRange.autoTableLevel(stats.slots,selectableSlotKeys());
-  updateLevelUI();
-}
-function levelForPos(){
-  return tablePrefs.mode==="manual" ? tablePrefs.manualLevel : autoLevelCache;
-}
-function currentNonAuxLevel(){
-  return levelForPos();
-}
-
 const generalLevelPresets={
   1:{ratio:.16, hideKind:false, label:"2割ほど空欄"},
   2:{ratio:.33, hideKind:false, label:"3割ほど空欄"},
@@ -4413,14 +4159,15 @@ function shuffle(arr){
   return a;
 }
 function chooseBlankSlots(){
+  questionLevel=levelForPos();
   const all=allAnswerSlots();
   let eligible, count;
   if(current.pos==="aux"){
-    const p=auxLevelPresets[levelForPos("aux")];
+    const p=auxLevelPresets[questionLevel];
     eligible=p.includeZero ? all : all.filter(s=>!slotIsZero(s.row,s.i));
     count=Math.max(1,Math.ceil(eligible.length*p.ratio));
   }else{
-    const p=generalLevelPresets[levelForPos(current.pos)];
+    const p=generalLevelPresets[questionLevel];
     eligible=all;
     count=Math.max(1,Math.ceil(eligible.length*p.ratio));
   }
@@ -5286,9 +5033,8 @@ async function placePerfectStamp(){
 
 function hideKindAtStart(){
   if(!current) return false;
-  return current.pos==="aux"
-    ? auxLevelPresets[levelForPos("aux")].hideKind
-    : generalLevelPresets[levelForPos(current.pos)].hideKind;
+  const level=questionLevel ?? levelForPos();
+  return (current.pos==="aux" ? auxLevelPresets : generalLevelPresets)[level].hideKind;
 }
 // 助動詞は活用型の後ろに接続を並べる（「下二段型 ｜ 未然形接続」）。出し分けは活用型と同じ（hideKind）。
 function renderKindText(el,item){
@@ -5726,7 +5472,7 @@ async function grade(revealOnly=false){
     const slotBefore={c:savedSlot?.c??0,w:savedSlot?.w??0};
     stats.slots[sk]=slotBefore;
     if(!revealOnly){
-      stats.points+=pointsForCell(ok,levelForPos(current.pos),slotBefore);
+      stats.points+=pointsForCell(ok,questionLevel ?? levelForPos(),slotBefore);
       stats.gradedCells++;
       if(ok) stats.correctCells++;
       stats.recent=(stats.recent+(ok?"1":"0")).slice(-RECENT_WINDOW);
@@ -6119,7 +5865,8 @@ document.getElementById("sourceCredits").addEventListener("click",event=>{
 
 const RECORD_STORAGE_KEY="katsuyoProtoV37";
 function refreshAfterRecordChange(){
-  refreshTableLevel();
+  raiseLevels({silent:true});
+  updateLevelUI();
   updateScore();
   if(!document.getElementById("recordScreen").hidden) renderRecord();
 }
@@ -6160,6 +5907,8 @@ function armEraseRecord(){
 function confirmEraseRecord(){
   if(window.KotenSyncActive?.()){setSettingsRecordStatus("先にこのアプリの端末間同期を停止してください。","danger");return;}
   resetEraseRecordArm();
+  // ほかのタブが古い記録から作り直さないように、レベルを先に消す。
+  forgetLevels();
   localStorage.removeItem(RECORD_STORAGE_KEY);
   stats=normalizeStats({});
   refreshAfterRecordChange();
@@ -6549,7 +6298,7 @@ function pickWeightedQuestion(list){
 function nextQuestion(){
   if(window.ConjRecordSaving)return;
   resetZeroAnswerHelp();
-  refreshTableLevel();
+  raiseLevels();
   closeEditor(false);
   const card=document.querySelector("main.card");
   delete card.dataset.rangeEmpty;
@@ -6561,6 +6310,7 @@ function nextQuestion(){
     current=null;answered=false;answers={};selected=null;blankSlots=new Set();
     card.dataset.rangeEmpty="true";
     document.getElementById("tableRangeEmpty").hidden=false;
+    updateLevelBadge();
     return;
   }
   let q=p.filter(x=>!current||x.id!==current.id); if(!q.length)q=p;
@@ -6618,25 +6368,14 @@ document.querySelectorAll("[data-review-pos]").forEach(button=>{
 });
 
 function updateLevelUI(){
-  // 品詞ごとのスライダーは使わず、有効なLvを読み取り専用で表示する。
-  for(const name of ["all","verb","adj","adjv","aux"]){
-    const wrap=document.getElementById(name+"MeterWrap");
-    if(wrap) wrap.hidden=true;
-  }
+  updateLevelBadge();
   const manual=tablePrefs.mode==="manual";
-  const level=levelForPos();
-  const badge=document.getElementById("tableLevelBadge");
-  if(badge){badge.textContent="Lv"+level+(manual?"（手動）":"（自動）");badge.dataset.level=String(level);}
-  const modeSelect=document.getElementById("tableLevelMode");
-  if(modeSelect) modeSelect.value=tablePrefs.mode;
-  const manualSelect=document.getElementById("tableManualLevel");
-  if(manualSelect) manualSelect.value=String(tablePrefs.manualLevel);
-  const manualWrap=document.getElementById("tableManualLevelWrap");
-  if(manualWrap) manualWrap.hidden=!manual;
-  const note=document.getElementById("tableLevelNote");
-  if(note) note.textContent=manual
-    ? "Lv"+level+"で固定します。判別モードには影響しません。"
-    : "選んだ範囲の正答履歴から決まります。いまは Lv"+level+"。判別モードには影響しません。";
+  document.getElementById("tableLevelMode").value=tablePrefs.mode;
+  document.getElementById("tableManualLevel").value=String(tablePrefs.manualLevel);
+  document.getElementById("tableManualLevelWrap").hidden=!manual;
+  document.getElementById("tableLevelNote").textContent=manual
+    ? `レベル${tablePrefs.manualLevel}で固定します。判別モードには影響しません。`
+    : "用言と助動詞それぞれの正答の記録から決まります。判別モードには影響しません。";
 }
 
 // ===== 範囲（設定タブ・範囲チップ） =====
@@ -6824,21 +6563,7 @@ document.getElementById("rangeShowQR").onclick=async()=>{
   }catch(error){rangeCodeMessage("QRを表示できません。URLまたはコードをご利用ください。",true);}
 };
 
-function bindLevelMeter(name, setter){
-  const input=document.getElementById(name+"Level");
-  input.oninput=e=>{
-    setter(Number(e.target.value));
-    updateLevelUI();
-  };
-  input.onchange=()=>nextQuestion();
-}
-
-bindLevelMeter("all",  v=>allLevel=v);
-bindLevelMeter("verb", v=>verbLevel=v);
-bindLevelMeter("adj",  v=>adjLevel=v);
-bindLevelMeter("adjv", v=>adjvLevel=v);
-bindLevelMeter("aux",  v=>auxLevel=v);
-
+initLevelUI();
 updateLevelUI();
 window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
 
@@ -6853,7 +6578,7 @@ document.addEventListener("keydown",e=>{
   if(!document.getElementById("recordScreen").hidden) return;
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
-  if(document.getElementById("quizStageDialog").open) return;
+  if(document.getElementById("levelDialog").open) return;
   if(document.getElementById("emptyGradeConfirm").open) return;
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
   // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
@@ -7256,6 +6981,7 @@ async function bootConj(){
   try{
     stats=normalizeStats(await ConjRecordTransfer.initialize(localStorage,stats));
     window.ConjRecordReady=true;
+    raiseLevels();updateLevelUI();
     window.dispatchEvent(new Event('koten:conj-ready'));
     try{window.Kotodama?.mount({items,allowed:()=>items.filter(x=>x.pos==='aux'&&rangeAllowsItem(x)).map(x=>x.id),teacher:()=>!!teacherRangeCode,quiz:()=>quizState,renderTable:renderReviewTableInto,syncTable:syncPairedTrackHeads});}catch(error){console.warn('Card initialization failed',error);}
   }catch{setSettingsRecordStatus('記録を読み込めません。既存データを保全して停止しています。','danger');}
@@ -7267,7 +6993,10 @@ async function bootConj(){
   if(document.fonts?.ready) document.fonts.ready.then(()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
 }
 window.addEventListener('koten:remote-records',()=>{stats=loadStats();refreshAfterRecordChange();});
-window.addEventListener('storage',event=>{if(event.key===RECORD_STORAGE_KEY){stats=loadStats();refreshAfterRecordChange();}});
+window.addEventListener('storage',event=>{
+  if(event.newValue===null && [null,RECORD_STORAGE_KEY,ConjLevel.STORAGE_KEY].includes(event.key))reachedLevels=null;
+  if(event.key===RECORD_STORAGE_KEY){stats=loadStats();refreshAfterRecordChange();}
+});
 </script>
 <script src="./sync.bundle.js?v=card-release-20261215"></script>
 <!-- The bundle also loads a record API for points projection. Initialize after

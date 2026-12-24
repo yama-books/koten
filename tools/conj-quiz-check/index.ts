@@ -461,14 +461,14 @@ try{
   await empty.locator('#showExample').check();
   assert.equal(await empty.locator('#examplePanel').isVisible(),true,'drill example control still works');
   await chooseMode(empty,'type');await setPos(empty,'verb');
-  await empty.evaluate(()=>{stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));nextQuestion();});
+  await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));nextQuestion();});
   assert.equal(await empty.evaluate('quizState.choiceScope'),'all');
   assert.equal(await empty.evaluate('quizState.shortLabels'),true);
-  assert.equal(await empty.evaluate('quizState.rowMode'),'select','stage 4/4 auto difficulty asks the verb row');
-  assert.equal(await empty.locator('#quizStageBadge').innerText(),'ステージ 4/4');
-  await empty.locator('#openQuizStageHelp').click();
-  assert.match(await empty.locator('#quizStageCurrent').innerText(),/ステージ 4\/4/);
-  await empty.locator('#closeQuizStage').click();
+  assert.equal(await empty.evaluate('quizState.rowMode'),'select','level 4 asks the verb row');
+  assert.equal(await empty.locator('#levelBadge').innerText(),'用言 レベル4');
+  await empty.locator('#levelBadge').click();
+  assert.match(await empty.locator('#levelSteps [aria-current]').innerText(),/レベル4[\s\S]*いまここ/);
+  await empty.locator('#closeLevelDialog').click();
   assert.equal(await empty.evaluate('document.querySelector("#quizChoices .quiz-choice-label").textContent===quizChoices[0].label'),true);
   await empty.close();
   for(const viewport of selectedViewports){
@@ -616,7 +616,7 @@ try{
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'hidden',tag);
           assert.equal(await page.locator('#kind').innerText(),'',tag+' answer leak');
           assert.equal(await page.locator('#check').isHidden(),true,tag);
-          assert.equal(await page.locator('#levelMeters').isVisible(),false,tag);
+          assert.equal(await page.locator('#levelBadge').innerText(),(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
           if(output && theme==='coffee' && mode==='form' && pos==='verb' && viewport.width===375 && viewport.height===812){
             await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'quiz-before-hint.png'),fullPage:true,timeout:15000});
           }
@@ -704,8 +704,9 @@ try{
       await setPos(page,pos);
       for(const stage of [2,3])for(const requested of ['auto','select']){
         await page.evaluate(({stage,requested})=>{
+          forgetLevels();
           stats.quiz={events:Array.from({length:stage===2?10:20},()=>({quizMode:'type',partOfSpeech:quizState.example.partOfSpeech,correct:true,maxHintLevel:0}))};
-          quizSettings.choiceScope='auto';quizSettings.rowMode=requested;nextQuizQuestion();
+          quizSettings.choiceScope='auto';quizSettings.rowMode=requested;raiseLevels();nextQuizQuestion();
         },{stage,requested});
         assert.equal(await page.evaluate('quizState.masteryStage'),stage);
         assert.equal(await page.locator('#quizRowAnswer').isVisible(),pos==='verb',pos+' stage '+stage+' '+requested);
@@ -720,7 +721,7 @@ try{
         }
       }
     }
-    await page.evaluate(({saved,ledger})=>{localStorage.setItem('katsuyoProtoV37',ledger);stats=JSON.parse(saved);nextQuizQuestion();},{saved:beforeRowRegression,ledger:beforeRowLedger});
+    await page.evaluate(({saved,ledger})=>{localStorage.setItem('katsuyoProtoV37',ledger);stats=JSON.parse(saved);forgetLevels();raiseLevels();nextQuizQuestion();},{saved:beforeRowRegression,ledger:beforeRowLedger});
     // Saved old data and new event fields survive importing/exporting the existing envelope.
     const saved=await page.evaluate('JSON.stringify(stats)');
     page.once('dialog',dialog=>dialog.accept());

@@ -83,8 +83,8 @@ test('quiz: formal labels fade only after independent practice within the same d
   const event=(partOfSpeech:string,correct=true,maxHintLevel=0)=>({quizMode:'type',partOfSpeech,correct,maxHintLevel});
   const history={events:Array.from({length:10},()=>event('動詞'))};
   assert.equal(engine.quizMasteryStage(history,'動詞'),2);
-  assert.equal(engine.shouldUseShortTypeLabels(history,'形容詞'),true);
-  assert.equal(engine.shouldUseShortTypeLabels(history,'助動詞'),false);
+  assert.equal(engine.quizMasteryStage(history,'形容詞'),2);
+  assert.equal(engine.quizMasteryStage(history,'助動詞'),0);
   assert.equal(engine.scopeForMasteryStage(engine.quizMasteryStage(history,'動詞')),'cross_pos');
   assert.equal(engine.quizMasteryStage({events:Array.from({length:20},()=>event('動詞'))},'動詞'),3);
   assert.equal(engine.scopeForMasteryStage(3),'all');
