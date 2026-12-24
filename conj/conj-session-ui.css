@@ -480,6 +480,17 @@ main.card .meta{
   margin-top:14px;
   font-size:14px;
 }
+.result-gain:not([hidden]){
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.result-gain img{
+  width:28px;
+  height:28px;
+  object-fit:contain;
+}
 .session-result button{
   min-height:44px;
   font-size:14px;

@@ -257,6 +257,9 @@ async function scores(context: Context): Promise<void> {
   assert.match(await text(), /8 \/ 10問 正解/);
   assert.equal(await page.locator('#resultGrid').isVisible(), false, '活用表だけに出す');
   assert.match(await text(), /今回のポイント \d+/);
+  // ポイントの左に、記録と同じ猫を小さく出す。
+  const cat = await page.evaluate(() => { const one = document.querySelector<HTMLImageElement>('#resultGain img'); if (!one) return null; const box = one.getBoundingClientRect(), words = document.getElementById('resultGainText')!.getBoundingClientRect(); return { loaded: one.naturalWidth > 0, size: [box.width, box.height], beside: box.right <= words.left && box.top < words.bottom && box.bottom > words.top, alt: one.alt }; });
+  assert.deepEqual(cat, { loaded: true, size: [28, 28], beside: true, alt: '' });
   assert.equal(await page.locator('#resultMissed li').count(), 2);
   assert.match(await page.locator('#resultMissed li').first().innerText(), /[ぁ-ん]+[\s\S]*活用形[\s\S]*(未然|連用|終止|連体|已然|命令)形/);
   // 8問まちがい: 5件と「ほか3件」。
@@ -396,6 +399,8 @@ async function cards(context: Context): Promise<void> {
   await Promise.all([{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 820, height: 1180 }].map(async (size) => {
     const page = await context.open(size, { storage: aux });
     await page.evaluate("window.__cards=[];addEventListener('koten:conj-card',event=>window.__cards.push(event.detail.id))");
+    // 通知は2.4秒で消える。遅い機械でも同じものを見られるように、その時計だけ止める。
+    await page.evaluate("{const wait=setTimeout;window.setTimeout=(run,ms,...rest)=>wait(run,ms===2400?3e5:ms,...rest);}");
     let seen = 0;
     for (let index = 0; index < 10; index++) {
       if (index) await page.evaluate("document.getElementById('next').click()");

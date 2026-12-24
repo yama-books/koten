@@ -315,7 +315,7 @@ function renderResultGain(){
   if(graded) parts.push(`今回のポイント ${points}`);
   if(session.cards.length) parts.push(`札 ${session.cards.length}枚`);
   document.getElementById("resultGain").hidden=!parts.length;
-  document.getElementById("resultGain").textContent=parts.join("・");
+  document.getElementById("resultGainText").textContent=parts.join("・");
 }
 // 半分に届かなかったとき、1つ下のレベルを勧める。用言と助動詞でレベルが違うときは、低いほうより1つ下にする
 // （自分で決めるレベルは両方に効くので、どちらも上がらないようにする）。
