@@ -3,6 +3,9 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { Banzuke } from '../../packages/hyakunin/src/karuta/Banzuke.tsx';
 import { addBout, addCpuBout, banzukeToken, joinBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
+import { myNameCode, playerName } from '../../packages/hyakunin/src/karuta/player-name.ts';
+import { myCat } from '../../packages/hyakunin/src/karuta/player-cat.ts';
+import { MyProfile } from '../../packages/hyakunin/src/karuta/ProfileCat.tsx';
 import { drawNameCode } from '../../services/karuta-battle/player-names.mjs';
 import { WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
 
@@ -13,6 +16,10 @@ const closed = { open: false, rows: [], me: null };
 const answer = (body: object, ok = true) => ask.mockImplementation(() => Promise.resolve({ ok, json: () => Promise.resolve(body) }));
 const settle = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
 async function show() { await act(async () => { render(<Banzuke endpoint="https://battle.invalid" />, root); }); await settle(); }
+const gear = () => root.querySelector<HTMLButtonElement>('button[aria-label="ランキングの設定"]')!;
+const dialog = () => root.querySelector('dialog');
+async function press(label: string) { await act(async () => { [...dialog()!.querySelectorAll('button')].find((item) => item.textContent === label)!.click(); }); await settle(); }
+async function openSettings() { await act(async () => { gear().click(); }); await settle(); }
 const toggle = () => root.querySelector<HTMLInputElement>('input[role="switch"]')!;
 const sent = () => ask.mock.calls.map(([url, init]) => [String(url).replace('https://battle.invalid/v1/', ''), JSON.parse((init as RequestInit).body as string)]);
 
@@ -42,16 +49,27 @@ it('shows the own week without the service', async () => {
 it('starts on the ranking, leaves by one switch and stays out until chosen again', async () => {
   answer({ week: 1, now: closed, last: closed });
   await show();
+  expect(toggle()).toBeNull();
+  await openSettings();
   expect(toggle().checked).toBe(true);
   const token = banzukeToken();
   expect(token).toMatch(/^[0-9a-f]{64}$/);
   expect(sent().at(-1)).toEqual(['banzuke', { token }]);
+  ask.mockClear();
+  await act(async () => { toggle().click(); }); await settle();
+  expect(dialog()!.textContent).toContain('ランキング用の記録は消えてしまいます');
+  await press('キャンセル');
+  expect(dialog()).toBeNull();
+  expect(toggle().checked).toBe(true);
+  expect(sent()).toEqual([]);
   answer({}, false);
   await act(async () => { toggle().click(); }); await settle();
+  await press('反映をやめる');
   expect(root.querySelector('[role="alert"]')).not.toBeNull();
   expect(banzukeToken()).toBe(token);
   answer({ week: 1, now: closed, last: closed });
   await act(async () => { toggle().click(); }); await settle();
+  await press('反映をやめる');
   expect(sent().some(([route, body]) => route === 'banzuke/leave' && body.token === token)).toBe(true);
   expect(banzukeToken()).toBeUndefined();
   expect(toggle().checked).toBe(false);
@@ -89,4 +107,20 @@ it('lists ranks, cats and names, with the own rank beside the own week', async (
   expect(root.querySelectorAll('.karuta-banzuke__rows li')).toHaveLength(3);
   expect(root.querySelector('.karuta-week')!.textContent).toContain('歌人');
   expect(root.querySelector('.karuta-week__stars')!.getAttribute('aria-label')).toBe('1勝1敗1分け');
+});
+
+it('gathers the icon, the name and the switch behind the gear, and changes the cat everywhere at once', async () => {
+  answer({ week: 1, now: closed, last: closed });
+  await act(async () => { render(<><MyProfile shown={false} /><Banzuke endpoint="https://battle.invalid" /></>, root); }); await settle();
+  expect(gear().getAttribute('aria-expanded')).toBe('false');
+  await openSettings();
+  const panel = root.querySelector('.karuta-ranking-settings')!;
+  expect(panel.textContent).toContain(playerName(myNameCode()));
+  expect(panel.textContent).toContain('対戦成績をランキングに反映');
+  await act(async () => { panel.querySelector<HTMLButtonElement>('#karuta-ranking-cat-trigger')!.click(); }); await settle();
+  const other = myCat() === 17 ? '白猫' : '三毛';
+  await act(async () => { panel.querySelector<HTMLButtonElement>(`button[aria-label="${other}"]`)!.click(); }); await settle();
+  expect(myCat()).toBe(other === '三毛' ? 17 : 1);
+  expect([...root.querySelectorAll('.karuta-profile__cat')].map((item) => item.getAttribute('aria-label'))).toEqual(Array(2).fill(`猫を選ぶ（いまは${other}）`));
+  expect(panel.querySelector('#karuta-ranking-cat-trigger')!.getAttribute('aria-expanded')).toBe('false');
 });
