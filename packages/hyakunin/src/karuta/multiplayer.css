@@ -248,7 +248,9 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
   background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 /* While memorizing, the longer note wraps into a short, even block. */
-.karuta-clue-cat[data-memorizing] > span { max-inline-size: 8.5em; white-space: normal; text-align: center; text-wrap: balance; }
+.karuta-clue-cat[data-memorizing] > span { max-inline-size: 9.5em; white-space: normal; text-align: center; }
+/* 文節で折る。語の途中で切らない。 */
+.karuta-clue-cat[data-memorizing] > span > b { display: inline-block; font-weight: inherit; }
 .karuta-clue-cat:disabled { cursor: default; }
 .karuta-clue-cat[data-used] { opacity: .45; }
 .karuta-clue-cat:not(:disabled):active .karuta-cat { transform: scale(.92); }

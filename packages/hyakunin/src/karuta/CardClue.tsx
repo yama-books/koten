@@ -15,6 +15,6 @@ export function CardClue({ text }: { text: string }) {
 export function ClueCat({ cat, used, open, memorizing = false, onUse }: { cat: number; used: boolean; open: boolean; memorizing?: boolean; onUse: () => void }) {
   return <button type="button" class="karuta-clue-cat" data-used={used || undefined} data-memorizing={memorizing || undefined} disabled={used || !open} onClick={onUse}
     aria-label={used ? '決まり字は使いました' : '決まり字を見る（1回だけ）'}>
-    {!used && <span aria-hidden="true">{memorizing ? '決まり字を1回だけ見ることができます' : '決まり字'}</span>}<ProfileCat cat={cat} />
+    {!used && <span aria-hidden="true">{memorizing ? <><b>決まり字を1回だけ</b><b>見ることができます</b></> : '決まり字'}</span>}<ProfileCat cat={cat} />
   </button>;
 }
