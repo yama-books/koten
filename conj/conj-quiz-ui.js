@@ -7,17 +7,20 @@ function isIdentificationMode(){return document.getElementById('quizMode').value
 
 async function initQuizUI(){
   try{
-    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261224-ui2')]);
+    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261225-drill')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
-    const [publicAdjvRecords,auxExampleRecords]=await Promise.all([
+    const optionalJson=async url=>{try{const response=await fetch(url);return response.ok?await response.json():null;}catch(_error){return null;}};
+    const [publicAdjvRecords,auxExampleRecords,wordExampleRecords,drillEligibility]=await Promise.all([
       optionalRecords('./data/adjectival-noun-public-examples.json'),
-      optionalRecords('./data/aux-examples.json')
+      optionalRecords('./data/aux-examples.json'),
+      optionalRecords('./data/word-examples.json'),
+      optionalJson('./data/drill-quiz-eligibility.json')
     ]);
     renderSourceCredits([...sourceCreditArgs.publicRecords,...publicAdjvRecords],sourceCreditArgs.chj);
     quizMasterPractice=quizAdapter.buildMasterPractice(items,{publicAdjvRecords,auxExampleRecords});
-    quizRecords=await quizAdapter.loadQuizRecords(items);
+    quizRecords=[...await quizAdapter.loadQuizRecords(items),...quizAdapter.resolveDrillRecords(drillEligibility,[...auxExampleRecords,...wordExampleRecords],items)];
     if(quizRecords.length) refreshSourceCredits();
     // Name each example's drill item, then move old answers into the running totals once.
     const itemIds=new Map([...quizMasterPractice.form,...quizMasterPractice.type,...quizMasterPractice.lemma,...quizRecords].map(e=>[e.exampleId,e.itemId]));

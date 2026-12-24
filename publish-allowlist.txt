@@ -87,6 +87,7 @@ conj/conj-controls.css
 conj/conj-level.js
 conj/conj-motion.js
 conj/data/conjugation-quiz-bank-127.meta.json
+conj/data/drill-quiz-eligibility.json
 conj/icon.svg
 conj/manifest.webmanifest
 conj/img/**

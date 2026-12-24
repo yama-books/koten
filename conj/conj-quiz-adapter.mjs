@@ -162,6 +162,32 @@ export function resolveQuizRecords(metadata, quotations, items) {
   return result;
 }
 
+// 活用表用に集めた用例のうち、判別でも出してよいもの（drill-quiz-eligibility.json）だけを、問題バンクと同じ形にする。
+// 一覧に無い用例と、承認の印が欠けた一覧の用例は出さない。
+export function resolveDrillRecords(eligibility, examples, items) {
+  const allowed = new Map((eligibility?.records || []).map(record=>[record.id,record]));
+  const byId = new Map(items.map(item=>[item.id,item]));
+  const result = [];
+  for (const example of examples || []) {
+    const allow = allowed.get(example?.id), item = byId.get(example?.itemId);
+    if (!allow || !item || !POS[item.pos] || !Array.isArray(item.forms) || item.forms.length !== 6) continue;
+    const row = [item.forms[example.formIndex],item.forms2?.[example.formIndex]].flatMap(cell=>Array.isArray(cell)?cell:[]);
+    if (example.form !== FORMS[example.formIndex] || !row.includes(example.normalizedKey)) continue;
+    const {example:excerpt,target,occurrence} = example;
+    if (typeof excerpt !== 'string' || typeof target !== 'string' || !target || /[<>【】]/u.test(excerpt+target)) continue;
+    if (!Number.isInteger(occurrence) || occurrence < 0 || occurrence >= excerpt.split(target).length-1) continue;
+    const exampleId = 'drill:'+example.id, source = example.work ?? '';
+    const record = {...eligibility.gates,exampleId,itemId:item.id,partOfSpeech:POS[item.pos],lemma:item.lemma,
+      conjugationType:item.kind,form:example.form,classification:'standard',bucket:'standard',
+      formQuizEligible:allow.form === true,typeQuizEligible:allow.type === true,
+      quotationExcerpt:excerpt,originalTarget:target,targetOccurrence:occurrence,source,
+      tableItem:{...item,id:'quiz:'+exampleId,example:excerpt,target,occurrence,poem:example.poem ?? null,source,
+        translation:null,exampleMeanings:null,pattern:null,exampleAvailable:true}};
+    if (isPublicQuizEligible(record,'form') || isPublicQuizEligible(record,'type')) result.push(record);
+  }
+  return result;
+}
+
 export async function loadQuizRecords(items, fetcher = fetch) {
   const response = await fetcher('./data/conjugation-quiz-bank-127.meta.json');
   if (!response.ok) throw new Error('quiz metadata unavailable');

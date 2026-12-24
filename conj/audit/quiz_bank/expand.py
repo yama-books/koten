@@ -31,6 +31,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM  # noqa: E402
+from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
 ADOPTED = {r["id"]: r for r in _adopt.get("adopt", [])}
@@ -42,7 +43,6 @@ DATA = ROOT / "conj" / "data"
 HERE = pathlib.Path(__file__).resolve().parent
 BANK = DATA / "conjugation-quiz-bank-127.meta.json"
 TEXTS = DATA / "conjugation-quiz-examples.json"
-FORMS = ["未然形", "連用形", "終止形", "連体形", "已然形", "命令形"]
 BATCH = "2026-12-collected"
 DECIDED_ON = "2026-12-13"
 
@@ -69,109 +69,6 @@ base_records = [r for r in bank["records"] if r.get("batch") != BATCH]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
 base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids]
-
-# ---- 活用表（語尾） -------------------------------------------------------
-ROWS = {
-    "ア": "あいうえお", "カ": "かきくけこ", "ガ": "がぎぐげご", "サ": "さしすせそ", "ザ": "ざじずぜぞ",
-    "タ": "たちつてと", "ダ": "だぢづでど", "ナ": "なにぬねの", "ハ": "はひふへほ", "バ": "ばびぶべぼ",
-    "マ": "まみむめも", "ヤ": "やいゆえよ", "ラ": "らりるれろ", "ワ": "わゐうゑを",
-}
-
-
-def verb_table(kind):
-    m = re.match(r"(.)行(四段|上一段|上二段|下一段|下二段|変格)活用$", kind)
-    assert m, kind
-    a, i, u, e, o = ROWS[m.group(1)]
-    t = m.group(2)
-    if t == "四段":
-        return [[a], [i], [u], [u], [e], [e]]
-    if t == "上二段":
-        return [[i], [i], [u], [u + "る"], [u + "れ"], [i + "よ"]]
-    if t == "下二段":
-        return [[e], [e], [u], [u + "る"], [u + "れ"], [e + "よ"]]
-    if t == "上一段":
-        return [[i], [i], [i + "る"], [i + "る"], [i + "れ"], [i + "よ"]]
-    if t == "下一段":
-        return [[e], [e], [e + "る"], [e + "る"], [e + "れ"], [e + "よ"]]
-    return {
-        "カ": [["こ"], ["き"], ["く"], ["くる"], ["くれ"], ["こ", "こよ"]],
-        "サ": [["せ"], ["し"], ["す"], ["する"], ["すれ"], ["せよ"]],
-        "ナ": [["な"], ["に"], ["ぬ"], ["ぬる"], ["ぬれ"], ["ね"]],
-        "ラ": [["ら"], ["り"], ["り"], ["る"], ["れ"], ["れ"]],
-    }[m.group(1)]
-
-
-ADJ = {
-    "ク活用": [["から"], ["く", "かり"], ["し"], ["き", "かる"], ["けれ"], ["かれ"]],
-    "シク活用": [["しから"], ["しく", "しかり"], ["し"], ["しき", "しかる"], ["しけれ"], ["しかれ"]],
-}
-ADJV = {
-    "ナリ活用": [["なら"], ["なり", "に"], ["なり"], ["なる"], ["なれ"], ["なれ"]],
-    "タリ活用": [["たら"], ["たり", "と"], ["たり"], ["たる"], ["たれ"], ["たれ"]],
-}
-
-
-def aux_table(item):
-    rows = []
-    for i in range(6):
-        main = item["forms"][i] or []
-        sub = (item.get("forms2") or [None] * 6)[i] or []
-        rows.append([v for v in main + sub if v])
-    return rows
-
-
-# ---- 直後の語で活用形を決める ---------------------------------------------
-NEXT = {
-    "未然形": ["ず", "ざ", "ば", "む", "ん", "じ", "まし", "まほし", "る", "れ", "らる", "られ",
-               "す", "さす", "せ", "させ", "しむ", "しめ", "で"],
-    "連用形": ["て", "つ", "たり", "たる", "たれ", "たら", "けり", "ける", "けれ", "けら", "き", "し", "しか",
-               "けむ", "けん", "けめ", "たし", "たく", "たき", "つつ", "ながら", "給", "たま", "侍", "はべ",
-               "奉", "たてまつ", "、"],
-    "終止形": ["。", "」", "と", "べし", "べき", "べく", "べけれ", "べから", "べかり", "らむ", "らん",
-               "らめ", "めり", "める", "めれ", "らし", "まじ", "まじき", "まじく", "かし"],
-    "連体形": ["こと", "事", "もの", "物", "人", "時", "ほど", "程", "ところ", "所", "に", "を", "が",
-               "の", "は", "も", "ばかり", "まで", "より", "ぞ", "なむ", "なん", "かな"],
-    "已然形": ["ば", "ど"],
-    "命令形": ["。", "」", "と", "よ", "かし"],
-}
-# 係り結びは同じ文の中の「ぞ・なむ・こそ」だけを見る（「や・か」は語の中の字と区別できない）。
-KAKARI = ("ぞ", "なむ", "なん")
-
-
-def compact(s):
-    return re.sub(r"[　 ]+", "", s)
-
-
-# 引用の「と」の前で、疑問語や係助詞「や」「か」の結びになっていそうなもの。
-# 学校で教える係り結び（ぞ・なむ・や・か・こそ）と食い違う例があるため、活用形の問いでは保留にする。
-QUOTE_KAKARI = re.compile(r"(いか|いづ|いく|なに|なん[ぞで]|など|なぞ|たれ|誰|何)|[てにをはも][やか]")
-
-
-def decided_by_context(form, cands, before, after):
-    """直後の語（と係り結び）で、cands の中から form だと決まるか。"""
-    others = [g for g in cands if g != form]
-    if not others:
-        return True
-    hit = lambda g: any(after.startswith(p) for p in NEXT[g])
-    sentence = re.split(r"[。「」]", before)[-1]
-    kakari = any(k in sentence for k in KAKARI)
-    koso = "こそ" in sentence
-    if set(cands) <= {"未然形", "連用形"} and form == "連用形" and (after[:1] == "も" or re.match(r"[一-龥々]", after)):
-        return True
-    if form == "連体形" and "終止形" in others and kakari and (after[:1] in ("。", "」", "") ):
-        return all(g in ("終止形",) for g in others)
-    if form == "終止形" and kakari:
-        return False
-    if form == "已然形" and koso and after[:1] in ("。", "」", "、"):
-        return True
-    if form == "命令形" and koso:
-        return False
-    if form == "連体形" and set(others) <= {"終止形"} and re.match(r"[一-龥々]", after):
-        return True
-    if form == "終止形" and "連体形" in others and after[:1] == "と" and QUOTE_KAKARI.search(sentence):
-        return False
-    return hit(form) and not any(hit(g) for g in others)
-
 
 def kana_key(rec):
     """語形の比べ方をそろえる: 上一段・下一段の漢字の語幹は仮名に、助動詞の「ん」は「む」に。"""

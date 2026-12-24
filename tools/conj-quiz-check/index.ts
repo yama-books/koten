@@ -42,6 +42,7 @@ const server=createServer(async(req,res)=>{
     const url=new URL(req.url||'/','http://localhost');
     if(privatePreview && url.pathname.endsWith('/conjugation-quiz-bank-127.meta.json')){res.setHeader('cache-control','no-store');res.setHeader('content-type','application/json');res.end(JSON.stringify(privatePreviewMetadata));return;}
     if(privatePreview && url.pathname.endsWith('/conjugation-quiz-examples.json')){res.setHeader('cache-control','no-store');res.setHeader('content-type','application/json');res.end(JSON.stringify(privatePreviewQuotations));return;}
+    if((fixtures || privatePreview) && url.pathname.endsWith('/drill-quiz-eligibility.json')){res.setHeader('content-type','application/json');res.end('{"records":[]}');return;}
     if(fixtures && url.pathname.endsWith('/conjugation-quiz-bank-127.meta.json')){res.setHeader('content-type','application/json');res.end(JSON.stringify(metadata));return;}
     if(fixtures && url.pathname.endsWith('/conjugation-quiz-examples.json')){res.setHeader('content-type','application/json');res.end(JSON.stringify(quotations));return;}
     const mount=url.pathname.startsWith('/conj/')?'conj':url.pathname.startsWith('/100/')?'packages/hyakunin/dist':null;
@@ -110,6 +111,11 @@ const output=process.argv.includes('--webkit')?undefined:process.env.CONJ_QUIZ_A
 // 品詞 select は hidden の互換ブリッジ。画面からは範囲チップ/設定で選ぶため、同じ change 経路を直接起こす。
 async function setPos(page:any,value:string){
   await page.evaluate((v:string)=>{const el=document.getElementById('pos') as HTMLSelectElement;el.value=v;el.dispatchEvent(new Event('change'));},value);
+}
+// 用例の本文が読めない状態。問題バンクの分と、活用表用の用例の分（一覧）の両方を止める。
+async function withholdQuotations(target:any){
+  for(const name of ['conjugation-quiz-examples.json','drill-quiz-eligibility.json'])
+    await target.route('**/'+name,(route:any)=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
 }
 // 出題設定は、閉じたあと（close のとき）に問題を出し直す。待たないと、外された古い選択肢を測ることがある。
 async function redrawn(page:any){
@@ -219,6 +225,11 @@ try{
   const published=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-examples.json'),'utf8')).records;
   const publishedBank=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-bank-127.meta.json'),'utf8'));
   assert.equal(published.length,publishedBank.counts.publicEnabled);
+  // The drill's own examples join the same pool when their eligibility record allows at least one question.
+  const readData=(name:string)=>JSON.parse(readFileSync(path.join(root,'conj/data',name),'utf8')).records;
+  const drillFlags=new Map<string,any>(readData('drill-quiz-eligibility.json').map((r:any)=>[r.id,r]));
+  const drill=[...readData('aux-examples.json'),...readData('word-examples.json')].map((r:any)=>({...r,flags:drillFlags.get(r.id)})).filter((r:any)=>r.flags.form||r.flags.type);
+  assert.ok(drill.length>900,'the drill examples are read');
   const readingAudit=await real.evaluate(()=>{
     const entries=[...quizMasterPractice.lemma,...quizRecords];
     return [...new Map(entries.map(entry=>{
@@ -228,7 +239,7 @@ try{
           expectedLemma:written,historicalKana:kana,kanjiAllowed:!lemmaKanjiOnly(item)}).correct}];
     })).values()];
   });
-  assert.equal(readingAudit.length,487,'audit every distinct master and published lemma');
+  assert.equal(readingAudit.length,490,'audit every distinct master and published lemma');
   for(const row of readingAudit){assert.match(row.kana,/^[ぁ-ゖ]+$/u,row.lemma+' must have historical hiragana');assert.equal(row.correct,true,row.lemma+' kana is accepted');}
   assert.equal(readingAudit.find(row=>row.lemma==='御覧ず')?.kana,'ごらんず');
   assert.equal(readingAudit.find(row=>row.lemma==='神妙')?.kana,'しんめうなり');
@@ -253,7 +264,7 @@ try{
   await real.locator('#quizLemmaInput').fill('ごらんず');await real.locator('#check').click();
   await real.waitForFunction(()=>!window.ConjRecordSaving&&document.getElementById('feedback')?.textContent?.startsWith('正解'));
   assert.match(await real.locator('#feedback').innerText(),/^正解/,'quoted 御覧ず accepts ごらんず through the actual UI');
-  assert.deepEqual(await real.evaluate('quizRecords.map(r=>r.exampleId)'),published.map((r:any)=>r.exampleId),'all published examples resolve at runtime');
+  assert.deepEqual(await real.evaluate('quizRecords.map(r=>r.exampleId)'),[...published.map((r:any)=>r.exampleId),...drill.map((r:any)=>'drill:'+r.id)],'all published and allowed drill examples resolve at runtime');
   assert.equal(await real.evaluate("quizRecords.some(r=>r.exampleId==='aux-289'||r.exampleId==='aux-290')"),false,'未確認 examples stay held');
   await chooseMode(real,'form');
   for(const pos of ['verb','adj','adjv','aux']){
@@ -276,11 +287,11 @@ try{
   }
   const credits=await real.locator('#sourceCreditsList').innerText();
   assert.match(credits,/日本語歴史コーパス/);
-  for(const work of new Set(published.map((r:any)=>r.source))) assert.ok(credits.includes(`『${work}』`),`source list includes ${work}`);
+  for(const work of new Set([...published.map((r:any)=>r.source),...drill.filter((r:any)=>r.origin==='chj').map((r:any)=>r.work)])) assert.ok(credits.includes(`『${work}』`),`source list includes ${work}`);
   await real.close();
   // With the quotation payload withheld, the public table still supplies usable practice.
   const empty=await browser.newPage({viewport:{width:375,height:812}});
-  await empty.route('**/conjugation-quiz-examples.json',route=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
+  await withholdQuotations(empty);
   await empty.goto(`http://127.0.0.1:${port}/conj/`);
   await empty.waitForFunction("!document.getElementById('quizMode').disabled");
   assert.deepEqual(await empty.evaluate('({form:quizMasterPractice.form.length,type:quizMasterPractice.type.length,lemma:quizMasterPractice.lemma.length})'),
@@ -496,20 +507,22 @@ try{
     // Every published example at this width: one mark on the target, no sideways scroll,
     // the hint button stays on screen and the example does not run under the choices.
     const realContext=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
-    const realPage=await realContext.newPage();const realErrors:string[]=[];realPage.on('pageerror',error=>realErrors.push(error.message));
-    await realPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
-    await realPage.goto(`http://127.0.0.1:${port}/conj/`);
-    await realPage.waitForFunction("!document.getElementById('quizMode').disabled");
-    await realPage.evaluate('document.fonts.ready');
-    for(const mode of ['form','type']){
+    const realErrors:string[]=[];
+    // 用例は1700件ほどあるので、2つのモードを半分ずつ、4ページで同時に見る。
+    await Promise.all([['form',0],['form',1],['type',0],['type',1]].map(async ([mode,part]:any)=>{
+      const realPage=await realContext.newPage();realPage.on('pageerror',error=>realErrors.push(error.message));
+      await realPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
+      await realPage.goto(`http://127.0.0.1:${port}/conj/`);
+      await realPage.waitForFunction("!document.getElementById('quizMode').disabled");
+      await realPage.evaluate('document.fonts.ready');
       await chooseMode(realPage,mode);
-      const problems=await realPage.evaluate(async(mode)=>{
+      const problems=await realPage.evaluate(async({mode,part})=>{
         const out:string[]=[];
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const keys:Record<string,string>={'動詞':'verb','形容詞':'adj','形容動詞':'adjv','助動詞':'aux'};
         const all=quizRecords;
         // A record held for one question kind (holdReasons) is only asked in the other.
-        for(const record of all.filter((r:any)=>mode==='form'?r.formQuizEligible===true:r.typeQuizEligible===true)){
+        for(const record of all.filter((r:any)=>mode==='form'?r.formQuizEligible===true:r.typeQuizEligible===true).filter((_:any,i:number)=>i%2===part)){
           // Narrow the pool to one record so the real picker and renderer show it.
           quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=keys[record.partOfSpeech];
           nextQuestion();await frames();
@@ -534,15 +547,16 @@ try{
         }
         quizRecords=all;
         return out;
-      },mode);
+      },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
-      realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length;
-    }
+      if(part===0)realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length
+        +drill.filter((r:any)=>mode==='form'?r.flags.form:r.flags.type).length;
+    }));
     assert.deepEqual(realErrors,[],`page errors with published examples ${viewport.width}`);
     await realContext.close();
     const context=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
     // The 百人一首・table practice below runs with the quotation payload withheld.
-    await context.route('**/conjugation-quiz-examples.json',route=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
+    await withholdQuotations(context);
     const page=await context.newPage();const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
     await page.goto(`http://127.0.0.1:${port}/conj/`);

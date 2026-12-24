@@ -1,0 +1,5539 @@
+{
+ "schemaVersion": "1.0",
+ "source": "conj/audit/quiz_bank/drill.py",
+ "policy": "活用表ドリルの用例を活用判別でも出してよいか。form=活用形の問い、type=活用の種類と終止形の問い。ここに無い用例は判別に出さない。",
+ "approval": {
+  "decidedBy": "user",
+  "decidedOn": "2026-12-25",
+  "scope": "活用表用に集めた用例を判別モードでも使う。答えが1つに決まらないものは、その問いに出さない。"
+ },
+ "gates": {
+  "publicEnabled": true,
+  "humanApprovalStatus": "approved",
+  "quotationStatus": "approved",
+  "finalComplianceStatus": "approved",
+  "releaseQaStatus": "approved"
+ },
+ "counts": {
+  "total": 1027,
+  "form": 947,
+  "type": 945,
+  "held": 39
+ },
+ "records": [
+  {
+   "id": "aux-ru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-ru-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ru-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-raru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-raru-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-su-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-su-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-sasu-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-009",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-shimu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-shimu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-001",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
+    "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-zu-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-zu-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-024",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-025",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
+    "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-zu-011",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-zu-012",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-zu-013",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-zu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-026",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-027",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-028",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-007",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-zu-029",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-030",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-031",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-008",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-zu-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-009",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-zu-032",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-033",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-zu-010",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-zu-034",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-mu-001",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-mu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-006",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-mu-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-muzu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-muzu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-muzu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-ji-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ji-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-003",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mashi-009",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-mashi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-011",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-mashi-004",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mashi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-009",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-010",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-004",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-007",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-mahoshi-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ki-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-keri-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-keri-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tsu-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-nu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nu-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-tari-comp-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-tari-comp-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-comp-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ri-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-001",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-kemu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-kemu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-kemu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-ramu-004",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-ramu-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-ramu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-ramu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-beshi-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-beshi-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-beshi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-004",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-beshi-023",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-024",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-025",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-beshi-026",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-027",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-beshi-019",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-maji-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-maji-019",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-maji-020",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-021",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-022",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-023",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-maji-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-016",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-007",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-maji-008",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-maji-017",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-maji-018",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-rashi-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-rashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-rashi-005",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-rashi-006",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "文の中に疑問語・係助詞があり、結びの連体形とも読める"
+   ]
+  },
+  {
+   "id": "aux-rashi-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-rashi-003",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-meri-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 連用形・終止形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-meri-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-meri-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-hearsay-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "語形が 連用形・終止形 に当たり、直後の語からも決まらない",
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-hearsay-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-hearsay-007",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-008",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-009",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-010",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-hearsay-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-hearsay-012",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "四段の動詞に付き、断定の「なり」とも読める"
+   ]
+  },
+  {
+   "id": "aux-nari-hearsay-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-nari-assert-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-assert-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-assert-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-assert-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tari-assert-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-001",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "aux-tashi-002",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "aux-tashi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-015",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-tashi-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "aux-gotoshi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naku-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omou-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miru-009",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-miru-010",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-miru-011",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-miru-012",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-nu-verb-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nu-verb-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-kohu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ari-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiru-005",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shiru-006",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shiru-007",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shiru-008",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-kuru-dusk-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kuru-dusk-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kuru-dusk-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kuru-dusk-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kuru-dusk-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kuru-dusk-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wasuru-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-002",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない",
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-004",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-005",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-006",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-wasuru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wasuru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "副詞の「絶えて」（まったく）で、動詞「絶ゆ」の活用形を問えない"
+   ]
+  },
+  {
+   "id": "word-tayu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tayu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kikoyu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-izu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yuku-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ku-003",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-ku-004",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-ku-005",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
+    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-au-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-au-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-au-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-au-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-au-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inoru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-su-verb-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nuru-wet-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nuru-wet-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nuru-wet-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nuru-wet-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugu-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sugusu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kiku-011",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 已然形・命令形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-oku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oku-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tozu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tozu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-todomu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-todomu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-todomu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-todomu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-otsu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-otsu-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-otsu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-otsu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-otsu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-otsu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumoru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumoru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumoru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumoru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumoru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-naru-verb-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-midaru-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-midaru-002",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-midaru-003",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-midaru-004",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-midaru-005",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
+  },
+  {
+   "id": "word-midaru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsumu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ou-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ou-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-ou-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-matsu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-008",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-kaeru-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kaeru-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yoru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-toru-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagaru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chiru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yadoru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chikau-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-chikau-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shinobu-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "バ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shinobu-002",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "バ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shinobu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-006",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-tou-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tou-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tatsu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tatsu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tatsu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tatsu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tatsu-006",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "タ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-tatsu-007",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "タ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-tatsu-008",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "タ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-tatsu-009",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "タ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-shiboru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-shiboru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omohoyu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-omohoyu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-wataru-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kudaku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kudaku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kudaku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kudaku-004",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-kudaku-005",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-moyu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-moyu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-moyu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-moyu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sumu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsugu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-karu-wither-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-karu-wither-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-006",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-furu-snow-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-furu-snow-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsuranuku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kosu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-uramu-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "マ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-uramu-002",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "マ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-uramu-003",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "マ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-uramu-004",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "マ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-uramu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waku-003",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-waku-004",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない",
+    "カ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-fuku-late-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-late-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-fuku-late-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-fuku-late-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yurusu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-arawaru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-arawaru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hosu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hosu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagamu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-saku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-saku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-saku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-saku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-saku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-inu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kogu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kogu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kogu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-waru-005",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない",
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-tanabiku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tanabiku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nokoru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nokoru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nokoru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nokoru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nokoru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tau-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-iru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-iru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-iru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-iru-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-iru-005",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-006",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-007",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-008",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-009",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-010",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-011",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-iru-012",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "ラ行下二段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-aku-dawn-001",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-aku-dawn-002",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-aku-dawn-003",
+   "form": true,
+   "type": false,
+   "holdReasons": [
+    "カ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-aku-dawn-004",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "語形が 未然形・連用形 に当たり、直後の語からも決まらない",
+    "カ行四段活用にも同じ語形がある"
+   ]
+  },
+  {
+   "id": "word-aku-dawn-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-aku-dawn-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-aku-dawn-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-aku-dawn-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nageku-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yowaru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yowaru-002",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-yowaru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaru-004",
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+   ]
+  },
+  {
+   "id": "word-kawaru-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-miyu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kawaku-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-utsu-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oou-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sasou-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yaku-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yaku-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-yaku-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-amaru-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-amaru-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-amaru-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-013",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kanasi-014",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-usi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-sabisi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-hisashi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-urameshi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-urameshi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-urameshi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-urameshi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-katashi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-katashi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-katashi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-katashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-katashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tohoshi-012",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-nagashi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-kohishi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-tsurenashi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-001",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-002",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-003",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-004",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-005",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-006",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-007",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-008",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-009",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-010",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-011",
+   "form": true,
+   "type": true
+  },
+  {
+   "id": "word-oshi-012",
+   "form": true,
+   "type": true
+  }
+ ]
+}
