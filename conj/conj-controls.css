@@ -1,0 +1,27 @@
+/* 操作の文字・押せる範囲・固定するボタンの行・手書きの印。index.html のほかの指定より後に読む。 */
+
+/* ===== 手書きのマルとチェック =====
+   マスの中央に、答えの文字の後ろへ置く。1列のマスは高さ40px、狭い枠では枠に収まる大きさに縮む。 */
+.cell-answer-wrap:has(> .cell-result-icon){
+  isolation:isolate;
+}
+.cell-result-icon,
+.combo-slot .cell-result-icon,
+.multi-form-slot .cell-result-icon{
+  inset:50% auto auto 50%;
+  width:auto;
+  height:40px;
+  max-width:100%;
+  max-height:100%;
+  transform:translate(-50%,-50%);
+  z-index:-1;
+}
+.cell-answer-wrap:has(> .cell-result-icon) > .blank-frame{
+  border-color:transparent;
+  background:transparent;
+  box-shadow:none;
+}
+.quiz-choice-label{
+  position:relative;
+  z-index:1;
+}

@@ -47,9 +47,7 @@
 .quiz-choice[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-strong)}
 .quiz-choice.is-correct{background:var(--good);border-color:var(--accent-strong)}
 .quiz-choice.is-wrong{background:var(--bad);border-color:var(--danger-ink)}
-.quiz-correct-mark{position:absolute;top:50%;left:50%;width:60px;height:60px;object-fit:contain;transform:translate(-50%,-50%);opacity:.8;pointer-events:none}
-.quiz-choice.is-wrong::after{position:absolute;top:1px;right:3px;font:900 19px/1 system-ui;pointer-events:none}
-.quiz-choice.is-wrong::after{content:"×";color:var(--danger-ink)}
+.quiz-correct-mark,.quiz-wrong-mark{position:absolute;top:50%;left:50%;width:60px;height:60px;object-fit:contain;transform:translate(-50%,-50%);opacity:.8;pointer-events:none}
 .card.is-quiz #exampleText.is-quiz-poem{white-space:normal!important}
 .card.is-quiz #exampleText.is-quiz-poem mark{white-space:nowrap}
 .quiz-target-swatch,.card.is-quiz #exampleText mark{
@@ -138,7 +136,7 @@
 .card.is-quiz.quiz-example-layout .quiz-choices[data-mode="form"] .quiz-choice{
   height:calc(var(--quiz-form-h,var(--mobile-form-row-h,56px)) - 4px);padding:0 5px
 }
-.card.is-quiz.quiz-example-layout .quiz-correct-mark{width:40px;height:40px}
+.card.is-quiz.quiz-example-layout .quiz-correct-mark,.card.is-quiz.quiz-example-layout .quiz-wrong-mark{width:40px;height:40px}
 .card.is-quiz.quiz-example-layout .quiz-row-answer{max-width:150px}
 /* 判別の例文は活用表ドリルより少し大きく（入りきらなければ fitExampleText が縮める）。
    出典は選択肢と接するので括弧で包み、下に揃える。 */

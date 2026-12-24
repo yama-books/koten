@@ -34,6 +34,7 @@ tools/build-data/**
 tools/check-storage/**
 tools/conj-layout-check/**
 tools/conj-quiz-check/**
+tools/conj-ui-check/**
 tools/vintage-kana-compose-check/**
 tools/vintage-kana-record-check/**
 tools/eol-check/**
@@ -78,6 +79,7 @@ conj/conj-quiz-adapter.mjs
 conj/conj-quiz-ui.js
 conj/record-transfer.js
 conj/conj-quiz-ui.css
+conj/conj-controls.css
 conj/data/conjugation-quiz-bank-127.meta.json
 conj/icon.svg
 conj/manifest.webmanifest

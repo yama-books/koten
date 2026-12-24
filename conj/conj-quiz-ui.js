@@ -382,9 +382,10 @@ function renderQuizChoices(){
       const correct=quizState.quizMode==='form'?choice.canonical===quizState.example.form:choice.canonicals.includes(quizState.example.conjugationType);
       button.classList.toggle('is-correct',correct);
       button.classList.toggle('is-wrong',!correct&&quizState.selectedAnswer===choice.canonical);
-      if(correct){
-        button.setAttribute('aria-label',visibleLabel+'・正答');
-        const mark=document.createElement('img');mark.className='quiz-correct-mark';mark.src='./img/result-ok.png';mark.alt='';mark.setAttribute('aria-hidden','true');button.append(mark);
+      const chosen=quizState.selectedAnswer===choice.canonical;
+      if(correct || chosen){
+        button.setAttribute('aria-label',visibleLabel+(correct?'・正答':'・あなたの答え'));
+        const mark=document.createElement('img');mark.className=correct?'quiz-correct-mark':'quiz-wrong-mark';mark.src=correct?'./img/result-ok.png':'./img/result-ng.png';mark.alt='';mark.setAttribute('aria-hidden','true');button.append(mark);
       }
     }
     button.disabled=quizState.answered;

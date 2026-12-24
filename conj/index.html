@@ -777,10 +777,6 @@ td.wrong{background:var(--bad)!important}
     height:28px;
     flex-basis:28px;
   }
-  .cell-result-icon{
-    width:26px;
-    height:26px;
-  }
   .perfect-result img{
     width:100%;
     height:100%;
@@ -840,14 +836,8 @@ td.wrong{background:var(--bad)!important}
 .cell-result-icon{
   display:block;
   position:absolute;
-  left:50%;
-  top:50%;
-  width:28px;
-  height:28px;
   object-fit:contain;
   pointer-events:none;
-  z-index:4;
-  transform:translate(-50%,-50%) translateY(-36px);
 }
 
 /* Main + auxiliary conjugation are vertically stacked rows.
@@ -916,11 +906,6 @@ td.wrong{background:var(--bad)!important}
   }
   .example-text{
     max-width:130px;
-  }
-  .cell-result-icon{
-    width:24px;
-    height:24px;
-    transform:translate(-50%,-50%) translateY(-31px);
   }
 
   .katsuyo.stacked-two-track{
@@ -1197,12 +1182,6 @@ td.wrong{background:var(--bad)!important}
   height:100%;
 }
 
-/* 正誤アイコンもミニ枠の真上に収まるよう小さく */
-.combo-slot .cell-result-icon{
-  width:22px;
-  height:22px;
-  transform:translate(-50%,-50%) translateY(-28px);
-}
 
 @media(max-width:700px){
   .table-panel.adjective-mode .track-heads{
@@ -1234,11 +1213,6 @@ td.wrong{background:var(--bad)!important}
   }
   .combo-slot .vertical-answer{
     font-size:14px;
-  }
-  .combo-slot .cell-result-icon{
-    width:20px;
-    height:20px;
-    transform:translate(-50%,-50%) translateY(-25px);
   }
 }
 
@@ -1672,11 +1646,6 @@ td.wrong{background:var(--bad)!important}
   width:28px;
   height:44px;
 }
-.multi-form-slot .cell-result-icon{
-  width:22px;
-  height:22px;
-  transform:translate(-50%,-50%) translateY(-28px);
-}
 
 @media(max-width:700px){
   .multi-form-combo{
@@ -1689,11 +1658,6 @@ td.wrong{background:var(--bad)!important}
   .multi-form-slot .blank-frame{
     width:25px;
     height:40px;
-  }
-  .multi-form-slot .cell-result-icon{
-    width:20px;
-    height:20px;
-    transform:translate(-50%,-50%) translateY(-25px);
   }
 }
 
@@ -3173,7 +3137,7 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261031-lemma-layout-01">
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui1">
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=card-release-20261216">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
@@ -3224,6 +3188,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
+<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui1">
 </head>
 <body>
 <div class="wrap">
@@ -3640,7 +3605,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=kotodama-trial-01"></script>
+<script src="./conj-quiz-ui.js?v=20261224-ui1"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;

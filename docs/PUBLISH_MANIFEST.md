@@ -170,6 +170,7 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 |---|---|---|
 | `conj/index.html` | 現存 | アプリ本体 |
 | `conj/adjv-runtime-adapter.js` | 現存 | 形容動詞データの読み込み |
+| `conj/conj-controls.css` | 現存 | 操作の文字・押せる範囲・手書きの印の位置（2026-12-24）。自作 |
 | `conj/branding.css` / `conj/icon.svg` / `conj/manifest.webmanifest` | 現存 | 実行時に読む。`icon.svg` は PNG を埋め込んだ SVG（外部参照なし） |
 | `conj/img/**` | 現存 | 4 点（はなまる・記録の猫・結果の丸／バツ）。自作 |
 | `conj/data/adjectival-noun-paradigms.json` | 現存 | 活用表。自作 |
