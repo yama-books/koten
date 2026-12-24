@@ -2984,7 +2984,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
-<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui3">
+<link rel="stylesheet" href="./conj-session-ui.css?v=20261224-ui4">
 <link rel="stylesheet" href="./conj-controls.css?v=20261224-ui3">
 </head>
 <body>
@@ -3019,7 +3019,9 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <span class="spacer"></span>
   </div>
 
+  <p class="session-notice" id="sessionNotice" role="status" hidden></p>
   <main class="card">
+    <div class="session-progress" id="sessionProgress" hidden></div>
     <div class="quiz-mode-tabs" role="group" aria-label="学習モード">
       <button type="button" data-quiz-mode="table" aria-pressed="true" disabled>活用表</button>
       <button type="button" data-quiz-mode="form" aria-label="活用形を判別" aria-pressed="false" disabled>活用形</button>
@@ -3031,6 +3033,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <p id="tableRangeEmpty" role="status" hidden>この範囲には出題できる活用表がありません。範囲を変更するか、データの読み込み後にお試しください。</p>
     <div class="meta">
       <span class="tag" id="posTag"></span>
+      <span class="session-count" id="sessionCount" role="img" hidden></span>
     </div>
     <div class="word" id="lemma"></div>
     <div class="lemma-aid" id="lemmaAid" hidden></div>
@@ -3092,6 +3095,25 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       <button class="ghost" id="closeQuizTable" type="button">閉じる</button>
     </dialog>
   </main>
+  <section class="session-result" id="sessionResult" aria-labelledby="sessionResultTitle" hidden>
+    <h2 id="sessionResultTitle" tabindex="-1"></h2>
+    <img class="result-perfect" id="resultPerfect" alt="全問正解 はなまる" src="./img/hanamaru.png" hidden>
+    <p class="result-score" id="resultScore"></p>
+    <p class="result-notes" id="resultNotes"></p>
+    <div class="result-level-up" id="resultLevelUp" hidden></div>
+    <div id="resultMissed" hidden>
+      <h3>まちがえた問題</h3>
+      <ul class="result-missed" id="resultMissedList"></ul>
+      <button class="ghost" id="resultMore" type="button"></button>
+    </div>
+    <p class="result-gain" id="resultGain"></p>
+    <div class="result-actions">
+      <button class="primary" id="nextSession" type="button">次の10問へ</button>
+      <button class="ghost" id="retryMissed" type="button"></button>
+      <button class="ghost" id="resultRecord" type="button">記録を見る</button>
+      <button class="result-lower" id="lowerLevel" type="button"></button>
+    </div>
+  </section>
   <button class="source-credits-link" id="openSourceCredits" type="button" hidden>用例の出典</button>
   <section class="install-guide" id="installGuide" hidden aria-label="ホーム画面への追加">
     <div class="install-guide__row">
@@ -3364,9 +3386,10 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./conj-level.js?v=20261224-ui2"></script>
 <script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261224-ui3"></script>
-<script src="./conj-session-ui.js?v=20261224-ui3"></script>
-<script src="./conj-study-ui.js?v=20261224-ui3"></script>
+<script src="./conj-quiz-ui.js?v=20261224-ui4"></script>
+<script src="./conj-session.js?v=20261224-ui4"></script>
+<script src="./conj-session-ui.js?v=20261224-ui4"></script>
+<script src="./conj-study-ui.js?v=20261224-ui4"></script>
 <script>
 document.querySelector("#perfectResult img")?.setAttribute("alt","はなまる");
 const F=a=>a;
@@ -5401,6 +5424,7 @@ async function grade(revealOnly=false){
   let correctCount=0;
   let substantiveCorrect=false;
   let gradedZero=false;
+  const misses=[];
 
   document.querySelectorAll(".katsuyo .editable-answer").forEach(td=>{
     const row=td.dataset.row;
@@ -5423,7 +5447,7 @@ async function grade(revealOnly=false){
     if(ok){
       correctCount++;
       if(target?.length)substantiveCorrect=true;
-    }
+    }else if(!revealOnly) misses.push({label:names[i],answer:display(target||[])});
 
     td.classList.add(ok?"correct":"wrong");
     td.onclick=null;
@@ -5470,13 +5494,14 @@ async function grade(revealOnly=false){
   revealGlossWithAnswers();
 
   const perfectAll=!revealOnly && gradedCount>0 && correctCount===gradedCount;
+  let points=stats.points-recordBefore.points, failed=false;
 
   if(!revealOnly){
     stats.total++;
     stats.byPos[current.pos]=(stats.byPos[current.pos]||0)+1;
     if(perfectAll) stats.correct++;
     try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats,window.Kotodama?.candidate(current,perfectAll,substantiveCorrect)));}
-    catch{stats=recordBefore;setSettingsRecordStatus("記録を保存できませんでした。既存記録は保持しています。","danger");}
+    catch{stats=recordBefore;points=0;failed=true;setSettingsRecordStatus("記録を保存できませんでした。既存記録は保持しています。","danger");}
   }
 
   answered=true;
@@ -5491,6 +5516,11 @@ async function grade(revealOnly=false){
   document.getElementById("next").style.display="inline-block";
   zeroAnswerHelp.hidden=revealOnly||!gradedZero||isIdentificationMode();
   updateScore();
+  noteResult({
+    itemId:current.id,heading:lemmaHeadingText(current),blankSlots:[...blankSlots],level:questionLevel,
+    revealed:revealOnly,correct:perfectAll,cells:revealOnly ? {correct:0,total:0} : {correct:correctCount,total:gradedCount},misses,points
+  });
+  if(failed) showSessionNotice("記録を保存できませんでした。既存の記録は保持しています。",{error:true});
 }
 
 function updateScore(){
@@ -5842,7 +5872,7 @@ document.getElementById("sourceCredits").addEventListener("click",event=>{
 
 const RECORD_STORAGE_KEY="katsuyoProtoV37";
 function refreshAfterRecordChange(){
-  raiseLevels({silent:true});
+  absorbRecords();
   updateLevelUI();
   updateScore();
   if(!document.getElementById("recordScreen").hidden) renderRecord();
@@ -6274,15 +6304,24 @@ function pickWeightedQuestion(list){
 }
 function nextQuestion(){
   if(window.ConjRecordSaving)return;
+  if(ConjSession.isDone(session)) showResult();
+  else drawQuestion();
+}
+function drawQuestion(){
+  hideSessionNotice();
   resetZeroAnswerHelp();
-  raiseLevels();
   closeEditor(false);
   const card=document.querySelector("main.card");
   delete card.dataset.rangeEmpty;
   document.getElementById("tableRangeEmpty").hidden=true;
-  if(isIdentificationMode()){nextQuizQuestion();return;}
+  if(isIdentificationMode()) nextQuizQuestion();
+  else drawTableQuestion(card);
+  updateSessionProgress();
+}
+function drawTableQuestion(card){
   quizState=null;
-  const p=pool();
+  const entry=ConjSession.nextEntry(session);
+  const p=entry ? items.filter(x=>x.id===entry.itemId) : items.filter(sessionAllowsItem);
   if(!p.length){
     current=null;answered=false;answers={};selected=null;blankSlots=new Set();
     card.dataset.rangeEmpty="true";
@@ -6291,9 +6330,15 @@ function nextQuestion(){
     return;
   }
   let q=p.filter(x=>!current||x.id!==current.id); if(!q.length)q=p;
-  current=pickWeightedQuestion(q);
-  if(rotatesExamples(current)) assignAuxExample(current);
-  chooseBlankSlots();
+  if(entry){
+    current=p[0];
+    blankSlots=new Set(entry.blankSlots);
+    questionLevel=entry.level;
+  }else{
+    current=pickWeightedQuestion(q);
+    if(rotatesExamples(current)) assignAuxExample(current);
+    chooseBlankSlots();
+  }
   answered=false; answers={}; selected=null;
   render();
 }
@@ -6322,7 +6367,7 @@ document.getElementById("pos").onchange=()=>{
   if(teacherRangeCode){syncRangeUI();return;}
   setRangeSelection(window.ConjRange.fromLegacyPos(document.getElementById("pos").value,items),{syncLegacy:false});
   updateLevelUI();
-  nextQuestion();
+  restartQuestions();
 };
 document.getElementById("showExample").onchange=()=>current&&applyExampleVisibility();
 function enterRecord(){
@@ -6525,6 +6570,7 @@ document.getElementById("rangeShowQR").onclick=async()=>{
 
 initLevelUI();
 initStudyUI();
+initSessionUI();
 updateLevelUI();
 window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
 
@@ -6540,6 +6586,7 @@ document.addEventListener("keydown",e=>{
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
   if(document.getElementById("studyDialog").open) return;
+  if(resultOpen()) return;
   if(document.getElementById("levelDialog").open) return;
   if(document.getElementById("emptyGradeConfirm").open) return;
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
@@ -6933,7 +6980,7 @@ function initThemeSwitcher(){
 async function bootConj(){
   initThemeSwitcher();
   restoreTeacherRange();
-  nextQuestion();
+  startSession();
   initInstallGuide();
   loadStampMask();
   await Promise.all([loadAdjvRuntimeItems(),loadAuxExamples(),loadWordExamples()]);
@@ -6943,7 +6990,7 @@ async function bootConj(){
   try{
     stats=normalizeStats(await ConjRecordTransfer.initialize(localStorage,stats));
     window.ConjRecordReady=true;
-    raiseLevels();updateLevelUI();
+    announceLevels(raiseLevels().filter(up=>!isManualLevel(up.mode)));updateLevelUI();
     window.dispatchEvent(new Event('koten:conj-ready'));
     try{window.Kotodama?.mount({items,allowed:()=>items.filter(x=>x.pos==='aux'&&rangeAllowsItem(x)).map(x=>x.id),teacher:()=>!!teacherRangeCode,quiz:()=>quizState,renderTable:renderReviewTableInto,syncTable:syncPairedTrackHeads});}catch(error){console.warn('Card initialization failed',error);}
   }catch{setSettingsRecordStatus('記録を読み込めません。既存データを保全して停止しています。','danger');}

@@ -2,6 +2,8 @@
 let activeLevels=null;     // いま出題に使っているレベル
 let reachedLevels=null;    // これまでに達したレベル。保存できない端末でも、開いているあいだは保つ
 let questionLevel=null;    // 出ている活用表の問題を作ったレベル。解いている途中では変えない
+let seenLevels=null;       // この10問のあいだに計算したレベル。まだ出題には使わない
+let earnedLevels=new Set();// この10問で、自分の解答によって上がったもの（"type:yogen"）
 
 function slotKeysFor(list){
   const saved=current, keys=[];
@@ -38,18 +40,32 @@ function previousTableLevels(){
   }
   return {table};
 }
-function raiseLevels({silent=false}={}){
+// 到達レベルを、記録から計算した高さまで上げて、出題に使う。上がったものを返す。
+function raiseLevels(){
   const stored=ConjLevel.load(localStorage);
   let reached=stored && reachedLevels ? ConjLevel.raise(stored,reachedLevels).reached : stored || reachedLevels;
   const first=!reached;
   if(first) reached=ConjLevel.raise(null,previousTableLevels()).reached;
   const next=ConjLevel.raise(reached,computeLevels());
   activeLevels=next.reached;
+  seenLevels=null;
   // 記録と判別の部品がそろうまでは、計算した値を使うだけで、到達したことにはしない。
   if(window.ConjRecordReady!==true || !quizEngine) return [];
   reachedLevels=next.reached;
   ConjLevel.save(localStorage,reachedLevels);
-  return silent || first ? [] : next.ups;
+  return first ? [] : next.ups;
+}
+// 10問の途中では、上がる条件を満たしても出題のレベルを変えない。自分の解答で上がった分だけを覚えておく。
+function noteLevels(own){
+  const next=ConjLevel.raise(seenLevels || activeLevels,computeLevels());
+  if(own) for(const {mode,group} of next.ups) earnedLevels.add(`${mode}:${group}`);
+  seenLevels=next.reached;
+}
+// 上げたうえで、知らせるものを返す。自分で決めているモードは知らせない。
+function raiseEarnedLevels(){
+  const earned=earnedLevels;
+  earnedLevels=new Set();
+  return raiseLevels().filter(up=>earned.has(`${up.mode}:${up.group}`) && !isManualLevel(up.mode));
 }
 function forgetLevels(){
   reachedLevels=null;
@@ -123,7 +139,7 @@ function openLevelDialog(){
   let next="";
   if(manual) next="自分で決めたレベルで出題しています。";
   else if(level>=ConjLevel.MAX[mode]) next="いちばん上のレベルです。";
-  else if(earned>level) next=`次の問題から、レベル${earned}になります。`;
+  else if(earned>level) next=`次の10問から、レベル${earned}になります。`;
   else if(mode==="table") next=`次のレベルまで ${Math.floor(progress*100)}%`;
   else if(Number(quizSettings.supportLevel)===2) next="活用表を出しているあいだは、レベルは上がりません。";
   else{
@@ -139,4 +155,175 @@ function initLevelUI(){
   document.getElementById("closeLevelDialog").addEventListener("click",()=>dialog.close());
   document.getElementById("openLevelSettings").addEventListener("click",()=>{dialog.close();openStudySettings("studyLevelTitle");});
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+}
+
+// ===== 10問の区切り =====
+const MISSED_SHOWN=5;      // 結果に、初めから出すまちがいの数
+let session=null;
+let sessionNoticeTimer=0;
+
+function startSession(options={}){
+  if(window.ConjRecordSaving) return;
+  const ups=raiseEarnedLevels();
+  hideResult();
+  session=ConjSession.create({mode:document.getElementById("quizMode").value,...options});
+  drawQuestion();
+  announceLevels(ups);
+}
+function resultOpen(){
+  return !document.getElementById("sessionResult").hidden;
+}
+// 出してよい語。しぼって練習しているときはその語だけ、ふだんは選んだ範囲。先生の範囲は、どちらでも守る。
+function sessionAllowsItem(item){
+  if(!session?.itemIds) return rangeAllowsItem(item);
+  return session.itemIds.includes(item?.id) && (!teacherRangeCode || rangeAllowsItem(item));
+}
+// 採点と記録の保存のあとに、1問につき1回呼ぶ。
+function noteResult(result){
+  session=ConjSession.record(session,result);
+  noteLevels(true);
+  updateSessionProgress();
+}
+// 記録の取り込み・同期・消去のあと。10問の途中なら、レベルは次の10問から変える。
+function absorbRecords(){
+  const erased=!reachedLevels;
+  if(erased || !session?.results.length || resultOpen()) raiseLevels();
+  else noteLevels(false);
+  if(erased && session && !resultOpen()){
+    earnedLevels.clear();
+    session={...session,results:[],cards:[]};
+    updateSessionProgress();
+  }
+}
+function updateSessionProgress(){
+  const box=document.getElementById("sessionProgress"), count=document.getElementById("sessionCount"), done=session.results.length;
+  const position=ConjSession.position(session,answered);
+  box.hidden=count.hidden=!current;
+  box.style.setProperty("--done",String(done/session.size));
+  count.textContent=`${position} / ${session.size}`;
+  count.setAttribute("aria-label",`${session.size}問中${position}問目`);
+  document.getElementById("next").textContent=ConjSession.isDone(session) ? "結果を見る" : "次の問題";
+}
+
+function hideSessionNotice(){
+  clearTimeout(sessionNoticeTimer);
+  document.getElementById("sessionNotice").hidden=true;
+}
+// 「。」と「：」の後でだけ折り返す。
+function phrases(text){
+  return text.match(/[^。：]+[。：]?/g).map(part=>{
+    const phrase=document.createElement("span");
+    phrase.className="session-phrase";
+    phrase.textContent=part;
+    return phrase;
+  });
+}
+function showSessionNotice(text,{error=false}={}){
+  const notice=document.getElementById("sessionNotice");
+  clearTimeout(sessionNoticeTimer);
+  notice.dataset.error=String(error);
+  notice.hidden=false;
+  notice.replaceChildren(...phrases(text));
+  if(!error) sessionNoticeTimer=setTimeout(hideSessionNotice,4000);
+}
+function levelUpText(up){
+  return `${ConjLevel.GROUP_NAMES[up.group]}がレベル${up.to}に上がりました`;
+}
+function announceLevels(ups){
+  if(ups.length) showSessionNotice(ups.map(up=>`${ConjLevel.MODE_NAMES[up.mode]}：${levelUpText(up)}`).join("、"));
+}
+
+function hideResult(){
+  document.getElementById("sessionResult").hidden=true;
+  document.querySelector("main.card").hidden=false;
+}
+function showResult(){
+  const summary=ConjSession.summary(session), ups=raiseEarnedLevels();
+  const section=document.getElementById("sessionResult");
+  hideSessionNotice();
+  updateLevelUI();
+  renderResultScore(summary);
+  renderResultLevels(ups);
+  renderResultMissed(summary.missed);
+  renderResultGain();
+  renderLowerLevel(summary,ups);
+  document.querySelector("main.card").hidden=true;
+  section.hidden=false;
+  window.scrollTo({top:0});
+  document.getElementById("sessionResultTitle").focus({preventScroll:true});
+  window.ConjMotion.enter(section,"forward");
+}
+function renderResultScore({graded,correct,cells,revealed,perfect}){
+  const table=session.mode==="table", score=document.getElementById("resultScore"), number=document.createElement("strong");
+  document.getElementById("sessionResultTitle").textContent=`${session.size}問の結果`;
+  document.getElementById("resultPerfect").hidden=!perfect;
+  number.textContent=graded ? String(table ? cells.correct : correct) : "—";
+  score.replaceChildren(number,...(graded ? [table ? ` / ${cells.total}マス 正解` : ` / ${graded}問 正解`] : []));
+  const notes=[];
+  if(table && graded) notes.push(`全部できた表 ${correct} / ${graded}`);
+  if(revealed) notes.push(`答えを見た ${revealed}問`);
+  document.getElementById("resultNotes").textContent=notes.join("・");
+}
+function renderResultLevels(ups){
+  const box=document.getElementById("resultLevelUp");
+  box.hidden=!ups.length;
+  box.replaceChildren(...ups.flatMap(up=>{
+    const title=document.createElement("strong"), note=document.createElement("span");
+    title.textContent=levelUpText(up);
+    note.append(...phrases(ConjLevel.describe(up.mode,up.group)));
+    return [title,note];
+  }));
+}
+function renderResultMissed(missed){
+  const more=document.getElementById("resultMore"), rest=missed.length-MISSED_SHOWN, retry=document.getElementById("retryMissed");
+  document.getElementById("resultMissed").hidden=!missed.length;
+  document.getElementById("resultMissedList").replaceChildren(...missed.map(({heading,misses},index)=>{
+    const row=document.createElement("li"), word=document.createElement("strong"), answers=document.createElement("span");
+    row.hidden=index>=MISSED_SHOWN;
+    word.textContent=heading;
+    answers.append(...misses.flatMap(({label,answer},at)=>{
+      const right=document.createElement("b");
+      right.textContent=answer;
+      return [`${at ? "・" : ""}${label} `,right];
+    }));
+    row.append(word,answers);
+    return row;
+  }));
+  more.hidden=rest<=0;
+  more.textContent=`ほか${rest}件`;
+  retry.hidden=!missed.length;
+  retry.textContent=`まちがえた${missed.length}問をもう一度`;
+}
+function renderResultGain(){
+  const {graded,points}=ConjSession.summary(session), parts=[];
+  if(graded) parts.push(`今回のポイント ${points}`);
+  if(session.cards.length) parts.push(`札 ${session.cards.length}枚`);
+  document.getElementById("resultGain").hidden=!parts.length;
+  document.getElementById("resultGain").textContent=parts.join("・");
+}
+// 半分に届かなかったとき、1つ下のレベルを勧める。用言と助動詞でレベルが違うときは、低いほうより1つ下にする
+// （自分で決めるレベルは両方に効くので、どちらも上がらないようにする）。
+function renderLowerLevel({low},ups){
+  const button=document.getElementById("lowerLevel");
+  const level=Math.min(...session.results.filter(result=>!result.revealed).map(result=>result.level))-1;
+  button.hidden=!low || !!ups.length || level<1;
+  button.dataset.lowerTo=String(level);
+  button.textContent=`レベル${level}に下げて次の10問`;
+}
+function initSessionUI(){
+  const on=(id,run)=>document.getElementById(id).addEventListener("click",run);
+  on("nextSession",()=>startSession());
+  on("retryMissed",()=>startSession({kind:"retry",queue:ConjSession.summary(session).missed}));
+  on("resultRecord",enterRecord);
+  on("resultMore",event=>{
+    const hidden=document.querySelectorAll("#resultMissedList li[hidden]");
+    hidden.forEach(row=>{row.hidden=false;});
+    event.target.hidden=true;
+    hidden[0].tabIndex=-1;
+    hidden[0].focus();
+  });
+  on("lowerLevel",event=>{
+    setManualLevel(session.mode,Number(event.target.dataset.lowerTo));
+    startSession();
+  });
 }

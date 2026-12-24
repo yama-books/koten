@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import '../../conj/conj-session.js';
 
 const {SIZE,create,record,isDone,position,nextEntry,addCard,summary}=(globalThis as any).ConjSession;
-const result=(correct:boolean,over:object={})=>({itemId:'naku',heading:'なく',revealed:false,correct,cells:{correct:correct?1:0,total:1},misses:[],...over});
+const result=(correct:boolean,over:object={})=>({itemId:'naku',heading:'なく',revealed:false,correct,cells:{correct:correct?1:0,total:1},misses:[],points:correct?3:0,...over});
 const revealed=result(false,{revealed:true,cells:{correct:0,total:0}});
 const run=(mode:string,results:object[])=>results.reduce((session,one)=>record(session,one),create({mode}));
 const after=(count:number)=>run('form',Array(count).fill(result(true)));
@@ -43,6 +43,10 @@ test('session: 半分に届かないかどうかは、活用表ではマス、�
   assert.deepEqual([form(4),form(5)],[true,false]);
 });
 
+test('session: ポイントは、1問ごとに得た分を足す',()=>{
+  assert.equal(summary(run('form',[result(true),result(false),result(true)])).points,6);
+});
+
 test('session: もう一度は、渡した問題を同じ順に、その数だけ出す',()=>{
   const queue=[{itemId:'a',blankSlots:['main:0']},{itemId:'b',example:{exampleId:'x'}}];
   let session=create({mode:'form',kind:'retry',queue});
@@ -61,9 +65,9 @@ test('session: 同じカードは1回だけ数える',()=>{
 });
 
 test('session: 渡した状態を書き換えない',()=>{
-  const session=frozen(create({mode:'table',label:'苦手',itemIds:['a'],startPoints:5}));
+  const session=frozen(create({mode:'table',label:'苦手',itemIds:['a']}));
   const next=addCard(record(session,frozen(result(true))),'ki');
   frozen(next);
   summary(next);
-  assert.deepEqual([session.results.length,session.cards.length,next.results.length,next.label,next.itemIds,next.startPoints],[0,0,1,'苦手',['a'],5]);
+  assert.deepEqual([session.results.length,session.cards.length,next.results.length,next.label,next.itemIds],[0,0,1,'苦手',['a']]);
 });

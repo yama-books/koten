@@ -1,0 +1,375 @@
+// 10問の区切り、結果画面、レベルが上がったときの案内。
+import assert from 'node:assert/strict';
+import { fillTable, saved, settle, type Context } from './harness.ts';
+
+type Page = any;
+const events = (count: number, quizMode: string, partOfSpeech = '動詞') => Array.from({ length: count }, (_, index) => ({ exampleId: `s-${index}`, quizMode, partOfSpeech, correct: true, maxHintLevel: 0 }));
+const verb = { conjRangePreferences: JSON.stringify({ version: 1, preset: 'verb' }) };
+const count = (page: Page) => page.locator('#sessionCount').innerText();
+const mode = async (page: Page, name: string) => { await page.locator(`[data-quiz-mode="${name}"]`).click(); await settle(page); };
+const result = (page: Page) => page.locator('#sessionResult');
+const sessionState = (page: Page) => page.evaluate("({id:current&&current.id,example:quizState&&quizState.example.exampleId,results:session.results.length,kind:session.kind})");
+/** いまの1問に答える。活用表の誤答は、先頭のマスだけ。 */
+async function answer(page: Page, correct = true): Promise<void> {
+  if (await page.evaluate('!isIdentificationMode()')) { await fillTable(page, correct ? 0 : 1); await page.evaluate('grade(false)'); }
+  else await page.evaluate(`(()=>{
+    const ex=quizState.example, ok=${correct};
+    if(quizState.quizMode==='lemma')quizState.selectedAnswer=ok?lemmaTerminalWritten(current):'ん';
+    else{
+      quizState.selectedAnswer=quizChoices.find(c=>(quizState.quizMode==='form'?c.canonical===ex.form:c.canonicals.includes(ex.conjugationType))===ok).canonical;
+      quizState.selectedRow=quizState.rowMode==='omitted'?'':ex.row||'ア';
+    }
+    return gradeQuiz();
+  })()`);
+  await saved(page);
+  await page.waitForFunction('answered');
+}
+/** 続けて解き、最後の答えのところで止まる。plan の o は正解、x は誤答、- は答えを見る。 */
+async function solve(page: Page, plan: string): Promise<void> {
+  for (const [index, one] of [...plan].entries()) {
+    if (index) await page.evaluate('nextQuestion()');
+    if (one === '-') { await page.evaluate('grade(true)'); await saved(page); } else await answer(page, one === 'o');
+  }
+  await settle(page);
+}
+const finish = async (page: Page) => { assert.equal(await page.locator('#next').innerText(), '結果を見る'); await page.locator('#next').click(); await settle(page); assert.equal(await result(page).isVisible(), true); };
+/** 「4 / 10」が、ほかのものに隠れず、重ならずに見えているか。 */
+const countHidden = (page: Page) => page.evaluate(() => {
+  const count = document.getElementById('sessionCount')!, box = count.getBoundingClientRect();
+  const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+  const hits = [...document.querySelectorAll<HTMLElement>('.quiz-mode-tabs button,#posTag,#lemma,#kind,#perfectResult.show img,.katsuyo,#gloss')].filter((one) => {
+    const other = one.getBoundingClientRect();
+    return other.width && other.left < box.right - 1 && other.right > box.left + 1 && other.top < box.bottom - 1 && other.bottom > box.top + 1;
+  }).map((one) => one.id || one.className || one.textContent);
+  return { small: parseFloat(getComputedStyle(count).fontSize) < 11, covered: !count.contains(top) && top !== count, hits };
+});
+const pick = (page: Page, name: string, value: string) => page.locator(`#studyDialog label:has(input[name="${name}"][value="${value}"])`).click();
+
+export async function session(context: Context): Promise<void> {
+  await Promise.all([progress(context), visible(context), restart(context), edges(context), levelUps(context), silent(context)]);
+  await Promise.all([scores(context), retry(context), lower(context), screens(context)]);
+}
+
+async function progress(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  for (const name of ['table', 'form', 'type', 'lemma']) {
+    if (name !== 'table') await mode(page, name);
+    assert.equal(await count(page), '1 / 10', name);
+    await answer(page);
+    assert.equal(await count(page), '1 / 10', `${name}: 答えが出ても、まだ1問目`);
+    assert.equal(await page.locator('#next').innerText(), '次の問題', name);
+    await page.locator('#next').click();
+    assert.equal(await count(page), '2 / 10', name);
+    await solve(page, 'ooooooooo');
+    assert.equal(await count(page), '10 / 10', name);
+    await finish(page);
+    assert.equal(await page.locator('main.card').isVisible(), false);
+    await page.locator('#nextSession').click();
+    await settle(page);
+    assert.deepEqual([await result(page).isVisible(), await page.locator('main.card').isVisible(), await count(page)], [false, true, '1 / 10'], name);
+  }
+  // 「答えを見る」は1問進むが、記録は増えない。
+  await mode(page, 'table');
+  const total = await page.evaluate('stats.total');
+  await page.locator('#reveal').click();
+  await page.locator('#next').click();
+  assert.deepEqual([await count(page), await page.evaluate('stats.total')], ['2 / 10', total]);
+  // 続けて押しても、1問に1件。
+  await answer(page);
+  await page.evaluate("document.getElementById('next').click();document.getElementById('next').click();document.getElementById('next').click()");
+  assert.equal((await sessionState(page)).results, 2);
+  await answer(page);
+  await page.evaluate("document.activeElement.blur()");
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  assert.equal((await sessionState(page)).results, 3);
+  await page.context().close();
+}
+
+/** 進み具合の数字は、どのモードでも、答えの前後でも読める。 */
+async function visible(context: Context): Promise<void> {
+  await Promise.all([{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 667, height: 375 }].map(async (size) => {
+    const page = await context.open(size, { storage: verb });
+    for (const name of ['table', 'form', 'type', 'lemma']) {
+      if (name !== 'table') await mode(page, name);
+      await page.evaluate("document.querySelector('.meta').scrollIntoView({block:'center'})");
+      assert.deepEqual(await countHidden(page), { small: false, covered: false, hits: [] }, `${size.width} ${name}: 答える前`);
+      await answer(page);
+      await settle(page);
+      await page.evaluate("document.querySelector('.meta').scrollIntoView({block:'center'})");
+      assert.deepEqual(await countHidden(page), { small: false, covered: false, hits: [] }, `${size.width} ${name}: 答えた後`);
+    }
+    await page.context().close();
+  }));
+}
+
+async function restart(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 });
+  const two = async () => { await answer(page); await page.locator('#next').click(); await settle(page); assert.equal(await count(page), '2 / 10'); };
+  await two();
+  await mode(page, 'form');
+  assert.equal(await count(page), '1 / 10', 'モードを変えても戻らない');
+  for (const [name, value] of [['rangePreset', 'verb'], ['levelMode', 'manual']]) {
+    await two();
+    await page.locator('#rangeChip').click();
+    await pick(page, name, value);
+    await page.locator('#startStudy').click();
+    await settle(page);
+    assert.equal(await count(page), '1 / 10', `${name} を変えても戻らない`);
+  }
+  await two();
+  await page.locator('#rangeChip').click();
+  await page.locator('#supportLevel').check();
+  await page.locator('#startStudy').click();
+  await page.evaluate("applyConjTheme('sumi')");
+  assert.equal(await count(page), '2 / 10', '見せ方で戻る');
+  await page.reload();
+  await page.waitForFunction("!document.getElementById('quizMode').disabled&&window.ConjRecordReady===true");
+  assert.equal(await count(page), '1 / 10');
+  await page.context().close();
+}
+
+async function edges(context: Context): Promise<void> {
+  // ナ変だけ（1〜2語）でも10問で終わる。
+  const small = await context.open({ width: 375, height: 667 }, { storage: { conjRangePreferences: JSON.stringify({ version: 1, preset: 'custom', verbFamilies: ['na_hen'], adjectiveFamilies: [], auxiliaryItemIds: [] }) } });
+  await solve(small, 'oooooooooo');
+  await finish(small);
+  // 保存できないとき。知らせて、10問は進む。
+  await small.locator('#nextSession').click();
+  await small.evaluate(() => { const original = Storage.prototype.setItem; (globalThis as any).__restore = () => { Storage.prototype.setItem = original; }; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await answer(small);
+  assert.match(await small.locator('#sessionNotice').innerText(), /記録を保存できませんでした/);
+  await small.evaluate('__restore()');
+  await small.locator('#next').click();
+  assert.deepEqual([await count(small), await small.locator('#sessionNotice').isVisible()], ['2 / 10', false]);
+  await small.context().close();
+  // 出せる問題がない。
+  const empty = await context.open({ width: 375, height: 667 });
+  await empty.evaluate("quizRecords=[];quizMasterPractice={form:[],type:[],lemma:[]}");
+  await mode(empty, 'form');
+  assert.deepEqual([await empty.locator('#quizEmpty').isVisible(), await empty.locator('#sessionProgress').isVisible()], [true, false]);
+  await mode(empty, 'table');
+  assert.equal(await empty.locator('#sessionProgress').isVisible(), true);
+  await empty.context().close();
+}
+
+async function levelUps(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  const badge = () => page.locator('#levelBadge').innerText();
+  // 5問正解で上がる条件を満たしても、10問のあいだは同じレベル。
+  await mode(page, 'type');
+  await solve(page, 'oooooo');
+  assert.equal(await badge(), '用言 レベル1');
+  assert.equal(await page.evaluate('quizState.masteryStage'), 0);
+  // 途中でモードを変えると、次の1問目で知らせる。もう一度変えても出ない。
+  await mode(page, 'form');
+  assert.equal(await page.locator('#sessionNotice').innerText(), '活用の種類：用言がレベル2に上がりました');
+  const notice = await page.evaluate(() => { const one = document.getElementById('sessionNotice')!, box = one.getBoundingClientRect(); return { role: one.getAttribute('role'), through: !one.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2)), inside: box.left >= 0 && box.right <= innerWidth && box.top >= 0 }; });
+  assert.deepEqual(notice, { role: 'status', through: true, inside: true });
+  await page.locator('#sessionNotice').waitFor({ state: 'hidden', timeout: 6000 });
+  await mode(page, 'type');
+  assert.equal(await page.locator('#sessionNotice').isVisible(), false, '同じ案内がもう一度出る');
+  assert.equal(await badge(), '用言 レベル2');
+  // 10問目まで解いたときは、結果で知らせる。
+  await solve(page, 'oooooooooo');
+  await finish(page);
+  assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル\dに上がりました/);
+  assert.match(await page.locator('#resultLevelUp').innerText(), /レベルが上がるほど、選択肢が増えます/);
+  assert.match(await badge(), /用言 レベル[34]/);
+  await page.locator('#nextSession').click();
+  await settle(page);
+  assert.equal(await page.locator('#sessionNotice').isVisible(), false, '結果で知らせたものを、次の10問でも知らせる');
+
+  // 自分で決めているあいだは知らせない。おまかせに戻すと、上がったレベルになる。
+  await page.evaluate("setManualLevel('lemma',1)");
+  await mode(page, 'lemma');
+  await solve(page, 'oooooooooo');
+  await finish(page);
+  assert.equal(await page.locator('#resultLevelUp').isVisible(), false);
+  await page.evaluate("setManualLevel('lemma',null);restartQuestions()");
+  assert.notEqual(await badge(), '用言 レベル1');
+  assert.equal(await page.locator('#sessionNotice').isVisible(), false);
+  await page.context().close();
+
+  // 答えのあとすぐ閉じた人には、次に開いたとき1度だけ知らせる。
+  const closed = await context.open({ width: 375, height: 667 }, { storage: verb });
+  await mode(closed, 'type');
+  await solve(closed, 'oooooo');
+  const again = async () => { await closed.reload(); await closed.waitForFunction("!document.getElementById('quizMode').disabled&&window.ConjRecordReady===true"); };
+  await again();
+  assert.equal(await closed.locator('#sessionNotice').innerText(), '活用の種類：用言がレベル2に上がりました');
+  await again();
+  assert.equal(await closed.locator('#sessionNotice').isVisible(), false);
+  await closed.context().close();
+}
+
+/** 自分の解答で上がったのでないときは、知らせない。途中の10問のレベルも変えない。 */
+async function silent(context: Context): Promise<void> {
+  // 前の版の記録がある人が、初めて開いたとき。
+  const first = await context.open({ width: 375, height: 667 }, { storage: { ...verb, katsuyoProtoV37: JSON.stringify({ slots: Object.fromEntries(['naku', 'omou', 'miru'].flatMap((id) => [0, 1, 2, 3, 4, 5].map((i) => [`${id}:main:${i}`, { c: 1, w: 0 }]))), quiz: { events: events(20, 'type') } }) } });
+  assert.deepEqual(await first.evaluate("[activeLevels.type.yogen,activeLevels.table.yogen>1]"), [4, true]);
+  assert.equal(await first.locator('#sessionNotice').isVisible(), false, '初めて開いた人に、上がったと知らせる');
+  await first.context().close();
+
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  const badge = () => page.locator('#levelBadge').innerText();
+  const incoming = () => page.evaluate((list: object[]) => { const saved = loadStats(); saved.quiz.events = [...list, ...saved.quiz.events]; stats = saved; refreshAfterRecordChange(); }, events(20, 'type'));
+  await mode(page, 'type');
+  await incoming();
+  assert.equal(await badge(), '用言 レベル4', '1問目の前に届いた記録は、すぐ使う');
+  await page.evaluate("forgetLevels();stats=normalizeStats({});refreshAfterRecordChange();startSession()");
+  await answer(page);
+  await incoming();
+  assert.equal(await badge(), '用言 レベル1', '10問の途中でレベルが変わる');
+  await page.evaluate("stats.quiz.events=stats.quiz.events.slice(-1)");
+  await page.evaluate("nextQuestion()");
+  await solve(page, 'ooooooooo');
+  await finish(page);
+  assert.equal(await page.locator('#resultLevelUp').isVisible(), false, '届いた記録で上がった分を、自分で上げたと知らせる');
+  // 途中で記録を消したら、10問も最初から。解いている問題は変わらない。点数は、その問題のレベルで付く。
+  await page.locator('#nextSession').click();
+  await mode(page, 'table');
+  await page.evaluate("activeLevels.table.yogen=7;startSession()");
+  await page.evaluate("activeLevels.table.yogen=7;drawQuestion()");
+  const before = await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})");
+  await page.evaluate('confirmEraseRecord()');
+  assert.deepEqual(await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})"), before);
+  await answer(page);
+  const expected = await page.evaluate("[...blankSlots].reduce(sum=>sum+pointsForCell(true,7,{c:0,w:0}),0)");
+  assert.equal(await page.evaluate('stats.points'), expected, '消去のあと、問題を作ったレベルと違う点数になる');
+  assert.equal(await page.evaluate('ConjSession.summary(session).points'), expected);
+  await page.context().close();
+}
+
+async function scores(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  const text = () => result(page).innerText();
+  await mode(page, 'form');
+  await solve(page, 'ooxxoooooo');
+  await finish(page);
+  assert.match(await text(), /8 \/ 10問 正解/);
+  assert.match(await text(), /今回のポイント \d+/);
+  assert.equal(await page.locator('#resultMissed li').count(), 2);
+  assert.match(await page.locator('#resultMissed li').first().innerText(), /[ぁ-ん]+[\s\S]*活用形[\s\S]*(未然|連用|終止|連体|已然|命令)形/);
+  // 8問まちがい: 5件と「ほか3件」。
+  await page.locator('#nextSession').click();
+  await solve(page, 'xxxxxxxxoo');
+  await finish(page);
+  assert.equal(await page.locator('#resultMissed li:visible').count(), 5);
+  assert.equal(await page.locator('#resultMore').innerText(), 'ほか3件');
+  await page.locator('#resultMore').click();
+  assert.deepEqual([await page.locator('#resultMissed li:visible').count(), await page.locator('#resultMore').isVisible()], [8, false]);
+  // 全問正解: はなまる。もう一度のボタンは出ない。
+  await page.locator('#nextSession').click();
+  await solve(page, 'oooooooooo');
+  await finish(page);
+  assert.deepEqual([await page.locator('#resultPerfect').isVisible(), await page.locator('#resultMissed').isVisible(), await page.locator('#retryMissed').isVisible()], [true, false, false]);
+  // 活用表: マスの数を主にし、できた表の数を添える。答えを見た問題は成績に入れない。
+  await page.evaluate("setManualLevel('table',7)");
+  await page.locator('#nextSession').click();
+  await mode(page, 'table');
+  await solve(page, 'oooooxxx--');
+  await finish(page);
+  const cells = await page.evaluate('ConjSession.summary(session).cells');
+  assert.equal(cells.total, 48);
+  assert.ok((await text()).includes(`${cells.correct} / 48マス 正解`), await text());
+  assert.match(await text(), /全部できた表 5 \/ 8/);
+  assert.match(await text(), /答えを見た 2問/);
+  await page.locator('#nextSession').click();
+  await solve(page, '----------');
+  await finish(page);
+  assert.equal(await page.locator('#resultScore').innerText(), '—');
+  assert.deepEqual([await page.locator('#lowerLevel').isVisible(), await page.locator('#resultPerfect').isVisible(), await page.locator('#resultGain').isVisible()], [false, false, false]);
+  await page.context().close();
+}
+
+async function retry(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: { ...verb, conjTablePreferences: JSON.stringify({ version: 1, mode: 'manual', manualLevel: 3 }) } });
+  await solve(page, 'oxoxoooooo');
+  const missed = await page.evaluate("session.results.filter(one=>!one.correct).map(one=>({id:one.itemId,blanks:[...one.blankSlots].sort()}))");
+  const total = await page.evaluate('stats.total');
+  await finish(page);
+  assert.equal(await page.locator('#retryMissed').innerText(), 'まちがえた2問をもう一度');
+  await page.locator('#retryMissed').click();
+  await settle(page);
+  assert.equal(await count(page), '1 / 2');
+  const shown = () => page.evaluate('({id:current.id,blanks:[...blankSlots].sort()})');
+  assert.deepEqual(await shown(), missed[0]);
+  await answer(page);
+  await page.locator('#next').click();
+  assert.deepEqual(await shown(), missed[1]);
+  await answer(page, false);
+  await finish(page);
+  assert.equal(await page.evaluate('stats.total'), total + 2, 'ふつうの解答として記録する');
+  assert.equal(await page.locator('#retryMissed').innerText(), 'まちがえた1問をもう一度');
+  await page.locator('#nextSession').click();
+  assert.equal(await count(page), '1 / 10');
+  // 判別は、同じ例文。
+  for (const name of ['form', 'type', 'lemma']) {
+    await mode(page, name);
+    await solve(page, 'xooooxoooo');
+    const examples = await page.evaluate("session.results.filter(one=>!one.correct).map(one=>one.example.exampleId)");
+    await finish(page);
+    await page.locator('#retryMissed').click();
+    assert.equal((await sessionState(page)).example, examples[0], name);
+    await answer(page);
+    await page.locator('#next').click();
+    assert.equal((await sessionState(page)).example, examples[1], name);
+  }
+  await page.context().close();
+}
+
+/** 半分に届かないとき。 */
+async function lower(context: Context): Promise<void> {
+  const page = await context.open({ width: 375, height: 667 }, { storage: verb });
+  await mode(page, 'form');
+  await solve(page, 'xxxxxxxxoo');
+  await finish(page);
+  assert.equal(await page.locator('#lowerLevel').isVisible(), false, 'レベル1より下げられない');
+  await page.evaluate("activeLevels.form.yogen=reachedLevels.form.yogen=3;ConjLevel.save(localStorage,reachedLevels)");
+  await page.locator('#nextSession').click();
+  await solve(page, 'xxxxxxoooo');
+  await finish(page);
+  assert.equal(await page.locator('#lowerLevel').innerText(), 'レベル2に下げて次の10問');
+  await page.locator('#lowerLevel').click();
+  await settle(page);
+  assert.deepEqual([await count(page), await page.locator('#levelBadge').innerText(), await page.evaluate('quizState.masteryStage')], ['1 / 10', 'レベル2（固定）', 1]);
+  await page.evaluate("setManualLevel('form',null);restartQuestions()");
+  assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル3', 'おまかせに戻すと、達したレベル');
+  await page.context().close();
+}
+
+async function screens(context: Context): Promise<void> {
+  await Promise.all([{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 667, height: 375 }].map(async (size) => {
+    const tag = `${size.width}×${size.height}`;
+    const page = await context.open(size, { storage: verb });
+    await mode(page, 'type');
+    await solve(page, 'xxxxxxxxoo');
+    await finish(page);
+    assert.equal(await page.evaluate('document.activeElement.id'), 'sessionResultTitle', tag);
+    assert.equal(await page.locator('#sessionResultTitle').innerText(), '10問の結果');
+    await page.locator('#resultMore').click();
+    const found = await page.evaluate(() => {
+      const small: string[] = [];
+      for (const one of document.querySelectorAll<HTMLElement>('#sessionResult button')) { const box = one.getBoundingClientRect(); if (box.width && (box.height < 43.5 || parseFloat(getComputedStyle(one).fontSize) < 14)) small.push(one.id); }
+      return { over: document.documentElement.scrollWidth - innerWidth, small };
+    });
+    assert.deepEqual(found, { over: 0, small: [] }, tag);
+    // 結果・出題設定・札の図鑑を開いているあいだの Enter は、後ろの問題に効かない。
+    const before = await sessionState(page);
+    await page.locator('#sessionResultTitle').press('Enter');
+    assert.deepEqual(await sessionState(page), before, `${tag}: 結果の Enter で進む`);
+    await page.locator('#rangeChip').click();
+    await page.locator('#studyTitle').press('Enter');
+    assert.deepEqual(await sessionState(page), before, `${tag}: 出題設定の Enter で進む`);
+    await page.locator('#closeStudy').click();
+    assert.equal(await result(page).isVisible(), true, `${tag}: 何も変えずに閉じると結果が消える`);
+    // 記録を見て戻ると、同じ結果。
+    const shown = await result(page).innerText();
+    await page.locator('#resultRecord').click();
+    assert.equal(await page.locator('#recordScreen').isVisible(), true);
+    await page.locator('#closeRecord').click();
+    await settle(page);
+    assert.equal(await result(page).innerText(), shown, tag);
+    await page.context().close();
+  }));
+}

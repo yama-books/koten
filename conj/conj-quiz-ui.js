@@ -87,14 +87,15 @@ function applySupportLevel(){
 
 function quizEntryMatchesRange(entry){
   const item=items.find(candidate=>candidate.id===entry?.itemId) || entry?.tableItem || null;
-  return typeof window.conjRangeAllowsItem==="function" ? window.conjRangeAllowsItem(item) : true;
+  return sessionAllowsItem(item);
 }
 
 function nextQuizQuestion(){
   const mode=document.getElementById('quizMode').value;
   const eligible=quizRecords.filter(e=>quizEngine?.isPublicQuizEligible(e,mode) && quizEntryMatchesRange(e));
   const previous=quizState?.example;
-  const ex=eligible.length
+  const entry=ConjSession.nextEntry(session);
+  const ex=entry?entry.example:eligible.length
     ? quizEngine.pickQuestion(eligible,{quizMode:mode,attentionWeight:.65,lastExampleId:previous?.exampleId})
     : quizAdapter?.pickMasterPractice(quizMasterPractice[mode].filter(quizEntryMatchesRange),previous?.origin==='master'?previous.itemId:null);
   if(!ex){
@@ -437,7 +438,8 @@ async function gradeQuiz(){
   stats.points+=pointsForCell(evaluation.correct,3,{c:before.c,w:before.n-before.c});
   stats.recent=(stats.recent+(evaluation.correct?'1':'0')).slice(-RECENT_WINDOW);
   stats.quiz=quizAdapter.recordLearningEvent(stats.quiz,{...event,itemId},{resolveItemId:quizResolveItemId});
-  try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats,window.Kotodama?.candidate(items.find(x=>x.id===itemId),evaluation.correct)));}catch(_error){stats=recordBefore;setSettingsRecordStatus('記録を保存できませんでした。既存記録は保持しています。');}
+  let points=stats.points-recordBefore.points, failed=false;
+  try{stats=normalizeStats(await ConjRecordTransfer.recordAnswer(localStorage,recordBefore,stats,window.Kotodama?.candidate(items.find(x=>x.id===itemId),evaluation.correct)));}catch(_error){stats=recordBefore;points=0;failed=true;setSettingsRecordStatus('記録を保存できませんでした。既存記録は保持しています。');}
   updateScore();
   document.querySelector('main.card').classList.add('is-answered');
   renderKindText(document.getElementById('kind'),current);
@@ -447,6 +449,13 @@ async function gradeQuiz(){
   const answerType=quizState.example.partOfSpeech==='助動詞'?quizEngine.auxTypeFamily(quizState.example.conjugationType):quizState.example.conjugationType;
   const detail=isLemma?'正答：'+lemmaHeadingText(current):quizState.quizMode==='type'?'正答：'+answerType:'正答：'+quizState.example.form;
   document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail;
+  const missed=isLemma?{label:'終止形',answer:lemmaHeadingText(current)}
+    :quizState.quizMode==='type'?{label:'活用の種類',answer:answerType}:{label:'活用形',answer:quizState.example.form};
+  noteResult({
+    itemId,heading:quizState.example.target||lemmaHeadingText(current),example:quizState.example,level:quizState.masteryStage+1,
+    revealed:false,correct:evaluation.correct,cells:{correct:0,total:0},misses:evaluation.correct?[]:[missed],points
+  });
+  if(failed) showSessionNotice('記録を保存できませんでした。既存の記録は保持しています。',{error:true});
   // 採点で無効になった入力欄や消えたボタンにフォーカスが残ると、Enter が届かない。外してから次へ移す。
   document.activeElement?.blur?.();
   document.getElementById('next').focus({preventScroll:true});

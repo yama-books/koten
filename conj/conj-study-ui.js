@@ -10,7 +10,7 @@ function whenRecordSaved(run){
   else run();
 }
 function restartQuestions(){
-  whenRecordSaved(()=>nextQuestion());
+  whenRecordSaved(()=>startSession());
 }
 function studyDialogOpen(){
   return document.getElementById("studyDialog").open;

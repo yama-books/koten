@@ -27,6 +27,7 @@ declare let current: any;
 declare let answered: boolean;
 declare let answers: Record<string, string>;
 declare let selected: unknown;
+declare function startSession(options?: object): void;
 declare function updateLevelUI(): void;
 declare function closeEditor(commit?: boolean): void;
 declare function chooseBlankSlots(): void;
@@ -398,6 +399,7 @@ async function sweepEnterFlow(page: any): Promise<{ total: number; bad: string[]
         (document.getElementById('pos') as HTMLSelectElement).value = pos;
         tablePrefs = { version: 1, mode: 'manual', manualLevel: level };
         updateLevelUI();
+        startSession();
         closeEditor(false);
         current = items.find((entry: { id: string }) => entry.id === id);
         if (levelForPos() !== level) throw new Error(`レベル${level}にならない: ${levelForPos()}`);

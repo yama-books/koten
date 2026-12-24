@@ -599,7 +599,7 @@ test('conj: work4 settings screen hosts the theme picker plus record export/impo
   assert.match(script, /document\.getElementById\("eraseConfirmCancel"\)\.addEventListener\("click",resetEraseRecordArm\);/);
 
   assert.match(script, /const RECORD_STORAGE_KEY="katsuyoProtoV37";/);
-  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*raiseLevels\(\{silent:true\}\);\s*updateLevelUI\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
+  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*absorbRecords\(\);\s*updateLevelUI\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
 
   // opening the settings dialog resets any leftover erase confirmation state from a previous visit
   assert.match(script, /document\.getElementById\("openSettings"\)\.addEventListener\("click",\(\)=>\{\s*setSettingsRecordStatus\(""\);\s*resetEraseRecordArm\(\);\s*document\.getElementById\("settingsDialog"\)\.showModal\(\);/);

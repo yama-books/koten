@@ -8,7 +8,7 @@
   // queue は、出す問題を先に決めておくときの材料。itemIds は、出す語をしぼるとき。
   function create(options){
     return {
-      kind:"normal", label:"", itemIds:null, queue:null, startPoints:0, results:[], cards:[],
+      kind:"normal", label:"", itemIds:null, queue:null, results:[], cards:[],
       ...options,
       size:options.queue ? options.queue.length : SIZE
     };
@@ -38,7 +38,8 @@
     return {
       graded:graded.length, correct, revealed:session.results.length-graded.length, cells, missed,
       perfect:correct>0 && correct===session.results.length,
-      low:got*2<all
+      low:got*2<all,
+      points:session.results.reduce((sum,result)=>sum+result.points,0)
     };
   }
 
