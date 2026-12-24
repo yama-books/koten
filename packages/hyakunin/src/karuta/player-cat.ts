@@ -29,6 +29,12 @@ export function cpuCats(ids: readonly string[], mine: number): number[] {
 }
 
 let session = 0;
+const watchers = new Set<() => void>();
+/** Calls back whenever a cat is chosen, so every place that shows it agrees. */
+export function watchCat(changed: () => void): () => void {
+  watchers.add(changed);
+  return () => { watchers.delete(changed); };
+}
 export function myCat(): number {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { v?: unknown; cat?: unknown } | null;
@@ -39,4 +45,5 @@ export function myCat(): number {
 export function chooseCat(cat: number): void {
   session = cat;
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, cat })); } catch { /* The choice lasts for this visit. */ }
+  for (const changed of watchers) changed();
 }
