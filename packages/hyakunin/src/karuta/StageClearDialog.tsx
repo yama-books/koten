@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { captureDialogReturn } from '../ui/motion/page-position.ts';
 import '../ui/components/navigation-v03.css';
@@ -30,7 +31,7 @@ function useModal(element: { current: HTMLDialogElement | null }, focus: { curre
 
 /** ネコチャンつきの確認。Esc や「やっぱり…」は取り消し側（2026-12-04 難易度の自動設定の確認で使う）。 */
 export function CatConfirmDialog({ title, body, confirm, cancel, onConfirm, onCancel }: {
-  title: string; body?: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void;
+  title: ComponentChildren; body?: ComponentChildren; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void;
 }) {
   const element = useRef<HTMLDialogElement>(null);
   const keep = useRef<HTMLButtonElement>(null);

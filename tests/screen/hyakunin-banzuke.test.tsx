@@ -17,6 +17,8 @@ const answer = (body: object, ok = true) => ask.mockImplementation(() => Promise
 const settle = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
 async function show() { await act(async () => { render(<Banzuke endpoint="https://battle.invalid" />, root); }); await settle(); }
 const gear = () => root.querySelector<HTMLButtonElement>('button[aria-label="ランキングの設定"]')!;
+const dialog = () => root.querySelector('dialog');
+async function press(label: string) { await act(async () => { [...dialog()!.querySelectorAll('button')].find((item) => item.textContent === label)!.click(); }); await settle(); }
 async function openSettings() { await act(async () => { gear().click(); }); await settle(); }
 const toggle = () => root.querySelector<HTMLInputElement>('input[role="switch"]')!;
 const sent = () => ask.mock.calls.map(([url, init]) => [String(url).replace('https://battle.invalid/v1/', ''), JSON.parse((init as RequestInit).body as string)]);
@@ -53,12 +55,21 @@ it('starts on the ranking, leaves by one switch and stays out until chosen again
   const token = banzukeToken();
   expect(token).toMatch(/^[0-9a-f]{64}$/);
   expect(sent().at(-1)).toEqual(['banzuke', { token }]);
+  ask.mockClear();
+  await act(async () => { toggle().click(); }); await settle();
+  expect(dialog()!.textContent).toContain('ランキング用の記録は消えてしまいます');
+  await press('キャンセル');
+  expect(dialog()).toBeNull();
+  expect(toggle().checked).toBe(true);
+  expect(sent()).toEqual([]);
   answer({}, false);
   await act(async () => { toggle().click(); }); await settle();
+  await press('反映をやめる');
   expect(root.querySelector('[role="alert"]')).not.toBeNull();
   expect(banzukeToken()).toBe(token);
   answer({ week: 1, now: closed, last: closed });
   await act(async () => { toggle().click(); }); await settle();
+  await press('反映をやめる');
   expect(sent().some(([route, body]) => route === 'banzuke/leave' && body.token === token)).toBe(true);
   expect(banzukeToken()).toBeUndefined();
   expect(toggle().checked).toBe(false);
@@ -112,5 +123,4 @@ it('gathers the icon, the name and the switch behind the gear, and changes the c
   expect(myCat()).toBe(other === '三毛' ? 17 : 1);
   expect([...root.querySelectorAll('.karuta-profile__cat')].map((item) => item.getAttribute('aria-label'))).toEqual(Array(2).fill(`猫を選ぶ（いまは${other}）`));
   expect(panel.querySelector('#karuta-ranking-cat-trigger')!.getAttribute('aria-expanded')).toBe('false');
-  expect(panel.querySelector('[role="status"]')!.textContent).toContain('ランキングのアイコンも変わります');
 });

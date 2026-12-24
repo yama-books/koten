@@ -7,6 +7,7 @@ import { myNameCode, playerName } from './player-name.ts';
 import { NameText, Phrases } from './Phrases.tsx';
 import { CatButton, CatChoices, ProfileCat } from './ProfileCat.tsx';
 import { ResultStamp, type Result } from './ResultStamp.tsx';
+import { CatConfirmDialog } from './StageClearDialog.tsx';
 
 const RESULT: Record<Bout, Result> = { W: 'win', L: 'lose', D: 'draw' };
 
@@ -49,14 +50,14 @@ function Table({ table }: { table: Standing }) {
 /** What others see on the ranking, and the switch to leave it (2026-12-24 利用者指示). */
 function RankingSettings({ joined, busy, failed, onChoose }: { joined: boolean; busy: boolean; failed: boolean; onChoose: (on: boolean) => void }) {
   const [cats, setCats] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [asking, setAsking] = useState(false);
   return <section class="karuta-ranking-settings" aria-label="ランキングの設定">
     <div class="karuta-ranking-settings__row"><b>アイコン</b><CatButton id="karuta-ranking-cat" open={cats} onToggle={() => setCats(!cats)} /></div>
-    <CatChoices id="karuta-ranking-cat" open={cats} onChosen={() => { setChanged(true); setCats(false); }} />
-    {changed && joined && <p class="karuta-level-note" role="status"><Phrases>対戦すると、ランキングのアイコンも変わります。</Phrases></p>}
+    <CatChoices id="karuta-ranking-cat" open={cats} onChosen={() => setCats(false)} />
     <div class="karuta-ranking-settings__row"><b><Phrases>表示される名前</Phrases></b><span class="karuta-ranking-settings__name"><NameText>{playerName(myNameCode())}</NameText></span></div>
-    <fieldset class="karuta-ranking-settings__row" disabled={busy}><SettingToggle checked={joined} onChange={onChoose}><Phrases>対戦成績をランキングに反映</Phrases></SettingToggle></fieldset>
-    <p class="karuta-level-note"><Phrases>{joined ? 'アイコンと名前は、ほかの人にも見えます。オフにすると、記録は消えます。' : 'オンにすると、アイコンと名前がほかの人にも見えます。'}</Phrases></p>
+    <fieldset class="karuta-ranking-settings__row" disabled={busy}><SettingToggle checked={joined} onChange={(on) => { if (on) onChoose(true); else setAsking(true); }}><Phrases>対戦成績をランキングに反映</Phrases></SettingToggle></fieldset>
+    {asking && <CatConfirmDialog title={<Phrases>ランキングへの反映をやめますか？</Phrases>} body={<Phrases>ランキング用の記録は消えてしまいます。よろしいですか？</Phrases>}
+      confirm="反映をやめる" cancel="キャンセル" onConfirm={() => { setAsking(false); onChoose(false); }} onCancel={() => setAsking(false)} />}
     {failed && <p class="karuta-battle-alert" role="alert"><Phrases>切り替えられませんでした。少し待ってから、もう一度押してください。</Phrases></p>}
   </section>;
 }
@@ -95,7 +96,7 @@ export function Banzuke({ endpoint, onMatch, onJoined }: { endpoint: string; /**
       <MotionDisclosure open={settings} id="karuta-ranking-settings" triggerId="karuta-ranking-settings-trigger" lazy unmountOnClose>
         <RankingSettings joined={joined} busy={busy} failed={failed} onChoose={(on) => void choose(on)} />
       </MotionDisclosure>
-      <p class="karuta-level-note"><Phrases>{`強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。週に${MAX_BOUTS}戦まで数えます。`}</Phrases></p>
+      <p class="karuta-level-note"><Phrases>強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。</Phrases></p>
       {view?.last.open && <Choices label="どの週" value={week} values={['now', 'last'] as const} oneLine format={(value) => value === 'now' ? '今週' : '先週'} onChange={setWeek} />}
       {view && <Table table={view[view.last.open ? week : 'now']} />}
       {onMatch && <button type="button" class="karuta-banzuke__match" onClick={onMatch}><Phrases>相手を探す</Phrases></button>}

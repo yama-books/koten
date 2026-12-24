@@ -411,10 +411,10 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-banzuke__head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; inline-size: 100%; }
 .karuta-invite .karuta-banzuke .karuta-banzuke__head h3 { grid-column: 2; justify-content: center; text-align: center; }
 .karuta-screen .karuta-banzuke__gear { display: grid; place-items: center; inline-size: 44px; min-inline-size: 0; block-size: 44px; min-block-size: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
-.karuta-screen .karuta-banzuke__gear[aria-expanded="true"] { background: var(--color-wisteria-soft); }
+.karuta-screen .karuta-banzuke__gear[aria-expanded="true"] { background: var(--color-surface-soft); }
 .karuta-banzuke__gear svg { inline-size: 1.65rem; block-size: 1.65rem; fill: none; stroke: var(--color-focus); stroke-width: 1.6; stroke-linejoin: round; }
 #karuta-ranking-settings { inline-size: 100%; }
-.karuta-ranking-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); margin-block-end: var(--space-xs); padding: var(--space-2xs) var(--space-sm) var(--space-xs); border-radius: var(--radius-md); background: var(--color-wisteria-soft); }
+.karuta-ranking-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); margin-block-end: var(--space-xs); padding: var(--space-2xs) var(--space-sm) var(--space-xs); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-paper); }
 .karuta-ranking-settings__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .75rem; min-inline-size: 0; min-block-size: 48px; margin: 0; padding: 0; border: 0; }
 .karuta-ranking-settings__row > b { font-size: var(--text-sm, .875rem); }
 .karuta-ranking-settings__name { margin-inline-start: auto; }
@@ -423,7 +423,6 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-ranking-settings .karuta-profile__edit { inline-size: 1.35rem; block-size: 1.35rem; }
 .karuta-ranking-settings .karuta-switch { inline-size: 100%; }
 .karuta-ranking-settings .karuta-switch > span { flex-direction: row-reverse; justify-content: space-between; font-size: var(--text-sm, .875rem); font-weight: 700; }
-.karuta-invite .karuta-ranking-settings .karuta-level-note { margin: 0; }
 @container (max-width: 12rem) {
   .karuta-banzuke__head { grid-template-columns: minmax(0, 1fr) 44px; }
   .karuta-invite .karuta-banzuke .karuta-banzuke__head h3 { grid-column: 1; font-size: min(1rem, 12.5cqi); }
