@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { COURT, MAX_BOUTS, MIN_PEOPLE, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { COURT, MIN_PEOPLE, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
 import { banzukeToken, joinBanzuke, leaveBanzuke, readBanzuke, weekBouts, type BanzukeView, type Bout } from './banzuke-store.ts';
 import { Choices, SettingToggle } from './controls.tsx';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
@@ -11,14 +11,18 @@ import { CatConfirmDialog } from './StageClearDialog.tsx';
 
 const RESULT: Record<Bout, Result> = { W: 'win', L: 'lose', D: 'draw' };
 
-/** One week of random and CPU matches as a stamp card, fifteen at most. Only the player sees it. */
+/** Three rows of five on the stamp card, and another row when more matches count. */
+const CARD = 15;
+const ROW = 5;
+
+/** One week of random and CPU matches as a stamp card. Only the player sees it. */
 export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: string | null }) {
   const count = (kind: Bout) => bouts.filter((bout) => bout === kind).length;
   const total = `${count('W')}勝${count('L')}敗${count('D') ? count('D') + '分け' : ''}`;
   return <section class="karuta-week" aria-label="今週の成績">
     <h3>今週の成績<b class="karuta-week__total">{total}</b>{rank && <b class="karuta-level-badge">{rank}</b>}</h3>
     <p class="karuta-week__stars" role="img" aria-label={bouts.length ? total : 'まだ対戦がありません'}>
-      {Array.from({ length: MAX_BOUTS }, (_, i) => bouts[i] ? <ResultStamp result={RESULT[bouts[i]!]} key={i} /> : <span class="karuta-stamp" data-empty key={i}>{i + 1}</span>)}</p>
+      {Array.from({ length: Math.max(CARD, Math.ceil(bouts.length / ROW) * ROW) }, (_, i) => bouts[i] ? <ResultStamp result={RESULT[bouts[i]!]} key={i} /> : <span class="karuta-stamp" data-empty key={i}>{i + 1}</span>)}</p>
   </section>;
 }
 

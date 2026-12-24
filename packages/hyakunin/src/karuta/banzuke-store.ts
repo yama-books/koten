@@ -1,4 +1,4 @@
-import { MAX_BOUTS, weekOf, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { countedBouts, MAX_CPU_BOUTS, weekOf, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
 import { myCat } from './player-cat.ts';
 import { myNameCode } from './player-name.ts';
 
@@ -12,21 +12,22 @@ const UNSENT_KEY = 'hyakunin.karuta.banzuke-unsent.v1';
 const read = (key: string) => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, unknown> | null; } catch { return null; } };
 const write = (key: string, value: object) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 
-function bouts(now: number): [id: string, result: Bout][] {
+type OwnBout = [id: string, result: Bout, cpu?: 'cpu'];
+function bouts(now: number): OwnBout[] {
   const stored = read(WEEK_KEY);
   if (stored?.v !== 1 || stored.week !== weekOf(now) || !Array.isArray(stored.bouts)) return [];
-  return (stored.bouts as unknown[]).filter((bout): bout is [string, Bout] =>
-    Array.isArray(bout) && typeof bout[0] === 'string' && ['W', 'L', 'D'].includes(bout[1] as string)).slice(0, MAX_BOUTS);
+  return (stored.bouts as unknown[]).filter((bout): bout is OwnBout =>
+    Array.isArray(bout) && typeof bout[0] === 'string' && ['W', 'L', 'D'].includes(bout[1] as string));
 }
 
 /** This week's random and CPU matches on this device, oldest first. Nobody else sees them. */
 export const weekBouts = (now = Date.now()): Bout[] => bouts(now).map(([, result]) => result);
 
-/** Keeps the first fifteen results of a week; a match already kept is not counted twice. */
-export function addBout(matchId: string, result: Bout, now = Date.now()): void {
+/** Keeps the results that count this week, as the ranking does; a match already kept is not counted twice. */
+export function addBout(matchId: string, result: Bout, now = Date.now(), cpu = false): void {
   const kept = bouts(now);
-  if (kept.length >= MAX_BOUTS || kept.some(([id]) => id === matchId)) return;
-  write(WEEK_KEY, { v: 1, week: weekOf(now), bouts: [...kept, [matchId, result]] });
+  if (kept.some(([id]) => id === matchId)) return;
+  write(WEEK_KEY, { v: 1, week: weekOf(now), bouts: countedBouts<OwnBout>([...kept, cpu ? [matchId, result, 'cpu'] : [matchId, result]], (bout) => bout[2] === 'cpu') });
 }
 
 const random = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (value) => value.toString(16).padStart(2, '0')).join('');
@@ -59,7 +60,7 @@ function unsent(): Unsent[] {
   const stored = read(UNSENT_KEY);
   return stored?.v === 1 && stored.week === weekOf(Date.now()) && Array.isArray(stored.bouts) ? stored.bouts as Unsent[] : [];
 }
-const keepUnsent = (list: Unsent[]) => write(UNSENT_KEY, { v: 1, week: weekOf(Date.now()), bouts: list.slice(0, MAX_BOUTS) });
+const keepUnsent = (list: Unsent[]) => write(UNSENT_KEY, { v: 1, week: weekOf(Date.now()), bouts: list.slice(-MAX_CPU_BOUTS) });
 
 let sending: Promise<void> | undefined;
 /** Sends the CPU results still waiting; what fails waits for the next match or the next look at the ranking. */
@@ -77,7 +78,7 @@ function sendCpuBouts(endpoint: string): Promise<void> {
 /** A finished match against the CPU, with the strongest step at the table: kept in the own week, and sent when this device is on the banzuke. */
 export async function addCpuBout(endpoint: string, result: Bout, level: number): Promise<void> {
   const matchId = random(16);
-  addBout(matchId, result);
+  addBout(matchId, result, undefined, true);
   if (!banzukeToken()) return;
   keepUnsent([...unsent(), { matchId, result, level }]);
   await sending;

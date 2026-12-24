@@ -6,8 +6,13 @@ const FIRST_MONDAY = 4 * 24 * HOUR - 9 * HOUR;
 export const weekOf = (now) => Math.floor((now - FIRST_MONDAY) / WEEK_MS);
 export const weekStart = (week) => FIRST_MONDAY + week * WEEK_MS;
 
-/** Only the first fifteen matches of a week count, so playing longer does not decide the order. */
-export const MAX_BOUTS = 15;
+/** Of a week's matches against the CPU only the latest fifteen count, so playing longer does not decide the order. Matches between people all count (2026-12-24 利用者指示). */
+export const MAX_CPU_BOUTS = 15;
+/** The matches that count, oldest first: every one with a person, and the latest fifteen against the CPU. */
+export function countedBouts(bouts, isCpu) {
+  let over = bouts.filter(isCpu).length - MAX_CPU_BOUTS;
+  return bouts.filter((bout) => !isCpu(bout) || over-- <= 0);
+}
 /** Fewer people than this make no banzuke. */
 export const MIN_PEOPLE = 5;
 /** Up to this many names are shown even when they are more than the upper half. */
