@@ -843,7 +843,7 @@ test('conj: settings are tabbed and stage UI is added without replacing the curr
   assert.match(dialog, /data-settings-tab="range"[^>]*>範囲<\/button>/);
   assert.match(dialog, /data-settings-tab="difficulty"[^>]*>難しさ<\/button>/);
   assert.match(dialog, /data-settings-tab="display"[^>]*>表示<\/button>/);
-  assert.match(dialog, /data-settings-tab="record"[^>]*>データ<\/button>/);
+  assert.match(dialog, /data-settings-tab="record"[^>]*>記録<\/button>/);
   assert.match(dialog, /data-settings-panel="range"/);
   assert.match(dialog, /data-settings-panel="difficulty"/);
   assert.match(dialog, /data-settings-panel="display"/);

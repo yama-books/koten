@@ -17,6 +17,7 @@ export async function marks(context: Context): Promise<void> {
       await page.locator('#check').click();
       await saved(page);
       await settle(page);
+      await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].every((icon) => icon.complete));
       const found = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].map((icon) => {
         const box = (element: Element) => { const { left, top, right, bottom, width, height } = element.getBoundingClientRect(); return { left, top, right, bottom, width, height }; };
         const wrap = icon.closest('.cell-answer-wrap') as HTMLElement;

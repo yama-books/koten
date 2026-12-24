@@ -3354,7 +3354,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       <button class="settings-tab" type="button" role="tab" id="settingsTabRange" data-settings-tab="range" aria-controls="settingsPanelRange" aria-selected="true">範囲</button>
       <button class="settings-tab" type="button" role="tab" id="settingsTabDifficulty" data-settings-tab="difficulty" aria-controls="settingsPanelDifficulty" aria-selected="false">難しさ</button>
       <button class="settings-tab" type="button" role="tab" id="settingsTabDisplay" data-settings-tab="display" aria-controls="settingsPanelDisplay" aria-selected="false">表示</button>
-      <button class="settings-tab" type="button" role="tab" id="settingsTabRecord" data-settings-tab="record" aria-controls="settingsPanelRecord" aria-selected="false">データ</button>
+      <button class="settings-tab" type="button" role="tab" id="settingsTabRecord" data-settings-tab="record" aria-controls="settingsPanelRecord" aria-selected="false">記録</button>
     </div>
     <section class="settings-panel" id="settingsPanelRange" role="tabpanel" aria-labelledby="settingsTabRange" data-settings-panel="range">
       <div class="settings-section">
@@ -3488,6 +3488,13 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     </section>
     <button class="ghost" id="closeSettings" type="button">閉じる</button>
   </dialog>
+  <dialog class="settings-dialog empty-grade-confirm" id="emptyGradeConfirm" aria-labelledby="emptyGradeText">
+    <p id="emptyGradeText">まだ何も書いていません。このまま採点しますか？</p>
+    <form method="dialog">
+      <button class="ghost" value="back">戻る</button>
+      <button class="primary" value="grade">採点する</button>
+    </form>
+  </dialog>
   <dialog class="settings-dialog quiz-stage-dialog" id="quizStageDialog" aria-labelledby="quizStageTitle">
     <h2 id="quizStageTitle">学習のステージ</h2>
     <p id="quizStageCurrent">学習のステージに応じた難易度で出題されます。</p>
@@ -3604,6 +3611,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 
 <script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
+<script src="./conj-motion.js?v=20261224-ui1"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
 <script src="./conj-quiz-ui.js?v=20261224-ui1"></script>
 <script>
@@ -6561,7 +6569,22 @@ function nextQuestion(){
   render();
 }
 
-document.getElementById("check").onclick=()=>grade(false);
+// 活用表で1マスも書いていないときは、採点の前に確かめる。空欄がすべて〇のマスなら、空のままが正しい答えなので確かめない。
+function requestGrade(){
+  if(selected)commitEditor(false);
+  const cells=[...document.querySelectorAll(".katsuyo .editable-answer")];
+  const untouched=!isIdentificationMode() && !answered
+    && cells.every(td=>!answers[key(td.dataset.row,Number(td.dataset.i))])
+    && cells.some(td=>!slotIsZero(td.dataset.row,Number(td.dataset.i)));
+  if(!untouched){grade(false);return;}
+  const dialog=document.getElementById("emptyGradeConfirm");
+  dialog.returnValue="";
+  dialog.showModal();
+}
+document.getElementById("emptyGradeConfirm").addEventListener("close",event=>{
+  if(event.target.returnValue==="grade")grade(false);
+});
+document.getElementById("check").onclick=requestGrade;
 document.getElementById("reveal").onclick=()=>grade(true);
 document.getElementById("next").onclick=nextQuestion;
 document.getElementById("pos").onchange=()=>{
@@ -6571,8 +6594,16 @@ document.getElementById("pos").onchange=()=>{
   nextQuestion();
 };
 document.getElementById("showExample").onchange=()=>current&&applyExampleVisibility();
-document.getElementById("openRecord").onclick=openRecord;
-document.getElementById("closeRecord").onclick=closeRecord;
+function enterRecord(){
+  openRecord();
+  window.ConjMotion.enter(document.getElementById("recordScreen"),"forward");
+}
+function leaveRecord(){
+  closeRecord();
+  window.ConjMotion.enter(document.querySelector(".wrap"),"back");
+}
+document.getElementById("openRecord").onclick=enterRecord;
+document.getElementById("closeRecord").onclick=leaveRecord;
 document.querySelectorAll("[data-review-pos]").forEach(button=>{
   button.addEventListener("click",()=>{
     if(recordRingPos===button.dataset.reviewPos) return;
@@ -6815,9 +6846,11 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(!document.getElementById("reviewModal").hidden) return;
+  if(!document.getElementById("recordScreen").hidden) return;
   if(document.getElementById("sourceCredits").open) return;
   if(document.getElementById("settingsDialog").open) return;
   if(document.getElementById("quizStageDialog").open) return;
+  if(document.getElementById("emptyGradeConfirm").open) return;
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
   // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
   if(e.key==="Enter" && answered){
@@ -6833,7 +6866,9 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();answered?nextQuestion():gradeQuiz();return;
   }
   if(e.key==="Enter" && !document.querySelector(".editor input")){
-    answered?nextQuestion():grade(false);
+    // 確かめる画面へ焦点が移ったあとに、同じ Enter でそのボタンまで押さないようにする。
+    e.preventDefault();
+    answered?nextQuestion():requestGrade();
   }
 });
 async function loadAdjvRuntimeItems(){

@@ -80,6 +80,7 @@ conj/conj-quiz-ui.js
 conj/record-transfer.js
 conj/conj-quiz-ui.css
 conj/conj-controls.css
+conj/conj-motion.js
 conj/data/conjugation-quiz-bank-127.meta.json
 conj/icon.svg
 conj/manifest.webmanifest
