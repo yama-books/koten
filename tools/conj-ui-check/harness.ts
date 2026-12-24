@@ -38,6 +38,15 @@ export async function startServer(): Promise<{ server: Server; origin: string }>
   return { server, origin: `http://127.0.0.1:${(server.address() as { port: number }).port}` };
 }
 
+// 同時に読み込む画面の数。多すぎると、読み込みが時間切れになって、製品の不合格と見分けがつかない。
+let loading = 0;
+const waiting: Array<() => void> = [];
+async function withLoadLimit<T>(work: () => Promise<T>): Promise<T> {
+  while (loading >= 3) await new Promise<void>((resolve) => waiting.push(resolve));
+  loading += 1;
+  try { return await work(); } finally { loading -= 1; waiting.shift()?.(); }
+}
+
 export function createContext(browser: any, origin: string): Context {
   const pageErrors: string[] = [];
   return {
@@ -55,8 +64,10 @@ export function createContext(browser: any, origin: string): Context {
         sessionStorage.setItem('conj-ui-check', '1');
         for (const [key, value] of Object.entries({ conjInstallNoticeDismissed: 'true', ...storage })) localStorage.setItem(key, value);
       }, options.storage ?? {});
-      await page.goto(`${origin}/conj/${options.path ?? ''}`);
-      await page.waitForFunction("!document.getElementById('quizMode').disabled && window.ConjRecordReady===true && window.__conjAdjvRuntimeStatus!==undefined && window.__conjAuxExampleStatus!==undefined && window.__conjWordExampleStatus!==undefined");
+      await withLoadLimit(async () => {
+        await page.goto(`${origin}/conj/${options.path ?? ''}`);
+        await page.waitForFunction("!document.getElementById('quizMode').disabled && window.ConjRecordReady===true && window.__conjAdjvRuntimeStatus!==undefined && window.__conjAuxExampleStatus!==undefined && window.__conjWordExampleStatus!==undefined", undefined, { timeout: 60_000 });
+      });
       await settle(page);
       return page;
     },
