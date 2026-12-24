@@ -5,22 +5,28 @@ let quizMasterPractice={form:[],type:[],lemma:[]}, quizAutoScrolled=false, quizR
 const quizSettings={choiceScope:'auto',supportLevel:0,rowMode:'auto',levels:{form:null,type:null,lemma:null}};
 function isIdentificationMode(){return document.getElementById('quizMode').value!=='table';}
 
+// 判別の用例。問題バンクと、活用表用に集めた用例のうち判別でも答えが1つに決まるもの。片方が読めなくても、もう片方は出す。
+async function collectQuizRecords(){
+  const [bank,drill]=await Promise.allSettled([
+    quizAdapter.loadQuizRecords(items),
+    fetch('./data/drill-quiz-eligibility.json').then(response=>{if(!response.ok)throw new Error('drill eligibility unavailable');return response.json();})
+      .then(list=>quizAdapter.resolveDrillRecords(list,[...auxExampleData.records,...wordExampleData.records],items))
+  ]);
+  return [bank,drill].flatMap(result=>result.status==='fulfilled'?result.value:[]);
+}
+
 async function initQuizUI(){
   try{
     [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261225-drill')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
-    const optionalJson=async url=>{try{const response=await fetch(url);return response.ok?await response.json():null;}catch(_error){return null;}};
-    const [publicAdjvRecords,auxExampleRecords,wordExampleRecords,drillEligibility]=await Promise.all([
-      optionalRecords('./data/adjectival-noun-public-examples.json'),
-      optionalRecords('./data/aux-examples.json'),
-      optionalRecords('./data/word-examples.json'),
-      optionalJson('./data/drill-quiz-eligibility.json')
+    const [publicAdjvRecords,records]=await Promise.all([
+      optionalRecords('./data/adjectival-noun-public-examples.json'),collectQuizRecords()
     ]);
     renderSourceCredits([...sourceCreditArgs.publicRecords,...publicAdjvRecords],sourceCreditArgs.chj);
-    quizMasterPractice=quizAdapter.buildMasterPractice(items,{publicAdjvRecords,auxExampleRecords});
-    quizRecords=[...await quizAdapter.loadQuizRecords(items),...quizAdapter.resolveDrillRecords(drillEligibility,[...auxExampleRecords,...wordExampleRecords],items)];
+    quizMasterPractice=quizAdapter.buildMasterPractice(items,{publicAdjvRecords,auxExampleRecords:auxExampleData.records});
+    quizRecords=records;
     if(quizRecords.length) refreshSourceCredits();
     // Name each example's drill item, then move old answers into the running totals once.
     const itemIds=new Map([...quizMasterPractice.form,...quizMasterPractice.type,...quizMasterPractice.lemma,...quizRecords].map(e=>[e.exampleId,e.itemId]));

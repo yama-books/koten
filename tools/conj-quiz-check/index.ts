@@ -230,6 +230,11 @@ try{
   const drillFlags=new Map<string,any>(readData('drill-quiz-eligibility.json').map((r:any)=>[r.id,r]));
   const drill=[...readData('aux-examples.json'),...readData('word-examples.json')].map((r:any)=>({...r,flags:drillFlags.get(r.id)})).filter((r:any)=>r.flags.form||r.flags.type);
   assert.ok(drill.length>900,'the drill examples are read');
+  // 活用表用の用例には百人一首も入っている。『日本語歴史コーパス』から引いたものとして並べない。
+  const creditGroups:string[]=await real.evaluate(()=>[...document.querySelectorAll('li')].filter(li=>li.querySelector('ul')).map(li=>li.textContent||''));
+  const chjGroup=creditGroups.filter(text=>text.includes('日本語歴史コーパス'));
+  assert.equal(chjGroup.length,1,'one CHJ group in the source list');
+  assert.ok(chjGroup[0].includes('源氏物語')&&!chjGroup[0].includes('小倉百人一首'),'the CHJ group must not claim 百人一首');
   const readingAudit=await real.evaluate(()=>{
     const entries=[...quizMasterPractice.lemma,...quizRecords];
     return [...new Map(entries.map(entry=>{

@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { FORMS, isPublicQuizEligible } from '../../conj/conj-quiz-engine.mjs';
 import { resolveDrillRecords } from '../../conj/conj-quiz-adapter.mjs';
+import { auxExamplesExpected, heldDataExpected, quizExamplesPath, wordExamplesPath } from '../../tools/conj-layout-check/held-data.ts';
 
 // 2026-12-25: 活用表用に集めた用例を、活用判別（活用形・活用の種類・終止形）でも出す。
 // 用例の本文（aux-examples.json・word-examples.json）は公開ツリーに無い。作業リポジトリでは必ず検査する。
 const file = (name: string) => new URL('../../conj/data/' + name, import.meta.url);
 const read = (name: string) => JSON.parse(readFileSync(file(name), 'utf8'));
-const have = existsSync(file('aux-examples.json')) && existsSync(file('word-examples.json'));
+const have = auxExamplesExpected() && heldDataExpected(wordExamplesPath) && heldDataExpected(quizExamplesPath);
 const dataTest = have ? test : test.skip;
 const html = readFileSync(new URL('../../conj/index.html', import.meta.url), 'utf8');
 const items = new Function(html.match(/const F=a=>a;[\s\S]*?\n\];/)![0] + ';return items;')();
@@ -77,6 +79,32 @@ dataTest('drill quiz: 一覧は用例とちょうど対応し、許可したも�
   assert.ok(eligibility.records.every((r: any) => (r.form && r.type) || r.holdReasons?.length), '出さない問いには理由がある');
 });
 
+dataTest('drill quiz: 判定は、いまの用例と判定から作った照合値に合う（用例か一覧を手で直したら drill.py を回し直す）', () => {
+  const byId = new Map(examples.map((r: any) => [r.id, r]));
+  const lines = eligibility.records.map((r: any) => {
+    const e: any = byId.get(r.id);
+    return [r.id, e.itemId, e.form, e.normalizedKey, e.target, e.occurrence, e.example, Number(r.form), Number(r.type)].join('\t');
+  });
+  assert.equal(eligibility.digest, createHash('sha256').update(lines.join('\n')).digest('hex'));
+});
+
+dataTest('drill quiz: 問題バンクにある文の同じ語を、二重に出さない', () => {
+  // 文の切り取り方が違っても、問う語の前後が同じなら同じ箇所とみなす。
+  const place = (text: string, target: string, occurrence: number) => {
+    let at = -1;
+    for (let i = 0; i <= occurrence; i++) at = text.indexOf(target, at + 1);
+    const plain = (s: string) => s.replace(/[、。「」『』・…\s]/gu, '');
+    return plain(text.slice(0, at)).slice(-8) + '【' + plain(target) + '】' + plain(text.slice(at + target.length)).slice(0, 4);
+  };
+  const bank = new Set(read('conjugation-quiz-examples.json').records.map((r: any) => {
+    const shown = r.display ?? { excerpt: r.quotationExcerpt, target: r.originalTarget };
+    return place(shown.excerpt, shown.target, r.targetOccurrence ?? 0);
+  }));
+  const records = resolveDrillRecords(eligibility, examples, items);
+  assert.ok(bank.size > 700 && records.length > 900);
+  assert.deepEqual(records.filter((r: any) => bank.has(place(r.quotationExcerpt, r.originalTarget, r.targetOccurrence))).map((r: any) => r.exampleId), []);
+});
+
 dataTest('drill quiz: 0件・1件だった助動詞に、活用形の問いが増える', () => {
   const records = resolveDrillRecords(eligibility, examples, items).filter((r: any) => isPublicQuizEligible(r, 'form'));
   const forms = (id: string) => new Set(records.filter((r: any) => r.itemId === id).map((r: any) => r.form)).size;
@@ -97,19 +125,48 @@ dataTest('drill quiz: 形だけでは決まらない用例を、その問いに�
   // 「人はいふなり」: 四段の終止形・連体形が同じ形で、伝聞か断定かを形では決められない。
   assert.match(text('aux-nari-hearsay-002').example, /人はいふなり/);
   assert.equal((flag.get('aux-nari-hearsay-002') as any).type, false);
-  // 「忘れて」は下二段でも四段でも読める。
-  assert.match(text('word-wasuru-004').target, /忘れ/);
-  assert.equal((flag.get('word-wasuru-004') as any).type, false);
+  // 「恨みて」は上二段でも四段でも連用形。「恨みむ」は、四段なら「恨まむ」なので上二段に決まる。
+  assert.deepEqual([text('word-uramu-002').target, (flag.get('word-uramu-002') as any).type], ['恨み', false]);
+  assert.deepEqual([text('word-uramu-001').target, (flag.get('word-uramu-001') as any).type], ['恨み', true]);
   // 「ましかば」の「ましか」は、已然形も同じ形だが、反実仮想の未然形と決まっている。
   const mashikaba = examples.filter((r: any) => r.itemId === 'mashi_aux' && r.target === 'ましか' && /ましかば/.test(r.example));
   assert.ok(mashikaba.length >= 4);
   for (const r of mashikaba) assert.deepEqual([r.form, (flag.get(r.id) as any).form], ['未然形', true], r.id);
+  // 漢字1字の語幹でも、見えている仮名で決まる：「見れ（ば）」は已然形、「見よ」は命令形。「見る」は終止形とも連体形とも同じ。
+  assert.deepEqual([text('word-miru-010').target, (flag.get('word-miru-010') as any).form], ['見れ', true]);
+  assert.deepEqual([text('word-miru-011').target, (flag.get('word-miru-011') as any).form], ['見よ', true]);
+  // 一語の形容詞「あらまほし」・副詞の「わきて」は、助動詞・動詞として問わない。
+  for (const id of ['aux-mahoshi-002', 'aux-mahoshi-003', 'aux-mahoshi-023', 'word-waku-001', 'word-waku-002'])
+    assert.deepEqual([(flag.get(id) as any).form, (flag.get(id) as any).type], [false, false], id);
+  // 同じ箇所から採った用例は、片方だけ。
+  assert.equal([flag.get('aux-maji-005'), flag.get('aux-maji-013')].filter((r: any) => r.form).length, 1);
   // 「絶えて〜じ」は副詞。
   assert.deepEqual([(flag.get('word-tayu-003') as any).form, (flag.get('word-tayu-003') as any).type], [false, false]);
 });
 
-test('drill quiz: 画面の配線（用例3種の読み込みと、判別の用例への合流）', () => {
+// initQuizUI の「用例を集める」部分だけを、通信を差し替えて動かす。
+async function collect(over: Record<string, unknown> = {}) {
   const ui = readFileSync(new URL('../../conj/conj-quiz-ui.js', import.meta.url), 'utf8');
-  for (const name of ['aux-examples.json', 'word-examples.json', 'drill-quiz-eligibility.json']) assert.ok(ui.includes(`./data/${name}`), name);
-  assert.match(ui, /quizRecords=\[\.\.\.await quizAdapter\.loadQuizRecords\(items\),\.\.\.quizAdapter\.resolveDrillRecords\(/);
+  const source = ui.match(/async function collectQuizRecords\(\)\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(source, 'collectQuizRecords');
+  const json = (body: unknown) => ({ ok: true, json: async () => body });
+  const env: any = { list: json(allow({ id: 'aux-x', form: true, type: true })), bank: async () => [{ exampleId: 'bank-1' }], ...over };
+  const fetched: string[] = [];
+  const run = new Function('fetch', 'quizAdapter', 'items', 'auxExampleData', 'wordExampleData', `${source};return collectQuizRecords();`);
+  const records = await run(async (url: string) => { fetched.push(url); return env.list; },
+    { loadQuizRecords: env.bank, resolveDrillRecords }, items, { records: [sample] }, { records: [] });
+  return { ids: records.map((r: any) => r.exampleId), fetched };
+}
+
+test('drill quiz: 読み込み済みの用例を使い、問題バンクと一緒に出す', async () => {
+  const { ids, fetched } = await collect();
+  assert.deepEqual(ids, ['bank-1', 'drill:aux-x']);
+  assert.deepEqual(fetched, ['./data/drill-quiz-eligibility.json']);
+});
+
+test('drill quiz: 片方が読めなくても、もう片方は出す', async () => {
+  assert.deepEqual((await collect({ bank: async () => { throw new Error('404'); } })).ids, ['drill:aux-x']);
+  assert.deepEqual((await collect({ list: { ok: false, json: async () => { throw new Error('html'); } } })).ids, ['bank-1']);
+  assert.deepEqual((await collect({ list: { ok: true, json: async () => ({ records: 5 }) } })).ids, ['bank-1']);
+  assert.deepEqual((await collect({ list: { ok: true, json: async () => ({ records: [null] }) } })).ids, ['bank-1']);
 });

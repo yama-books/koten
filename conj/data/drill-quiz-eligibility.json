@@ -16,10 +16,11 @@
  },
  "counts": {
   "total": 1027,
-  "form": 947,
-  "type": 945,
-  "held": 39
+  "form": 922,
+  "type": 914,
+  "held": 87
  },
+ "digest": "c019b5a28f9c911f34f07bda9bd6755905f278258c16e45f0ed0328f2c991d84",
  "records": [
   {
    "id": "aux-ru-001",
@@ -141,11 +142,8 @@
   },
   {
    "id": "aux-raru-001",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-raru-007",
@@ -264,8 +262,11 @@
   },
   {
    "id": "aux-su-007",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "「聞こえ知らす」を一語とする見方がある"
+   ]
   },
   {
    "id": "aux-su-008",
@@ -342,8 +343,11 @@
   },
   {
    "id": "aux-su-018",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "「あはす」（結婚させる）は一語の下二段動詞と説明されることが多い"
+   ]
   },
   {
    "id": "aux-su-006",
@@ -362,8 +366,11 @@
   },
   {
    "id": "aux-sasu-001",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-sasu-007",
@@ -595,8 +602,11 @@
   },
   {
    "id": "aux-zu-004",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-zu-026",
@@ -761,11 +771,8 @@
   },
   {
    "id": "aux-mu-002",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-mu-007",
@@ -852,8 +859,11 @@
   },
   {
    "id": "aux-ji-007",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "「を」が間投助詞なら終止形とも言える"
+   ]
   },
   {
    "id": "aux-mashi-001",
@@ -882,11 +892,8 @@
   },
   {
    "id": "aux-mashi-003",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-mashi-009",
@@ -912,9 +919,9 @@
   {
    "id": "aux-mashi-004",
    "form": false,
-   "type": true,
+   "type": false,
    "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+    "同じ文の同じ語が判別にすでにある"
    ]
   },
   {
@@ -929,8 +936,11 @@
   },
   {
    "id": "aux-mashi-014",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": true,
+   "holdReasons": [
+    "「を」が終助詞なら終止形とも言える"
+   ]
   },
   {
    "id": "aux-mashi-005",
@@ -947,34 +957,38 @@
   },
   {
    "id": "aux-mahoshi-002",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない",
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-mahoshi-020",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-mahoshi-003",
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+   ]
+  },
+  {
+   "id": "aux-mahoshi-009",
    "form": true,
    "type": true
   },
   {
-   "id": "aux-mahoshi-009",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-   ]
-  },
-  {
    "id": "aux-mahoshi-010",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-mahoshi-011",
@@ -996,8 +1010,11 @@
   },
   {
    "id": "aux-mahoshi-022",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-mahoshi-005",
@@ -1044,8 +1061,12 @@
   },
   {
    "id": "aux-mahoshi-023",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない",
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-mahoshi-008",
@@ -1109,8 +1130,11 @@
   },
   {
    "id": "aux-ki-010",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "「ありし」を一語の連体詞とする見方がある"
+   ]
   },
   {
    "id": "aux-ki-011",
@@ -1177,8 +1201,11 @@
   },
   {
    "id": "aux-keri-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-keri-010",
@@ -1192,8 +1219,11 @@
   },
   {
    "id": "aux-tsu-001",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tsu-007",
@@ -1340,8 +1370,11 @@
   },
   {
    "id": "aux-nu-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-nu-012",
@@ -1420,8 +1453,11 @@
   },
   {
    "id": "aux-tari-comp-001",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tari-comp-007",
@@ -1694,11 +1730,8 @@
   },
   {
    "id": "aux-ramu-001",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-ramu-004",
@@ -1820,8 +1853,11 @@
   },
   {
    "id": "aux-beshi-005",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-beshi-011",
@@ -1860,8 +1896,11 @@
   },
   {
    "id": "aux-beshi-007",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-beshi-025",
@@ -1873,18 +1912,27 @@
   },
   {
    "id": "aux-beshi-026",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-beshi-027",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-beshi-008",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-beshi-017",
@@ -1904,8 +1952,9 @@
   {
    "id": "aux-maji-001",
    "form": false,
-   "type": true,
+   "type": false,
    "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
     "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
    ]
   },
@@ -1927,13 +1976,19 @@
   },
   {
    "id": "aux-maji-020",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-maji-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-maji-009",
@@ -1947,8 +2002,11 @@
   },
   {
    "id": "aux-maji-004",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-maji-021",
@@ -1985,13 +2043,19 @@
   },
   {
    "id": "aux-maji-013",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-maji-006",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-maji-014",
@@ -2011,9 +2075,9 @@
   {
    "id": "aux-maji-007",
    "form": false,
-   "type": true,
+   "type": false,
    "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+    "見えている仮名が表の行に当たらない"
    ]
   },
   {
@@ -2074,8 +2138,9 @@
   {
    "id": "aux-rashi-003",
    "form": false,
-   "type": true,
+   "type": false,
    "holdReasons": [
+    "同じ文の同じ語が判別にすでにある",
     "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
    ]
   },
@@ -2086,11 +2151,8 @@
   },
   {
    "id": "aux-meri-002",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 連用形・終止形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "aux-meri-005",
@@ -2109,8 +2171,11 @@
   },
   {
    "id": "aux-meri-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-meri-008",
@@ -2129,8 +2194,11 @@
   },
   {
    "id": "aux-meri-004",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-meri-011",
@@ -2161,8 +2229,11 @@
   },
   {
    "id": "aux-nari-hearsay-005",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-nari-hearsay-006",
@@ -2211,8 +2282,11 @@
   },
   {
    "id": "aux-nari-hearsay-004",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-nari-hearsay-011",
@@ -2335,8 +2409,11 @@
   },
   {
    "id": "aux-tashi-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tashi-008",
@@ -2350,13 +2427,19 @@
   },
   {
    "id": "aux-tashi-014",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tashi-015",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tashi-005",
@@ -2365,8 +2448,11 @@
   },
   {
    "id": "aux-tashi-006",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tashi-009",
@@ -2385,8 +2471,11 @@
   },
   {
    "id": "aux-tashi-007",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "aux-tashi-012",
@@ -2580,35 +2669,23 @@
   },
   {
    "id": "word-miru-009",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-miru-010",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-miru-011",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-miru-012",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-nu-verb-001",
@@ -2618,9 +2695,9 @@
   {
    "id": "word-nu-verb-002",
    "form": false,
-   "type": true,
+   "type": false,
    "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+    "同じ文の同じ語が判別にすでにある"
    ]
   },
   {
@@ -2732,18 +2809,12 @@
   {
    "id": "word-shiru-007",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-shiru-008",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-kuru-dusk-001",
@@ -2778,35 +2849,22 @@
   {
    "id": "word-wasuru-001",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-wasuru-002",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-wasuru-003",
-   "form": false,
-   "type": false,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない",
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-wasuru-004",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-wasuru-005",
@@ -2879,8 +2937,11 @@
   },
   {
    "id": "word-kikoyu-002",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "「聞こえさす」は一語の謙譲動詞"
+   ]
   },
   {
    "id": "word-kikoyu-003",
@@ -2959,8 +3020,11 @@
   },
   {
    "id": "word-izu-009",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-izu-010",
@@ -3019,8 +3083,11 @@
   },
   {
    "id": "word-yuku-009",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-yuku-010",
@@ -3040,27 +3107,33 @@
   {
    "id": "word-ku-001",
    "form": true,
-   "type": true
+   "type": false,
+   "holdReasons": [
+    "四段の「来（きた）る」とも読める"
+   ]
   },
   {
    "id": "word-ku-002",
    "form": true,
-   "type": true
+   "type": false,
+   "holdReasons": [
+    "四段の「来（きた）る」とも読める"
+   ]
   },
   {
    "id": "word-ku-003",
-   "form": false,
-   "type": true,
+   "form": true,
+   "type": false,
    "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+    "四段の「来（きた）る」とも読める"
    ]
   },
   {
    "id": "word-ku-004",
-   "form": false,
-   "type": true,
+   "form": true,
+   "type": false,
    "holdReasons": [
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+    "四段の「来（きた）る」とも読める"
    ]
   },
   {
@@ -3068,8 +3141,7 @@
    "form": false,
    "type": false,
    "holdReasons": [
-    "同じ文の同じ語が判別にすでにある",
-    "語形が 未然形・連用形・終止形・連体形・已然形・命令形 に当たり、直後の語からも決まらない"
+    "同じ文の同じ語が判別にすでにある"
    ]
   },
   {
@@ -3229,8 +3301,11 @@
   },
   {
    "id": "word-sugu-005",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-sugu-006",
@@ -3259,8 +3334,11 @@
   },
   {
    "id": "word-sugu-011",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-sugu-012",
@@ -3397,8 +3475,11 @@
   },
   {
    "id": "word-oku-007",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "引き歌の一部だけで、「置く」と分からない"
+   ]
   },
   {
    "id": "word-oku-008",
@@ -3492,11 +3573,8 @@
   },
   {
    "id": "word-otsu-002",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-otsu-003",
@@ -3515,8 +3593,11 @@
   },
   {
    "id": "word-otsu-006",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-tsumoru-001",
@@ -3545,8 +3626,11 @@
   },
   {
    "id": "word-naru-verb-001",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "「とならば」の「なら」は断定の助動詞と説明されることが多い"
+   ]
   },
   {
    "id": "word-naru-verb-002",
@@ -3601,34 +3685,22 @@
   {
    "id": "word-midaru-001",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-midaru-002",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-midaru-003",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-midaru-004",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-midaru-005",
@@ -3720,8 +3792,11 @@
   },
   {
    "id": "word-matsu-011",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-kaeru-001",
@@ -3760,11 +3835,8 @@
   },
   {
    "id": "word-kaeru-008",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-kaeru-009",
@@ -4054,11 +4126,8 @@
   },
   {
    "id": "word-tou-006",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-tou-007",
@@ -4111,26 +4180,17 @@
   {
    "id": "word-tatsu-007",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "タ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-tatsu-008",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "タ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-tatsu-009",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "タ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-shiboru-001",
@@ -4215,18 +4275,12 @@
   {
    "id": "word-kudaku-004",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "カ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-kudaku-005",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "カ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-moyu-001",
@@ -4355,11 +4409,8 @@
   },
   {
    "id": "word-furu-snow-006",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-furu-snow-007",
@@ -4384,10 +4435,7 @@
   {
    "id": "word-uramu-001",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "マ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-uramu-002",
@@ -4420,30 +4468,29 @@
   },
   {
    "id": "word-waku-001",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "副詞の「わきて」（とりわけ）"
+   ]
   },
   {
    "id": "word-waku-002",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "副詞の「わきて」（とりわけ）"
+   ]
   },
   {
    "id": "word-waku-003",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "カ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-waku-004",
-   "form": false,
-   "type": false,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない",
-    "カ行下二段活用にも同じ語形がある"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-fuku-late-001",
@@ -4452,11 +4499,8 @@
   },
   {
    "id": "word-fuku-late-002",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-fuku-late-003",
@@ -4600,8 +4644,11 @@
   },
   {
    "id": "word-inu-010",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "同じ文の同じ語が判別にすでにある"
+   ]
   },
   {
    "id": "word-inu-011",
@@ -4631,12 +4678,18 @@
   {
    "id": "word-waru-002",
    "form": true,
-   "type": true
+   "type": false,
+   "holdReasons": [
+    "「破（やぶ）る」とも読める"
+   ]
   },
   {
    "id": "word-waru-003",
-   "form": true,
-   "type": true
+   "form": false,
+   "type": false,
+   "holdReasons": [
+    "文の意味が取りにくい"
+   ]
   },
   {
    "id": "word-waru-004",
@@ -4645,12 +4698,8 @@
   },
   {
    "id": "word-waru-005",
-   "form": false,
-   "type": false,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない",
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-tanabiku-001",
@@ -4731,18 +4780,12 @@
   {
    "id": "word-iru-007",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-iru-008",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-iru-009",
@@ -4754,27 +4797,22 @@
   },
   {
    "id": "word-iru-010",
-   "form": true,
+   "form": false,
    "type": false,
    "holdReasons": [
+    "四段の已然形とも、下二段の未然形とも読める",
     "ラ行下二段活用にも同じ語形がある"
    ]
   },
   {
    "id": "word-iru-011",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-iru-012",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "ラ行下二段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-aku-dawn-001",
@@ -4787,27 +4825,17 @@
   {
    "id": "word-aku-dawn-002",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "カ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-aku-dawn-003",
    "form": true,
-   "type": false,
-   "holdReasons": [
-    "カ行四段活用にも同じ語形がある"
-   ]
+   "type": true
   },
   {
    "id": "word-aku-dawn-004",
-   "form": false,
-   "type": false,
-   "holdReasons": [
-    "語形が 未然形・連用形 に当たり、直後の語からも決まらない",
-    "カ行四段活用にも同じ語形がある"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-aku-dawn-005",
@@ -4876,11 +4904,8 @@
   },
   {
    "id": "word-yowaru-002",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-yowaru-003",
@@ -4904,11 +4929,8 @@
   },
   {
    "id": "word-kawaru-004",
-   "form": false,
-   "type": true,
-   "holdReasons": [
-    "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-   ]
+   "form": true,
+   "type": true
   },
   {
    "id": "word-kawaru-005",
@@ -4983,7 +5005,10 @@
   {
    "id": "word-kawaku-004",
    "form": true,
-   "type": true
+   "type": false,
+   "holdReasons": [
+    "見出しの「乾く」と漢字が違う"
+   ]
   },
   {
    "id": "word-utsu-001",

@@ -5842,7 +5842,8 @@ function renderSourceCredits(publicRecords,chj){
   addGroup(["古典作品（作品名は各用例に表示）"],works.length?[[works.map(quote).join("")]]:[]);
 
   // 活用判別の代表用例（conjugation-quiz-examples.json）も CHJ の引用。conj-quiz-ui.js が読み込み後に描き直す。
-  const quizChj=typeof quizRecords!=="undefined" ? quizRecords.map(r=>r.source).filter(Boolean) : [];
+  // 活用表用の用例から来た分（drill:）は百人一首などを含み、上の aux と wordExampleData で数えているので除く。
+  const quizChj=typeof quizRecords!=="undefined" ? quizRecords.filter(r=>!r.exampleId.startsWith("drill:")).map(r=>r.source).filter(Boolean) : [];
   const chjWorks=[...new Set([...[...chj.map.values()].map(r=>r.work),...aux.filter(r=>r.origin==="chj").map(r=>r.work),...wordExampleData.records.map(r=>r.work),...quizChj])];
   const chjSource=chj.source||(chjWorks.length ? auxExampleData.sources.chj || CHJ_SOURCE : null);
   if(chjSource){
