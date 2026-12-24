@@ -108,7 +108,7 @@ export class BanzukeDO extends DurableObject {
 
   #left(id) { return this.sql.exec('SELECT id FROM withdrawn WHERE id = ?', id).toArray().length > 0; }
 
-  /** Adds one result unless the person withdrew or met this opponent already; the oldest against the CPU makes room for a sixteenth. */
+  /** Adds one result unless the person withdrew or met this opponent already; past a hundred against the CPU the oldest makes room. */
   #add(week, id, name, cat, result, opponent, bout) {
     if (this.#left(id)) return;
     if (this.sql.exec('SELECT id FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, opponent).toArray().length) return;
@@ -120,7 +120,7 @@ export class BanzukeDO extends DurableObject {
     const before = Array.from((record ?? '').slice(0, Math.max(0, (record ?? '').length - list.length)), (old) => [null, old, null]);
     const all = [...before, ...list, bout];
     const kept = countedBouts(all, ([other]) => other === null);
-    // What no longer counts leaves nothing behind, so the table stays small.
+    // What is no longer kept leaves nothing behind, so the table stays small.
     for (const [, , , matchId] of all.filter((one) => !kept.includes(one))) if (matchId) this.sql.exec('DELETE FROM met WHERE week = ? AND id = ? AND opponent = ?', week, id, 'cpu:' + matchId);
     this.sql.exec(`INSERT INTO entry VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(week, id) DO UPDATE SET name = excluded.name, cat = excluded.cat, record = excluded.record`, week, id, name, cat, kept.map(([, one]) => one).join(''));

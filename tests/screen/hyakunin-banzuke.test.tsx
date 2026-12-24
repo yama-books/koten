@@ -26,14 +26,14 @@ const sent = () => ask.mock.calls.map(([url, init]) => [String(url).replace('htt
 beforeEach(() => { localStorage.clear(); ask.mockReset(); vi.stubGlobal('fetch', ask); root = document.createElement('div'); document.body.append(root); });
 afterEach(() => { render(null, root); root.remove(); vi.unstubAllGlobals(); });
 
-it('keeps one result a match, the latest fifteen against the CPU, and starts again on Monday', () => {
+it('keeps one result a match, the latest hundred against the CPU, and starts again on Monday', () => {
   const now = Date.UTC(2026, 11, 23);
   addBout('a', 'W', now); addBout('a', 'L', now); addBout('b', 'D', now);
   expect(weekBouts(now)).toEqual(['W', 'D']);
-  for (let i = 0; i < 20; i++) addBout('n' + i, i < 5 ? 'W' : 'L', now, true);
-  expect(weekBouts(now)).toEqual(['W', 'D', ...Array(15).fill('L')]);
+  for (let i = 0; i < 105; i++) addBout('n' + i, i < 5 ? 'W' : 'L', now, true);
+  expect(weekBouts(now)).toEqual(['W', 'D', ...Array(100).fill('L')]);
   addBout('c', 'W', now);
-  expect(weekBouts(now)).toHaveLength(18);
+  expect(weekBouts(now)).toHaveLength(103);
   expect(weekBouts(now + WEEK_MS)).toEqual([]);
 });
 
@@ -118,6 +118,16 @@ it('adds a row to the stamp card when more than fifteen matches count', async ()
   await show();
   expect(root.querySelectorAll('.karuta-week__stars .karuta-stamp')).toHaveLength(20);
   expect(root.querySelectorAll('.karuta-week__stars [data-empty]')).toHaveLength(2);
+});
+
+it('shows the latest thirty stamps of a long week, and the whole week in the total', async () => {
+  joinBanzuke();
+  answer({ week: 1, now: { open: false, rows: [], me: { rank: null, record: 'L'.repeat(70) + 'W'.repeat(30) } }, last: closed });
+  await show();
+  expect(root.querySelectorAll('.karuta-week__stars .karuta-stamp')).toHaveLength(30);
+  expect(root.querySelectorAll('.karuta-week__stars [data-empty]')).toHaveLength(0);
+  expect([...root.querySelectorAll('.karuta-week__stars .karuta-stamp')].every((item) => item.textContent === '勝')).toBe(true);
+  expect(root.querySelector('.karuta-week__total')!.textContent).toBe('30勝70敗');
 });
 
 it('gathers the icon, the name and the switch behind the gear, and changes the cat everywhere at once', async () => {

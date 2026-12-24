@@ -2,6 +2,8 @@ export const WEEK_MS: number;
 export function weekOf(now: number): number;
 export function weekStart(week: number): number;
 export const MAX_CPU_BOUTS: number;
+export const CPU_HALF_LIFE: number;
+export function cpuWeight(newer: number): number;
 export function countedBouts<T>(bouts: readonly T[], isCpu: (bout: T) => boolean): T[];
 export const MIN_PEOPLE: number;
 export const MIN_CARDS_READ: number;

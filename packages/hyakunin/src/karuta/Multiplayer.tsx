@@ -173,7 +173,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const [historyKey, setHistoryKey] = useState(0);
   useEffect(() => {
     let live = true;
-    void readRecords().then(({ battle, practice }) => { if (live) setHistory({ battle, practice }); }, () => undefined);
+    void readRecords().then(({ battle, practice, room }) => { if (live) setHistory({ battle, practice, room }); }, () => undefined);
     return () => { live = false; };
   }, [historyKey]);
   const recommendation = useMemo(() => recommendLevel(history.battle, history.practice), [history]);
@@ -299,8 +299,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
     if (!finished || !view || !seat) return;
     const id = 'room-' + finished.replace(/[^a-zA-Z0-9-]/g, '-') + '-' + seat;
     const taken = view.payload.slots.filter(({ owner }) => owner === seat).map(({ id }) => cards.get(id)!.poem.poemId);
+    const scores = view.payload.players.map(({ score }) => score);
+    const best = Math.max(...scores);
+    const mine = view.payload.players.find((player) => player.seat === seat)?.score ?? 0;
+    const result = mine < best ? 'lose' : scores.filter((score) => score === best).length > 1 ? 'draw' : 'win';
     void writeRecord('battle', { id, date: new Date().toISOString(), kind: 'room',
-      people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken }).then(() => setSavedId(id), () => { /* The result still shows. */ });
+      people: capacity - bots.length, cpus: bots.length, total: boardSize, cards: taken, result })
+      .then(() => { setSavedId(id); setHistoryKey((n) => n + 1); }, () => { /* The result still shows. */ });
   }, [finished]);
   // When the connection dropped, so a refused rejoin can say whether the seat timed out.
   const [stars, setStars] = useState<Bout[]>([]);
@@ -425,14 +430,14 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <button id="karuta-records-trigger" type="button" aria-expanded={shelf === 'records'} aria-controls="karuta-records"
             onClick={() => setShelf((open) => open === 'records' ? null : 'records')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4c0 3 1 4.8 3.4 5M17 5.5h3c0 3-1 4.8-3.4 5M12 14v3.5M8.5 20h7M10 17.5h4V20h-4z" /></svg>
-            <b>戦績</b><small><Phrases>{recordLine(history.battle)}</Phrases></small></button>
+            <b>戦績</b><small><Phrases>{recordLine(history.battle, history.room)}</Phrases></small></button>
           {fullDeck && <button id="karuta-banzuke-trigger" type="button" aria-expanded={shelf === 'banzuke'} aria-controls="karuta-banzuke"
             onClick={() => setShelf((open) => open === 'banzuke' ? null : 'banzuke')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18M12 3l.9 1.7 1.9.3-1.4 1.3.3 1.9-1.7-.9-1.7.9.3-1.9L9.2 5l1.9-.3z" /></svg>
             <b><Phrases>ランキング</Phrases></b><small><Phrases>{ranked ? '参加中' : '今週の顔ぶれ'}</Phrases></small></button>}
         </div>
         <MotionDisclosure open={shelf === 'records'} id="karuta-records" triggerId="karuta-records-trigger" lazy unmountOnClose>
-          <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} /></section>
+          <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} rooms={history.room} /></section>
         </MotionDisclosure>
         {fullDeck && <MotionDisclosure open={shelf === 'banzuke'} id="karuta-banzuke" triggerId="karuta-banzuke-trigger" lazy unmountOnClose>
           <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} onJoined={() => setRanked(!!banzukeToken())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>

@@ -1,5 +1,5 @@
 import { useMemo } from 'preact/hooks';
-import type { BattleRecord } from './records.ts';
+import { battleTakes, type BattleRecord, type RoomRecord } from './records.ts';
 import { cpuCats, myCat } from './player-cat.ts';
 import { NameText, Phrases } from './Phrases.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
@@ -19,25 +19,45 @@ const nameOf = (id: string) => characterById.get(id)?.n ?? '（いまはいな�
 const STARS = 15;
 const LISTED = 10;
 
+/**
+ * Every game on this device, against the CPU and with people, and every card taken in them (2026-12-24 利用者指示「総合戦績」).
+ * Games with people before 0.18.0 kept no result: they count as games and for their cards, not as wins or losses.
+ */
+export function overallRecord(battles: readonly BattleRecord[], rooms: readonly RoomRecord[] = [], recent = STARS) {
+  const people = rooms.filter((room) => room.people > 1);
+  const results = [...battles.map((game) => ({ id: game.id, date: game.date, outcome: battleOutcome(game) })),
+    ...people.flatMap((room) => room.result ? [{ id: room.id, date: room.date, outcome: room.result }] : [])]
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const count = (outcome: BattleOutcome) => results.filter((game) => game.outcome === outcome).length;
+  return { games: battles.length + people.length, cpu: battles.length, people: people.length,
+    win: count('win'), lose: count('lose'), draw: count('draw'), cards: battleTakes(battles, rooms).length, recent: results.slice(0, recent) };
+}
+
 /** One line for the button that opens the records. */
-export function recordLine(battles: readonly BattleRecord[]): string {
-  const { games, win } = summarizeBattles(battles);
+export function recordLine(battles: readonly BattleRecord[], rooms: readonly RoomRecord[] = []): string {
+  const { games, win } = overallRecord(battles, rooms);
   return games ? `${games}戦 ${win}勝` : 'まだなし';
 }
 
-/** The CPU games kept on this device: stars, the CPUs met, each step played and the latest games. */
-export function BattleRecords({ battles }: { battles: readonly BattleRecord[] }) {
+/** The games kept on this device: all of them together, then the CPUs met, each step played and the latest CPU games. */
+export function BattleRecords({ battles, rooms = [] }: { battles: readonly BattleRecord[]; rooms?: readonly RoomRecord[] }) {
   const summary = useMemo(() => summarizeBattles(battles, STARS), [battles]);
+  const overall = useMemo(() => overallRecord(battles, rooms), [battles, rooms]);
   const mine = myCat();
-  if (!summary.games) return <p class="karuta-level-note karuta-level-note--center"><Phrases>CPU と対戦すると、ここに戦績が残ります。</Phrases></p>;
+  if (!overall.games) return <p class="karuta-level-note karuta-level-note--center"><Phrases>対戦すると、ここに戦績が残ります。</Phrases></p>;
+  const total = <div class="karuta-records__total">
+    <h3>これまで</h3>
+    <ProfileCat cat={mine} />
+    <p class="karuta-records__tally"><span><b>{overall.win}</b>勝</span><span><b>{overall.lose}</b>敗</span>{overall.draw > 0 && <span><b>{overall.draw}</b>分け</span>}</p>
+    <p class="karuta-records__split">{overall.people ? `CPU ${overall.cpu}戦・人 ${overall.people}戦` : `${overall.cpu}戦`}</p>
+    {overall.recent.length > 0 && <p class="karuta-records__stars"><span class="sr-only">{`新しい順に、${overall.recent.map((game) => outcomeLabel[game.outcome]).join('、')}`}</span>
+      {[...overall.recent].reverse().map((game) => <ResultStamp key={game.id} result={game.outcome} />)}</p>}
+    <p class="karuta-records__cards">取った札<b>{overall.cards}</b>枚</p>
+  </div>;
+  if (!summary.games) return <div class="karuta-records">{total}</div>;
   const faces = recentCharacters(battles, battles.length * 3).filter((id, index, all) => all.indexOf(id) === index).slice(0, 6);
   return <div class="karuta-records">
-    <div class="karuta-records__total">
-      <ProfileCat cat={mine} />
-      <p><b>{summary.win}</b>勝<b>{summary.lose}</b>敗{summary.draw > 0 && <><b>{summary.draw}</b>分け</>}</p>
-      <p class="karuta-records__stars"><span class="sr-only">{`新しい順に、${summary.recent.map((game) => outcomeLabel[battleOutcome(game)]).join('、')}`}</span>
-        {[...summary.recent].reverse().map((game) => <ResultStamp key={game.id} result={battleOutcome(game)} />)}</p>
-    </div>
+    {total}
     <section class="karuta-records__met">
       <h3>出会った CPU<span><b>{summary.met}</b> / {characters.length}人</span></h3>
       <div class="karuta-records__faces" aria-hidden="true">{cpuCats(faces, mine).map((cat, index) => <ProfileCat cat={cat} key={faces[index]} />)}</div>
