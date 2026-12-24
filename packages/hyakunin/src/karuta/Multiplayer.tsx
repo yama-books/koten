@@ -12,6 +12,9 @@ import { Choices, LevelSlider, SpeedSlider } from './controls.tsx';
 import { readRecords, writeRecord } from './records.ts';
 import { recentCharacters, recommendLevel } from './cpu/recommend.ts';
 import { CardClue, ClueCat } from './CardClue.tsx';
+
+// Marks the clue as used while memorizing, before the first reading.
+const MEMORIZING_ROUND = 'memorizing';
 import { CardSample, orientationLabels, randomSampleAngles, roomOrientationLabels, sampleAngles } from './card-sample.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile, takenOrder } from './taken-pile.tsx';
@@ -642,7 +645,8 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             {decided && (mine(decided.owner) ? <FeedbackMark kind="correct" label="取りました" />
               : decided.owner !== null ? (opponentSeat ? opponent + 'が取りました。' : name(decided.owner) + ' が取りました。') : 'だれも取りませんでした。')}
           </div>
-          {phase !== 'LOBBY' && <ClueCat cat={cat(seat!)} used={clueUsed.match === view.matchId} open={phase === 'ROUND_OPEN'} onUse={() => setClueUsed({ match: view.matchId, round })} />}
+          {(phase !== 'LOBBY' || (enter && !alone)) && <ClueCat cat={cat(seat!)} used={clueUsed.match === view.matchId} open={phase === 'ROUND_OPEN' || phase === 'LOBBY'}
+            memorizing={phase === 'LOBBY'} onUse={() => setClueUsed({ match: view.matchId, round: phase === 'LOBBY' ? MEMORIZING_ROUND : round })} />}
         </div>
         <div class="karuta-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={layout && layout.orientation !== 'upright' ? 'true' : undefined} aria-label="取り札">
           {view.payload.slots.map(({ id, owner, missed }, slot) => {
@@ -658,7 +662,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
                     {imageCardsEnabled ? <img class="karuta-card-image" src={cardImage(card)} alt="" draggable={false} />
                       : <span class="karuta-card-lines" aria-hidden="true">{card.fudaLines.map((line, i) => <span key={i}>{line}</span>)}</span>}
                   </span>
-                  {clueUsed.round === round && phase === 'ROUND_OPEN' && <CardClue text={card.prefix} />}
+                  {((clueUsed.round === round && phase === 'ROUND_OPEN') || (clueUsed.match === view.matchId && clueUsed.round === MEMORIZING_ROUND && phase === 'LOBBY')) && <CardClue text={card.prefix} />}
                 </button>}
             </div>;
           })}

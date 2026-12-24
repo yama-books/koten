@@ -168,10 +168,9 @@ try {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=${cardNo}&to=${cardNo}`, { waitUntil: 'domcontentloaded' });
         // 初回設定は公開画面で意図して出る。走査はその後の閲覧画面を測るので、
-        // 新しいブラウザ文脈では最初の一度だけ学年を選んで先へ進める。
+        // 新しいブラウザ文脈では最初の一度だけ OK を押して先へ進める（学年は3日目のアンケートで聞く）。
         await page.waitForTimeout(100);
         if (await page.locator('.onboarding').count()) {
-          await page.getByRole('button', { name: '中一', exact: true }).click();
           await page.getByRole('button', { name: 'OK', exact: true }).click();
         }
         await page.waitForSelector('button.primary');
@@ -271,7 +270,8 @@ try {
           }, `${16 * zoom}px`);
           onboardingReflowCases += 1;
           if (!measured.dialog) onboardingReflowFindings.push({ width, zoom, key: 'dialogPresent', observed: false });
-          if (measured.confirmDisabled !== true) onboardingReflowFindings.push({ width, zoom, key: 'confirmRequiresGrade', observed: measured.confirmDisabled });
+          // 学年は3日目のアンケートで聞く（2026-12-24）。初回の OK は最初から押せる。
+          if (measured.confirmDisabled !== false) onboardingReflowFindings.push({ width, zoom, key: 'confirmEnabled', observed: measured.confirmDisabled });
           if (measured.overflow > 1) onboardingReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
           if (measured.clipped.length) onboardingReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
         } finally {
@@ -289,7 +289,6 @@ try {
         await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
         await restorePage.waitForTimeout(100);
         if (await restorePage.locator('.onboarding').count()) {
-          await restorePage.getByRole('button', { name: '中一', exact: true }).click();
           await restorePage.getByRole('button', { name: 'OK', exact: true }).click();
         }
         await restorePage.getByRole('button', { name: '学習方法を選ぶ' }).click();

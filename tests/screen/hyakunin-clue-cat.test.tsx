@@ -21,3 +21,12 @@ test('決まり字の猫: 読まれている間だけ押せて、使ったあと
   expect(button().disabled).toBe(true);
   expect(button().textContent).toBe('');
 });
+
+test('決まり字の猫: 札を覚える時間は、1回だけ見られることを知らせる', async () => {
+  const use = vi.fn();
+  await act(async () => { render(<ClueCat cat={3} used={false} open memorizing onUse={use} />, root); });
+  expect(button().disabled).toBe(false);
+  expect(button().textContent).toBe('決まり字を1回だけ見ることができます');
+  await act(async () => { render(<ClueCat cat={3} used={false} open onUse={use} />, root); });
+  expect(button().textContent).toBe('決まり字');
+});

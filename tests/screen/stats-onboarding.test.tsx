@@ -2,7 +2,7 @@ import { render, type ComponentChildren } from 'preact';
 import { act } from 'preact/test-utils';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { GradePicker, PRIMARY_GRADES, SECONDARY_GRADES } from '../../packages/shared/src/ui/components/GradePicker.tsx';
 import { StatsNotice, STATS_NOTICE_TEXT } from '../../packages/shared/src/ui/components/StatsNotice.tsx';
 import { createMemoryPort } from '../../packages/hyakunin/src/domain/ports.ts';
@@ -84,31 +84,6 @@ test('N-2: 統計案内は説明だけでオプトアウト UI がない', () =>
   expect(view.querySelector('input[type="checkbox"]')).toBeNull();
 });
 
-/**
- * 依頼者指示・2026-09-07。**配った番号付きURLが、学年を選んだ瞬間に意味を失っていた。**
- * `?from=61&to=70` で来た人が「中一」を選ぶと、範囲が 1〜20 に書き換わっていた。
- */
-test('N-2b: URL で範囲を指定して来た人の範囲を、学年の選択で上書きしない', async () => {
-  window.history.replaceState(null, '', '/?from=61&to=70');
-  try {
-    const mounted = await mountHome();
-    const before = Array.from(mounted.root.querySelectorAll<HTMLInputElement>('input[type="number"]')).map((input) => input.value);
-    expect(before, 'URL の範囲が入力欄に入っていない').toEqual(['61', '70']);
-    await act(async () => { clickButton(mounted.root, '中一'); await Promise.resolve(); });
-    const after = Array.from(mounted.root.querySelectorAll<HTMLInputElement>('input[type="number"]')).map((input) => input.value);
-    expect(after).toEqual(['61', '70']);
-  } finally {
-    window.history.replaceState(null, '', '/');
-  }
-});
-
-test('N-2c: 範囲を指定せずに来た人には、学年の既定の範囲を入れる', async () => {
-  const mounted = await mountHome();
-  await act(async () => { clickButton(mounted.root, '中一'); await Promise.resolve(); });
-  const after = Array.from(mounted.root.querySelectorAll<HTMLInputElement>('input[type="number"]')).map((input) => input.value);
-  expect(after).toEqual(['1', '20']);
-});
-
 test('N-3: 第一段の学年は指定された4区分と順序に固定される', () => {
   expect(PRIMARY_GRADES).toEqual(['中一', '中二', '中三', 'その他']);
 });
@@ -161,58 +136,80 @@ test('N-10: 初回設定はタイトルより後ろに出る', async () => {
   expect(title.compareDocumentPosition(onboarding) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
-test('N-10a: 学年を選ぶまでOKできず、理由を構成で読むことができる', async () => {
-  const mounted = await mountHome();
-  const confirm = Array.from(mounted.root.querySelectorAll('button')).find((button) => button.textContent === 'OK')!;
-  expect(confirm.disabled).toBe(true);
-  expect(mounted.root.textContent).toContain('学年を選択してください');
-  await act(() => { clickButton(mounted.root, '中一'); });
-  expect(confirm.disabled).toBe(false);
-  expect(mounted.root.textContent).not.toContain('学年を選ぶと確認できます。');
-});
-
-test('073-4: 初回設定は学年、統計説明、OKの順で、学年ごとの初期範囲を入れる', async () => {
+test('N-10a: 初回は統計の説明とOKだけで、学年は聞かない', async () => {
   const mounted = await mountHome();
   const dialog = mounted.root.querySelector('.onboarding__dialog')!;
-  const grade = dialog.querySelector('.grade-picker')!;
-  const notice = dialog.querySelector('.stats-notice')!;
+  expect(dialog.querySelector('.grade-picker')).toBeNull();
+  expect(dialog.textContent).toContain(STATS_NOTICE_TEXT);
   const confirm = Array.from(dialog.querySelectorAll('button')).find((button) => button.textContent === 'OK')!;
-  expect(grade.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(grade.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  for (const [label, expected] of [['中一', [1, 20]], ['中二', [21, 60]], ['中三', [61, 100]], ['その他', [1, 100]]] as const) {
-    await act(() => { clickButton(mounted.root, label); });
-    expect(Array.from(mounted.root.querySelectorAll<HTMLInputElement>('input[type="number"]')).map((input) => Number(input.value))).toEqual(expected);
-  }
-  const [from] = Array.from(mounted.root.querySelectorAll<HTMLInputElement>('input[type="number"]'));
-  await act(() => { from.value = '7'; from.dispatchEvent(new InputEvent('input', { bubbles: true })); });
-  expect(from.value).toBe('7');
+  expect(confirm.disabled).toBe(false);
 });
 
-test('N-10b: 学年を選んで確認すると、学年を含む設定を保存し再表示しない', async () => {
+test('N-10b: OKを押すと確認済みを保存し、学年は保存しない', async () => {
   const mounted = await mountHome();
-  await act(() => { clickButton(mounted.root, '中二'); });
-  await act(async () => {
-    clickButton(mounted.root, 'OK');
-    await Promise.resolve();
-  });
-  expect(await mounted.port.loadSettings()).toMatchObject({ noticeConfirmed: true, grade: '中二' });
+  await act(async () => { clickButton(mounted.root, 'OK'); await Promise.resolve(); });
+  const saved = await mounted.port.loadSettings();
+  expect(saved).toMatchObject({ noticeConfirmed: true });
+  expect(saved?.grade).toBeUndefined();
   expect(mounted.root.querySelector('[aria-label="初回設定"]')).toBeNull();
-  render(null, mounted.root);
-  mounted.root.remove();
-  root = undefined;
-  const reloaded = await mountHome(true);
-  expect(reloaded.root.querySelector('[aria-label="初回設定"]')).toBeNull();
 });
 
 test('N-10c: 初回設定中は追加案内を出さず、確認後に出す', async () => {
   const mounted = await mountHome();
   expect(mounted.root.querySelector('.install-guide')).toBeNull();
-  await act(() => { clickButton(mounted.root, '中三'); });
-  await act(async () => {
-    clickButton(mounted.root, 'OK');
-    await Promise.resolve();
-  });
+  await act(async () => { clickButton(mounted.root, 'OK'); await Promise.resolve(); });
   expect(mounted.root.querySelector('.install-guide--first')).not.toBeNull();
+});
+
+describe('the grade survey on the third day of use', () => {
+  const visited = (...days: string[]) => localStorage.setItem('hyakunin:visit-days', JSON.stringify(days));
+  const survey = () => document.querySelector('[aria-label="アンケート"]');
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  test('does not ask on the first or second day', async () => {
+    visited('2000-01-01');
+    await mountHome(true);
+    expect(survey()).toBeNull();
+    expect(JSON.parse(localStorage.getItem('hyakunin:visit-days')!)).toHaveLength(2);
+  });
+
+  test('asks once on the third day, saves the grade and thanks', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome(true);
+    expect(survey()?.textContent).toContain('利用状況アンケートにご協力ください。');
+    const answer = Array.from(mounted.root.querySelectorAll('button')).find((button) => button.textContent === '答える')!;
+    expect(answer.disabled).toBe(true);
+    await act(() => { clickButton(mounted.root, '中二'); });
+    expect(answer.disabled).toBe(false);
+    await act(async () => { answer.click(); await Promise.resolve(); });
+    expect(await mounted.port.loadSettings()).toMatchObject({ grade: '中二' });
+    expect(survey()?.textContent).toContain('ご回答ありがとうございます。');
+    await act(() => { clickButton(mounted.root, 'OK'); });
+    expect(survey()).toBeNull();
+  });
+
+  test('never asks again after 答えない', async () => {
+    visited('2000-01-01', '2000-01-02');
+    let mounted = await mountHome(true);
+    await act(() => { clickButton(mounted.root, '答えない'); });
+    expect(survey()).toBeNull();
+    expect((await mounted.port.loadSettings())?.grade).toBeUndefined();
+    render(null, mounted.root); mounted.root.remove(); root = undefined;
+    mounted = await mountHome(true);
+    expect(survey()).toBeNull();
+  });
+
+  test('does not ask someone who came by a numbered URL', async () => {
+    visited('2000-01-01', '2000-01-02');
+    window.history.replaceState(null, '', '/?from=61&to=70');
+    try {
+      await mountHome(true);
+      expect(survey()).toBeNull();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
 });
 
 test('N-10: 禁止語検査の走査対象は非空で新しい共有 UI も含む', () => {
