@@ -174,7 +174,8 @@
   const LEVEL_THRESHOLDS=[.18,.32,.48,.64,.78,.90];
   const COVERAGE_CAP=24;
 
-  function autoTableLevel(slotStats,selectableSlotKeys){
+  // 正答率 × 取り組んだマスの割合（0〜1）。
+  function tableMastery(slotStats,selectableSlotKeys){
     const keys=Array.isArray(selectableSlotKeys) ? selectableSlotKeys : [];
     const stats=slotStats && typeof slotStats==="object" ? slotStats : {};
     let tried=0,correct=0,attempts=0;
@@ -184,10 +185,13 @@
       if(c+w<=0) continue;
       tried++; correct+=c; attempts+=c+w;
     }
-    if(!attempts || !keys.length) return 1;
+    if(!attempts || !keys.length) return 0;
     const accuracy=correct/attempts;
     const coverage=Math.min(1,tried/Math.min(keys.length,COVERAGE_CAP));
-    const mastery=accuracy*coverage;
+    return accuracy*coverage;
+  }
+  function autoTableLevel(slotStats,selectableSlotKeys){
+    const mastery=tableMastery(slotStats,selectableSlotKeys);
     let level=1;
     for(const threshold of LEVEL_THRESHOLDS){
       if(mastery>=threshold) level++;
@@ -301,6 +305,8 @@
     legacyPosForSelection,
     diagnostics,
     TABLE_PREF_KEY,
+    LEVEL_THRESHOLDS:[...LEVEL_THRESHOLDS],
+    tableMastery,
     autoTableLevel,
     normalizeTablePrefs,
     loadTablePrefs,

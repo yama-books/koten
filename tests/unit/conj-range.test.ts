@@ -158,3 +158,14 @@ test('teacher range code: invalid, empty, checksum, future version and absent id
   assert.throws(()=>range.encodeRangeCode({...selection,auxiliaryItemIds:['future_aux']},items));
   assert.throws(()=>range.decodeRangeCode('invalid',items));
 });
+
+test('range: the table mastery behind the automatic level is available on its own',()=>{
+  const keys=Array.from({length:24},(_,i)=>`item${i}:main:0`);
+  const slots=Object.fromEntries(keys.slice(0,12).map(key=>[key,{c:1,w:0}]));
+  assert.equal(range.tableMastery(slots,keys),.5);
+  assert.equal(range.autoTableLevel(slots,keys),4);
+  assert.equal(range.tableMastery({},keys),0);
+  assert.equal(range.tableMastery(slots,[]),0);
+  assert.equal(range.tableMastery(null,null),0);
+  assert.deepEqual(range.LEVEL_THRESHOLDS,[.18,.32,.48,.64,.78,.90]);
+});

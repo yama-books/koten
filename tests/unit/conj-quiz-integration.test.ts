@@ -102,8 +102,8 @@ test('quiz: adaptive stage is sticky and auto verb rows start at stage 3/4',()=>
   const earned={events:Array.from({length:10},good)};
   assert.equal(engine.quizMasteryStage(earned,'動詞'),2,'ten independent successes earn stage 3/4');
   assert.equal(engine.quizMasteryStage({events:[...earned.events,badRow()]},'動詞'),2,'one row miss does not bounce the stage down');
-  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:4},badRow)]},'動詞'),1,'four wrong answers in the recent eight lower one stage');
-  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:6},badRow)]},'動詞'),0,'six wrong answers in the recent eight can lower two stages');
+  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:4},badRow)]},'動詞'),2,'four wrong answers do not lower an earned stage');
+  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:8},badRow)]},'動詞'),2,'a long bad run does not lower an earned stage either');
 });
 test('quiz: row errors do not turn a correct verb type into a type error; input accepts kana and 行',()=>{
   assert.equal(engine.rowForType('ア行下二段活用'),'ア');

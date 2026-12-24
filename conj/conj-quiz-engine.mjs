@@ -288,18 +288,11 @@ export function quizMasteryStage(history, partOfSpeech, quizMode='type') {
     if(passes(8,3,1,5))return 1;
     return 0;
   };
-  const current=stageAt(historyForDomain);
-  // Once a learner has earned a stage, do not bounce down on one or two misses.
-  // A demotion needs a clearly bad recent run: 4/8 wrong lowers one stage,
-  // 6/8 wrong lowers at most two. Row mistakes are included because a row miss
-  // makes the type-question event's `correct` false.
+  // A stage once earned is kept: return the highest one ever reached, so a run of
+  // misses never lowers the level.
   let peak=0;
-  for(let end=1;end<=historyForDomain.length;end++)peak=Math.max(peak,stageAt(historyForDomain.slice(0,end)));
-  const recent8=historyForDomain.slice(-8);
-  const recentWrong=recent8.filter(e=>e.correct!==true).length;
-  if(recent8.length>=8 && recentWrong>=6)return Math.max(0,peak-2);
-  if(recent8.length>=8 && recentWrong>=4)return Math.max(0,peak-1);
-  return Math.max(current,peak);
+  for(let end=1;end<=historyForDomain.length;end++)peak=Math.max(peak,stageAt(historyForDomain.slice(Math.max(0,end-20),end)));
+  return peak;
 }
 export function shouldUseShortTypeLabels(history, partOfSpeech) {
   return quizMasteryStage(history,partOfSpeech,'type')>=2;
