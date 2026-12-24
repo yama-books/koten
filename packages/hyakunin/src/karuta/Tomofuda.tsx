@@ -35,6 +35,7 @@ import { readMissionEvents, saveMissionEvents } from './tomofuda-records.ts';
 import { battleTakes, readRecords } from './records.ts';
 import { masteryRings, takeCounts, type MasteryRing } from './mastery-rings.ts';
 import { missionBoardSize, moreBoardSize, pickExtras, takeStagesWithExtras } from './mission-board.ts';
+import { flowerCatUrl, missionCat } from './mission-cat.ts';
 
 type Question = {
   id: string; mission: Mission; no: number; stage: MissionEvent['stage']; board: number[];
@@ -197,7 +198,7 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
   };
   const [activeChapter, setActiveChapter] = useState<number>();
   const [selectedMission, setSelectedMission] = useState<string | null>();
-  const [summary, setSummary] = useState<{ cleared: boolean; chapterCleared: boolean; title: string; runId: string; exam?: boolean; passed?: boolean }>();
+  const [summary, setSummary] = useState<{ cleared: boolean; chapterCleared: boolean; title: string; missionId: string; chapter: number; runId: string; exam?: boolean; passed?: boolean }>();
   const [award, setAward] = useState<number>();
   /** 今の問題で終えた段階（2026-12-02 利用者裁定）。「次へ」で確認を出す。 */
   const [stageClear, setStageClear] = useState<{ stage: MissionEvent['stage']; next?: MissionEvent['stage']; open?: true }>();
@@ -262,7 +263,7 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
       const chapter = missions.filter(item => item.chapter === current.mission.chapter && !item.optional);
       setRun(undefined);
       setQuestion(undefined);
-      setSummary({ cleared, title: current.mission.title, runId: current.id, exam: current.exam === true, passed: current.exam === true && state.passed,
+      setSummary({ cleared, title: current.mission.title, missionId: current.mission.id, chapter: current.mission.chapter, runId: current.id, exam: current.exam === true, passed: current.exam === true && state.passed,
         chapterCleared: cleared && !current.mission.optional && chapter.every(item => progress.states.get(item.id)?.complete) });
     };
     if (current.mode !== 'lesson') {
@@ -594,12 +595,13 @@ export function Tomofuda({ startGate, restored, interrupt, cards, startOnOpen = 
   </section>);
   if (summary) return frame(<section ref={menuPanel} class="tomofuda friend-summary">
     <div class="tomofuda-panel tomofuda-summary" data-clear={summary.chapterCleared ? 'chapter' : summary.cleared ? 'mission' : undefined}>
-      <h2 ref={heading} tabIndex={-1}>
-        {(summary.passed || summary.cleared) && <svg class="friend-result-mark" data-result={summary.passed ? 'passed' : summary.chapterCleared ? 'chapter' : 'clear'} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          {summary.passed ? <><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7M9.5 9l1.7 1.7 3.4-3.6"/></> : <><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></>}
-        </svg>}
-        {summary.passed ? '合格！' : summary.chapterCleared ? '章クリア！' : summary.cleared ? 'クリア！' : summary.exam ? '試験の記録を保存しました' : '練習完了'}
-      </h2>
+      {summary.passed || summary.cleared
+        // クリアしたら、その課題の花付きの猫が出てきて吹き出しで知らせる（2026-12-24 利用者指示）。
+        ? <div class="mission-clear" data-result={summary.passed ? 'passed' : summary.chapterCleared ? 'chapter' : 'clear'}>
+          <h2 ref={heading} tabIndex={-1} class="mission-clear__bubble">{summary.passed ? '合格！' : summary.chapterCleared ? `第${summary.chapter}章クリア！` : 'クリア！'}</h2>
+          <img class="mission-clear__cat" src={flowerCatUrl(missionCat(summary.missionId))} alt="" width={176} height={176} decoding="async" />
+        </div>
+        : <h2 ref={heading} tabIndex={-1}>{summary.exam ? '試験の記録を保存しました' : '練習完了'}</h2>}
       <p>{summary.title}</p>
       <FriendMeter count={progress.confirmed.size} />
     </div>
