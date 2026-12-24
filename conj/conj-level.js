@@ -28,6 +28,12 @@
     const text=DESCRIPTIONS[mode];
     return typeof text==="string" ? text : text[group];
   }
+  // レベルアップの案内。活用表は、上がった先で変わることだけを書く（種類が消えるのは5から）。
+  function describeUp({mode,group,from,to}){
+    if(mode!=="table") return describe(mode,group);
+    if(from<5 && to>=5) return `次からは、活用の種類${group==="aux" ? "と接続" : ""}も表示されなくなります。`;
+    return "レベルが上がるほど、空欄が増えます。";
+  }
   function groupOf(value){
     const pos=typeof value==="string" ? value : value?.pos ?? value?.partOfSpeech;
     return pos==="aux" || pos==="助動詞" ? "aux" : "yogen";
@@ -93,5 +99,5 @@
     return Math.max(0,Math.min(1,(mastery-from)/(thresholds[level-1]-from)));
   }
 
-  global.ConjLevel={STORAGE_KEY,MAX,MODE_NAMES,GROUP_NAMES,describe,groupOf,load,save,raise,quizLevel,remaining,tableProgress};
+  global.ConjLevel={STORAGE_KEY,MAX,MODE_NAMES,GROUP_NAMES,describe,describeUp,groupOf,load,save,raise,quizLevel,remaining,tableProgress};
 })(globalThis);

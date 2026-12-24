@@ -181,6 +181,12 @@ async function levelUps(context: Context): Promise<void> {
   await settle(page);
   assert.equal(await page.locator('#sessionNotice').isVisible(), false, '結果で知らせたものを、次の10問でも知らせる');
 
+  // 活用表の案内は、上がった先で変わることだけ。
+  await mode(page, 'table');
+  const told = await page.evaluate("[[3,4],[4,5]].map(([from,to])=>{renderResultLevels([{mode:'table',group:'yogen',from,to}]);return document.querySelector('#resultLevelUp span').textContent;})");
+  assert.deepEqual(told, ['レベルが上がるほど、空欄が増えます。', '次からは、活用の種類も表示されなくなります。']);
+  await mode(page, 'type');
+
   // 自分で決めているあいだは知らせない。おまかせに戻すと、上がったレベルになる。
   await page.evaluate("setManualLevel('lemma',1)");
   await mode(page, 'lemma');

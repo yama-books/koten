@@ -286,7 +286,7 @@ function renderResultLevels(ups){
   box.replaceChildren(...ups.flatMap(up=>{
     const title=document.createElement("strong"), note=document.createElement("span");
     title.textContent=levelUpText(up);
-    note.append(...phrases(ConjLevel.describe(up.mode,up.group)));
+    note.append(...phrases(ConjLevel.describeUp(up)));
     return [title,note];
   }));
 }

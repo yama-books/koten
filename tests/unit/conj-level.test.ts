@@ -69,6 +69,12 @@ test('level: 段の数と、レベルが上がると変わることの一言',()
   assert.equal(level.describe('table','aux'),'レベルが上がるほど、空欄が増えます。レベル5からは、活用の種類と接続が表示されません。');
   assert.equal(level.describe('type','yogen'),'レベルが上がるほど、選択肢が増えます。レベル3からは、動詞の行も答えます。');
   assert.equal(level.describe('type','aux'),'レベルが上がるほど、選択肢が増えます。');
+  // レベルアップの案内は、いま変わることだけ。活用の種類が消えるのは5に上がるとき1度だけ。
+  const news=(from:number,to:number,group='yogen')=>level.describeUp({mode:'table',group,from,to});
+  for(const [from,to] of [[1,2],[2,3],[3,4],[5,6],[6,7]]) assert.equal(news(from,to),'レベルが上がるほど、空欄が増えます。',`${from}→${to}`);
+  for(const [from,to] of [[4,5],[3,6]]) assert.equal(news(from,to),'次からは、活用の種類も表示されなくなります。',`${from}→${to}`);
+  assert.equal(news(4,5,'aux'),'次からは、活用の種類と接続も表示されなくなります。');
+  assert.equal(level.describeUp({mode:'type',group:'aux',from:1,to:2}),level.describe('type','aux'));
   // 「選択肢が増えます」のとおり、助動詞でも、どのレベルも前のレベルより多い。
   const master=adapter.masterFromItems(items);
   for(const id of ['maji_aux','naku']){
