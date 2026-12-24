@@ -467,7 +467,7 @@ try{
   assert.equal(await empty.evaluate('quizState.rowMode'),'select','level 4 asks the verb row');
   assert.equal(await empty.locator('#levelBadge').innerText(),'用言 レベル4');
   await empty.locator('#levelBadge').click();
-  assert.match(await empty.locator('#levelSteps [aria-current]').innerText(),/レベル4[\s\S]*いまここ/);
+  assert.match(await empty.locator('#levelSteps [aria-current]').innerText(),/いまここ\s*4/);
   await empty.locator('#closeLevelDialog').click();
   assert.equal(await empty.evaluate('document.querySelector("#quizChoices .quiz-choice-label").textContent===quizChoices[0].label'),true);
   await empty.close();
