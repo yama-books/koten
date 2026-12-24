@@ -29,9 +29,14 @@ function computeLevels(){
   };
 }
 // 前の版は、選んだ範囲だけで活用表のレベルを数えていた。初めて到達レベルを作るとき、見えていたレベルより下げない。
+// 先生の範囲で開いているときは、自分の範囲で見えていたレベルも数える。
 function previousTableLevels(){
-  const level=ConjRange.autoTableLevel(stats.slots,selectableSlotKeys());
-  return {table:Object.fromEntries(pool().map(item=>[ConjLevel.groupOf(item),level]))};
+  const table={};
+  for(const list of [pool(),ConjRange.filterItems(freeRangeSelection,items)]){
+    const level=ConjRange.autoTableLevel(stats.slots,slotKeysFor(list));
+    for(const group of new Set(list.map(item=>ConjLevel.groupOf(item)))) table[group]=Math.max(table[group]||1,level);
+  }
+  return {table};
 }
 function raiseLevels({silent=false}={}){
   const stored=ConjLevel.load(localStorage);
@@ -111,6 +116,7 @@ function openLevelDialog(){
   const subject=levelSubject();
   if(!subject) return;
   const {mode,group}=subject, level=levelFor(mode,group), manual=isManualLevel(mode);
+  const earned=manual ? level : ConjLevel.raise(activeLevels,computeLevels()).reached[mode][group];
   const progress=mode==="table" && !manual ? ConjLevel.tableProgress(tableMasteryFor(group),level) : null;
   document.getElementById("levelTitle").textContent=`${ConjLevel.MODE_NAMES[mode]}（${ConjLevel.GROUP_NAMES[group]}） レベル${level}`;
   renderLevelSteps(document.getElementById("levelSteps"),mode,level,progress);
@@ -118,6 +124,7 @@ function openLevelDialog(){
   let next="";
   if(manual) next="自分で決めたレベルで出題しています。「設定」の「難しさ」でおまかせに戻せます。";
   else if(level>=ConjLevel.MAX[mode]) next="いちばん上のレベルです。";
+  else if(earned>level) next=`次の問題から、レベル${earned}になります。`;
   else if(mode==="table") next=`次のレベルまで ${Math.floor(progress*100)}%`;
   else if(Number(quizSettings.supportLevel)===2) next="活用表を出しているあいだは、レベルは上がりません。";
   else{

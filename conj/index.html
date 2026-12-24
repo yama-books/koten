@@ -4157,16 +4157,10 @@ function shuffle(arr){
 function chooseBlankSlots(){
   questionLevel=levelForPos();
   const all=allAnswerSlots();
-  let eligible, count;
-  if(current.pos==="aux"){
-    const p=auxLevelPresets[questionLevel];
-    eligible=p.includeZero ? all : all.filter(s=>!slotIsZero(s.row,s.i));
-    count=Math.max(1,Math.ceil(eligible.length*p.ratio));
-  }else{
-    const p=generalLevelPresets[questionLevel];
-    eligible=all;
-    count=Math.max(1,Math.ceil(eligible.length*p.ratio));
-  }
+  const p=(current.pos==="aux" ? auxLevelPresets : generalLevelPresets)[questionLevel];
+  const eligible=current.pos==="aux" && !p.includeZero ? all.filter(s=>!slotIsZero(s.row,s.i)) : all;
+  // 数は表のマス全体から決める。〇を除いたマスから決めると、〇の多い助動詞で前のレベルと同じ数になる。
+  const count=Math.max(1,Math.ceil(all.length*p.ratio));
   blankSlots=new Set(
     shuffle(eligible).slice(0,Math.min(count,eligible.length)).map(s=>key(s.row,s.i))
   );
