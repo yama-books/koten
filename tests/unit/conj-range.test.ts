@@ -169,3 +169,12 @@ test('range: the table mastery behind the automatic level is available on its ow
   assert.equal(range.tableMastery(null,null),0);
   assert.deepEqual(range.LEVEL_THRESHOLDS,[.18,.32,.48,.64,.78,.90]);
 });
+
+test('range: 1つずつ選んだ結果が同じ中身なら、「動詞」などの名前に戻す',()=>{
+  const custom=(part:object)=>range.matchPreset({preset:'custom',verbFamilies:[],adjectiveFamilies:[],auxiliaryItemIds:[],...part},items);
+  const all=range.normalize({preset:'all'},items);
+  assert.deepEqual(custom({verbFamilies:[...all.verbFamilies].reverse()}),range.normalize({preset:'verb'},items));
+  assert.equal(custom({...all,preset:'custom'}).preset,'all');
+  const some=custom({verbFamilies:all.verbFamilies.slice(1)});
+  assert.deepEqual([some.preset,some.verbFamilies.length],['custom',all.verbFamilies.length-1]);
+});

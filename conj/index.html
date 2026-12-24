@@ -3185,7 +3185,6 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
         <fieldset class="range-group"><legend>助動詞</legend><div id="rangeAuxList" class="range-list"></div></fieldset>
       </details>
       <div class="range-overview"><span id="rangeCount" class="range-count"></span><div class="range-progress" aria-hidden="true"><span id="rangeProgress"></span></div></div>
-      <p class="settings-note" id="rangeMessage" role="status"></p>
       <details class="teacher-range" id="teacherRangeDetails">
         <summary>先生のコード</summary>
         <label class="settings-note" for="rangeCodeInput">配布された範囲コードを入力</label>
@@ -3239,7 +3238,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       <label class="study-check" id="showExampleRow"><input type="checkbox" id="showExample" checked> 用例を出す</label>
       <label class="study-check" id="supportLevelRow" hidden><input type="checkbox" id="supportLevel"> 活用表をいつも出す</label>
     </div>
-    <footer class="study-foot"><button class="primary" id="startStudy" type="button">この設定で始める</button></footer>
+    <footer class="study-foot"><p class="settings-note" id="rangeMessage" role="status"></p><button class="primary" id="startStudy" type="button">この設定で始める</button></footer>
   </dialog>
   <dialog class="settings-dialog empty-grade-confirm" id="emptyGradeConfirm" aria-labelledby="emptyGradeText">
     <p id="emptyGradeText">まだ何も書いていません。このまま採点しますか？</p>
@@ -3361,7 +3360,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 </div>
 
 <script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
-<script src="./conj-range.js?v=20261224-ui2"></script>
+<script src="./conj-range.js?v=20261224-ui3"></script>
 <script src="./conj-level.js?v=20261224-ui2"></script>
 <script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
@@ -6418,7 +6417,7 @@ function setRangeMessage(text){
 }
 function applyRangeFromUI(next){
   if(teacherRangeCode){syncRangeUI();return;}
-  setRangeSelection(next);freeRangeSelection=rangeSelection;
+  setRangeSelection(window.ConjRange.matchPreset(next,items));freeRangeSelection=rangeSelection;
   setRangeMessage("");
   studyEdited();
 }

@@ -106,10 +106,15 @@ function initStudyUI(){
   const dialog=document.getElementById("studyDialog");
   document.getElementById("rangeChip").addEventListener("click",()=>openStudySettings());
   for(const id of ["startStudy","closeStudy"]) document.getElementById(id).addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  // 外側を押したときだけ閉じる。欄の文字をなぞって外側で離したときも、click は dialog に届く。
+  let pressedOutside=false;
+  dialog.addEventListener("pointerdown",event=>{pressedOutside=event.target===dialog;});
+  dialog.addEventListener("click",event=>{if(event.target===dialog && pressedOutside)dialog.close();});
   dialog.addEventListener("close",()=>{
     if(studySignature()===studyBaseline) return;
     const mode=studyMode;
+    // 閉じるとボタンへ戻る。そのままだと最初の空欄が開かず、Enter で出題設定がまた開く。
+    document.activeElement?.blur?.();
     whenRecordSaved(()=>{
       if(document.getElementById("quizMode").value!==mode) applyQuizMode(mode);
       restartQuestions();

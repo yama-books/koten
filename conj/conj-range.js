@@ -100,6 +100,14 @@
     };
   }
 
+  // 1つずつ選んだ結果が「動詞」などと同じ中身になったら、その名前に戻す。
+  function matchPreset(raw,items=[]){
+    const contents=selection=>JSON.stringify([selection.verbFamilies,selection.adjectiveFamilies,selection.auxiliaryItemIds].map(list=>[...list].sort()));
+    const selection=normalize(raw,items);
+    const preset=PRESETS.find(name=>name!=="custom" && contents(normalize({preset:name},items))===contents(selection));
+    return preset ? normalize({preset},items) : selection;
+  }
+
   function load(storage,items=[]){
     try{
       const raw=JSON.parse(storage?.getItem?.(STORAGE_KEY)||"{}");
@@ -295,6 +303,7 @@
     VERB_FAMILIES:[...VERB_FAMILIES],
     ADJECTIVE_FAMILIES:[...ADJECTIVE_FAMILIES],
     normalize,
+    matchPreset,
     load,
     save,
     verbFamily,

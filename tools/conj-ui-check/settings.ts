@@ -15,7 +15,7 @@ const slide = (page: any, value: number) => page.locator('#levelSlider').evaluat
 export async function settings(context: Context): Promise<void> {
   await Promise.all([
     ...[{ width: 320, height: 568 }, { width: 820, height: 1180 }].flatMap((size) => [layout(context, size), levels(context, size)]),
-    once(context), kept(context), teacher(context),
+    once(context), kept(context), teacher(context), desktop(context), startLevel(context),
   ]);
 }
 
@@ -72,6 +72,7 @@ async function levels(context: Context, size: Size): Promise<void> {
     await slide(page, level);
     assert.equal(await page.locator('#levelSliderLabel').innerText(), `レベル${level}`);
     blanks.push(await page.locator('#levelSample [data-blank="true"]').count());
+    assert.equal(await page.locator('.level-sample-kind').isVisible(), level < 5, `レベル${level}: 見本の活用の種類`);
   }
   assert.deepEqual(blanks, [1, 2, 3, 4, 4, 5, 6]);
   assert.match(await page.locator('#studyLevelNote').innerText(), /^レベルが上がるほど、空欄が増えます。/);
@@ -94,6 +95,11 @@ async function levels(context: Context, size: Size): Promise<void> {
   await page.reload();
   await page.waitForFunction("!document.getElementById('quizMode').disabled&&window.ConjRecordReady===true");
   assert.equal(await page.locator('#levelBadge').innerText(), 'レベル7（固定）');
+  // 活用表も、おまかせに戻せる。
+  await open(page);
+  await pick(page, 'levelMode', 'auto');
+  await start(page);
+  assert.deepEqual([await page.locator('#levelBadge').innerText(), await page.evaluate('tablePrefs.mode')], ['用言 レベル1', 'auto']);
   // レベルの説明から、難しさへ直接行ける。
   await page.locator('#levelBadge').click();
   await page.locator('#openLevelSettings').click();
@@ -140,7 +146,7 @@ async function once(context: Context): Promise<void> {
     await pick(page, 'rangePreset', next);
     assert.deepEqual([await question(page), await draws(page)], [old, drawn], '開いているあいだに問題が変わる');
     if (close === 'Escape') await page.keyboard.press('Escape');
-    else if (close === 'outside') await page.evaluate("document.getElementById('studyDialog').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+    else if (close === 'outside') await page.mouse.click(187, 3);
     else await page.locator(close).click();
     await settle(page);
     assert.equal(await draws(page), drawn + 1, `${close}: 出し直しが1回でない`);
@@ -154,6 +160,7 @@ async function once(context: Context): Promise<void> {
   await pick(page, 'studyMode', 'form');
   await page.evaluate('window.ConjRecordSaving=true');
   await start(page);
+  assert.equal(await page.evaluate("document.getElementById('quizMode').value"), 'table', '保存中にモードだけ変わる');
   await page.evaluate('window.ConjRecordSaving=false');
   await page.waitForFunction("quizState?.quizMode==='form'");
   assert.equal(await page.locator('[data-quiz-mode="form"]').getAttribute('aria-pressed'), 'true');
@@ -163,6 +170,19 @@ async function once(context: Context): Promise<void> {
   await open(page);
   await page.locator('#studyTitle').press('Enter');
   assert.equal(await page.evaluate('answered'), false);
+  await page.locator('#closeStudy').click();
+  // 上のタブも、保存が終わるまで待つ。
+  await page.evaluate('window.ConjRecordSaving=true');
+  await page.locator('[data-quiz-mode="table"]').click();
+  assert.equal(await page.evaluate("document.getElementById('quizMode').value"), 'form', '保存中にタブでモードだけ変わる');
+  await page.evaluate('window.ConjRecordSaving=false');
+  await page.waitForFunction("document.getElementById('quizMode').value==='table'&&!quizState");
+  // 答え終えた問題でも、開いているあいだの Enter では進まない。
+  await page.evaluate('grade(true)');
+  const answeredQuestion = await question(page);
+  await open(page);
+  await page.locator('#studyTitle').press('Enter');
+  assert.equal(await question(page), answeredQuestion, '出題設定の Enter で、後ろの問題が進む');
   await page.context().close();
 }
 
@@ -188,11 +208,22 @@ async function kept(context: Context): Promise<void> {
   await start(page);
   assert.deepEqual(await page.evaluate('[quizState.example.exampleId,quizState.hintLevel,window.__draws]'), [id, 2, 0]);
 
+  // 選択肢と動詞の行は、変えたら1回だけ出し直す。
+  for (const [id, value] of [['#choiceScope', 'cross_pos'], ['#rowMode', 'omitted']]) {
+    const drawn = await draws(page);
+    await open(page);
+    await page.locator(id).selectOption(value);
+    await start(page);
+    assert.equal(await draws(page), drawn + 1, `${id} を変えても出し直さない`);
+  }
+  await page.evaluate('window.__draws=0');
+
   // 範囲を全部外したときは、直前の範囲を保つ。
   await open(page);
   await page.locator('#rangeDetails > summary').click();
   await page.locator('#rangeUncheckAll').click();
   assert.equal(await page.locator('#rangeMessage').innerText(), '範囲を1つ以上選ぶと反映されます');
+  assert.equal(await page.locator('#rangeMessage').evaluate((one: HTMLElement) => { const box = one.getBoundingClientRect(); return one.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2)); }), true, '全部外した知らせが、画面の外にある');
   await start(page);
   assert.deepEqual([await page.evaluate('rangeSelection.preset'), await chip(page), await page.evaluate('window.__draws')], ['verb', '出題：動詞 ▾', 0]);
   await open(page);
@@ -237,4 +268,61 @@ async function teacher(context: Context): Promise<void> {
   await wrong.locator('#closeStudy').click();
   assert.equal(await wrong.evaluate('Boolean(current)'), true);
   await wrong.context().close();
+}
+
+/** マウスとキーボードで使う画面。 */
+async function desktop(context: Context): Promise<void> {
+  const page = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: JSON.stringify({ version: 1, preset: 'verb' }) } });
+  // 欄の中から外へなぞっても閉じない。外側を押したときは閉じる。
+  await open(page);
+  await page.locator('#teacherRangeDetails > summary').click();
+  await page.locator('#rangeCodeInput').fill('0000-0000-000');
+  const field = await page.locator('#rangeCodeInput').boundingBox();
+  await page.mouse.move(field.x + 60, field.y + field.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(20, field.y + field.height / 2, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await page.locator('#studyDialog').isVisible(), true, '文字をなぞって外で離すと閉じる');
+  await page.mouse.click(20, 400);
+  assert.equal(await page.locator('#studyDialog').isVisible(), false, '外側を押しても閉じない');
+
+  // 細かく選ぶで外して、戻す。問題も、範囲の名前もそのまま。
+  await countDraws(page);
+  await showTable(page, 'naku');
+  await page.evaluate("answers[key('main',0)]='か'");
+  const before = await question(page);
+  await open(page);
+  await page.locator('#rangeDetails').evaluate((one: HTMLDetailsElement) => { one.open = true; });
+  await page.locator('input[data-range-group="verb"]').first().uncheck();
+  await page.locator('input[data-range-group="verb"]').first().check();
+  await start(page);
+  assert.deepEqual([await question(page), await draws(page), await chip(page)], [before, 0, '出題：動詞 ▾'], '外して戻しただけで出し直す');
+
+  // 始めたら、すぐ書ける。何も変えていなければ、押したボタンへ戻る。
+  await page.locator('#rangeChip').click();
+  await start(page);
+  assert.equal(await page.evaluate('document.activeElement.id'), 'rangeChip');
+  await open(page);
+  await pick(page, 'rangePreset', 'aux');
+  await start(page);
+  assert.equal(await page.evaluate('Boolean(selected)'), true, '始めても、最初の空欄が開かない');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#studyDialog').isVisible(), false, 'Enter で出題設定がまた開く');
+  await page.context().close();
+}
+
+/** 自分で決めるときは、いまのレベルから。用言と助動詞は別。 */
+async function startLevel(context: Context): Promise<void> {
+  const reached = { yogen: 3, aux: 5 };
+  const page = await context.open({ width: 375, height: 667 }, { storage: { conjLevels: JSON.stringify({ version: 1, reached: { table: reached, form: { yogen: 1, aux: 1 }, type: { yogen: 1, aux: 1 }, lemma: { yogen: 1, aux: 1 } } }) } });
+  await open(page);
+  assert.equal(await page.locator('#studyLevelNow').innerText(), 'いまは 用言 レベル3・助動詞 レベル5');
+  for (const [preset, level, now] of [['verb', reached.yogen, 'いまは 用言 レベル3'], ['aux', reached.aux, 'いまは 助動詞 レベル5']] as const) {
+    await pick(page, 'rangePreset', preset);
+    assert.equal(await page.locator('#studyLevelNow').innerText(), now);
+    await pick(page, 'levelMode', 'manual');
+    assert.equal(await page.locator('#levelSliderLabel').innerText(), `レベル${level}`, preset);
+    await pick(page, 'levelMode', 'auto');
+  }
+  await page.context().close();
 }
