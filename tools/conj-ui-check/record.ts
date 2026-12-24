@@ -209,7 +209,11 @@ async function modes(context: Context): Promise<void> {
   assert.deepEqual([await chip(page), (await state(page)).ids], ['出題：形容詞・形容動詞 ▾', null]);
   assert.deepEqual(await start('lemma', 'verb', '四段'), ['lemma', '']);
   assert.deepEqual(await start('lemma', 'aux', 'けり'), moved, 'チップに答えが出たまま「終止形」を問う');
-  assert.deepEqual(await start('form', 'aux', 'しむ'), moved, '同じ問題が10回続く');
+  // 2026-12-25: 活用表用の用例が判別でも出るようになり、「しむ」は判別のまま練習できる。「らし」は、まだ問題が少ない。
+  assert.deepEqual(await start('form', 'aux', 'しむ'), ['form', ''], '問題が足りているのに、活用表へ移る');
+  await page.locator('[data-quiz-mode="lemma"]').click();
+  await settle(page);
+  assert.deepEqual(await start('form', 'aux', 'らし'), moved, '同じ問題が10回続く');
   // 練習を続けて選んでも、終わったら、はじめのモードへ戻る。レベルを下げても練習は続く。
   await openRecord(page);
   await page.locator('[data-review-pos="aux"]').click();
