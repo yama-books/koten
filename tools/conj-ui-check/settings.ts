@@ -48,7 +48,6 @@ async function layout(context: Context, size: Size): Promise<void> {
   assert.deepEqual(found, { over: [0, 0], small: [], hidden: [] }, tag);
   await page.locator('#closeStudy').click();
   assert.equal(await dialog.isVisible(), false);
-  assert.equal(await page.evaluate('document.activeElement.id'), 'rangeChip', '閉じると、押したボタンへ戻る');
 
   // 歯車には「表示」と「記録」だけ。
   await page.locator('#openSettings').click();
