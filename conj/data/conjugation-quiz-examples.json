@@ -11366,6 +11366,72 @@
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-420",
+      "quotationExcerpt": "旅ねして妻こひすらし時鳥神なひ山にさよ更てなく",
+      "originalTarget": "らし",
+      "display": {
+        "excerpt": "旅ねして妻ごひすらし時鳥神なび山にさよ更てなく",
+        "target": "らし",
+        "orthography": "濁点を補い、踊り字を展開し、仮名遣いを歴史的仮名遣いに揃えた校訂表記"
+      },
+      "itemId": "rashi_aux",
+      "source": "後撰和歌集",
+      "sampleId": "20W後撰0955_04004",
+      "start": 17510,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-421",
+      "quotationExcerpt": "夜討にだにもしたらば、源氏なにかあらまし。",
+      "originalTarget": "まし",
+      "itemId": "mashi_aux",
+      "source": "平家物語",
+      "sampleId": "30-平家1250_11005",
+      "start": 19110,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-422",
+      "quotationExcerpt": "御素服召さるるよしうけたまはりしかば、昔ながらならましかば、いかに深く染めまし。",
+      "originalTarget": "まし",
+      "targetOccurrence": 1,
+      "itemId": "mashi_aux",
+      "source": "とはずがたり",
+      "sampleId": "30-とは1306_05005",
+      "start": 11770,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-423",
+      "quotationExcerpt": "何としてつれなく今日までながらふらむ。",
+      "originalTarget": "らむ",
+      "itemId": "ramu_aux",
+      "source": "十六夜日記",
+      "sampleId": "30-十六1280_00001",
+      "start": 5250,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-424",
+      "quotationExcerpt": "「あな黒々、黒き頭かな、いかなる人のうるしぬりけむ」",
+      "originalTarget": "けむ",
+      "itemId": "kemu_aux",
+      "source": "平家物語",
+      "sampleId": "30-平家1250_01002",
+      "start": 11670,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
     }
   ]
 }

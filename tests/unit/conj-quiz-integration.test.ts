@@ -137,6 +137,14 @@ test('quiz: all publication gates must be explicit; every published record resol
   assert.deepEqual(loaded.map((record:any)=>record.exampleId),eligible.map((record:any)=>record.exampleId));
   // Repeated targets resolve to the reviewed occurrence, not the first match.
   const byId=new Map(loaded.map((record:any)=>[record.exampleId,record]));
+  // 活用形に異説がある用例は「活用の種類」だけに出す。活用形は画面にも学習記録にも渡さない。
+  const disputed=loaded.filter((record:any)=>record.formDisputed);
+  assert.equal(disputed.length,bank.counts.supplement2026_12.formDisputed);
+  for(const record of disputed as any[]){
+    assert.deepEqual(['form','type','lemma'].map(mode=>engine.isPublicQuizEligible(record,mode)),[false,true,false],record.exampleId);
+    assert.equal(record.form,null,record.exampleId);
+  }
+  assert.ok(loaded.every((record:any)=>record.formDisputed||record.form),'ほかの用例の活用形は残す');
   assert.equal(byId.get('aux-012').targetOccurrence,0);
   assert.equal(byId.get('aux-013').targetOccurrence,1);
   assert.equal(byId.get('aux-055').targetOccurrence,1);

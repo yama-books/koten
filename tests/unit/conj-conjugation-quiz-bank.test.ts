@@ -292,13 +292,14 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
 test('conj identification bank: 足りない活用形を補う用例は、決まる問いにだけ出す', () => {
   const texts = new Map((readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>).map((r) => [r.exampleId, r]));
   const c = bank.counts.supplement2026_12;
-  assert.equal(supplement.length, 137);
-  assert.deepEqual([c.total, c.publicEnabled, c.formQuizEligible, c.typeQuizEligible], [137, 137, 136, 137]);
+  assert.equal(supplement.length, 142);
+  assert.deepEqual([c.total, c.publicEnabled, c.formQuizEligible, c.typeQuizEligible, c.formDisputed], [142, 142, 136, 142, 6]);
   assert.equal(bank.publicationBoundary.supplementApproval.decidedBy, 'user');
   for (const r of supplement) {
     const id = String(r.exampleId), text = texts.get(id)!;
     assert.equal(r.reviewStatus, 'ai-judged', id);
     assert.equal(r.formQuizEligible, (r.holdReasons as string[]).length === 0, id);
+    assert.equal(r.formDisputed === true, !r.formQuizEligible, id);
     // 途中で切れた文を出さない。句読点の無い本文は和歌。
     if (/[。、「」『』]/u.test(text.quotationExcerpt)) assert.match(text.quotationExcerpt, /[。、」』]$/u, id);
     if (r.partOfSpeech === 'auxiliary') assert.ok(text.itemId, id);
@@ -310,9 +311,14 @@ test('conj identification bank: 足りない活用形を補う用例は、決ま
   assert.equal(at('立田姫こそ秋はひくらし').form, '已然形');
   // 「侍らじなれども」は、「なり」が断定か伝聞・推定かで上の活用形が変わるので問わない。
   assert.equal(at('侍らじなれども').formQuizEligible, false);
-  // 説明が分かれるものと、一語の形容動詞の一部は入れない。
+  // 助動詞は確定していて、活用形だけに異説があるものは、活用の種類だけを問う（ユーザー裁定 2026-12-25）。
+  for (const s of ['妻ごひすらし', 'なにかあらまし', 'いかに深く染めまし', 'ながらふらむ', 'うるしぬりけむ']) {
+    const r = at(s);
+    assert.deepEqual([r.partOfSpeech, r.formDisputed, r.formQuizEligible, r.typeQuizEligible], ['auxiliary', true, false, true], s);
+  }
+  // 語や品詞に異説があるものと、一語の形容動詞の一部は入れない。
   const shown = supplement.map((r) => String(texts.get(r.exampleId as string)!.quotationExcerpt)).join('\n');
-  for (const out of ['おはしますがごとくなり', 'なにかあらまし', 'いかに深く染めまし', 'ながらふらむ', 'うるしぬりけむ', '待ちきこえさするに', '衣短かなる']) assert.ok(!shown.includes(out), out);
+  for (const out of ['おはしますがごとくなり', 'したがふがごとくなる', 'しづくとなるなれば', '待ちきこえさするに', '衣短かなる']) assert.ok(!shown.includes(out), out);
 });
 
 test('conj identification bank: collected waka are shown with restored dakuten only', () => {

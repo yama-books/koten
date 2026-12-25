@@ -287,6 +287,8 @@ for rec in SUPPLEMENT["records"]:
         "positionStrategy": "unique" if len(starts) == 1 else "occurrence",
         "targetOccurrence": None if len(starts) == 1 else occ,
         "hasAttentionNote": False, "holdReasons": hold_form,
+        # 活用形に異説があるもの。画面では、活用の種類だけを問い、文中の活用形も示さない。
+        **({"formDisputed": True} if hold_form else {}),
         **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
         "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
     })
@@ -319,6 +321,7 @@ bank["counts"] = {
         "total": len(sup_meta), "publicEnabled": sum(r["publicEnabled"] for r in sup_meta),
         "formQuizEligible": sum(r["formQuizEligible"] for r in sup_meta),
         "typeQuizEligible": sum(r["typeQuizEligible"] for r in sup_meta),
+        "formDisputed": sum(r.get("formDisputed", False) for r in sup_meta),
     },
 }
 bank["publicationBoundary"]["collectedApproval"] = {
@@ -329,7 +332,7 @@ bank["publicationBoundary"]["collectedApproval"] = {
 bank["publicationBoundary"]["supplementApproval"] = {
     "decidedBy": SUPPLEMENT["decidedBy"], "decidedOn": SUPPLEMENT["decidedOn"], "batch": SUPPLEMENT["batch"],
     "scope": "用例の少ない活用形を補うために集めた用例。活用形などの判定は AI が本文を読んだもので、辞書・注釈書・人の目では未確認。",
-    "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。説明が分かれるものは入れない。",
+    "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。語や品詞に異説があるものは入れない。助動詞は確定していて活用形だけに異説があるもの（formDisputed）は、活用形・終止形の問いから外して載せる。",
 }
 bank["publicationBoundary"]["withdrawn"] = {
     "decidedBy": "user", "decidedOn": "2026-12-25", "ids": sorted(BANK_WITHDRAWN),

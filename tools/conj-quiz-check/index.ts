@@ -554,6 +554,25 @@ try{
         return out;
       },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
+      if(mode==='type'&&part===0){
+        // 活用形に異説がある用例は「活用の種類」だけに出し、答え合わせのあとも、どの活用形かを示さない。
+        const disputed=await realPage.evaluate(async()=>{
+          const all=quizRecords,out:unknown[]=[];
+          for(const record of all.filter((r:any)=>r.formDisputed)){
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value='aux';
+            nextQuestion();
+            const shown=quizState?.example?.exampleId;
+            (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
+            for(let t=0;t<100&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));
+            const event=stats.quiz.events.at(-1);
+            out.push([shown===record.exampleId,quizState.answered,event.exampleId===shown,event.form,
+              document.querySelectorAll('#formBody .quiz-answer,#formBody .quiz-example-form-bubble').length]);
+          }
+          quizRecords=all;
+          return out;
+        });
+        assert.deepEqual(disputed,Array(publishedBank.counts.supplement2026_12.formDisputed).fill([true,true,true,null,0]),'disputed forms are never shown');
+      }
       if(part===0)realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length
         +drill.filter((r:any)=>mode==='form'?r.flags.form:r.flags.type).length;
     }));
@@ -682,7 +701,8 @@ try{
           assert.equal(await page.locator('#quizChoices .is-correct .quiz-correct-mark').getAttribute('src'),'./img/result-ok.png',tag+' existing correct mark image');
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'answered',tag);
           assert.equal(await page.locator('#formBody .quiz-masked').count(),0,tag);
-          assert.equal(await page.locator('#formBody .quiz-answer').count(),1,tag);
+          // 活用形が決まらない用例では、文中の活用形の行を示さない。
+          assert.equal(await page.locator('#formBody .quiz-answer').count(),await page.evaluate('quizState.example.form===null?0:1'),tag);
           assert.equal(await page.evaluate('stats.quiz.events.at(-1).maxHintLevel'),2,tag);
           assert.equal(await page.evaluate('stats.quiz.events.at(-1).hintCount'),2,tag);
           const geometry=await page.evaluate(`(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,

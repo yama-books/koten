@@ -1,5 +1,5 @@
 {
- "note": "足りない活用形を補うため、CHJ の本文から集めた用例（2026-12-25）。活用形・語・問う語は AI が本文を読んで判定し、辞書・注釈書・人の目では未確認。display は和歌の濁点を補い、踊り字を展開した校訂表記。formDecided は、規則（rules.py）では決まらず、読んで決めた理由。formHeld は「活用形」の問いに出さない理由。",
+ "note": "足りない活用形を補うため、CHJ の本文から集めた用例（2026-12-25）。活用形・語・問う語は AI が本文を読んで判定し、辞書・注釈書・人の目では未確認。display は和歌の濁点を補い、踊り字を展開した校訂表記。formDecided は、規則（rules.py）では決まらず、読んで決めた理由。formHeld は、助動詞は確定しているが活用形に異説があり、「活用形」「終止形」の問いに出さない理由。",
  "batch": "2026-12-supplement",
  "decidedBy": "user",
  "decidedOn": "2026-12-25",
@@ -1811,6 +1811,77 @@
    "work": "拾遺和歌集",
    "sampleId": "20W拾遺1005_18018",
    "start": 26640
+  },
+  {
+   "id": "aux-420",
+   "partOfSpeech": "auxiliary",
+   "lemma": "らし",
+   "itemId": "rashi_aux",
+   "form": "連体形",
+   "excerpt": "旅ねして妻こひすらし時鳥神なひ山にさよ更てなく",
+   "target": "らし",
+   "occurrence": 0,
+   "display": "旅ねして妻ごひすらし時鳥神なび山にさよ更てなく",
+   "formHeld": "二句切れの終止形とも、「時鳥」に続く連体形とも読める",
+   "work": "後撰和歌集",
+   "sampleId": "20W後撰0955_04004",
+   "start": 17510
+  },
+  {
+   "id": "aux-421",
+   "partOfSpeech": "auxiliary",
+   "lemma": "まし",
+   "itemId": "mashi_aux",
+   "form": "終止形",
+   "excerpt": "夜討にだにもしたらば、源氏なにかあらまし。",
+   "target": "まし",
+   "occurrence": 0,
+   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
+   "work": "平家物語",
+   "sampleId": "30-平家1250_11005",
+   "start": 19110
+  },
+  {
+   "id": "aux-422",
+   "partOfSpeech": "auxiliary",
+   "lemma": "まし",
+   "itemId": "mashi_aux",
+   "form": "終止形",
+   "excerpt": "御素服召さるるよしうけたまはりしかば、昔ながらならましかば、いかに深く染めまし。",
+   "target": "まし",
+   "occurrence": 1,
+   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
+   "work": "とはずがたり",
+   "sampleId": "30-とは1306_05005",
+   "start": 11770
+  },
+  {
+   "id": "aux-423",
+   "partOfSpeech": "auxiliary",
+   "lemma": "らむ",
+   "itemId": "ramu_aux",
+   "form": "終止形",
+   "excerpt": "何としてつれなく今日までながらふらむ。",
+   "target": "らむ",
+   "occurrence": 0,
+   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
+   "work": "十六夜日記",
+   "sampleId": "30-十六1280_00001",
+   "start": 5250
+  },
+  {
+   "id": "aux-424",
+   "partOfSpeech": "auxiliary",
+   "lemma": "けむ",
+   "itemId": "kemu_aux",
+   "form": "終止形",
+   "excerpt": "「あな黒々、黒き頭かな、いかなる人のうるしぬりけむ」",
+   "target": "けむ",
+   "occurrence": 0,
+   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
+   "work": "平家物語",
+   "sampleId": "30-平家1250_01002",
+   "start": 11670
   }
  ]
 }

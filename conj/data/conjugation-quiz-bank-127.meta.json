@@ -52,22 +52,22 @@
       "decidedOn": "2026-12-25",
       "batch": "2026-12-supplement",
       "scope": "用例の少ない活用形を補うために集めた用例。活用形などの判定は AI が本文を読んだもので、辞書・注釈書・人の目では未確認。",
-      "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。説明が分かれるものは入れない。"
+      "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。語や品詞に異説があるものは入れない。助動詞は確定していて活用形だけに異説があるもの（formDisputed）は、活用形・終止形の問いから外して載せる。"
     }
   },
   "counts": {
-    "total": 1047,
+    "total": 1052,
     "partOfSpeech": {
       "adjectivalVerb": 121,
       "adjective": 140,
-      "auxiliary": 419,
+      "auxiliary": 424,
       "verb": 367
     },
     "classification": {
       "attention": 38,
-      "standard": 1009
+      "standard": 1014
     },
-    "publicEnabled": 945,
+    "publicEnabled": 950,
     "representative": 127,
     "collected2026_12": {
       "total": 783,
@@ -77,10 +77,11 @@
       "held": 99
     },
     "supplement2026_12": {
-      "total": 137,
-      "publicEnabled": 137,
+      "total": 142,
+      "publicEnabled": 142,
       "formQuizEligible": 136,
-      "typeQuizEligible": 137
+      "typeQuizEligible": 142,
+      "formDisputed": 6
     }
   },
   "primarySourceAudit": {
@@ -22838,6 +22839,7 @@
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、付いた「なり」が断定か伝聞・推定かで分かれる"
       ],
+      "formDisputed": true,
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25150,6 +25152,136 @@
       "targetOccurrence": 1,
       "hasAttentionNote": false,
       "holdReasons": [],
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-420",
+      "batch": "2026-12-supplement",
+      "partOfSpeech": "auxiliary",
+      "lemma": "らし",
+      "conjugationType": "無変化型",
+      "series": null,
+      "form": "連体形",
+      "classification": "standard",
+      "difficulty": "standard",
+      "formQuizEligible": false,
+      "typeQuizEligible": true,
+      "reviewStatus": "ai-judged",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
+      "positionStrategy": "unique",
+      "targetOccurrence": null,
+      "hasAttentionNote": false,
+      "holdReasons": [
+        "二句切れの終止形とも、「時鳥」に続く連体形とも読める"
+      ],
+      "formDisputed": true,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-421",
+      "batch": "2026-12-supplement",
+      "partOfSpeech": "auxiliary",
+      "lemma": "まし",
+      "conjugationType": "特殊型",
+      "series": null,
+      "form": "終止形",
+      "classification": "standard",
+      "difficulty": "standard",
+      "formQuizEligible": false,
+      "typeQuizEligible": true,
+      "reviewStatus": "ai-judged",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
+      "positionStrategy": "unique",
+      "targetOccurrence": null,
+      "hasAttentionNote": false,
+      "holdReasons": [
+        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+      ],
+      "formDisputed": true,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-422",
+      "batch": "2026-12-supplement",
+      "partOfSpeech": "auxiliary",
+      "lemma": "まし",
+      "conjugationType": "特殊型",
+      "series": null,
+      "form": "終止形",
+      "classification": "standard",
+      "difficulty": "standard",
+      "formQuizEligible": false,
+      "typeQuizEligible": true,
+      "reviewStatus": "ai-judged",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
+      "positionStrategy": "occurrence",
+      "targetOccurrence": 1,
+      "hasAttentionNote": false,
+      "holdReasons": [
+        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+      ],
+      "formDisputed": true,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-423",
+      "batch": "2026-12-supplement",
+      "partOfSpeech": "auxiliary",
+      "lemma": "らむ",
+      "conjugationType": "四段型",
+      "series": null,
+      "form": "終止形",
+      "classification": "standard",
+      "difficulty": "standard",
+      "formQuizEligible": false,
+      "typeQuizEligible": true,
+      "reviewStatus": "ai-judged",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
+      "positionStrategy": "unique",
+      "targetOccurrence": null,
+      "hasAttentionNote": false,
+      "holdReasons": [
+        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+      ],
+      "formDisputed": true,
+      "quotationStatus": "approved",
+      "finalComplianceStatus": "approved",
+      "releaseQaStatus": "approved"
+    },
+    {
+      "exampleId": "aux-424",
+      "batch": "2026-12-supplement",
+      "partOfSpeech": "auxiliary",
+      "lemma": "けむ",
+      "conjugationType": "四段型",
+      "series": null,
+      "form": "終止形",
+      "classification": "standard",
+      "difficulty": "standard",
+      "formQuizEligible": false,
+      "typeQuizEligible": true,
+      "reviewStatus": "ai-judged",
+      "humanApprovalStatus": "approved",
+      "publicEnabled": true,
+      "positionStrategy": "unique",
+      "targetOccurrence": null,
+      "hasAttentionNote": false,
+      "holdReasons": [
+        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+      ],
+      "formDisputed": true,
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

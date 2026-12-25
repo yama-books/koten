@@ -180,6 +180,8 @@ export function isPublicQuizEligible(example, quizMode) {
   if (!["standard", "attention"].includes(example.bucket ?? example.classification)) return false;
   if (quizMode === QUIZ_MODE.FORM && example.formQuizEligible !== true) return false;
   if ((quizMode === QUIZ_MODE.TYPE || quizMode === QUIZ_MODE.LEMMA) && example.typeQuizEligible !== true) return false;
+  // 活用形に異説がある用例は、活用形と終止形の問いに出さない（活用の種類だけ）。
+  if (quizMode !== QUIZ_MODE.TYPE && example.formDisputed === true) return false;
   if (quizMode === QUIZ_MODE.FORM && !FORMS.includes(example.form)) return false;
   if ((quizMode === QUIZ_MODE.TYPE || quizMode === QUIZ_MODE.LEMMA) && !example.conjugationType) return false;
   return true;
