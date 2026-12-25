@@ -70,9 +70,15 @@ test('猫: 30種から選び、続けて花（花なしか50種）を選ぶと�
   expect(flowers.length).toBe(51);
   expect(flowers[0].getAttribute('aria-label')).toBe('花なし');
   expect(flowers[0].getAttribute('aria-pressed')).toBe('true');
+  // 花の下に小さく名前が出る。花なしは「なし」（2026-12-26 利用者指示）。
+  expect(flowers.map((button) => button.querySelector('.karuta-cat-choices__name')!.textContent).slice(0, 3)).toEqual(['なし', '梅', '金盞花']);
+  expect(new Set(flowers.map((button) => button.textContent)).size).toBe(51);
   expect(flowers[8].querySelector('img')!.getAttribute('src')).toContain('mascot/flower-coats/p17-f08.webp');
   await act(async () => { flowers[8].click(); });
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 817 });
+  // 選んだ花の上に、名前の読みと、ふだん呼ぶ名前が吹き出しで出る（2026-12-26 利用者指示）。
+  expect([...root.querySelectorAll('.karuta-flower-reading b')].map((line) => line.textContent)).toEqual(['るりからくさ', 'ネモフィラ']);
+  expect(flowers[8].closest('li')!.querySelector('.karuta-flower-reading')).not.toBeNull();
   expect(root.querySelector('.karuta-profile__cat img')!.getAttribute('src')).toContain('p17-f08.webp');
   // 猫に戻って選び直しても、花はそのまま。
   await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-back')!.click(); });
@@ -85,10 +91,10 @@ test('猫: 30種から選び、続けて花（花なしか50種）を選ぶと�
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 2 });
   await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-back')!.click(); });
   await act(async () => { root.querySelectorAll<HTMLButtonElement>('.karuta-cat-choices button')[16].click(); });
-  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-choices button[aria-label="花8"]')!.click(); });
+  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-choices button[aria-label="瑠璃唐草"]')!.click(); });
   await show(null);
   await show(<MyProfile shown={false} />);
-  expect(root.querySelector('.karuta-profile__cat')!.getAttribute('aria-label')).toContain('三毛・花8');
+  expect(root.querySelector('.karuta-profile__cat')!.getAttribute('aria-label')).toContain('三毛・瑠璃唐草');
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-name.v1')!).code).toBe(code);
 });
 
