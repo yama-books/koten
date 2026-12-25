@@ -10,6 +10,7 @@ const all = bank.records as Array<Record<string, unknown>>;
 // The representative 127 come first; the 2026-12 collected batch (batch) has its own rules below.
 const records = all.filter((r) => !r.batch);
 const batch = all.filter((r) => r.batch === '2026-12-collected');
+const supplement = all.filter((r) => r.batch === '2026-12-supplement');
 
 test('conj identification bank: representative 127 metadata is complete and source-balanced', () => {
   assert.equal(bank.schemaVersion, '1.0');
@@ -221,7 +222,8 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
   const ids = new Set(all.map((r) => r.exampleId));
   assert.equal(ids.size, all.length);
   assert.equal(batch.length, 783);
-  assert.equal(all.length, 910);
+  assert.equal(records.length + batch.length, 910);
+  assert.equal(all.length, 910 + supplement.length);
   const ruling = bank.publicationBoundary.collectedApproval;
   assert.equal(ruling.decidedBy, 'user');
   assert.equal(ruling.batch, '2026-12-collected');
@@ -287,9 +289,35 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
   assert.equal(yaKetsubi?.formQuizEligible, true);
 });
 
+test('conj identification bank: 足りない活用形を補う用例は、決まる問いにだけ出す', () => {
+  const texts = new Map((readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>).map((r) => [r.exampleId, r]));
+  const c = bank.counts.supplement2026_12;
+  assert.equal(supplement.length, 137);
+  assert.deepEqual([c.total, c.publicEnabled, c.formQuizEligible, c.typeQuizEligible], [137, 137, 136, 137]);
+  assert.equal(bank.publicationBoundary.supplementApproval.decidedBy, 'user');
+  for (const r of supplement) {
+    const id = String(r.exampleId), text = texts.get(id)!;
+    assert.equal(r.reviewStatus, 'ai-judged', id);
+    assert.equal(r.formQuizEligible, (r.holdReasons as string[]).length === 0, id);
+    // 途中で切れた文を出さない。句読点の無い本文は和歌。
+    if (/[。、「」『』]/u.test(text.quotationExcerpt)) assert.match(text.quotationExcerpt, /[。、」』]$/u, id);
+    if (r.partOfSpeech === 'auxiliary') assert.ok(text.itemId, id);
+  }
+  const at = (start: string) => supplement.find((r) => String((texts.get(r.exampleId as string)!.display?.excerpt ?? texts.get(r.exampleId as string)!.quotationExcerpt)).includes(start))!;
+  // 「ぞ」の結びは連体形、「こそ」の結びは已然形。
+  assert.equal(at('汀の方へぞおち給ふらむ').form, '連体形');
+  assert.equal(at('風ふきぞしくらし').form, '連体形');
+  assert.equal(at('立田姫こそ秋はひくらし').form, '已然形');
+  // 「侍らじなれども」は、「なり」が断定か伝聞・推定かで上の活用形が変わるので問わない。
+  assert.equal(at('侍らじなれども').formQuizEligible, false);
+  // 説明が分かれるものと、一語の形容動詞の一部は入れない。
+  const shown = supplement.map((r) => String(texts.get(r.exampleId as string)!.quotationExcerpt)).join('\n');
+  for (const out of ['おはしますがごとくなり', 'なにかあらまし', 'いかに深く染めまし', 'ながらふらむ', 'うるしぬりけむ', '待ちきこえさするに', '衣短かなる']) assert.ok(!shown.includes(out), out);
+});
+
 test('conj identification bank: collected waka are shown with restored dakuten only', () => {
   const payload = readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>;
-  const batchIds = new Set(batch.map((r) => r.exampleId));
+  const batchIds = new Set([...batch, ...supplement].map((r) => r.exampleId));
   const stripDakuten = (s: string) => s.normalize('NFD').replace(/[゙゚]/g, '').normalize('NFC');
   // 仮名遣いの直し（を／お、ゐ／い、ゑ／へ、ひ／い・ふ／う・は／わ・ほ／を）と踊り字の展開だけを許す。
   const fold = (s: string) => stripDakuten(s).replace(/[をお]/g, 'お').replace(/[ゐい]/g, 'い').replace(/[ゑへえ]/g, 'え').replace(/[ひ]/g, 'い').replace(/[ふう]/g, 'う').replace(/[はわ]/g, 'わ').replace(/[ほ]/g, 'お');

@@ -17,6 +17,10 @@ adjectival_verb_examples.json（120）・auxiliary_examples.json（290）。
 - 歌の本文で濁点のないものは、学習者に見せる表記（display）を濁点つきに直す（waka-display.json）。
   表記の直しに自信のないものは保留にする。
 
+あとから集めた用例（supplement-2026-12.json、2026-12-25）:
+- 用例の少ない活用形を補うもの。本文・活用形・問う語はこのファイルに持ち、--source の原資料には無い。
+- 上と同じ規則を当てる。規則では決まらず、読んで決めたものは formDecided に理由を書く。
+
 使い方:
   python conj/audit/quiz_bank/expand.py --source DIR [--check] [--report FILE]
   DIR は katsuyo_v0418/data を展開したフォルダ。--report には保留の理由つきの一覧を書き出す
@@ -44,6 +48,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 BANK = DATA / "conjugation-quiz-bank-127.meta.json"
 TEXTS = DATA / "conjugation-quiz-examples.json"
 BATCH = "2026-12-collected"
+SUPPLEMENT = json.loads((HERE / "supplement-2026-12.json").read_text(encoding="utf-8"))
 DECIDED_ON = "2026-12-13"
 
 ap = argparse.ArgumentParser()
@@ -65,7 +70,7 @@ waka = {w["id"]: w for w in waka["records"]}
 bank = json.loads(BANK.read_text(encoding="utf-8"))
 texts = json.loads(TEXTS.read_text(encoding="utf-8"))
 # 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じるほかはそのまま残し、この増補分だけを作り直す。
-base_records = [r for r in bank["records"] if r.get("batch") != BATCH]
+base_records = [r for r in bank["records"] if r.get("batch") not in (BATCH, SUPPLEMENT["batch"])]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
 base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids - set(BANK_WITHDRAWN)]
@@ -253,7 +258,50 @@ for rec in ALL:
                      "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved"})
         new_texts.append(text)
 
-records = base_records + new_meta
+# ---- あとから集めた用例 ---------------------------------------------------
+sup_meta = []
+for rec in SUPPLEMENT["records"]:
+    pos = rec["partOfSpeech"]
+    if pos == "auxiliary":
+        table, kind = aux_table(aux_items[rec["itemId"]]), aux_items[rec["itemId"]]["kind"]
+    else:
+        kind = rec["conjugationType"]
+        table = verb_table(kind) if pos == "verb" else ADJV[kind]
+    ex, tg, occ = rec.get("display") or rec["excerpt"], rec["target"], rec["occurrence"]
+    c, t = compact(ex), compact(tg)
+    starts = [m.start() for m in re.finditer(re.escape(t), c)]
+    at = starts[occ]
+    cands, stem, key = form_candidates({**rec, "conjugationType": kind, "normalizedKey": t}, table)
+    assert stem is not None and rec["form"] in cands, rec["id"]
+    assert rec["lemma"] not in HARD and not type_ambiguous({**rec, "conjugationType": kind}, stem, key), rec["id"]
+    hold_form = [rec["formHeld"]] if "formHeld" in rec else []
+    settled = decided_by_context(rec["form"], cands, c[:at], c[at + len(t):])
+    # 規則で決まらないものには、読んで決めた理由か、活用形を問わない理由のどちらかが要る。
+    assert settled or hold_form or rec.get("formDecided"), rec["id"]
+    sup_meta.append({
+        "exampleId": rec["id"], "batch": SUPPLEMENT["batch"], "partOfSpeech": pos, "lemma": rec["lemma"],
+        "conjugationType": kind, "series": None, "form": rec["form"],
+        "classification": "standard", "difficulty": "standard",
+        "formQuizEligible": not hold_form, "typeQuizEligible": True,
+        "reviewStatus": "ai-judged", "humanApprovalStatus": "approved", "publicEnabled": True,
+        "positionStrategy": "unique" if len(starts) == 1 else "occurrence",
+        "targetOccurrence": None if len(starts) == 1 else occ,
+        "hasAttentionNote": False, "holdReasons": hold_form,
+        **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
+        "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
+    })
+    new_texts.append({
+        "exampleId": rec["id"], "quotationExcerpt": rec["excerpt"], "originalTarget": tg,
+        **({"display": {"excerpt": ex, "target": tg,
+                        "orthography": "濁点を補い、踊り字を展開し、仮名遣いを歴史的仮名遣いに揃えた校訂表記"}} if "display" in rec else {}),
+        **({"targetOccurrence": occ} if len(starts) != 1 else {}),
+        **({"itemId": rec["itemId"]} if "itemId" in rec else {}),
+        "source": rec["work"], "sampleId": rec["sampleId"], "start": rec["start"],
+        "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
+    })
+
+records = base_records + new_meta + sup_meta
+assert len({r["exampleId"] for r in records}) == len(records)
 published = {r["exampleId"] for r in records if r["publicEnabled"]}
 count = lambda key: {k: sum(1 for r in records if r[key] == k) for k in sorted({r[key] for r in records})}
 bank["records"] = records
@@ -267,11 +315,21 @@ bank["counts"] = {
         "typeQuizEligible": sum(r["typeQuizEligible"] for r in new_meta),
         "held": sum(not r["publicEnabled"] for r in new_meta),
     },
+    "supplement2026_12": {
+        "total": len(sup_meta), "publicEnabled": sum(r["publicEnabled"] for r in sup_meta),
+        "formQuizEligible": sum(r["formQuizEligible"] for r in sup_meta),
+        "typeQuizEligible": sum(r["typeQuizEligible"] for r in sup_meta),
+    },
 }
 bank["publicationBoundary"]["collectedApproval"] = {
     "decidedBy": "user", "decidedOn": "2026-12-12", "batch": BATCH,
     "scope": "収集済みの原資料910例のうち代表127例以外の783例。規則で保留にしたもの（holdReasons）は問いの種類ごとに出題しない。",
     "basis": "ユーザー指示（2026-12-12・13）：収集した語彙は承認として扱う。判断が要るもの・難しいものは保留。",
+}
+bank["publicationBoundary"]["supplementApproval"] = {
+    "decidedBy": SUPPLEMENT["decidedBy"], "decidedOn": SUPPLEMENT["decidedOn"], "batch": SUPPLEMENT["batch"],
+    "scope": "用例の少ない活用形を補うために集めた用例。活用形などの判定は AI が本文を読んだもので、辞書・注釈書・人の目では未確認。",
+    "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。説明が分かれるものは入れない。",
 }
 bank["publicationBoundary"]["withdrawn"] = {
     "decidedBy": "user", "decidedOn": "2026-12-25", "ids": sorted(BANK_WITHDRAWN),
@@ -295,3 +353,5 @@ if args.report:
     pathlib.Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 c = bank["counts"]["collected2026_12"]
 print(f"増補 {c['total']} 例: 出題 {c['publicEnabled']}（活用形 {c['formQuizEligible']}・種類 {c['typeQuizEligible']}）、保留 {c['held']}")
+c = bank["counts"]["supplement2026_12"]
+print(f"追加 {c['total']} 例: 活用形 {c['formQuizEligible']}・種類 {c['typeQuizEligible']}")

@@ -120,7 +120,7 @@ test('quiz: row errors do not turn a correct verb type into a type error; input 
 test('quiz: all publication gates must be explicit; every published record resolves and 未確認 stays held',async()=>{
   const bank=data('conjugation-quiz-bank-127.meta.json');
   const quotations=data('conjugation-quiz-examples.json');
-  assert.equal(bank.records.length,910);
+  assert.equal(bank.records.length,bank.counts.total);
   const eligibleIn=(mode:string)=>bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},mode));
   const eligible=bank.records.filter((record:any)=>record.publicEnabled===true);
   assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,124);

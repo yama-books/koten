@@ -209,10 +209,16 @@ async function modes(context: Context): Promise<void> {
   assert.deepEqual([await chip(page), (await state(page)).ids], ['出題：形容詞・形容動詞 ▾', null]);
   assert.deepEqual(await start('lemma', 'verb', '四段'), ['lemma', '']);
   assert.deepEqual(await start('lemma', 'aux', 'けり'), moved, 'チップに答えが出たまま「終止形」を問う');
-  // 2026-12-25: 活用表用の用例が判別でも出るようになり、「しむ」は判別のまま練習できる。「らし」は、まだ問題が少ない。
+  // 2026-12-25: 活用表用の用例が判別でも出るようになり、「しむ」は判別のまま練習できる。足りない活用形を補い、「らし」も練習できる。
   assert.deepEqual(await start('form', 'aux', 'しむ'), ['form', ''], '問題が足りているのに、活用表へ移る');
   await page.locator('[data-quiz-mode="lemma"]').click();
   await settle(page);
+  assert.deepEqual(await start('form', 'aux', 'らし'), ['form', ''], '問題が足りているのに、活用表へ移る');
+  await page.locator('[data-quiz-mode="lemma"]').click();
+  await settle(page);
+  // 問題が5つに届かない助動詞はもう無いので、「らし」を1問に減らして確かめる。
+  assert.equal(await page.evaluate(`(()=>{const one=quizRecords.find(r=>r.itemId==='rashi_aux'&&r.formQuizEligible);
+    quizRecords=quizRecords.filter(r=>r.itemId!=='rashi_aux'||r===one);return quizRecords.filter(r=>r.itemId==='rashi_aux').length})()`), 1);
   assert.deepEqual(await start('form', 'aux', 'らし'), moved, '同じ問題が10回続く');
   // 練習を続けて選んでも、終わったら、はじめのモードへ戻る。レベルを下げても練習は続く。
   await openRecord(page);
