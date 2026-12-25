@@ -745,17 +745,6 @@
       "releaseQaStatus": "approved"
     },
     {
-      "exampleId": "aux-288",
-      "quotationExcerpt": "埋もれぬ名を長き世に残さんこそ、あらまほしかるべけれ。",
-      "originalTarget": "まほしかる",
-      "source": "徒然草",
-      "sampleId": "30-徒然1336_01038",
-      "start": 2160,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
       "exampleId": "aux-162",
       "quotationExcerpt": "「ここにあり」とて、さし出でまほしかりしか。",
       "originalTarget": "まほしかり",
@@ -8180,34 +8169,12 @@
       "releaseQaStatus": "approved"
     },
     {
-      "exampleId": "aux-146",
-      "quotationExcerpt": "…も心とどめたる色あひ、しざまいとあらまほしくて、さすがにわが見棄ててむ後をさへな…",
-      "originalTarget": "まほしく",
-      "source": "源氏物語",
-      "sampleId": "20-源氏1010_00002",
-      "start": 84620,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
       "exampleId": "aux-147",
       "quotationExcerpt": "れつつわびける住まひもいづくのほどにかと、吹きこす風にも問はまほし。",
       "originalTarget": "まほし",
       "source": "とはずがたり",
       "sampleId": "30-とは1306_05001",
       "start": 1410,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
-      "exampleId": "aux-148",
-      "quotationExcerpt": "ひ、例ならずやつれたりしを、あらたまりて、御前の有様いとあらまほし。",
-      "originalTarget": "まほし",
-      "source": "紫式部日記",
-      "sampleId": "20-紫式1010_00001",
-      "start": 130320,
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -8257,17 +8224,6 @@
       "releaseQaStatus": "approved"
     },
     {
-      "exampleId": "aux-154",
-      "quotationExcerpt": "それより、さべきところどころにやりあかつめるも、あらまほしきわざなり。",
-      "originalTarget": "まほしき",
-      "source": "蜻蛉日記",
-      "sampleId": "20-蜻蛉0974_00007",
-      "start": 82710,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
       "exampleId": "aux-155",
       "quotationExcerpt": "「なぐさむと聞けば語らまほしけれど身の憂きことぞ言ふかひもなき…",
       "originalTarget": "まほしけれ",
@@ -8312,17 +8268,6 @@
       "releaseQaStatus": "approved"
     },
     {
-      "exampleId": "aux-160",
-      "quotationExcerpt": "されば、一生のうち、むねとあらまほしからん事の中に、いづれかまさるとよく思ひくらべて、第一の事を案じ",
-      "originalTarget": "まほしから",
-      "source": "徒然草",
-      "sampleId": "30-徒然1336_01188",
-      "start": 4810,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
       "exampleId": "aux-163",
       "quotationExcerpt": "…またも聞かまほしかりしかども、さもなくてやみにしこそ、今に口惜しくおぼゆれ」とこ",
       "originalTarget": "まほしかり",
@@ -8340,28 +8285,6 @@
       "source": "徒然草",
       "sampleId": "30-徒然1336_01222",
       "start": 1380,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
-      "exampleId": "aux-165",
-      "quotationExcerpt": "人は、かたち・ありさまのすぐれたらんこそ、あらまほしかるべけれ。",
-      "originalTarget": "まほしかる",
-      "source": "徒然草",
-      "sampleId": "30-徒然1336_01001",
-      "start": 3580,
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
-    },
-    {
-      "exampleId": "aux-166",
-      "quotationExcerpt": "らたはれたる方にはあらで、女にたやすからず思はれんこそ、あらまほしかるべきわざなれ。",
-      "originalTarget": "まほしかる",
-      "source": "徒然草",
-      "sampleId": "30-徒然1336_01003",
-      "start": 1630,
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

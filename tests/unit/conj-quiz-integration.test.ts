@@ -123,10 +123,10 @@ test('quiz: all publication gates must be explicit; every published record resol
   assert.equal(bank.records.length,910);
   const eligibleIn=(mode:string)=>bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},mode));
   const eligible=bank.records.filter((record:any)=>record.publicEnabled===true);
-  assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,125);
+  assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,124);
   assert.equal(eligible.length,bank.counts.publicEnabled);
   assert.equal(new Set([...eligibleIn('form'),...eligibleIn('type')]).size,eligible.length);
-  for(const id of ['aux-289','aux-290']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);
+  for(const id of ['aux-289','aux-290','aux-288']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);
   for(const key of Object.keys(gates)) assert.equal(engine.isPublicQuizEligible({...ex,[key]:undefined},'form'),false,key);
   assert.equal(engine.isPublicQuizEligible({...ex,bucket:'hold'},'type'),false);
   // The runtime merges adjectival-noun items before the quiz loads; タリ活用 examples need them.

@@ -55,6 +55,10 @@ AUX_ITEM = {
     "めり": "meri_aux", "なり〈伝聞・推定〉": "nari_hearsay_aux", "たし": "tashi_aux", "ごとし": "gotoshi_aux",
 }
 
+_ARAMAHOSHI = "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+# 問題バンクから取り下げた用例 id → 理由（2026-12-25 利用者の決定。「ここにいたい」の aux-153 は「あり＋まほし」なので残す）。
+BANK_WITHDRAWN = {f"aux-{n}": _ARAMAHOSHI for n in (146, 148, 154, 160, 165, 166, 288)}
+
 # 以下は drill.py（活用表用の用例を判別でも使う）の判断（2026-12-25）。
 # 項目 id → 同じ語・同じ字で書く、別の活用の種類。語形が重なる用例は「活用の種類」「終止形」に出さない。
 DRILL_TYPE_PAIRS = {
@@ -64,7 +68,6 @@ DRILL_TYPE_PAIRS = {
     "aku_dawn": ["カ行四段活用"],
 }
 # 用例 id → 判別に出さない理由（全件を読んで確かめたもの）。
-_ARAMAHOSHI = "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
 DRILL_EXCLUDED = {
     "word-tayu-003": "副詞の「絶えて」（まったく）で、動詞「絶ゆ」の活用形を問えない",
     "word-waku-001": "副詞の「わきて」（とりわけ）", "word-waku-002": "副詞の「わきて」（とりわけ）",
@@ -76,7 +79,7 @@ DRILL_EXCLUDED = {
     "aux-su-007": "「聞こえ知らす」を一語とする見方がある",
     "aux-su-018": "「あはす」（結婚させる）は一語の下二段動詞と説明されることが多い",
     "aux-ki-010": "「ありし」を一語の連体詞とする見方がある",
-    "aux-mahoshi-002": _ARAMAHOSHI, "aux-mahoshi-003": _ARAMAHOSHI, "aux-mahoshi-023": _ARAMAHOSHI,
+    "aux-mahoshi-002": _ARAMAHOSHI, "aux-mahoshi-003": _ARAMAHOSHI, "aux-mahoshi-007": _ARAMAHOSHI, "aux-mahoshi-023": _ARAMAHOSHI,
 }
 # 用例 id → 「活用形」だけに出さない理由。
 DRILL_FORM_HELD = {

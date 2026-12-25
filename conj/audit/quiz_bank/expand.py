@@ -30,7 +30,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM  # noqa: E402
+from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN  # noqa: E402
 from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
@@ -64,11 +64,15 @@ waka = {w["id"]: w for w in waka["records"]}
 
 bank = json.loads(BANK.read_text(encoding="utf-8"))
 texts = json.loads(TEXTS.read_text(encoding="utf-8"))
-# 代表127例（とその本文）はそのまま残し、この増補分だけを作り直す。
+# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じるほかはそのまま残し、この増補分だけを作り直す。
 base_records = [r for r in bank["records"] if r.get("batch") != BATCH]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
-base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids]
+base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids - set(BANK_WITHDRAWN)]
+for r in base_records:
+    if r["exampleId"] in BANK_WITHDRAWN:
+        r.update({"publicEnabled": False, "holdReasons": [BANK_WITHDRAWN[r["exampleId"]]],
+                  "quotationStatus": "pending", "finalComplianceStatus": "pending", "releaseQaStatus": "pending"})
 
 def kana_key(rec):
     """語形の比べ方をそろえる: 上一段・下一段の漢字の語幹は仮名に、助動詞の「ん」は「む」に。"""
@@ -178,6 +182,8 @@ for rec in ALL:
     hold_form, hold_type, both = [], [], []
     if rec["lemma"] in HARD:
         both.append("難しい語・複合語: " + HARD[rec["lemma"]])
+    if rec["id"] in BANK_WITHDRAWN:
+        both.append(BANK_WITHDRAWN[rec["id"]])
     ex, tg, text_problem = shown_text(rec)
     if text_problem:
         both.append(text_problem)
@@ -267,6 +273,11 @@ bank["publicationBoundary"]["collectedApproval"] = {
     "scope": "収集済みの原資料910例のうち代表127例以外の783例。規則で保留にしたもの（holdReasons）は問いの種類ごとに出題しない。",
     "basis": "ユーザー指示（2026-12-12・13）：収集した語彙は承認として扱う。判断が要るもの・難しいものは保留。",
 }
+bank["publicationBoundary"]["withdrawn"] = {
+    "decidedBy": "user", "decidedOn": "2026-12-25", "ids": sorted(BANK_WITHDRAWN),
+    "reason": "一語の形容詞「あらまほし」と取るのがふつうの用例を、助動詞「まほし」の問題から取り下げる。",
+}
+assert not set(BANK_WITHDRAWN) & published, set(BANK_WITHDRAWN) & published
 texts["records"] = base_texts + new_texts
 order = {r["exampleId"]: i for i, r in enumerate(records)}
 texts["records"].sort(key=lambda t: order[t["exampleId"]])

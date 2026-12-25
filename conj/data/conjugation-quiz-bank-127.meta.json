@@ -32,6 +32,20 @@
       "batch": "2026-12-collected",
       "scope": "収集済みの原資料910例のうち代表127例以外の783例。規則で保留にしたもの（holdReasons）は問いの種類ごとに出題しない。",
       "basis": "ユーザー指示（2026-12-12・13）：収集した語彙は承認として扱う。判断が要るもの・難しいものは保留。"
+    },
+    "withdrawn": {
+      "decidedBy": "user",
+      "decidedOn": "2026-12-25",
+      "ids": [
+        "aux-146",
+        "aux-148",
+        "aux-154",
+        "aux-160",
+        "aux-165",
+        "aux-166",
+        "aux-288"
+      ],
+      "reason": "一語の形容詞「あらまほし」と取るのがふつうの用例を、助動詞「まほし」の問題から取り下げる。"
     }
   },
   "counts": {
@@ -46,14 +60,14 @@
       "attention": 38,
       "standard": 872
     },
-    "publicEnabled": 815,
+    "publicEnabled": 808,
     "representative": 127,
     "collected2026_12": {
       "total": 783,
-      "publicEnabled": 690,
-      "formQuizEligible": 614,
-      "typeQuizEligible": 687,
-      "held": 93
+      "publicEnabled": 684,
+      "formQuizEligible": 608,
+      "typeQuizEligible": 681,
+      "held": 99
     }
   },
   "primarySourceAudit": {
@@ -1889,7 +1903,7 @@
       "typeQuizEligible": true,
       "reviewStatus": "ai-audited",
       "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
@@ -1899,9 +1913,12 @@
         "auditedBy": "ai",
         "recordedOn": "2026-10-01"
       },
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending",
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ]
     },
     {
       "exampleId": "aux-162",
@@ -18806,18 +18823,20 @@
       "form": "連用形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-147",
@@ -18852,18 +18871,20 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-149",
@@ -18967,18 +18988,20 @@
       "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-155",
@@ -19082,18 +19105,20 @@
       "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-163",
@@ -19151,18 +19176,20 @@
       "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-166",
@@ -19174,18 +19201,20 @@
       "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
-      "typeQuizEligible": true,
+      "formQuizEligible": false,
+      "typeQuizEligible": false,
       "reviewStatus": "rule-screened",
-      "humanApprovalStatus": "approved",
-      "publicEnabled": true,
+      "humanApprovalStatus": "pending",
+      "publicEnabled": false,
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
-      "quotationStatus": "approved",
-      "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "holdReasons": [
+        "一語の形容詞「あらまほし」（望ましい・理想的だ）と取るのがふつうで、助動詞に決まらない"
+      ],
+      "quotationStatus": "pending",
+      "finalComplianceStatus": "pending",
+      "releaseQaStatus": "pending"
     },
     {
       "exampleId": "aux-167",

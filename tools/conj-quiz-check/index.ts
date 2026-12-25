@@ -218,7 +218,7 @@ try{
     await studentContext.close();await context.close();
     console.log('teacher range: code, URL, QR, restore, four modes, layout and reduced motion '+width+'px PASS');
   }
-  // Every published example (the 125 representative ones and the 2026-12 collected batch): each links to the renderer, highlights its
+  // Every published example (the 124 representative ones and the 2026-12 collected batch): each links to the renderer, highlights its
   // reviewed occurrence, and their CHJ works join the single source list.
   const real=await browser.newPage({viewport:{width:375,height:812}});await real.goto(`http://127.0.0.1:${port}/conj/`);
   await real.waitForFunction("!document.getElementById('quizMode').disabled");

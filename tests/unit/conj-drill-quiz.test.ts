@@ -138,6 +138,10 @@ dataTest('drill quiz: 形だけでは決まらない用例を、その問いに�
   // 一語の形容詞「あらまほし」・副詞の「わきて」は、助動詞・動詞として問わない。
   for (const id of ['aux-mahoshi-002', 'aux-mahoshi-003', 'aux-mahoshi-023', 'word-waku-001', 'word-waku-002'])
     assert.deepEqual([(flag.get(id) as any).form, (flag.get(id) as any).type], [false, false], id);
+  const aramahoshi = examples.filter((r: any) => r.itemId === 'mahoshi_aux' && r.example.includes('あら' + r.target));
+  assert.ok(aramahoshi.length >= 5);
+  // 「先達はあらまほしき事なり」（いてほしい）と「かくこそあらまほしけれ」（こうありたい）は「あり＋まほし」。ほかは問題バンクから外した分も含めて出さない。
+  assert.deepEqual(aramahoshi.filter((r: any) => (flag.get(r.id) as any).form || (flag.get(r.id) as any).type).map((r: any) => r.id), ['aux-mahoshi-016', 'aux-mahoshi-019']);
   // 同じ箇所から採った用例は、片方だけ。
   assert.equal([flag.get('aux-maji-005'), flag.get('aux-maji-013')].filter((r: any) => r.form).length, 1);
   // 「絶えて〜じ」は副詞。

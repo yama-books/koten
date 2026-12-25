@@ -30,8 +30,10 @@ test('conj identification bank: representative 127 metadata is complete and sour
 test('conj identification bank: answer keys and gates are explicit and quotations stay out of metadata', () => {
   const forms = new Set(formChoices());
   const heldIds = new Set(bank.publicationBoundary.heldIds as string[]);
+  const withdrawn = new Set(bank.publicationBoundary.withdrawn.ids as string[]);
   assert.deepEqual([...heldIds], ['aux-289','aux-290']);
-  assert.equal(records.filter((r) => r.publicEnabled === true).length, 125);
+  // aux-288 は一語の形容詞「あらまほし」なので、2026-12-25 の利用者の決定で取り下げた。
+  assert.equal(records.filter((r) => r.publicEnabled === true).length, 124);
   assert.deepEqual([...forms], ['未然形','連用形','終止形','連体形','已然形','命令形']);
   for (const r of records) {
     assert.ok(['verb','adjective','adjectivalVerb','auxiliary'].includes(String(r.partOfSpeech)), String(r.exampleId));
@@ -43,8 +45,8 @@ test('conj identification bank: answer keys and gates are explicit and quotation
     assert.equal(r.reviewStatus, 'ai-audited', String(r.exampleId));
     assert.equal(r.humanApprovalStatus, 'approved', String(r.exampleId));
     // Only primary-source-audited records are published; 未確認 records keep every gate closed.
-    const open = !heldIds.has(String(r.exampleId));
-    assert.equal(open, (r.primarySourceAudit as Record<string, unknown>).judgment !== '未確認', String(r.exampleId));
+    const audited = !heldIds.has(String(r.exampleId)), open = audited && !withdrawn.has(String(r.exampleId));
+    assert.equal(audited, (r.primarySourceAudit as Record<string, unknown>).judgment !== '未確認', String(r.exampleId));
     assert.equal(r.publicEnabled, open, String(r.exampleId));
     for (const gate of ['quotationStatus','finalComplianceStatus','releaseQaStatus']) {
       assert.equal(r[gate], open ? 'approved' : 'pending', `${r.exampleId}: ${gate}`);
@@ -54,6 +56,23 @@ test('conj identification bank: answer keys and gates are explicit and quotation
       assert.ok(!(held in r), `${r.exampleId}: held field leaked: ${held}`);
     }
   }
+});
+
+test('conj identification bank: 一語の形容詞「あらまほし」は、助動詞「まほし」の問題に出さない', () => {
+  // 2026-12-25 利用者の決定。「ここにいたい」の意味の aux-153 だけは「あり＋まほし」なので残す。
+  const ids = ['aux-146','aux-148','aux-154','aux-160','aux-165','aux-166','aux-288'];
+  assert.deepEqual(bank.publicationBoundary.withdrawn.ids, ids);
+  assert.equal(bank.publicationBoundary.withdrawn.decidedBy, 'user');
+  for (const id of ids) {
+    const record = all.find((r) => r.exampleId === id)!;
+    assert.equal(record.publicEnabled, false, id);
+    assert.match(String(record.holdReasons), /あらまほし/, id);
+  }
+  const shown = (readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>).filter((r) => {
+    const { excerpt, target } = r.display ?? { excerpt: r.quotationExcerpt, target: r.originalTarget };
+    return String(target).startsWith('まほし') && String(excerpt).includes('あら' + target);
+  });
+  assert.deepEqual(shown.map((r) => r.exampleId), ['aux-153']);
 });
 
 test('conj identification bank: AI primary-source audit stays separate from approval and publication gates', () => {
@@ -85,7 +104,7 @@ test('conj identification bank: the quotation payload holds exactly the publishe
   const published = all.filter((r) => r.publicEnabled === true).map((r) => r.exampleId);
   assert.deepEqual(payload.map((r) => r.exampleId), published);
   assert.equal(payload.length, bank.counts.publicEnabled);
-  assert.equal(payload.filter((r) => records.some((b) => b.exampleId === r.exampleId)).length, 125);
+  assert.equal(payload.filter((r) => records.some((b) => b.exampleId === r.exampleId)).length, 124);
   for (const id of ['aux-289','aux-290']) assert.ok(!payload.some((r) => r.exampleId === id), id);
   for (const r of payload) {
     const excerpt = String(r.quotationExcerpt), target = String(r.originalTarget);
