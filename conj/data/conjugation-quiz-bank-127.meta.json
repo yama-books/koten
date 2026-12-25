@@ -292,7 +292,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "adjv-012",
@@ -322,7 +322,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "adjv-011",
@@ -776,7 +776,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
       "formReasonTag": "言い切り",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "adj-009",
@@ -1366,7 +1366,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-013",
@@ -1396,7 +1396,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-002",
@@ -1770,7 +1770,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-077",
@@ -1920,7 +1920,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-124",
@@ -2070,7 +2070,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-150",
@@ -2100,7 +2100,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
       "formReasonTag": "言い切り",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "aux-161",
@@ -2371,7 +2371,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-203",
@@ -2975,7 +2975,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「そうするなら、すればよい」と成り行きに任せて言い切る形なので、命令形です。",
       "formReasonTag": "命令",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "verb-267",
@@ -3368,7 +3368,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-082",
@@ -3698,7 +3698,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-035",
@@ -8854,7 +8854,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-227",
@@ -8880,7 +8880,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-228",
@@ -8906,7 +8906,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-229",
@@ -9008,7 +9008,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-233",
@@ -9034,7 +9034,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-234",
@@ -9060,7 +9060,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-235",
@@ -9086,7 +9086,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "verb-236",
@@ -9112,7 +9112,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「か」の結びなので、連体形です。",
       "formReasonTag": "か の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-237",
@@ -9163,7 +9163,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-242",
@@ -9907,7 +9907,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-274",
@@ -9958,7 +9958,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-276",
@@ -9984,7 +9984,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-277",
@@ -10085,7 +10085,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-281",
@@ -10111,7 +10111,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-282",
@@ -10213,7 +10213,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-287",
@@ -10239,7 +10239,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "verb-288",
@@ -10880,7 +10880,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「そうするなら、すればよい」と成り行きに任せて言い切る形なので、命令形です。",
       "formReasonTag": "命令",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "verb-315",
@@ -11424,7 +11424,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「そうするなら、すればよい」と成り行きに任せて言い切る形なので、命令形です。",
       "formReasonTag": "命令",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "verb-343",
@@ -11837,7 +11837,7 @@
       "releaseQaStatus": "approved",
       "formReason": "ここで文をいったん止めて、あとに続けているので、連用形です（中止法）。",
       "formReasonTag": "中止法",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "adj-003",
@@ -12045,7 +12045,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-018",
@@ -12382,7 +12382,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-033",
@@ -13729,7 +13729,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
       "formReasonTag": "言い切り",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "adj-091",
@@ -13755,7 +13755,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
       "formReasonTag": "言い切り",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "adj-092",
@@ -13832,7 +13832,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-095",
@@ -14064,7 +14064,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-105",
@@ -14116,7 +14116,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-108",
@@ -14142,7 +14142,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "adj-109",
@@ -14245,7 +14245,7 @@
       "releaseQaStatus": "approved",
       "formReason": "「〜てほしい」と願う終助詞「なむ」に続くので、未然形です。",
       "formReasonTag": "なむ に続く",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "adj-113",
@@ -15196,7 +15196,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "adjv-025",
@@ -17797,7 +17797,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-016",
@@ -17927,7 +17927,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-021",
@@ -19278,7 +19278,7 @@
       "releaseQaStatus": "approved",
       "formReason": "終助詞「かし」の前で文を言い切っているので、終止形です。",
       "formReasonTag": "言い切り",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "aux-079",
@@ -20439,7 +20439,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「か」の結びなので、連体形です。",
       "formReasonTag": "か の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-127",
@@ -20517,7 +20517,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-132",
@@ -20595,7 +20595,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-135",
@@ -20956,7 +20956,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-152",
@@ -21111,7 +21111,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-159",
@@ -21679,7 +21679,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「か」の結びなので、連体形です。",
       "formReasonTag": "か の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-185",
@@ -22394,7 +22394,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-212",
@@ -22498,7 +22498,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-216",
@@ -23199,7 +23199,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-243",
@@ -23277,7 +23277,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-246",
@@ -23305,7 +23305,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-247",
@@ -23405,7 +23405,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-250",
@@ -23484,7 +23484,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-253",
@@ -23576,7 +23576,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-256",
@@ -23877,7 +23877,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-267",
@@ -24013,7 +24013,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「や」の結びなので、連体形です。",
       "formReasonTag": "や の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-271",
@@ -24089,7 +24089,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-274",
@@ -24141,7 +24141,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「なむ」の結びなので、連体形です。",
       "formReasonTag": "なむ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-276",
@@ -24245,7 +24245,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-280",
@@ -24271,7 +24271,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-281",
@@ -24323,7 +24323,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-283",
@@ -24765,7 +24765,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-305",
@@ -24817,7 +24817,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-307",
@@ -24843,7 +24843,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-308",
@@ -24869,7 +24869,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「こそ」の結びなので、已然形です。",
       "formReasonTag": "こそ の結び",
-      "formLevel": 5
+      "formLevel": 3
     },
     {
       "exampleId": "aux-309",
@@ -26265,7 +26265,7 @@
       "releaseQaStatus": "approved",
       "formReason": "逆接の仮定を表す接続助詞「とも」に続くので、終止形です。",
       "formReasonTag": "とも に続く",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "verb-367",
@@ -26421,7 +26421,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-360",
@@ -26551,7 +26551,7 @@
       "releaseQaStatus": "approved",
       "formReason": "係助詞「ぞ」の結びなので、連体形です。",
       "formReasonTag": "ぞ の結び",
-      "formLevel": 6
+      "formLevel": 4
     },
     {
       "exampleId": "aux-365",
@@ -27851,7 +27851,7 @@
       "releaseQaStatus": "approved",
       "formReason": "命令や願いを言い切る形なので、命令形です。",
       "formReasonTag": "命令",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "aux-415",
@@ -27878,7 +27878,7 @@
       "releaseQaStatus": "approved",
       "formReason": "命令や願いを言い切る形なので、命令形です。",
       "formReasonTag": "命令",
-      "formLevel": 5
+      "formLevel": 6
     },
     {
       "exampleId": "aux-416",

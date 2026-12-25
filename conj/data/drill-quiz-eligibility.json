@@ -156,7 +156,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ru-019",
@@ -340,7 +340,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-raru-019",
@@ -1046,7 +1046,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-zu-021",
@@ -1158,7 +1158,7 @@
    "type": true,
    "formReason": "係助詞「か」の結びなので、連体形です。",
    "formReasonTag": "か の結び",
-   "formLevel": 6
+   "formLevel": 4
   },
   {
    "id": "aux-mu-007",
@@ -1198,7 +1198,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-mu-011",
@@ -1238,7 +1238,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ji-001",
@@ -1444,7 +1444,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 6
+   "formLevel": 4
   },
   {
    "id": "aux-mahoshi-001",
@@ -1574,7 +1574,7 @@
    "type": true,
    "formReason": "係助詞「ぞ」の結びなので、連体形です。",
    "formReasonTag": "ぞ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-mahoshi-014",
@@ -1590,7 +1590,7 @@
    "type": true,
    "formReason": "係助詞「ぞ」の結びなので、連体形です。",
    "formReasonTag": "ぞ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-mahoshi-016",
@@ -1638,7 +1638,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-mahoshi-019",
@@ -1646,7 +1646,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ki-001",
@@ -1734,7 +1734,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ki-012",
@@ -2366,7 +2366,7 @@
    "type": true,
    "formReason": "命令や願いを言い切る形なので、命令形です。",
    "formReasonTag": "命令",
-   "formLevel": 5
+   "formLevel": 6
   },
   {
    "id": "aux-tari-comp-022",
@@ -2374,7 +2374,7 @@
    "type": true,
    "formReason": "命令や願いを言い切る形なので、命令形です。",
    "formReasonTag": "命令",
-   "formLevel": 5
+   "formLevel": 6
   },
   {
    "id": "aux-ri-001",
@@ -2478,7 +2478,7 @@
    "type": true,
    "formReason": "係助詞「ぞ」の結びなので、連体形です。",
    "formReasonTag": "ぞ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ri-016",
@@ -2600,7 +2600,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-kemu-008",
@@ -2688,7 +2688,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-ramu-008",
@@ -2858,7 +2858,7 @@
    "type": true,
    "formReason": "係助詞「や」の結びなので、連体形です。",
    "formReasonTag": "や の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-beshi-014",
@@ -2938,7 +2938,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-beshi-019",
@@ -2946,7 +2946,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-maji-001",
@@ -3123,7 +3123,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-maji-018",
@@ -3131,7 +3131,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-rashi-001",
@@ -3617,7 +3617,7 @@
    "type": true,
    "formReason": "ここで一つの文が終わり、次の文に移っているので、終止形です。",
    "formReasonTag": "言い切り",
-   "formLevel": 5
+   "formLevel": 6
   },
   {
    "id": "aux-tashi-006",
@@ -3649,7 +3649,7 @@
    "type": true,
    "formReason": "係助詞「ぞ」の結びなので、連体形です。",
    "formReasonTag": "ぞ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-tashi-007",
@@ -3673,7 +3673,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "aux-gotoshi-001",
@@ -7798,7 +7798,7 @@
    "type": true,
    "formReason": "終助詞「な」の前で文を言い切っているので、終止形です。",
    "formReasonTag": "言い切り",
-   "formLevel": 5
+   "formLevel": 6
   },
   {
    "id": "word-kanasi-009",
@@ -7998,7 +7998,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "word-urameshi-001",
@@ -8022,7 +8022,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "word-urameshi-004",
@@ -8070,7 +8070,7 @@
    "type": true,
    "formReason": "係助詞「こそ」の結びなので、已然形です。",
    "formReasonTag": "こそ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "word-tohoshi-001",
@@ -8214,7 +8214,7 @@
    "type": true,
    "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
    "formReasonTag": "言い切り",
-   "formLevel": 5
+   "formLevel": 6
   },
   {
    "id": "word-nagashi-007",
@@ -8422,7 +8422,7 @@
    "type": true,
    "formReason": "係助詞「ぞ」の結びなので、連体形です。",
    "formReasonTag": "ぞ の結び",
-   "formLevel": 5
+   "formLevel": 3
   },
   {
    "id": "word-oshi-008",

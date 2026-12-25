@@ -144,11 +144,14 @@ dataTest('question stages: 活用形のどのレベルにも、用言・助動�
     const forms = new Set(fresh.map((r: any) => texts.get(r.id)!.form));
     if (level === 1) assert.deepEqual([...forms].sort(), ['未然形', '終止形', '已然形'].sort());
   }
-  // レベル1は「ず」「ど・ども」に続くものと、引用でない言い切りだけ。係り結びは5から。
+  // レベル1は「ず」「ど・ども」に続くものと、引用でない言い切りだけ。係り結びは3から。
+  const bound = new Set<number>();
   for (const r of asked) {
     if (r.formLevel === 1) assert.match(r.formReasonTag, /^(?:(?:ず|ども?) に続く|言い切り)$/u, r.id);
     if (/^引用の/u.test(r.formReason)) assert.ok(r.formLevel >= 2, r.id);
-    if (/の結び$/u.test(r.formReasonTag)) assert.ok(r.formLevel >= 5, r.id);
+    if (/の結び$/u.test(r.formReasonTag)) assert.ok(r.formLevel >= 3, r.id);
+    if (/^係助詞「(?:ぞ|なむ|や|か|こそ)」の結び/u.test(r.formReason)) bound.add(r.formLevel);
     assert.equal(/活用表でも、この形は/u.test(r.formReason), r.formLevel === 2, r.id);
   }
+  assert.deepEqual([...bound].sort(), [3, 4, 6]);
 });
