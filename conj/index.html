@@ -3155,7 +3155,7 @@ body.review-modal-open{overflow:hidden}
   .gloss .note-bubble::after{bottom:auto;top:-7px;transform:rotate(225deg)}
 }
 /* ===== v56: 用例の訳の吹き出し（縦書き） ===== */
-/* 答え合わせの後に、用例の左へ出す。左に入らないスマホでは表の右へ出す。位置と文字の大きさは placeExampleTranslation() が決める。
+/* 答え合わせの後に、用例の左へ出す。スマホでは、表の右のほうが文字を大きくできるときは右へ出す。位置と文字の大きさは placeExampleTranslation() が決める。
    カードの上に重ねるだけなので、表・語釈帯・ボタンは動かない。 */
 .example-translation{position:absolute;left:0;top:0;z-index:6;box-sizing:border-box;width:max-content;padding:12px 6px;writing-mode:vertical-rl;text-orientation:upright;font-size:15px;font-weight:500;line-height:1.45;letter-spacing:.02em;line-break:strict;color:var(--ink);background:var(--card);border-radius:18px;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--ink) 5%,transparent),0 2px 0 color-mix(in srgb,var(--ink) 4%,transparent),0 6px 18px color-mix(in srgb,var(--ink) 18%,transparent);pointer-events:none}
 .example-translation[hidden]{display:none}
@@ -3637,7 +3637,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   </section>
 </div>
 
-<script src="./adjv-runtime-adapter.js?v=20261222-aux-translations"></script>
+<script src="./adjv-runtime-adapter.js?v=20261223-word-translations"></script>
 <script src="./conj-range.js?v=20261127-range-01"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
 <script src="./conj-quiz-ui.js?v=kotodama-trial-01"></script>
@@ -4929,7 +4929,7 @@ const TRANSLATION_FONT_SIZES=[15,14,13,12];
 const TRANSLATION_GAP=15;
 const TRANSLATION_WIDE_MAX_HEIGHT=300;
 const TRANSLATION_MAX_SCALE=1.35;
-// 用例と出典の文字の左端から、カードの左端までに入る最大の文字で置く。スマホで入らないときは表の右へ置く。
+// 用例と出典の文字の左端から、カードの左端までに入る最大の文字で置く。スマホでは表の右とも比べ、文字が大きくなる側（同じなら左）へ置く。
 function placeExampleTranslation(){
   const bubble=document.getElementById("exampleTranslation");
   if(bubble.hidden) return;
@@ -4952,14 +4952,17 @@ function placeExampleTranslation(){
   bubble.style.left="0px";
   bubble.style.maxHeight=maxHeight+"px";
   // 出てくる動きの途中でも正しく測れるよう、transform の影響を受けない offsetWidth を使う。
-  const fit=(room)=>{
+  const fittingSize=(room)=>{
     for(const size of TRANSLATION_FONT_SIZES){
       bubble.style.fontSize=size*scale+"px";
-      if(bubble.offsetWidth<=room && bubble.scrollWidth<=bubble.clientWidth+1 && bubble.scrollHeight<=bubble.clientHeight+1) return true;
+      if(bubble.offsetWidth<=room && bubble.scrollWidth<=bubble.clientWidth+1 && bubble.scrollHeight<=bubble.clientHeight+1) return size;
     }
-    return false;
+    return 0;
   };
-  const onLeft=fit(left-TRANSLATION_GAP-cardRect.left-3) || !mobile || !fit(cardRect.right-3-table.right-TRANSLATION_GAP);
+  const leftSize=fittingSize(left-TRANSLATION_GAP-cardRect.left-3);
+  const rightSize=mobile && leftSize<TRANSLATION_FONT_SIZES[0] ? fittingSize(cardRect.right-3-table.right-TRANSLATION_GAP) : 0;
+  const onLeft=leftSize>=rightSize;
+  bubble.style.fontSize=(Math.max(leftSize,rightSize)||TRANSLATION_FONT_SIZES.at(-1))*scale+"px";
   // 最後の列に1、2字だけ残らないよう、列の数が増えない範囲で高さを詰めて、列の長さをそろえる。
   const width=bubble.offsetWidth;
   const step=parseFloat(bubble.style.fontSize)/2;
@@ -7033,10 +7036,28 @@ async function loadAuxExamples(){
 // 活用形ごとの CHJ の実例を加えて、助動詞と同じく出題のたびに1つ選ぶ。組み込みの用例は builtinExample に残す
 // （判別モードの百人一首の問題と出典一覧は、表示中の用例ではなくこちらを使う）。
 let wordExampleData={records:[],sources:{}};
+// 動詞の用例の訳（word-example-translations.json）。組み込みの用例の訳は、word-examples.json が読めないときも出す。
 async function loadWordExamples(){
-  const status={loaded:false,examples:0,items:0,error:null};
+  const status={loaded:false,examples:0,items:0,translations:0,error:null};
+  // 起動を延ばさないよう、用例と訳を同時に読む。
+  const [examplesResult,translationsResult]=await Promise.allSettled([
+    window.ConjAdjvRuntime.loadWordExamples({base:"./data/"}),
+    window.ConjAdjvRuntime.loadWordExampleTranslations({base:"./data/"})
+  ]);
+  if(translationsResult.status==="rejected") console.warn("動詞の用例の訳を読み込めませんでした。訳の吹き出しは出しません。",translationsResult.reason);
+  const translationById=new Map((translationsResult.value||[]).map(r=>[r.id,r]));
+  const translationOf=(id,example)=>{
+    const record=translationById.get(id);
+    if(!record) return null;
+    const problem=auxExampleTranslationProblem(record,example);
+    if(problem){ console.warn("conj: word example translation "+id+" ignored: "+problem); return null; }
+    status.translations++;
+    return record.text;
+  };
+  for(const item of items) if(item.pos==="verb" && item.example) item.translation=translationOf("builtin:"+item.id,item);
   try{
-    const data=await window.ConjAdjvRuntime.loadWordExamples({base:"./data/"});
+    if(examplesResult.status==="rejected") throw examplesResult.reason;
+    const data=examplesResult.value;
     const byId=new Map(items.filter(x=>x.pos==="verb"||x.pos==="adj").map(x=>[x.id,x]));
     const accepted=[];
     for(const example of data.records){
@@ -7047,9 +7068,9 @@ async function loadWordExamples(){
         item.builtinExample={example:item.example,target:item.target,occurrence:Number.isInteger(item.occurrence)?item.occurrence:0,poem:item.poem||null,source:item.source||null};
         item.auxExamples=item.example ? [{id:"builtin:"+item.id,example:item.example,target:item.target,
           occurrence:item.builtinExample.occurrence,poem:item.poem||null,work:item.source||"",source:item.source||null,
-          origin:"builtin",exampleMeanings:null,pattern:null}] : [];
+          origin:"builtin",exampleMeanings:null,translation:item.translation||null,pattern:null}] : [];
       }
-      item.auxExamples.push({...example,exampleMeanings:null});
+      item.auxExamples.push({...example,exampleMeanings:null,translation:translationOf(example.id,example)});
       accepted.push(example);
     }
     wordExampleData={records:accepted,sources:data.sources||{}};

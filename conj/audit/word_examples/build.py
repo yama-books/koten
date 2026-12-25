@@ -44,6 +44,11 @@ NEXT = {
 # 係り結び（ぞ・なむ・や・か・こそ）の結びは、終止形・命令形の例に使わない。
 KAKARI = re.compile(r"(ぞ|なむ|なん|や|か|こそ)")
 
+# 本文を確かめて、その語の用例ではないと分かったもの（サンプル ID, 開始位置）。id は詰めずに欠番にする。
+EXCLUDED = {
+    ("20-枕草1001_00221", 5270),  # 立つ（四段）: 「などて立つまじき」は、車をとめる意の下二段
+}
+
 FORM_NAMES = ["未然形", "連用形", "終止形", "連体形", "已然形", "命令形"]
 
 
@@ -191,7 +196,8 @@ counter = defaultdict(int)
 for rec in records:
     counter[rec["itemId"]] += 1
     rec["id"] = f"word-{rec['itemId'].replace('_', '-')}-{counter[rec['itemId']]:03d}"
-records = [{"id": r["id"], **{k: v for k, v in r.items() if k != "id"}} for r in records]
+records = [{"id": r["id"], **{k: v for k, v in r.items() if k != "id"}} for r in records
+           if (r["provenance"]["sampleId"], r["provenance"]["start"]) not in EXCLUDED]
 
 cells = defaultdict(int)
 for r in records:

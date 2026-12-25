@@ -9,10 +9,10 @@
     }
   },
   "counts": {
-    "records": 584,
+    "records": 583,
     "items": 91,
     "cells": 335,
-    "verb": 493,
+    "verb": 492,
     "adjective": 91
   },
   "records": [
@@ -6607,27 +6607,6 @@
         "sampleId": "20-土佐0934_00001",
         "start": 24190,
         "volume": "",
-        "part": ""
-      }
-    },
-    {
-      "id": "word-tatsu-005",
-      "itemId": "tatsu",
-      "track": "main",
-      "formIndex": 2,
-      "form": "終止形",
-      "normalizedKey": "つ",
-      "target": "立つ",
-      "occurrence": 1,
-      "example": "その前に立つる車は、いみじう制するを、「などて立つまじき」とて、強ひて立つれば…",
-      "work": "枕草子",
-      "source": "枕草子",
-      "origin": "chj",
-      "provenance": {
-        "corpus": "CHJ",
-        "sampleId": "20-枕草1001_00221",
-        "start": 5270,
-        "volume": "よろづの事よりも、わびしげなる車に",
         "part": ""
       }
     },
