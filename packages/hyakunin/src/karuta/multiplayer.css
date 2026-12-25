@@ -403,6 +403,8 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-banzuke__court { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); inline-size: 100%; }
 .karuta-banzuke__court h4 { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--color-focus); font-size: .85rem; }
 .karuta-banzuke__court h4::after { content: ''; flex: 1; border-block-start: 1.5px solid var(--color-wisteria); }
+.karuta-banzuke__group { padding: .1rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline dotted; text-underline-offset: .25em; white-space: nowrap; cursor: pointer; }
+.karuta-banzuke__about { margin: .35rem 0 0; color: var(--color-ink-muted); font-size: .8rem; line-height: 1.6; }
 .karuta-banzuke__court ul { margin: 0; padding: 0; list-style: none; }
 .karuta-banzuke__court section > ul > li { display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); gap: .5rem; border-block-end: var(--rule-thin) solid var(--color-rule); }
 .karuta-banzuke__rank { display: grid; align-content: start; padding-block: .3rem; font-size: .9rem; line-height: 1.25; white-space: nowrap; }

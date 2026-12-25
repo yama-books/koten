@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { COURT, MIN_PEOPLE, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { COURT, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
 import { banzukeToken, joinBanzuke, leaveBanzuke, readBanzuke, weekBouts, type BanzukeView, type Bout } from './banzuke-store.ts';
 import { Choices, SettingToggle } from './controls.tsx';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
@@ -30,22 +30,36 @@ export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: stri
   </section>;
 }
 
+/** What 公卿 and 殿上人 were, shown when the heading is tapped (2026-12-25 利用者指示). */
+const COURT_ABOUT: Readonly<Record<string, string>> = {
+  公卿: '大臣・大納言・中納言・参議。朝廷の政治を担った最上位の貴族です。',
+  殿上人: '天皇の御殿（清涼殿）に上がることを許された貴族です。',
+};
+
+/** A group's heading. A tap opens or closes one line about it. */
+function CourtHeading({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <h4><button type="button" class="karuta-banzuke__group" aria-expanded={open} onClick={() => setOpen(!open)}>{name}</button></h4>
+    {open && <p class="karuta-banzuke__about"><Phrases>{COURT_ABOUT[name]}</Phrases></p>}
+  </>;
+}
+
 /** The offices from the highest. Before the week opens each shows its seats; after that, the people in them. */
 function Table({ table }: { table: Standing }) {
   if (table.open && !table.rows.length) return <p class="karuta-level-note"><Phrases>まだ名前を出せる人がいません。</Phrases></p>;
   const title = (office: string, grade: string) => <b class="karuta-banzuke__rank">{office}<small>{grade}</small></b>;
   if (!table.open) return <>
     <div class="karuta-banzuke__court" data-waiting>{COURT.map(({ name, offices }) => <section key={name}>
-      <h4>{name}</h4>
+      <CourtHeading name={name} />
       <ul>{offices.map(([office, grade, seats]) => <li key={office}>{title(office, grade)}
         <span class="karuta-banzuke__seats" role="img" aria-label={`${seats}人`}>{Array.from({ length: seats }, (_, seat) => <i key={seat} />)}</span></li>)}</ul>
     </section>)}</div>
-    <p class="karuta-level-note"><Phrases>{`${MIN_PEOPLE}人が集まると始まります。`}</Phrases></p>
   </>;
   return <div class="karuta-banzuke__court">{COURT.map(({ name, offices }) => {
     const held = offices.map(([office, grade]) => ({ office, grade, rows: table.rows.filter(({ rank }) => rank === office) })).filter(({ rows }) => rows.length);
     return held.length > 0 && <section key={name}>
-      <h4>{name}</h4>
+      <CourtHeading name={name} />
       <ul>{held.map(({ office, grade, rows }) => <li key={office}>{title(office, grade)}
         <ul class="karuta-banzuke__rows">{rows.map((row, index) => <li key={index}>
           <ProfileCat cat={row.cat} />
@@ -104,7 +118,8 @@ export function Banzuke({ endpoint, onMatch, onJoined }: { endpoint: string; /**
       <MotionDisclosure open={settings} id="karuta-ranking-settings" triggerId="karuta-ranking-settings-trigger" lazy unmountOnClose>
         <RankingSettings joined={joined} busy={busy} failed={failed} onChoose={(on) => void choose(on)} />
       </MotionDisclosure>
-      <p class="karuta-level-note"><Phrases>強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。</Phrases></p>
+      <p class="karuta-level-note"><Phrases>{!own?.record ? '対戦するとランキングに載ります。'
+        : '強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。'}</Phrases></p>
       {view?.last.open && <Choices label="どの週" value={week} values={['now', 'last'] as const} oneLine format={(value) => value === 'now' ? '今週' : '先週'} onChange={setWeek} />}
       {view && <Table table={view[view.last.open ? week : 'now']} />}
       {onMatch && <button type="button" class="karuta-banzuke__match" onClick={onMatch}><Phrases>相手を探す</Phrases></button>}
