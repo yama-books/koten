@@ -1,4 +1,5 @@
-import { CAT_COUNT, validCat } from '../../../../services/karuta-battle/player-names.mjs';
+import { CAT_COUNT, FLOWER_COUNT, validCat } from '../../../../services/karuta-battle/player-names.mjs';
+export { FLOWER_COUNT };
 import { myNameCode } from './player-name.ts';
 
 const KEY = 'hyakunin.karuta.player-cat.v1';
@@ -9,10 +10,9 @@ export const CAT_NAMES: readonly string[] = ['白猫', 'クリーム', '茶色',
   '黒ハチワレ', '茶ハチワレ', 'パンダ風', '虎柄', '白虎柄', '牛柄', '片目ぶち', '青灰の背柄', '赤茶白', '三毛ハチワレ'];
 
 /**
- * CPU には、プロフィールの猫の毛色（1〜30）に花の猫（1〜50）の花を合わせた絵を出す（assets/mascot/flower-coats、1500 枚）。
- * 番号は毛色 + 100 × 花で表す。1〜30 はふつうの猫で、自分の猫と対戦相手に送る番号はこちらだけ。
+ * プロフィールの猫の毛色（1〜30）に花の猫（1〜50）の花を合わせた絵（assets/mascot/flower-coats、1500 枚）。
+ * 番号は毛色 + 100 × 花で表し、花なしは毛色だけ（1〜30）。CPU の猫と、自分で選んだ花の猫に使う。
  */
-export const FLOWER_COUNT = 50;
 export const flowerCat = (coat: number, flower: number) => coat + 100 * flower;
 export const catParts = (cat: number) => ({ coat: cat % 100, flower: Math.floor(cat / 100) });
 /** 1500 枚は画面のコードに名前を持たせず、ビルドが固定のパスへ写す（vite.config.ts）。 */

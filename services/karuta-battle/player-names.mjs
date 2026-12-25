@@ -52,4 +52,6 @@ export const { playerName, playerReading, drawNameCode, isProvisional } = nameBo
 
 /** Profile cats are numbered 1 to 30; a device sends only the number. Never reuse or renumber one. */
 export const CAT_COUNT = 30;
-export const validCat = (cat) => Number.isInteger(cat) && cat >= 1 && cat <= CAT_COUNT;
+/** A cat may wear one of 50 flowers: the number is then coat + 100 × flower (101 to 5030). Without a flower it is the coat alone. */
+export const FLOWER_COUNT = 50;
+export const validCat = (cat) => Number.isInteger(cat) && cat % 100 >= 1 && cat % 100 <= CAT_COUNT && cat >= 1 && Math.floor(cat / 100) <= FLOWER_COUNT;

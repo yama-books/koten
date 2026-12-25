@@ -8,6 +8,7 @@ export function playerReading(code: unknown): string | null;
 export function drawNameCode(): string;
 export function isProvisional(code: unknown): boolean;
 export const CAT_COUNT: number;
+export const FLOWER_COUNT: number;
 export function validCat(cat: unknown): cat is number;
 export function nameBook(master: Pick<NameMaster, 'prefixes' | 'suffixes'>): { playerName: typeof playerName; playerReading: typeof playerReading;
   drawNameCode: typeof drawNameCode; isProvisional: typeof isProvisional };

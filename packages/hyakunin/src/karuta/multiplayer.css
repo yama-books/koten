@@ -230,6 +230,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-cat-choices button { display: grid; place-items: center; box-sizing: border-box; inline-size: 100%; min-block-size: 3.5rem; padding: .2rem; border: 2px solid transparent; border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
 .karuta-cat-choices .karuta-cat { inline-size: 100%; max-inline-size: 3rem; }
 .karuta-cat-choices button[aria-pressed="true"] { border-color: var(--color-focus); background: var(--color-wisteria-soft); }
+.karuta-cat-back { display: block; margin: .5rem 0 0; padding: .25rem .6rem; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-ink-muted); font: inherit; white-space: nowrap; cursor: pointer; }
 
 /* The player's cat sits in the corner of the reading box and offers one look at the clues. */
 .karuta-battle-game .karuta-reader { position: relative; }
