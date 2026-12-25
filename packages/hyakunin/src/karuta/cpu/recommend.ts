@@ -7,16 +7,18 @@ const newest = <T extends { date: string }>(rows: readonly T[]) => [...rows].sor
 
 /**
  * The step to suggest. With CPU games on record, the last five ordinary games (not intrusions) move it:
- * a clear win suggests one step up, a clear loss one down. Without games, the player's median time after
+ * a clear win suggests one step up, a clear loss one down. Games with two or three CPUs count too, their share
+ * scaled so that taking as many cards as each CPU reads as an even game (2026-12-26 利用者指示). Without games, the player's median time after
  * the deciding syllable in recent practice picks the step whose CPU takes at about that time.
  */
 export function recommendLevel(battles: readonly BattleRecord[], practice: readonly PracticeRecord[]): Recommendation {
-  // Games with several CPUs share the cards differently, so only one-on-one games move the step.
-  const games = newest(battles.filter(b => b.intrusion === undefined && !b.others)).slice(0, 5);
+  const games = newest(battles.filter(b => b.intrusion === undefined)).slice(0, 5);
   if (games.length) {
     const moves = games.map(game => {
       const played = game.mine + game.theirs;
-      const share = played ? game.mine / played : 0.5;
+      // With n CPUs an even game gives the player 1 / (n + 1) of the cards; that reads as one half.
+      const players = 2 + (game.others?.length ?? 0);
+      const share = played ? Math.min(1, game.mine / played * players / 2) : 0.5;
       const step = share >= 0.7 ? 1 : share >= 0.55 ? 0.5 : share <= 0.3 ? -1 : share <= 0.45 ? -0.5 : 0;
       return game.level + step;
     });

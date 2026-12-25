@@ -227,14 +227,20 @@ test('games with several CPUs round-trip, count each CPU, and keep one-on-one ro
   assert.deepEqual(recentCharacters([table()]), ['c001', 'c002']);
 });
 
-test('the records screen totals games, steps and characters met; several-CPU games do not move the suggested step', () => {
+test('the records screen totals games, steps and characters met; several-CPU games move the suggested step by a fair share', () => {
   const lost = battle({ id: 'b3', date: '2026-12-21T09:00:00.000Z', level: 6, fightLevel: 6, mine: 0, theirs: 1, mistakes: 0, cpuFaults: 0,
     cards: [{ poemId: cards[0].poem.poemId, owner: 'cpu', ms: null }] });
   const summary = summarizeBattles([battle(), table(), lost]);
   assert.deepEqual([summary.games, summary.win, summary.lose, summary.draw, summary.met], [3, 1, 1, 1, 2]);
   assert.deepEqual(summary.byLevel, [{ level: 4, games: 2, win: 1 }, { level: 6, games: 1, win: 0 }]);
   assert.equal(summary.recent[0].id, 'b3');
-  assert.deepEqual(recommendLevel([table()], []), { level: 3, basis: 'none' });
+  // With two CPUs, a third of the cards is an even game; two thirds is a clear win (2026-12-26 利用者指示).
+  assert.deepEqual(recommendLevel([table()], []), { level: 4, basis: 'battle' });
+  assert.deepEqual(recommendLevel([table({ mine: 2, theirs: 1 })], []), { level: 5, basis: 'battle' });
+  // With three CPUs, a quarter is even, and none is a clear loss.
+  const three = { others: [{ id: 'c002', v: 1, fightLevel: 4 }, { id: 'c003', v: 1, fightLevel: 4 }] };
+  assert.deepEqual(recommendLevel([table({ ...three, mine: 1, theirs: 3 })], []), { level: 4, basis: 'battle' });
+  assert.deepEqual(recommendLevel([table({ ...three, mine: 0, theirs: 4 })], []), { level: 3, basis: 'battle' });
   assert.equal(readBattleSettings({ cpuCount: 3 }).cpuCount, 3);
   // CPUs in a room with friends: none by default, at most two, at a step of their own.
   assert.equal(readBattleSettings({}).roomCpus, 0);
