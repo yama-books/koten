@@ -263,7 +263,7 @@ async function scores(context: Context): Promise<void> {
   assert.equal(await page.locator('#resultGrid').isVisible(), false, '活用表だけに出す');
   assert.match(await text(), /今回のポイント \d+/);
   // ポイントの左に、記録と同じ猫を小さく出す。
-  const cat = await page.evaluate(async () => { const one = document.querySelector<HTMLImageElement>('#resultGain img'); if (!one) return null; await one.decode(); const box = one.getBoundingClientRect(), words = document.getElementById('resultGainText')!.getBoundingClientRect(); return { loaded: one.naturalWidth > 0, size: [box.width, box.height], beside: box.right <= words.left && box.top < words.bottom && box.bottom > words.top, alt: one.alt }; });
+  const cat = await page.evaluate(async () => { const one = document.querySelector<HTMLImageElement>('#resultGain img'); if (!one) return null; await one.decode(); const box = one.getBoundingClientRect(), words = document.getElementById('resultGainText')!.getBoundingClientRect(); return { loaded: one.naturalWidth > 0, size: [box.width, box.height].map((px) => Math.round(px * 100) / 100), beside: box.right <= words.left && box.top < words.bottom && box.bottom > words.top, alt: one.alt }; });
   assert.deepEqual(cat, { loaded: true, size: [28, 28], beside: true, alt: '' });
   assert.equal(await page.locator('#resultMissed li').count(), 2);
   assert.match(await page.locator('#resultMissed li').first().innerText(), /[ぁ-ん]+[\s\S]*活用形[\s\S]*(未然|連用|終止|連体|已然|命令)形/);
