@@ -34,12 +34,16 @@ export async function fixes(context: Context): Promise<void> {
     assert.deepEqual(await state(page), { answered: false, graded: 0, id: 'naku' });
     // マウスのある端末では、戻ったらそのまま書ける。
     if (size.width > 700) {
+      // 入力欄は、確認の窓が閉じたあとに開く。
+      await page.waitForFunction(() => document.activeElement?.matches('.editor input')).catch(() => assert.fail(`${tag}: 戻ったあとに書けるマスがない`));
       await page.keyboard.type('か');
       assert.equal(await page.locator('.editor input').inputValue(), 'か', `${tag}: 戻ったあとに書けるマスがない`);
       await page.evaluate("closeEditor(false);answers={}");
     }
     await page.locator('#check').click();
     await page.getByRole('button', { name: '採点する', exact: true }).click();
+    // 確認の窓が閉じたあとに採点が始まる。始まる前に見ると、保存中でもないので素通りする。
+    await page.waitForFunction('answered');
     await saved(page);
     assert.equal(await confirm.isVisible(), false);
     assert.deepEqual(await state(page), { answered: true, graded: 6, id: 'naku' });
