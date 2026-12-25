@@ -59,6 +59,30 @@ _ARAMAHOSHI = "一語の形容詞「あらまほし」（望ましい・理想�
 # 問題バンクから取り下げた用例 id → 理由（2026-12-25 利用者の決定。「ここにいたい」の aux-153 は「あり＋まほし」なので残す）。
 BANK_WITHDRAWN = {f"aux-{n}": _ARAMAHOSHI for n in (146, 148, 154, 160, 165, 166, 288)}
 
+# 用例 id → 活用形が1つに決まらず、当てはまりうる活用形（2026-12-25、活用形を保留にした用例を全件読んで分けたもの）。
+# 答え合わせでは、どちらか決まらないと書く。ここに無い保留の用例は、読めば決まるので、その活用形を示す。
+_MIZEN_RENYO = ("未然形", "連用形")  # 仮定の「ずは」「べくは」「たくは」など。未然形とも、連用形に「は」が付いたとも説明される
+_SHUSHI_RENTAI = ("終止形", "連体形")
+FORM_OPEN = {
+    # expand.py の用例
+    "aux-001": _MIZEN_RENYO, "aux-003": _MIZEN_RENYO, "aux-118": _MIZEN_RENYO,
+    "verb-160": _SHUSHI_RENTAI,  # 「用ゐるなる」。「なり」が伝聞・推定か断定か
+    "verb-177": _SHUSHI_RENTAI,  # 「人のやすらふ」。主語の「の」を受ける連体形止めとも読める
+    "aux-195": _SHUSHI_RENTAI, "aux-254": _SHUSHI_RENTAI, "aux-263": _SHUSHI_RENTAI, "aux-267": _SHUSHI_RENTAI,  # 疑問語の結び
+    "aux-260": _SHUSHI_RENTAI,  # 「通ふらし都のほかの月」。初句切れとも、体言に続くとも読める
+    "aux-268": _SHUSHI_RENTAI,  # 「さぞ」の「ぞ」の結びともみられる
+    # drill.py の用例
+    "aux-zu-013": ("連用形", "終止形"),  # 「言ふにたらず願ふにたらず」。中止とも言い切りとも読める
+    "aux-mahoshi-001": _MIZEN_RENYO, "aux-beshi-001": _MIZEN_RENYO, "aux-tashi-001": _MIZEN_RENYO,
+    "aux-mu-006": _SHUSHI_RENTAI, "aux-mashi-009": _SHUSHI_RENTAI, "aux-mashi-011": _SHUSHI_RENTAI, "aux-ramu-004": _SHUSHI_RENTAI,  # 疑問語の結び
+    "aux-ji-007": _SHUSHI_RENTAI, "aux-mashi-014": _SHUSHI_RENTAI,  # 付いた「を」の説明が分かれる
+}
+# 用例 id → 原資料の活用形が誤りで、直したもの（2026-12-25）。係助詞「や」の結びは連体形。aux-249 の利用者の判断（adopted.json）と同じ扱い。
+FORM_CORRECTED = {
+    n: {"id": n, "from": "終止形", "form": "連体形", "reason": f"係助詞「や」の結び（{t}）"}
+    for n, t in (("aux-246", "三月ばかりや侍りけむ"), ("aux-266", "友のみや…思ひいづらむ"), ("aux-270", "をりにや人は死ぬらむ"))
+}
+
 # 以下は drill.py（活用表用の用例を判別でも使う）の判断（2026-12-25）。
 # 項目 id → 同じ語・同じ字で書く、別の活用の種類。語形が重なる用例は「活用の種類」「終止形」に出さない。
 DRILL_TYPE_PAIRS = {

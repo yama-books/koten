@@ -151,7 +151,8 @@ function applyQuizTableMask(){
     tr.classList.toggle('quiz-lemma-terminal-answer',quizState.quizMode==='lemma' && quizState.answered && names[i]==='終止形');
     // The terminal row alone stays yellow. The sentence's actual inflection is identified
     // independently by a small, out-of-flow label attached to its row heading.
-    const exampleForm=quizState.quizMode==='lemma' && quizState.answered && names[i]===quizState.example.form;
+    const open=!!quizState.example.formCandidates?.includes(names[i]);
+    const exampleForm=quizState.quizMode==='lemma' && quizState.answered && (open || names[i]===quizState.example.form);
     tr.classList.toggle('quiz-lemma-example-form',exampleForm);
     const heading=tr.querySelector('th.label');
     const existing=heading?.querySelector('.quiz-example-form-bubble');
@@ -163,7 +164,7 @@ function applyQuizTableMask(){
       body.className='quiz-example-form-bubble-body';
       const text=document.createElement('span');
       text.className='quiz-example-form-bubble-text';
-      text.textContent='例文はこれ';
+      text.textContent=open?'どちらか':'例文はこれ';
       body.append(text);
       bubble.append(body);
       heading.append(bubble);
@@ -177,6 +178,11 @@ function applyQuizTableMask(){
   document.getElementById('trackHeads').setAttribute('aria-hidden','true');
 }
 
+// 例文の活用形が1つに決まらないとき、答え合わせで添える文。
+function quizOpenFormNote(){
+  const {formCandidates,originalTarget}=quizState.example;
+  return quizState.answered&&formCandidates?'例文の「'+originalTarget+'」は'+formCandidates.join('か')+'か、ここでは決まりません。':'';
+}
 // Full-lemma headings with no written inflection cannot be graded from kanji alone.
  // e.g. 来（く）/寝（ぬ）: the single kanji says nothing about the terminal form.
 function lemmaKanjiOnly(item){
@@ -228,9 +234,9 @@ function renderQuizUI(){
     const hint=document.getElementById('quizLemmaHint');
     const kanaOnly=lemmaKanjiOnly(current);
     document.getElementById('quizLemmaKanjiBan').hidden=!kanaOnly;
-    document.getElementById('quizLemmaNote').textContent=kanaOnly
+    document.getElementById('quizLemmaNote').textContent=quizOpenFormNote()||(kanaOnly
       ?'歴史的仮名遣いの平仮名で入力'
-      :'歴史的仮名遣いの平仮名でもOK';
+      :'歴史的仮名遣いの平仮名でもOK');
     const stage=quizState.masteryStage;
     hint.textContent=quizState.answered?''
       :stage===0?'ヒント：'+current.label+'・'+current.kind
@@ -457,7 +463,7 @@ async function gradeQuiz(){
   renderQuizUI();
   const answerType=quizState.example.partOfSpeech==='助動詞'?quizEngine.auxTypeFamily(quizState.example.conjugationType):quizState.example.conjugationType;
   const detail=isLemma?'正答：'+lemmaHeadingText(current):quizState.quizMode==='type'?'正答：'+answerType:'正答：'+quizState.example.form;
-  document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail;
+  document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail+(!isLemma&&quizOpenFormNote()?'。'+quizOpenFormNote():'');
   const missed=isLemma?{label:'終止形',answer:lemmaHeadingText(current)}
     :quizState.quizMode==='type'?{label:'活用の種類',answer:answerType}:{label:'活用形',answer:quizState.example.form};
   noteResult({

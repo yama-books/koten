@@ -72,7 +72,7 @@
     "collected2026_12": {
       "total": 783,
       "publicEnabled": 684,
-      "formQuizEligible": 608,
+      "formQuizEligible": 610,
       "typeQuizEligible": 681,
       "held": 99
     },
@@ -6554,6 +6554,10 @@
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -6969,6 +6973,10 @@
       "hasAttentionNote": false,
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+      ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -15901,6 +15909,10 @@
       "holdReasons": [
         "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -15925,6 +15937,10 @@
       "hasAttentionNote": false,
       "holdReasons": [
         "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
+      ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -18313,6 +18329,10 @@
       "holdReasons": [
         "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -19861,6 +19881,10 @@
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21033,7 +21057,7 @@
       "lemma": "けむ",
       "conjugationType": "四段型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": true,
@@ -21045,6 +21069,8 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [],
+      "formCorrectedFrom": "終止形",
+      "formCorrectionReason": "係助詞「や」の結び（三月ばかりや侍りけむ）",
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21247,6 +21273,10 @@
       "holdReasons": [
         "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21395,6 +21425,10 @@
       "holdReasons": [
         "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21468,6 +21502,10 @@
       "holdReasons": [
         "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21525,10 +21563,10 @@
       "lemma": "らむ",
       "conjugationType": "四段型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21536,9 +21574,9 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
-        "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-      ],
+      "holdReasons": [],
+      "formCorrectedFrom": "終止形",
+      "formCorrectionReason": "係助詞「や」の結び（友のみや…思ひいづらむ）",
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21564,6 +21602,10 @@
       "holdReasons": [
         "引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）"
       ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21588,6 +21630,10 @@
       "hasAttentionNote": false,
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
+      ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -21623,10 +21669,10 @@
       "lemma": "らむ",
       "conjugationType": "四段型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21634,9 +21680,9 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
-        "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-      ],
+      "holdReasons": [],
+      "formCorrectedFrom": "終止形",
+      "formCorrectionReason": "係助詞「や」の結び（をりにや人は死ぬらむ）",
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -22840,6 +22886,10 @@
         "語形が 終止形・連体形 に当たり、付いた「なり」が断定か伝聞・推定かで分かれる"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25178,6 +25228,10 @@
         "二句切れの終止形とも、「時鳥」に続く連体形とも読める"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25204,6 +25258,10 @@
         "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25230,6 +25288,10 @@
         "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25256,6 +25318,10 @@
         "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25282,6 +25348,10 @@
         "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
       ],
       "formDisputed": true,
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

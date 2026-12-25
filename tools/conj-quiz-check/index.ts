@@ -555,23 +555,38 @@ try{
       },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
       if(mode==='type'&&part===0){
-        // 活用形に異説がある用例は「活用の種類」だけに出し、答え合わせのあとも、どの活用形かを示さない。
-        const disputed=await realPage.evaluate(async()=>{
-          const all=quizRecords,out:unknown[]=[];
-          for(const record of all.filter((r:any)=>r.formDisputed)){
-            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value='aux';
-            nextQuestion();
-            const shown=quizState?.example?.exampleId;
-            (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
+        // 活用形が1つに決まらない用例は、答え合わせで1つに決めて示さず、当てはまりうる2つを書く。
+        const openForms=async(lemma:boolean)=>realPage.evaluate(async(lemma:boolean)=>{
+          const all=quizRecords,out:string[]=[],names=['未然形','連用形','終止形','連体形','已然形','命令形'];let shown=0;
+          for(const record of all.filter((r:any)=>r.formCandidates&&!(lemma&&r.formDisputed))){
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=record.partOfSpeech==='動詞'?'verb':'aux';
+            // 10問の区切りで結果画面に替わらないよう、1問ごとに始め直す。
+            (window as any).startSession();nextQuestion();shown++;
+            if(lemma){quizState.selectedAnswer='あ';(window as any).gradeQuiz();}
+            else (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
             for(let t=0;t<100&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));
-            const event=stats.quiz.events.at(-1);
-            out.push([shown===record.exampleId,quizState.answered,event.exampleId===shown,event.form,
-              document.querySelectorAll('#formBody .quiz-answer,#formBody .quiz-example-form-bubble').length]);
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const id=record.exampleId+(lemma?' lemma':' type'),event=stats.quiz.events.at(-1);
+            if(quizState.example.exampleId!==record.exampleId||event.exampleId!==record.exampleId)out.push(id+': not shown');
+            if(event.form!==null)out.push(id+': form recorded');
+            if(document.querySelector('#formBody .quiz-answer'))out.push(id+': one form is marked');
+            const marked=[...document.querySelectorAll('#formBody > tr')].flatMap((tr,i)=>{const text=tr.querySelector('.quiz-example-form-bubble')?.textContent;return text?[names[i]+text]:[];});
+            const expected=lemma?record.formCandidates.map((f:string)=>f+'どちらか'):[];
+            if(marked.join()!==expected.join())out.push(id+': bubble '+marked);
+            const note=document.getElementById(lemma?'quizLemmaNote':'feedback')!;
+            const text='例文の「'+record.originalTarget+'」は'+record.formCandidates.join('か')+'か、ここでは決まりません。';
+            if(!note.textContent!.endsWith(text)||!note.getClientRects().length)out.push(id+': note '+note.textContent);
+            if(document.documentElement.scrollWidth>innerWidth+1)out.push(id+': horizontal overflow');
           }
           quizRecords=all;
-          return out;
-        });
-        assert.deepEqual(disputed,Array(publishedBank.counts.supplement2026_12.formDisputed).fill([true,true,true,null,0]),'disputed forms are never shown');
+          return {out,shown};
+        },lemma);
+        const openType=await openForms(false);
+        await chooseMode(realPage,'lemma');
+        const openLemma=await openForms(true);
+        const open=published.map((r:any)=>publishedBank.records.find((b:any)=>b.exampleId===r.exampleId)).filter((r:any)=>r.formCandidates).length+drill.filter((r:any)=>r.flags.formCandidates).length;
+        assert.deepEqual([...openType.out,...openLemma.out],[],'open forms');
+        assert.deepEqual([openType.shown,openLemma.shown],[open,open-publishedBank.counts.supplement2026_12.formDisputed]);
       }
       if(part===0)realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length
         +drill.filter((r:any)=>mode==='form'?r.flags.form:r.flags.type).length;

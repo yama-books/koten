@@ -154,8 +154,8 @@ export function resolveQuizRecords(metadata, quotations, items) {
     }
     const occurrence = record.targetOccurrence ?? text.targetOccurrence ?? (positions.length === 1 ? 0 : null);
     if (!Number.isInteger(occurrence) || occurrence < 0 || occurrence >= positions.length) continue;
-    // 活用形に異説がある用例は、活用形を持たせない。答え合わせの印にも学習記録にも出さないため。
-    result.push({...normalized, form:record.formDisputed === true ? null : record.form,
+    // 活用形が1つに決まらない用例は、活用形を持たせない。答え合わせで1つに決めて示さず、学習記録にも残さないため。
+    result.push({...normalized, form:record.formCandidates ? null : record.form,
       itemId:item.id, partOfSpeech:POS[pos], quotationExcerpt:excerpt, originalTarget:target,
       targetOccurrence:occurrence, source:typeof text.source === 'string' ? text.source : '',
       tableItem:{...item,id:'quiz:'+record.exampleId,lemma:record.lemma,example:excerpt,target,occurrence,poem:text.poem ?? null,source:text.source ?? '',exampleAvailable:true},
@@ -180,7 +180,8 @@ export function resolveDrillRecords(eligibility, examples, items) {
     if (!Number.isInteger(occurrence) || occurrence < 0 || occurrence >= excerpt.split(target).length-1) continue;
     const exampleId = 'drill:'+example.id, source = example.work ?? '';
     const record = {...eligibility.gates,exampleId,itemId:item.id,partOfSpeech:POS[item.pos],lemma:item.lemma,
-      conjugationType:item.kind,form:example.form,classification:'standard',bucket:'standard',
+      conjugationType:item.kind,form:allow.formCandidates ? null : example.form,
+      ...(allow.formCandidates ? {formCandidates:allow.formCandidates} : {}),classification:'standard',bucket:'standard',
       formQuizEligible:allow.form === true,typeQuizEligible:allow.type === true,
       quotationExcerpt:excerpt,originalTarget:target,targetOccurrence:occurrence,source,
       tableItem:{...item,id:'quiz:'+exampleId,example:excerpt,target,occurrence,poem:example.poem ?? null,source,

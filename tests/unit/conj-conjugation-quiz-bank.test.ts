@@ -283,10 +283,20 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     assert.ok((r?.holdReasons as string[]).some((x) => x.startsWith('引用の中に疑問語・係助詞')), id);
   }
   // 「身を棄ててや往にけむと」は係助詞「や」の結びなので、原資料の終止形を連体形に直して問う。
-  const yaKetsubi = all.find((x) => x.exampleId === 'aux-249');
-  assert.equal(yaKetsubi?.form, '連体形');
-  assert.equal(yaKetsubi?.formCorrectedFrom, '終止形');
-  assert.equal(yaKetsubi?.formQuizEligible, true);
+  // 「三月ばかりや侍りけむ」「友のみや…思ひいづらむ」「をりにや人は死ぬらむ」も同じ（2026-12-25）。
+  for (const id of ['aux-249', 'aux-246', 'aux-266', 'aux-270']) {
+    const yaKetsubi = all.find((x) => x.exampleId === id);
+    assert.deepEqual([yaKetsubi?.form, yaKetsubi?.formCorrectedFrom, yaKetsubi?.formQuizEligible], ['連体形', '終止形', true], id);
+  }
+  // 「変らずは」は未然形とも連用形とも説明されるので、答え合わせで1つに決めて示さない。読めば決まるもの（「花のみぞ咲く」）は示す。
+  const open = (id: string) => all.find((x) => x.exampleId === id)?.formCandidates;
+  assert.deepEqual(open('aux-003'), ['未然形', '連用形']);
+  assert.deepEqual(open('aux-254'), ['終止形', '連体形']);
+  assert.equal(open('verb-230'), undefined);
+  for (const r of all.filter((x) => x.formCandidates)) {
+    assert.equal((r.formCandidates as string[]).length, 2, String(r.exampleId));
+    assert.ok((r.formCandidates as string[]).includes(String(r.form)), String(r.exampleId));
+  }
 });
 
 test('conj identification bank: 足りない活用形を補う用例は、決まる問いにだけ出す', () => {

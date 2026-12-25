@@ -137,14 +137,17 @@ test('quiz: all publication gates must be explicit; every published record resol
   assert.deepEqual(loaded.map((record:any)=>record.exampleId),eligible.map((record:any)=>record.exampleId));
   // Repeated targets resolve to the reviewed occurrence, not the first match.
   const byId=new Map(loaded.map((record:any)=>[record.exampleId,record]));
-  // 活用形に異説がある用例は「活用の種類」だけに出す。活用形は画面にも学習記録にも渡さない。
+  // 活用形に異説がある用例は「活用の種類」だけに出す。
   const disputed=loaded.filter((record:any)=>record.formDisputed);
   assert.equal(disputed.length,bank.counts.supplement2026_12.formDisputed);
   for(const record of disputed as any[]){
     assert.deepEqual(['form','type','lemma'].map(mode=>engine.isPublicQuizEligible(record,mode)),[false,true,false],record.exampleId);
-    assert.equal(record.form,null,record.exampleId);
   }
-  assert.ok(loaded.every((record:any)=>record.formDisputed||record.form),'ほかの用例の活用形は残す');
+  // 活用形が1つに決まらない用例は、当てはまりうる2つを持ち、1つに決めた活用形を持たない。
+  for(const record of loaded as any[]){
+    assert.notEqual(Boolean(record.form),Boolean(record.formCandidates),record.exampleId);
+    if(record.formCandidates)assert.equal(engine.isPublicQuizEligible(record,'form'),false,record.exampleId);
+  }
   assert.equal(byId.get('aux-012').targetOccurrence,0);
   assert.equal(byId.get('aux-013').targetOccurrence,1);
   assert.equal(byId.get('aux-055').targetOccurrence,1);

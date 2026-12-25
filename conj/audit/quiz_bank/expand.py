@@ -34,13 +34,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN  # noqa: E402
+from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN  # noqa: E402
 from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
 ADOPTED = {r["id"]: r for r in _adopt.get("adopt", [])}
 # 利用者の判断で原資料の活用形を直したもの（id → {form, reason}）。
-CORRECTED = {r["id"]: r for r in _adopt.get("correct", [])}
+CORRECTED = {**{r["id"]: r for r in _adopt.get("correct", [])}, **FORM_CORRECTED}
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "conj" / "data"
@@ -205,7 +205,7 @@ for rec in ALL:
         if (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
             hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
-        elif not decided_by_context(rec["form"], cands, before, after):
+        elif rec["id"] not in FORM_CORRECTED and not decided_by_context(rec["form"], cands, before, after):
             hold_form.append("語形が " + "・".join(cands) + " に当たり、直後の語からも決まらない")
     if type_ambiguous(rec, stem, key):
         hold_type.append("別の活用の種類にも同じ語形がある")
@@ -239,10 +239,12 @@ for rec in ALL:
         "targetOccurrence": None if positions == 1 else (occ if ex is not None else None),
         "hasAttentionNote": attention,
         "holdReasons": kept if adopted else both + hold_form + hold_type,
+        **({"formCandidates": list(FORM_OPEN[rec["id"]])} if rec["id"] in FORM_OPEN else {}),
         **({"adoptedOver": both + hold_form + hold_type, "adoptedFor": adopted} if adopted else {}),
         **({"formCorrectedFrom": fix["from"], "formCorrectionReason": fix["reason"]} if fix else {}),
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
+    assert rec["id"] not in FORM_OPEN or (not form_ok and type_ok and rec["form"] in FORM_OPEN[rec["id"]]), rec["id"]
     new_meta.append(meta)
     report.append({**meta, "excerpt": ex, "target": tg, "key": rec["normalizedKey"]})
     if public:
@@ -275,6 +277,7 @@ for rec in SUPPLEMENT["records"]:
     assert stem is not None and rec["form"] in cands, rec["id"]
     assert rec["lemma"] not in HARD and not type_ambiguous({**rec, "conjugationType": kind}, stem, key), rec["id"]
     hold_form = [rec["formHeld"]] if "formHeld" in rec else []
+    assert ("formCandidates" in rec) == bool(hold_form), rec["id"]
     settled = decided_by_context(rec["form"], cands, c[:at], c[at + len(t):])
     # 規則で決まらないものには、読んで決めた理由か、活用形を問わない理由のどちらかが要る。
     assert settled or hold_form or rec.get("formDecided"), rec["id"]
@@ -287,8 +290,8 @@ for rec in SUPPLEMENT["records"]:
         "positionStrategy": "unique" if len(starts) == 1 else "occurrence",
         "targetOccurrence": None if len(starts) == 1 else occ,
         "hasAttentionNote": False, "holdReasons": hold_form,
-        # 活用形に異説があるもの。画面では、活用の種類だけを問い、文中の活用形も示さない。
-        **({"formDisputed": True} if hold_form else {}),
+        # 活用形に異説があるもの。画面では活用の種類だけを問う。文中の活用形は、どちらか決まらないと書く。
+        **({"formDisputed": True, "formCandidates": rec["formCandidates"]} if hold_form else {}),
         **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
         "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
     })

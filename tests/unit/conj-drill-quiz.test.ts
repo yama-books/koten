@@ -114,6 +114,15 @@ dataTest('drill quiz: 0件・1件だった助動詞に、活用形の問いが�
   assert.ok(records.every((r: any) => FORMS.includes(r.form)));
 });
 
+dataTest('drill quiz: 活用形が1つに決まらない用例は、当てはまりうる活用形だけを渡す', () => {
+  const open = resolveDrillRecords(eligibility, examples, items).filter((r: any) => r.formCandidates);
+  assert.equal(open.length, eligibility.records.filter((r: any) => r.formCandidates).length);
+  assert.ok(open.length > 0);
+  for (const r of open as any[]) assert.deepEqual([r.form, r.formCandidates.length, isPublicQuizEligible(r, 'form'), isPublicQuizEligible(r, 'type')], [null, 2, false, true], r.exampleId);
+  // 「いぬべくは」は未然形とも、連用形に「は」が付いたとも説明される。
+  assert.deepEqual((open as any[]).find((r) => r.exampleId === 'drill:aux-beshi-001').formCandidates, ['未然形', '連用形']);
+});
+
 dataTest('drill quiz: 形だけでは決まらない用例を、その問いに出さない', () => {
   const flag = new Map(eligibility.records.map((r: any) => [r.id, r]));
   const text = (id: string) => examples.find((r: any) => r.id === id);
