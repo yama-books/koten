@@ -8,7 +8,20 @@ export const CAT_NAMES: readonly string[] = ['白猫', 'クリーム', '茶色',
   '砂色', '薄桃茶', '茶トラ', 'キジトラ', 'サバトラ', '白黒', '三毛', 'サビ', '茶白', 'ポイント柄',
   '黒ハチワレ', '茶ハチワレ', 'パンダ風', '虎柄', '白虎柄', '牛柄', '片目ぶち', '青灰の背柄', '赤茶白', '三毛ハチワレ'];
 
-export const catUrl = (cat: number) => new URL(`../../../../assets/mascot/cats/${String(cat).padStart(2, '0')}.webp`, import.meta.url).href;
+/**
+ * CPU には、プロフィールの猫の毛色（1〜30）に花の猫（1〜50）の花を合わせた絵を出す（assets/mascot/flower-coats、1500 枚）。
+ * 番号は毛色 + 100 × 花で表す。1〜30 はふつうの猫で、自分の猫と対戦相手に送る番号はこちらだけ。
+ */
+export const FLOWER_COUNT = 50;
+export const flowerCat = (coat: number, flower: number) => coat + 100 * flower;
+export const catParts = (cat: number) => ({ coat: cat % 100, flower: Math.floor(cat / 100) });
+/** 1500 枚は画面のコードに名前を持たせず、ビルドが固定のパスへ写す（vite.config.ts）。 */
+export const flowerCatPath = (coat: number, flower: number) => `mascot/flower-coats/p${String(coat).padStart(2, '0')}-f${String(flower).padStart(2, '0')}.webp`;
+export function catUrl(cat: number): string {
+  const { coat, flower } = catParts(cat);
+  if (flower) return import.meta.env.BASE_URL + flowerCatPath(coat, flower);
+  return new URL(`../../../../assets/mascot/cats/${String(cat).padStart(2, '0')}.webp`, import.meta.url).href;
+}
 
 /** The same id always gives the same cat, so a CPU keeps its face and a new player starts with one. */
 export function catFor(id: string): number {
@@ -17,14 +30,21 @@ export function catFor(id: string): number {
   return ((hash ^ (hash >>> 15)) >>> 0) % CAT_COUNT + 1;
 }
 
-/** One cat for each CPU at the table, none of them the player's own or used twice. */
+/** The same id always gives the same flower. */
+export function flowerFor(id: string): number {
+  let hash = 2166136261;
+  for (const letter of 'flower:' + id) hash = Math.imul(hash ^ letter.codePointAt(0)!, 16777619);
+  return ((hash ^ (hash >>> 15)) >>> 0) % FLOWER_COUNT + 1;
+}
+
+/** One flower cat for each CPU at the table. No two coats alike, and none the player's own coat. */
 export function cpuCats(ids: readonly string[], mine: number): number[] {
-  const used = new Set([mine]);
+  const used = new Set([catParts(mine).coat]);
   return ids.map((id) => {
-    let cat = catFor(id);
-    while (used.has(cat)) cat = cat % CAT_COUNT + 1;
-    used.add(cat);
-    return cat;
+    let coat = catFor(id);
+    while (used.has(coat)) coat = coat % CAT_COUNT + 1;
+    used.add(coat);
+    return flowerCat(coat, flowerFor(id));
   });
 }
 

@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { execFileSync } from 'node:child_process';
 import { cpSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -15,6 +15,8 @@ const preview = process.env.VITE_HYAKUNIN_KARUTA_PREVIEW === '1';
 const release = process.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1';
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
 const publicAssets = ['404.html', 'app-icon-hyakunin-180.png', 'manifest.webmanifest', 'fonts', 'licenses'];
+/** CPU の花の猫 1500 枚。画面のコードに名前を持たせないよう、ハッシュなしの固定パスへ写す（player-cat.ts）。 */
+const flowerCoats = dirname(fileURLToPath(new URL('../../assets/mascot/flower-coats/p01-f01.webp', import.meta.url)));
 
 const cardAssetCheck: Plugin = {
   name: 'hyakunin-card-asset-check',
@@ -32,6 +34,7 @@ const copyPublicAssets: Plugin = {
   writeBundle({ dir }) {
     if (!dir) throw new Error('Hyakunin requires a build output directory.');
     for (const path of publicAssets) cpSync(join(publicDir, path), join(dir, path), { recursive: true });
+    cpSync(flowerCoats, join(dir, 'mascot/flower-coats'), { recursive: true, filter: (from) => !from.endsWith('.md') });
     if (images && (preview || release)) {
       for (let number = 1; number <= 100; number++) {
         const card = `karuta/f1s1_${String(number).padStart(3, '0')}.jpg`;
