@@ -478,7 +478,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
             <SpeedSlider speed={settings.speed} onChange={(value) => configure('speed', value)} />
           </div>
           <button class="primary" type="button" disabled={deckState !== 'ready' || tooFew} onClick={() => setCpuPlaying(true)}><Phrases>CPU と対戦する</Phrases></button>
-          <p class="karuta-level-note"><Phrases>{ranked ? rankedNote : 'CPU との対戦は、この端末の中だけで進みます。'}{settings.cpuCount > 1 && 'CPU が2人以上のときは、おすすめの強さの計算に使いません。'}</Phrases></p>
+          <p class="karuta-level-note"><Phrases>{ranked ? rankedNote : 'CPU との対戦は、この端末の中だけで進みます。'}</Phrases></p>
         </div> : <div class="karuta-battle-panel" key="friend">
           <div>
           <div class="karuta-battle-modes">
