@@ -34,7 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN  # noqa: E402
+from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN, FORM_READ  # noqa: E402
 from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
@@ -69,7 +69,7 @@ waka = {w["id"]: w for w in waka["records"]}
 
 bank = json.loads(BANK.read_text(encoding="utf-8"))
 texts = json.loads(TEXTS.read_text(encoding="utf-8"))
-# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じるほかはそのまま残し、この増補分だけを作り直す。
+# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じ、語法で決めた活用形（FORM_READ）を写すほかはそのまま残し、この増補分だけを作り直す。
 base_records = [r for r in bank["records"] if r.get("batch") not in (BATCH, SUPPLEMENT["batch"])]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
@@ -78,6 +78,9 @@ for r in base_records:
     if r["exampleId"] in BANK_WITHDRAWN:
         r.update({"publicEnabled": False, "holdReasons": [BANK_WITHDRAWN[r["exampleId"]]],
                   "quotationStatus": "pending", "finalComplianceStatus": "pending", "releaseQaStatus": "pending"})
+    if r["exampleId"] in FORM_READ:
+        form, reason = FORM_READ[r["exampleId"]]
+        r.update({"form": form, "formQuizEligible": False, "holdReasons": [reason]})
 
 def kana_key(rec):
     """語形の比べ方をそろえる: 上一段・下一段の漢字の語幹は仮名に、助動詞の「ん」は「む」に。"""
@@ -172,6 +175,8 @@ for rec in ALL:
     fix = CORRECTED.get(rec["id"])
     if fix:
         rec = {**rec, "form": fix["form"]}
+    if rec["id"] in FORM_READ:
+        rec = {**rec, "form": FORM_READ[rec["id"]][0]}
     pos = rec["partOfSpeech"]
     if pos == "verb":
         table, kind = verb_table(rec["conjugationType"]), rec["conjugationType"]
@@ -202,11 +207,15 @@ for rec in ALL:
         both.append("語形が表の行に当たらない")
     if at is not None and len(cands) > 1:
         before, after = c[:at], c[at + len(t):]
-        if (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
+        if rec["id"] in FORM_READ:
+            hold_form.append(FORM_READ[rec["id"]][1])
+        elif (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
             hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
         elif rec["id"] not in FORM_CORRECTED and not decided_by_context(rec["form"], cands, before, after):
             hold_form.append("語形が " + "・".join(cands) + " に当たり、直後の語からも決まらない")
+        elif rec["id"] in FORM_OPEN:
+            hold_form.append("疑問語の結びで、終止形とも連体形とも説明される")
     if type_ambiguous(rec, stem, key):
         hold_type.append("別の活用の種類にも同じ語形がある")
     # 利用者が保留の一覧（確認ページ）で採用したものは、その問いの保留を解く（adopted.json）。
@@ -245,6 +254,7 @@ for rec in ALL:
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
     assert rec["id"] not in FORM_OPEN or (not form_ok and type_ok and rec["form"] in FORM_OPEN[rec["id"]]), rec["id"]
+    assert rec["id"] not in FORM_READ or (not form_ok and type_ok), rec["id"]
     new_meta.append(meta)
     report.append({**meta, "excerpt": ex, "target": tg, "key": rec["normalizedKey"]})
     if public:
@@ -290,7 +300,7 @@ for rec in SUPPLEMENT["records"]:
         "positionStrategy": "unique" if len(starts) == 1 else "occurrence",
         "targetOccurrence": None if len(starts) == 1 else occ,
         "hasAttentionNote": False, "holdReasons": hold_form,
-        # 活用形に異説があるもの。画面では活用の種類だけを問う。文中の活用形は、どちらか決まらないと書く。
+        # 活用形に異説があるもの。画面では活用の種類だけを問う。文中の活用形は、特定できないと書く。
         **({"formDisputed": True, "formCandidates": rec["formCandidates"]} if hold_form else {}),
         **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
         "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",

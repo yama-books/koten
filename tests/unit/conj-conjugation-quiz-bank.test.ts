@@ -28,6 +28,12 @@ test('conj identification bank: representative 127 metadata is complete and sour
   assert.equal(new Set(records.map((r) => r.exampleId)).size, 127);
 });
 
+// 語法で活用形が決まるが、説明が分かれるなどの理由で活用形の問いには出さないもの（decisions.py の FORM_READ、2026-12-26）。
+const READ_FORMS: Record<string, string> = {
+  'aux-001': '未然形', 'aux-002': '未然形', 'aux-003': '未然形', 'aux-118': '未然形', 'adj-083': '未然形',
+  'verb-160': '終止形', 'verb-177': '連体形', 'aux-260': '終止形',
+};
+
 test('conj identification bank: answer keys and gates are explicit and quotations stay out of metadata', () => {
   const forms = new Set(formChoices());
   const heldIds = new Set(bank.publicationBoundary.heldIds as string[]);
@@ -41,7 +47,7 @@ test('conj identification bank: answer keys and gates are explicit and quotation
     assert.ok(forms.has(String(r.form)), String(r.exampleId));
     assert.ok(String(r.lemma), String(r.exampleId));
     assert.ok(String(r.conjugationType), String(r.exampleId));
-    assert.equal(r.formQuizEligible, true, String(r.exampleId));
+    assert.equal(r.formQuizEligible, !(String(r.exampleId) in READ_FORMS), String(r.exampleId));
     assert.equal(r.typeQuizEligible, true, String(r.exampleId));
     assert.equal(r.reviewStatus, 'ai-audited', String(r.exampleId));
     assert.equal(r.humanApprovalStatus, 'approved', String(r.exampleId));
@@ -249,7 +255,7 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     // Held for one kind only when the reason names that kind; held for both otherwise.
     assert.equal(r.publicEnabled, r.formQuizEligible === true || r.typeQuizEligible === true, id);
     assert.equal(reasons.length === 0, r.formQuizEligible === true && r.typeQuizEligible === true, id);
-    if (r.formQuizEligible !== true && r.typeQuizEligible === true) assert.ok(reasons.every((x) => x.startsWith('語形が') || x.startsWith('引用の中に疑問語・係助詞')), id);
+    if (r.formQuizEligible !== true && r.typeQuizEligible === true && !(id in READ_FORMS)) assert.ok(reasons.every((x) => x.startsWith('語形が') || x.startsWith('引用の中に疑問語・係助詞') || x.startsWith('疑問語の結び')), id);
     if (r.typeQuizEligible !== true && r.formQuizEligible === true) assert.ok(reasons.every((x) => x.includes('別の活用の種類')), id);
     assert.equal(r.humanApprovalStatus, r.publicEnabled ? 'approved' : 'pending', id);
     for (const gate of ['quotationStatus','finalComplianceStatus','releaseQaStatus']) assert.equal(r[gate], r.publicEnabled ? 'approved' : 'pending', `${id}: ${gate}`);
@@ -288,14 +294,21 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     const yaKetsubi = all.find((x) => x.exampleId === id);
     assert.deepEqual([yaKetsubi?.form, yaKetsubi?.formCorrectedFrom, yaKetsubi?.formQuizEligible], ['連体形', '終止形', true], id);
   }
-  // 「変らずは」は未然形とも連用形とも説明されるので、答え合わせで1つに決めて示さない。読めば決まるもの（「花のみぞ咲く」）は示す。
+  // 「いかに…けむ」は終止形とも連体形とも説明されるので、答え合わせで1つに決めて示さない。読めば決まるもの（「花のみぞ咲く」）は示す。
   const open = (id: string) => all.find((x) => x.exampleId === id)?.formCandidates;
-  assert.deepEqual(open('aux-003'), ['未然形', '連用形']);
+  assert.deepEqual(open('aux-248'), ['終止形', '連体形']);
   assert.deepEqual(open('aux-254'), ['終止形', '連体形']);
   assert.equal(open('verb-230'), undefined);
   for (const r of all.filter((x) => x.formCandidates)) {
     assert.equal((r.formCandidates as string[]).length, 2, String(r.exampleId));
     assert.ok((r.formCandidates as string[]).includes(String(r.form)), String(r.exampleId));
+    assert.equal(r.formQuizEligible, false, String(r.exampleId));
+  }
+  // 語法で決まるものは、決まった活用形を示す（2026-12-26）。二説のある仮定の「ずは」「くは」は、活用形の問いには出さない。
+  // 仮定の「は」は未然形、主語の「の」を受ける述語は連体形。打消を取り立てるだけの「書くべくはあらぬ」は連用形。
+  for (const [id, form] of Object.entries({ ...READ_FORMS, 'aux-072': '連用形' })) {
+    const r = (bank.records as Array<Record<string, unknown>>).find((x) => x.exampleId === id);
+    assert.deepEqual([r?.form, r?.formCandidates, r?.formQuizEligible, r?.typeQuizEligible], [form, undefined, false, true], id);
   }
 });
 

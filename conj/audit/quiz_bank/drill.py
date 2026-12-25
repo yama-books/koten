@@ -5,7 +5,7 @@
 
 - 活用形の問い: 同じ語形が表の別の行にもあり、直後の語や係り結びからも決まらないものは出さない。
 - 活用の種類・終止形の問い: 別の活用の種類にも同じ語形がある語は出さない。
-- 読んで確かめて外したものは decisions.py の DRILL_EXCLUDED・DRILL_FORM_HELD・DRILL_TYPE_HELD、残したものは DRILL_FORM_DECIDED。
+- 読んで確かめて外したものは decisions.py の DRILL_EXCLUDED・FORM_OPEN・FORM_READ・DRILL_TYPE_HELD、残したものは DRILL_FORM_DECIDED。
 - 判別にすでにある文の同じ語は、二重に出さない。
 
 結果は conj/data/drill-quiz-eligibility.json。用例の id と出せる問いだけを持ち、本文は持たない。
@@ -26,7 +26,7 @@ from collections import Counter
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from decisions import (  # noqa: E402
-    DRILL_EXCLUDED, DRILL_FORM_DECIDED, DRILL_FORM_HELD, DRILL_TYPE_HELD, DRILL_TYPE_PAIRS, FORM_OPEN)
+    DRILL_EXCLUDED, DRILL_FORM_DECIDED, DRILL_TYPE_HELD, DRILL_TYPE_PAIRS, FORM_OPEN, FORM_READ)
 from rules import FORMS, NEXT, QUOTE_KAKARI, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 
 DATA = HERE.parents[1] / "data"
@@ -89,7 +89,10 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
         rows = [FORMS[i] for i, row in enumerate(table) if any(value[1:] == seen for value in row)]
         if form not in rows:
             both.append("見えている仮名が表の行に当たらない")
-    if len(rows) > 1:
+    if example["id"] in FORM_READ:
+        assert form == FORM_READ[example["id"]][0], example["id"]
+        hold_form.append(FORM_READ[example["id"]][1])
+    elif len(rows) > 1:
         if form == "終止形" and "連体形" in rows and after[:1] in ("と", "。", "」", "") \
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1].replace("をかし", "")):
             hold_form.append("文の中に疑問語・係助詞があり、結びの連体形とも読める")
@@ -108,8 +111,6 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
         if any(key in row and (hold_form or any(after.startswith(p) for p in NEXT[FORMS[i]]))
                for i, row in enumerate(verb_table(kind))):
             hold_type.append(f"{kind}にも同じ語形がある")
-    if example["id"] in DRILL_FORM_HELD:
-        hold_form.append(DRILL_FORM_HELD[example["id"]])
     if example["id"] in DRILL_TYPE_HELD:
         hold_type.append(DRILL_TYPE_HELD[example["id"]])
     held = both + hold_form + hold_type
@@ -126,7 +127,7 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
     report.append({**records[-1], "item": example["itemId"], "lemma": item["lemma"], "kind": item["kind"], "label": form,
                    "text": before + "【" + word + "】" + text[at + len(word):], "rows": rows, "work": example["work"]})
 
-unknown = ((set(DRILL_EXCLUDED) | set(DRILL_FORM_HELD) | set(DRILL_FORM_DECIDED) | set(DRILL_TYPE_HELD)) - {r["id"] for r in records}) | (set(DRILL_TYPE_PAIRS) - set(items))
+unknown = ((set(DRILL_EXCLUDED) | set(DRILL_FORM_DECIDED) | set(DRILL_TYPE_HELD)) - {r["id"] for r in records}) | (set(DRILL_TYPE_PAIRS) - set(items))
 assert not unknown, unknown
 result = {
     "schemaVersion": "1.0",

@@ -72,7 +72,7 @@
     "collected2026_12": {
       "total": 783,
       "publicEnabled": 684,
-      "formQuizEligible": 610,
+      "formQuizEligible": 609,
       "typeQuizEligible": 681,
       "held": 99
     },
@@ -1043,10 +1043,10 @@
       "lemma": "同じ",
       "conjugationType": "シク活用",
       "series": "本活用",
-      "form": "連用形",
+      "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "ai-audited",
       "humanApprovalStatus": "approved",
@@ -1062,7 +1062,10 @@
       },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "releaseQaStatus": "approved",
+      "holdReasons": [
+        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
+      ]
     },
     {
       "exampleId": "adj-140",
@@ -1260,10 +1263,10 @@
       "lemma": "ず",
       "conjugationType": "特殊型",
       "series": "本活用",
-      "form": "連用形",
+      "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "ai-audited",
       "humanApprovalStatus": "approved",
@@ -1279,7 +1282,10 @@
       },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
-      "releaseQaStatus": "approved"
+      "releaseQaStatus": "approved",
+      "holdReasons": [
+        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
+      ]
     },
     {
       "exampleId": "aux-066",
@@ -6552,11 +6558,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "終止形",
-        "連体形"
+        "「用ゐるなる」。唐での扱いを伝え聞く伝聞の「なり」に続く"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -6960,7 +6962,7 @@
       "lemma": "休らふ",
       "conjugationType": "ハ行四段活用",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -6972,11 +6974,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "終止形",
-        "連体形"
+        "「人のやすらふ」。主語を示す「の」を受ける述語は連体形になる"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -15907,11 +15905,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "未然形",
-        "連用形"
+        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -15924,7 +15918,7 @@
       "lemma": "ず",
       "conjugationType": "特殊型",
       "series": "本活用",
-      "form": "連用形",
+      "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -15936,11 +15930,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "未然形",
-        "連用形"
+        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -18315,7 +18305,7 @@
       "lemma": "まじ",
       "conjugationType": "形容詞（シク活用）型",
       "series": "本活用",
-      "form": "連用形",
+      "form": "未然形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -18327,11 +18317,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "未然形",
-        "連用形"
+        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
@@ -21110,7 +21096,7 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": true,
+      "formQuizEligible": false,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21118,7 +21104,13 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [],
+      "holdReasons": [
+        "疑問語の結びで、終止形とも連体形とも説明される"
+      ],
+      "formCandidates": [
+        "終止形",
+        "連体形"
+      ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21423,11 +21415,7 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
-      ],
-      "formCandidates": [
-        "終止形",
-        "連体形"
+        "「通ふらし」。主語の「同じ眺めは」を後に置いた倒置で、初句で切れる"
       ],
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",

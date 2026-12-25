@@ -119,8 +119,21 @@ dataTest('drill quiz: 活用形が1つに決まらない用例は、当てはま
   assert.equal(open.length, eligibility.records.filter((r: any) => r.formCandidates).length);
   assert.ok(open.length > 0);
   for (const r of open as any[]) assert.deepEqual([r.form, r.formCandidates.length, isPublicQuizEligible(r, 'form'), isPublicQuizEligible(r, 'type')], [null, 2, false, true], r.exampleId);
-  // 「いぬべくは」は未然形とも、連用形に「は」が付いたとも説明される。
-  assert.deepEqual((open as any[]).find((r) => r.exampleId === 'drill:aux-beshi-001').formCandidates, ['未然形', '連用形']);
+  assert.deepEqual((open as any[]).find((r) => r.exampleId === 'drill:aux-ramu-004').formCandidates, ['終止形', '連体形']);
+});
+
+dataTest('drill quiz: 語法で決まる用例は、その活用形を示す。カードの文例には、決まらない用例を使わない', () => {
+  const resolved = new Map(resolveDrillRecords(eligibility, examples, items).map((r: any) => [r.exampleId, r]));
+  // 仮定の「は」は未然形、文末の「を」は連体形に付く。
+  for (const [id, form] of Object.entries({
+    'aux-mahoshi-001': '未然形', 'aux-beshi-001': '未然形', 'aux-tashi-001': '未然形', 'aux-ji-007': '連体形', 'aux-mashi-014': '連体形',
+  })) {
+    const r = resolved.get('drill:' + id) as any;
+    assert.deepEqual([r.form, r.formCandidates, isPublicQuizEligible(r, 'form')], [form, undefined, false], id);
+  }
+  const catalog = readFileSync(new URL('../../conj/kotodama-release/series-catalog.mjs', import.meta.url), 'utf8');
+  assert.ok(catalog.includes('"aux-beshi-001"'));
+  for (const r of eligibility.records.filter((x: any) => x.formCandidates)) assert.ok(!catalog.includes('"' + r.id + '"'), r.id);
 });
 
 dataTest('drill quiz: 形だけでは決まらない用例を、その問いに出さない', () => {

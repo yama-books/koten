@@ -181,7 +181,7 @@ function applyQuizTableMask(){
 // 例文の活用形が1つに決まらないとき、答え合わせで添える文。
 function quizOpenFormNote(){
   const {formCandidates,originalTarget}=quizState.example;
-  return quizState.answered&&formCandidates?'例文の「'+originalTarget+'」は'+formCandidates.join('か')+'か、ここでは決まりません。':'';
+  return quizState.answered&&formCandidates?formCandidates.join('か')+'か、この例文では活用形を特定できない「'+originalTarget+'」です':'';
 }
 // Full-lemma headings with no written inflection cannot be graded from kanji alone.
  // e.g. 来（く）/寝（ぬ）: the single kanji says nothing about the terminal form.

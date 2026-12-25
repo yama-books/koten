@@ -123,7 +123,8 @@ test('quiz: all publication gates must be explicit; every published record resol
   assert.equal(bank.records.length,bank.counts.total);
   const eligibleIn=(mode:string)=>bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},mode));
   const eligible=bank.records.filter((record:any)=>record.publicEnabled===true);
-  assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,124);
+  // 仮定の「おなじくは」「空しからずは」（adj-083・aux-002）は、活用の種類と終止形だけを問う。
+  assert.deepEqual(['form','type'].map(mode=>eligibleIn(mode).filter((record:any)=>!record.batch).length),[122,124]);
   assert.equal(eligible.length,bank.counts.publicEnabled);
   assert.equal(new Set([...eligibleIn('form'),...eligibleIn('type')]).size,eligible.length);
   for(const id of ['aux-289','aux-290','aux-288']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);

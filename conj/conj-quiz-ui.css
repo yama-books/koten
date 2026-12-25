@@ -305,7 +305,8 @@
 }
 .card.is-quiz.quiz-lemma-layout #quizLemmaNote{
   display:inline-flex;
-  justify-content:center;
+  justify-content:flex-start;
+  text-align:left;
   box-sizing:border-box;
   max-width:100%;
   padding:4px 12px;

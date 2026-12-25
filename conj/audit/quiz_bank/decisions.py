@@ -59,23 +59,32 @@ _ARAMAHOSHI = "一語の形容詞「あらまほし」（望ましい・理想�
 # 問題バンクから取り下げた用例 id → 理由（2026-12-25 利用者の決定。「ここにいたい」の aux-153 は「あり＋まほし」なので残す）。
 BANK_WITHDRAWN = {f"aux-{n}": _ARAMAHOSHI for n in (146, 148, 154, 160, 165, 166, 288)}
 
-# 用例 id → 活用形が1つに決まらず、当てはまりうる活用形（2026-12-25、活用形を保留にした用例を全件読んで分けたもの）。
-# 答え合わせでは、どちらか決まらないと書く。ここに無い保留の用例は、読めば決まるので、その活用形を示す。
-_MIZEN_RENYO = ("未然形", "連用形")  # 仮定の「ずは」「べくは」「たくは」など。未然形とも、連用形に「は」が付いたとも説明される
+# 用例 id → 活用形が1つに決まらず、当てはまりうる活用形（2026-12-25 に全件を読んで分け、12-26 に語法から見直したもの）。
+# 答え合わせでは、特定できないと書く。ここに無い保留の用例は、語法か文脈で決まるので、その活用形を示す。
+# 係助詞のない疑問語の結び: 「など」「いかが」は連体形と辞書にあるが、「いかに」「いかなる」「いかばかり」「何として」は説明が分かれる。
 _SHUSHI_RENTAI = ("終止形", "連体形")
 FORM_OPEN = {
     # expand.py の用例
-    "aux-001": _MIZEN_RENYO, "aux-003": _MIZEN_RENYO, "aux-118": _MIZEN_RENYO,
-    "verb-160": _SHUSHI_RENTAI,  # 「用ゐるなる」。「なり」が伝聞・推定か断定か
-    "verb-177": _SHUSHI_RENTAI,  # 「人のやすらふ」。主語の「の」を受ける連体形止めとも読める
-    "aux-195": _SHUSHI_RENTAI, "aux-254": _SHUSHI_RENTAI, "aux-263": _SHUSHI_RENTAI, "aux-267": _SHUSHI_RENTAI,  # 疑問語の結び
-    "aux-260": _SHUSHI_RENTAI,  # 「通ふらし都のほかの月」。初句切れとも、体言に続くとも読める
+    "aux-195": _SHUSHI_RENTAI, "aux-248": _SHUSHI_RENTAI, "aux-254": _SHUSHI_RENTAI, "aux-263": _SHUSHI_RENTAI, "aux-267": _SHUSHI_RENTAI,  # 疑問語の結び
     "aux-268": _SHUSHI_RENTAI,  # 「さぞ」の「ぞ」の結びともみられる
     # drill.py の用例
     "aux-zu-013": ("連用形", "終止形"),  # 「言ふにたらず願ふにたらず」。中止とも言い切りとも読める
-    "aux-mahoshi-001": _MIZEN_RENYO, "aux-beshi-001": _MIZEN_RENYO, "aux-tashi-001": _MIZEN_RENYO,
     "aux-mu-006": _SHUSHI_RENTAI, "aux-mashi-009": _SHUSHI_RENTAI, "aux-mashi-011": _SHUSHI_RENTAI, "aux-ramu-004": _SHUSHI_RENTAI,  # 疑問語の結び
-    "aux-ji-007": _SHUSHI_RENTAI, "aux-mashi-014": _SHUSHI_RENTAI,  # 付いた「を」の説明が分かれる
+}
+# 用例 id → 語法で決まる活用形と理由（2026-12-26）。答え合わせではこの活用形を示すが、活用形の問いには出さない。
+# 仮定の「ずは」「くは」は、未然形＋「は」と、連用形＋係助詞「は」の二説がある。活用表は未然形に「ず」「く」「べく」などを置いており、
+# これは未然形＋「は」と教える立場なので、それに合わせる。打消を取り立てるだけの「書くべくはあらぬ」（aux-072）は連用形。
+_KATEI = ("未然形", "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない")
+FORM_READ = {
+    # expand.py の用例
+    "aux-001": _KATEI, "aux-002": _KATEI, "aux-003": _KATEI, "aux-118": _KATEI, "adj-083": _KATEI,
+    "verb-160": ("終止形", "「用ゐるなる」。唐での扱いを伝え聞く伝聞の「なり」に続く"),
+    "verb-177": ("連体形", "「人のやすらふ」。主語を示す「の」を受ける述語は連体形になる"),
+    "aux-260": ("終止形", "「通ふらし」。主語の「同じ眺めは」を後に置いた倒置で、初句で切れる"),
+    # drill.py の用例
+    "aux-mahoshi-001": _KATEI, "aux-beshi-001": _KATEI, "aux-tashi-001": _KATEI,
+    "aux-ji-007": ("連体形", "文末の「を」は、接続助詞でも詠嘆の間投助詞でも連体形に付く"),
+    "aux-mashi-014": ("連体形", "文末の「を」は、接続助詞でも詠嘆の間投助詞でも連体形に付く"),
 }
 # 用例 id → 原資料の活用形が誤りで、直したもの（2026-12-25）。係助詞「や」の結びは連体形。aux-249 の利用者の判断（adopted.json）と同じ扱い。
 FORM_CORRECTED = {
@@ -104,10 +113,6 @@ DRILL_EXCLUDED = {
     "aux-su-018": "「あはす」（結婚させる）は一語の下二段動詞と説明されることが多い",
     "aux-ki-010": "「ありし」を一語の連体詞とする見方がある",
     "aux-mahoshi-002": _ARAMAHOSHI, "aux-mahoshi-003": _ARAMAHOSHI, "aux-mahoshi-007": _ARAMAHOSHI, "aux-mahoshi-023": _ARAMAHOSHI,
-}
-# 用例 id → 「活用形」だけに出さない理由。
-DRILL_FORM_HELD = {
-    "aux-ji-007": "「を」が間投助詞なら終止形とも言える", "aux-mashi-014": "「を」が終助詞なら終止形とも言える",
 }
 # 用例 id → 規則では決められないが、読んで活用形が決まると確かめたもの（理由）。
 DRILL_FORM_DECIDED = {

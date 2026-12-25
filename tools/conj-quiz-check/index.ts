@@ -574,8 +574,9 @@ try{
             const expected=lemma?record.formCandidates.map((f:string)=>f+'どちらか'):[];
             if(marked.join()!==expected.join())out.push(id+': bubble '+marked);
             const note=document.getElementById(lemma?'quizLemmaNote':'feedback')!;
-            const text='例文の「'+record.originalTarget+'」は'+record.formCandidates.join('か')+'か、ここでは決まりません。';
+            const text=record.formCandidates.join('か')+'か、この例文では活用形を特定できない「'+record.originalTarget+'」です';
             if(!note.textContent!.endsWith(text)||!note.getClientRects().length)out.push(id+': note '+note.textContent);
+            if(lemma&&getComputedStyle(note).textAlign!=='left')out.push(id+': note is not left-aligned');
             if(document.documentElement.scrollWidth>innerWidth+1)out.push(id+': horizontal overflow');
           }
           quizRecords=all;
