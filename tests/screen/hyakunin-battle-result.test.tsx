@@ -76,6 +76,9 @@ test('猫: 30種から選び、続けて花（花なしか50種）を選ぶと�
   expect(flowers[8].querySelector('img')!.getAttribute('src')).toContain('mascot/flower-coats/p17-f08.webp');
   await act(async () => { flowers[8].click(); });
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 817 });
+  // 選んだ花の上に、名前の読みと、ふだん呼ぶ名前が吹き出しで出る（2026-12-26 利用者指示）。
+  expect([...root.querySelectorAll('.karuta-flower-reading b')].map((line) => line.textContent)).toEqual(['るりからくさ', 'ネモフィラ']);
+  expect(flowers[8].closest('li')!.querySelector('.karuta-flower-reading')).not.toBeNull();
   expect(root.querySelector('.karuta-profile__cat img')!.getAttribute('src')).toContain('p17-f08.webp');
   // 猫に戻って選び直しても、花はそのまま。
   await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-back')!.click(); });

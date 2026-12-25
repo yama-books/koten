@@ -232,6 +232,28 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-cat-choices--flowers button { align-content: start; gap: .05rem; padding-block-end: .15rem; }
 /* The flower's name, small under it, so the drawings stay the row people look at (2026-12-26 利用者指示). */
 .karuta-cat-choices__name { max-inline-size: 100%; overflow: hidden; color: var(--color-ink-muted); font-size: .55rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.karuta-cat-choices--flowers li { position: relative; }
+/* 選んだ花の上に、名前の読みを決まり字の猫と同じ形の吹き出しで出す。ふだん呼ぶ名前が別なら下の行に添える（2026-12-26 利用者指示）。 */
+.karuta-flower-reading {
+  --shift: 0px;
+  position: absolute; inset-block-end: calc(100% - .5rem); inset-inline-start: 50%; z-index: 3; display: grid; justify-items: center;
+  padding: .25em .7em .3em; border-radius: 1em; background: #fff; color: var(--color-ink); white-space: nowrap; pointer-events: none;
+  font: 700 .7rem/1.3 var(--font-ui); filter: drop-shadow(0 1px 1px #0000001f) drop-shadow(0 3px 5px #00000014);
+  translate: calc(-50% + var(--shift)) 0; transform-origin: calc(50% - var(--shift)) 100%; animation: karuta-flower-reading-pop .5s both;
+}
+.karuta-flower-reading > b { font-weight: inherit; }
+.karuta-flower-reading > b + b { color: var(--color-ink-muted); font-size: .9em; }
+.karuta-flower-reading::after {
+  content: ''; position: absolute; inset-block-start: calc(100% - 1px); inset-inline-start: calc(50% - var(--shift) - .35em); inline-size: .7em; block-size: .45em;
+  background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+@keyframes karuta-flower-reading-pop {
+  0% { scale: 0; opacity: 0; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  45% { scale: 1.14; opacity: 1; animation-timing-function: ease-in-out; }
+  70% { scale: .94; animation-timing-function: ease-in-out; }
+  100% { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .karuta-flower-reading { animation: none; } }
 .karuta-cat-choices button[aria-pressed="true"] { border-color: var(--color-focus); background: var(--color-wisteria-soft); }
 .karuta-cat-back { display: block; margin: .5rem 0 0; padding: .25rem .6rem; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-ink-muted); font: inherit; white-space: nowrap; cursor: pointer; }
 
