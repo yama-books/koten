@@ -8,7 +8,6 @@ async function finishOnboarding(page) {
   await page.getByRole('button', { name: 'とりあえず始める' }).waitFor();
   const dialog = page.locator('.onboarding__dialog');
   if (await dialog.isVisible()) {
-    await dialog.getByText('中一', { exact: true }).click();
     await dialog.getByRole('button', { name: 'OK' }).click();
   }
 }

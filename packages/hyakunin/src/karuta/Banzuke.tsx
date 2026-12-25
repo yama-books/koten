@@ -11,9 +11,10 @@ import { CatConfirmDialog } from './StageClearDialog.tsx';
 
 const RESULT: Record<Bout, Result> = { W: 'win', L: 'lose', D: 'draw' };
 
-/** Three rows of five on the stamp card, and another row when more matches count. */
+/** Three rows of five on the stamp card, and another row when more matches count, up to six rows of the latest (2026-12-24). */
 const CARD = 15;
 const ROW = 5;
+const SHOWN = 30;
 
 /** One week of random and CPU matches as a stamp card. Only the player sees it. */
 export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: string | null }) {
@@ -22,7 +23,10 @@ export function WeekStars({ bouts, rank }: { bouts: readonly Bout[]; rank?: stri
   return <section class="karuta-week" aria-label="今週の成績">
     <h3>今週の成績<b class="karuta-week__total">{total}</b>{rank && <b class="karuta-level-badge">{rank}</b>}</h3>
     <p class="karuta-week__stars" role="img" aria-label={bouts.length ? total : 'まだ対戦がありません'}>
-      {Array.from({ length: Math.max(CARD, Math.ceil(bouts.length / ROW) * ROW) }, (_, i) => bouts[i] ? <ResultStamp result={RESULT[bouts[i]!]} key={i} /> : <span class="karuta-stamp" data-empty key={i}>{i + 1}</span>)}</p>
+      {Array.from({ length: Math.max(CARD, Math.ceil(Math.min(bouts.length, SHOWN) / ROW) * ROW) }, (_, i) => {
+        const bout = bouts[Math.max(0, bouts.length - SHOWN) + i];
+        return bout ? <ResultStamp result={RESULT[bout]} key={i} /> : <span class="karuta-stamp" data-empty key={i}>{i + 1}</span>;
+      })}</p>
   </section>;
 }
 

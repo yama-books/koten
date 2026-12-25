@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { boutResult, countedBouts, COURT, CPU_RATING, MAX_CPU_BOUTS, ranked, ratings, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { boutResult, countedBouts, COURT, CPU_HALF_LIFE, CPU_RATING, cpuWeight, MAX_CPU_BOUTS, ranked, ratings, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { drawNameCode } from './player-names.mjs';
 import { bindSeat, createRoomState, forceCloseRoom, handleMessage, nextDeadline, tickRoom, unbindSeat } from './room.mjs';
 
@@ -48,9 +48,20 @@ test('a strong opponent counts for more, and beating a weak one again hardly cou
   assert.ok(strength(cpu(1, 'W'.repeat(15))) < strength(cpu(4, 'W')), 'fifteen wins at the first step against one at the fourth');
   assert.ok(strength(cpu(4, 'W'.repeat(15))) < strength(cpu(7, 'WWWL')));
   assert.ok(strength(cpu(10, 'LLL')) > strength(cpu(1, 'LLL')), 'losing to a strong one costs less');
-  assert.equal(strength(cpu(5, 'WLWLL')), strength(cpu(5, 'LLLWW')), 'the order does not matter');
-  assert.equal(strength(cpu(5, 'WL')), strength(cpu(5, 'DD')));
+  assert.ok(strength(cpu(5, 'LLLWW')) > strength(cpu(5, 'WWLLL')), 'the latest against the CPU weigh more');
+  assert.equal(strength([['g', 'W'], ['h', 'L']]), strength([['h', 'L'], ['g', 'W']]), 'the order of matches with people does not matter');
   assert.ok(strength([['g', 'W']]) > strength(cpu(3, 'W')), 'a person weighs more than a CPU of the same strength');
+});
+
+test('no number of matches against the CPU stops a win from counting', () => {
+  assert.equal(cpuWeight(0), 2 * cpuWeight(CPU_HALF_LIFE), 'fifteen newer matches halve the weight');
+  for (const n of [15, 30, 60, MAX_CPU_BOUTS - 1]) {
+    const played = cpu(5, 'WL'.repeat(n).slice(0, n));
+    const after = strength([...played, [null, 'W', 5]]);
+    assert.ok(after > strength(played), `a win after ${n} still raises the strength`);
+  }
+  assert.ok(strength(cpu(5, 'W'.repeat(60))) > strength(cpu(5, 'W'.repeat(15))), 'playing on keeps rising a little');
+  assert.ok(strength(cpu(5, 'W'.repeat(MAX_CPU_BOUTS))) < CPU_RATING[7], 'but wins at the fifth step never pass the eighth');
 });
 
 test('a person counts as strong as their own matches show', () => {
@@ -241,20 +252,21 @@ test('last week stays in view, the week before is gone, and the alarm clears wha
   assert.equal(s.db.prepare('SELECT count(*) AS n FROM entry').get().n, 0);
 });
 
-test('a CPU result counts once a match, the latest fifteen beside every match with a person, and not after leaving', async (t) => {
+test('a CPU result counts once a match, the latest hundred are kept beside every match with a person, and not after leaving', async (t) => {
   const s = setup(t);
-  const cpu = (n, match, result = 'W') => s.banzuke.recordCpu({ token: token(n), matchId: match.toString(16).padStart(32, '0'), name, cat: 5, result }, 'c' + n);
+  const cpu = (n, match, result = 'W', client = 'c' + n) => s.banzuke.recordCpu({ token: token(n), matchId: match.toString(16).padStart(32, '0'), name, cat: 5, result }, client);
   await s.bout(1, 2, 'L');
   assert.deepEqual(await cpu(1, 1), { status: 200, body: { recorded: true } });
   await cpu(1, 1);
   assert.equal(await s.record(1), 'LW');
-  for (let i = 2; i < 20; i++) await cpu(1, i, 'D');
+  const last = MAX_CPU_BOUTS + 4;
+  for (let i = 2; i <= last; i++) await cpu(1, i, 'D', 'c1:' + i);
   assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS), 'the first win against the CPU made room, the loss to a person stayed');
-  await cpu(1, 19, 'W');
+  await cpu(1, last, 'W', 'c1:again');
   assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS), 'sent again');
   assert.equal(s.db.prepare("SELECT count(*) AS n FROM met WHERE opponent LIKE 'cpu:%'").get().n, MAX_CPU_BOUTS);
   await s.bout(1, 3, 'W');
-  assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS) + 'W', 'a person counts after fifteen against the CPU');
+  assert.equal(await s.record(1), 'L' + 'D'.repeat(MAX_CPU_BOUTS) + 'W', 'a person counts after a hundred against the CPU');
   assert.equal(s.alarms.length, 1);
   await s.banzuke.withdraw(token(1));
   await cpu(1, 30);
@@ -276,8 +288,8 @@ test('results kept without their opponent make room like those against the CPU',
   assert.equal(JSON.parse(s.db.prepare('SELECT list FROM bouts WHERE id = ?').get(id).list).length, MAX_CPU_BOUTS + 1);
 });
 
-test('the matches that count keep their order', () => {
-  const cpu = Array.from({ length: 17 }, (_, i) => 'c' + i);
+test('the matches kept keep their order', () => {
+  const cpu = Array.from({ length: MAX_CPU_BOUTS + 2 }, (_, i) => 'c' + i);
   const isCpu = (bout) => bout.startsWith('c');
   assert.deepEqual(countedBouts(['p0', ...cpu, 'p1'], isCpu), ['p0', ...cpu.slice(2), 'p1']);
   assert.deepEqual(countedBouts(['p0', 'c0'], isCpu), ['p0', 'c0']);
@@ -329,7 +341,8 @@ test('the gateway takes a token or nothing, and says so when there is no banzuke
   const cpu = { token: token(1), matchId: '1'.repeat(32), name, cat: 5, result: 'W' };
   assert.equal(await ask('banzuke-cpu', cpu), 200);
   assert.equal(await ask('banzuke-cpu', { ...cpu, level: 10 }), 200);
+  assert.equal(await ask('banzuke-cpu', { ...cpu, cat: 817 }), 200);
   for (const level of [0, 11, 1.5, '3', null]) assert.equal(await ask('banzuke-cpu', { ...cpu, level }), 400);
-  for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
+  for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { cat: 5101 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
   assert.equal(await ask('banzuke', {}, { ADMISSION: env.ADMISSION }), 404);
 });

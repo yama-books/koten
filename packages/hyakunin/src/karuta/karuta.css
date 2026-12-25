@@ -1787,7 +1787,39 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .friend-stage-meter .cat-mascot { inline-size: 1.5rem; block-size: auto; }
 .friend-stage-single { display: flex; align-items: center; gap: .5em; margin: 0; color: var(--color-focus); }
 .friend-stage-note { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .75em; }
-.friend-result-mark { display: block; inline-size: 2rem; margin: 0 auto var(--space-2xs); color: var(--color-focus); }
+/* 課題をクリアしたときの猫（2026-12-24）。猫が主役で、吹き出しで「クリア！」と言う。 */
+.mission-clear { position: relative; display: grid; justify-items: center; justify-self: stretch; inline-size: 100%; container-type: inline-size; gap: 0; padding-block-start: var(--space-xs); }
+.tomofuda-summary:has(> .mission-clear) { text-align: center; }
+.tomofuda-summary > .mission-clear + p { justify-self: center; margin-block: var(--space-2xs) 0; font-weight: 700; }
+/* 結果画面のボタン（2026-12-24）。幅があれば「つづける」「ここで終える」を同じ幅で横に並べ、狭ければ縦に積む。文字は1行。 */
+.friend-summary .friend-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-xs); margin-block-start: var(--space-2xs);
+}
+.karuta-screen .friend-summary .friend-actions button { min-width: 0; justify-self: stretch; min-block-size: 48px; white-space: nowrap; overflow-wrap: normal; }
+.mission-clear .mission-clear__bubble {
+  position: relative; margin: 0 0 .55rem; padding: .35em 1em;
+  border: var(--rule-thin) solid var(--color-rule); border-radius: 999px;
+  background: var(--color-surface); color: var(--color-focus);
+  max-inline-size: 100%; font-size: min(var(--text-lg, 1.25rem), 11cqi); line-height: 1.3; white-space: nowrap;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--color-rule) 60%, transparent);
+}
+.mission-clear .mission-clear__bubble::after {
+  content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: 50%;
+  inline-size: .7rem; block-size: .7rem; margin-block-start: -.36rem; margin-inline-start: -.35rem;
+  border: solid var(--color-rule); border-width: 0 var(--rule-thin) var(--rule-thin) 0;
+  background: var(--color-surface); transform: rotate(45deg);
+}
+.mission-clear[data-result='passed'] .mission-clear__bubble { color: var(--mastery-green); }
+.mission-clear__cat { display: block; inline-size: min(9rem, 48vw); block-size: auto; aspect-ratio: 1; }
+/* 章をクリアしたときは、猫のまわりに花びらを散らす。 */
+.mission-clear[data-result='chapter']::before, .mission-clear[data-result='chapter']::after {
+  content: ''; position: absolute; inset-block-start: 45%; inline-size: .55rem; block-size: .8rem;
+  border-radius: 60% 60% 60% 0; background: color-mix(in srgb, var(--color-focus) 35%, var(--color-surface));
+  pointer-events: none;
+}
+.mission-clear[data-result='chapter']::before { inset-inline-start: max(.25rem, calc(50% - 5.6rem)); transform: rotate(-30deg); }
+.mission-clear[data-result='chapter']::after { inset-inline-end: max(.25rem, calc(50% - 5.6rem)); transform: rotate(60deg); }
 .karuta-scope-intro { display: grid; gap: var(--space-xs); padding: var(--space-sm); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-sm); }
 .karuta-scope-intro p { margin: 0; overflow-wrap: anywhere; }
 .friend-shortcut-help { font-size: var(--text-sm); color: var(--color-ink-muted); }
@@ -1818,7 +1850,9 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .karuta-rating-help p { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); }
 .karuta-recall-status { min-block-size: 1.4em; color: var(--color-focus); }
 @media (prefers-reduced-motion: no-preference) {
-  .friend-result-mark { animation: friend-result-in 200ms var(--ease-out); }
+  .mission-clear__cat { animation: mission-cat-in 420ms var(--ease-out) both; }
+  .mission-clear .mission-clear__bubble { animation: mission-bubble-in 260ms var(--ease-out) 260ms both; transform-origin: 50% 120%; }
+  .mission-clear[data-result='chapter']::before, .mission-clear[data-result='chapter']::after { animation: mission-petal 1.2s var(--ease-out) 300ms both; }
   .karuta-recall-status span { display: inline-block; animation: friend-result-in 125ms var(--ease-out); }
 }
 @keyframes friend-result-in {
@@ -2027,3 +2061,16 @@ html:has(.karuta-review-dialog[open]) { overflow: hidden; overscroll-behavior: n
 .karuta-battle-table .karuta-battle-player > .karuta-battle-name { grid-row: 2; }
 .karuta-battle-table .karuta-battle-name { flex-direction: column; text-wrap: balance; gap: 1px; text-align: center; line-height: 1.25; }
 @media (max-width: 30rem) { .karuta-battle-table .karuta-battle-name { font-size: var(--text-xs, .75rem); } .karuta-battle-table { padding-inline: var(--space-2xs, .25rem); gap: 2px; } }
+@keyframes mission-cat-in {
+  0% { opacity: 0; transform: translateY(14px) scale(.92); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mission-bubble-in {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes mission-petal {
+  from { opacity: 0; translate: 0 -10px; }
+  to { opacity: 1; translate: 0 0; }
+}

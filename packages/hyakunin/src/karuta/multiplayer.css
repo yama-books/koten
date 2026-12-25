@@ -230,6 +230,7 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-cat-choices button { display: grid; place-items: center; box-sizing: border-box; inline-size: 100%; min-block-size: 3.5rem; padding: .2rem; border: 2px solid transparent; border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
 .karuta-cat-choices .karuta-cat { inline-size: 100%; max-inline-size: 3rem; }
 .karuta-cat-choices button[aria-pressed="true"] { border-color: var(--color-focus); background: var(--color-wisteria-soft); }
+.karuta-cat-back { display: block; margin: .5rem 0 0; padding: .25rem .6rem; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-ink-muted); font: inherit; white-space: nowrap; cursor: pointer; }
 
 /* The player's cat sits in the corner of the reading box and offers one look at the clues. */
 .karuta-battle-game .karuta-reader { position: relative; }
@@ -247,6 +248,10 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
   content: ''; position: absolute; inset-block-start: calc(100% - 1px); inset-inline-end: 1em; inline-size: .7em; block-size: .45em;
   background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
+/* While memorizing, the longer note wraps into a short, even block. */
+.karuta-clue-cat[data-memorizing] > span { max-inline-size: 9.5em; white-space: normal; text-align: center; }
+/* 文節で折る。語の途中で切らない。 */
+.karuta-clue-cat[data-memorizing] > span > b { display: inline-block; font-weight: inherit; }
 .karuta-clue-cat:disabled { cursor: default; }
 .karuta-clue-cat[data-used] { opacity: .45; }
 .karuta-clue-cat:not(:disabled):active .karuta-cat { transform: scale(.92); }
@@ -336,7 +341,13 @@ button.karuta-seat:disabled { opacity: 1; cursor: default; }
 .karuta-records .karuta-records__total { display: grid; justify-items: center; gap: .15rem; padding: .75rem .5rem; border-radius: var(--radius-md); background: var(--color-wisteria-soft); }
 .karuta-records__total .karuta-cat { inline-size: 4rem; }
 .karuta-records .karuta-records__total p { color: var(--color-ink); font-size: 1rem; font-weight: 700; }
-.karuta-records__total p > b { margin-inline: .15em .08em; color: var(--color-focus); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.karuta-records .karuta-records__tally { text-align: center; }
+.karuta-records__tally > span { white-space: nowrap; }
+.karuta-records__total p b { margin-inline: .15em .08em; color: var(--color-focus); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.karuta-records__total h3 { color: var(--color-ink-muted); font-size: var(--text-sm); font-weight: 700; }
+.karuta-records .karuta-records__total .karuta-records__split { color: var(--color-ink-muted); font-size: var(--text-sm); font-weight: 400; }
+.karuta-records .karuta-records__total .karuta-records__cards { font-size: var(--text-sm); }
+.karuta-records__total .karuta-records__cards > b { margin-inline: .25em .08em; color: var(--color-focus); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .karuta-records .karuta-records__stars { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem .3rem; line-height: 1.3; }
 .karuta-records__met { display: grid; gap: .35rem; }
 .karuta-records__met h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; font-size: var(--text-sm); }

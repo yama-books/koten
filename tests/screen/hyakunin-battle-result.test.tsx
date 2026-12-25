@@ -54,7 +54,7 @@ test('対戦結果: この対戦で上がった称号だけがメダルで出る
   expect([...root.querySelectorAll('.karuta-battle-titles .ha-medal')].map((medal) => medal.textContent)).toEqual(['札', '丁寧', '勝']);
 });
 
-test('猫: 30種から選ぶと残り、名前は花鳥風月に替わって選べない', async () => {
+test('猫: 30種から選び、続けて花（花なしか50種）を選ぶと残り、名前は花鳥風月に替わって選べない', async () => {
   localStorage.setItem('hyakunin.karuta.player-name.v1', JSON.stringify({ v: 1, code: '0000' }));
   await show(<MyProfile shown />);
   expect(root.textContent).not.toContain('猫の少将');
@@ -64,11 +64,31 @@ test('猫: 30種から選ぶと残り、名前は花鳥風月に替わって選�
   const choices = [...root.querySelectorAll<HTMLButtonElement>('.karuta-cat-choices button')];
   expect(choices.length).toBe(30);
   await act(async () => { choices[16].click(); });
-  expect(choices[16].getAttribute('aria-pressed')).toBe('true');
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 17 });
+  // 猫を選ぶと、その猫の花の一覧に替わる。先頭は花なし。
+  const flowers = [...root.querySelectorAll<HTMLButtonElement>('.karuta-cat-choices button')];
+  expect(flowers.length).toBe(51);
+  expect(flowers[0].getAttribute('aria-label')).toBe('花なし');
+  expect(flowers[0].getAttribute('aria-pressed')).toBe('true');
+  expect(flowers[8].querySelector('img')!.getAttribute('src')).toContain('mascot/flower-coats/p17-f08.webp');
+  await act(async () => { flowers[8].click(); });
+  expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 817 });
+  expect(root.querySelector('.karuta-profile__cat img')!.getAttribute('src')).toContain('p17-f08.webp');
+  // 猫に戻って選び直しても、花はそのまま。
+  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-back')!.click(); });
+  const again = [...root.querySelectorAll<HTMLButtonElement>('.karuta-cat-choices button')];
+  expect(again.length).toBe(30);
+  expect(again[16].getAttribute('aria-pressed')).toBe('true');
+  await act(async () => { again[1].click(); });
+  expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 802 });
+  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-choices button[aria-label="花なし"]')!.click(); });
+  expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-cat.v1')!)).toEqual({ v: 1, cat: 2 });
+  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-back')!.click(); });
+  await act(async () => { root.querySelectorAll<HTMLButtonElement>('.karuta-cat-choices button')[16].click(); });
+  await act(async () => { root.querySelector<HTMLButtonElement>('.karuta-cat-choices button[aria-label="花8"]')!.click(); });
   await show(null);
   await show(<MyProfile shown={false} />);
-  expect(root.querySelector('.karuta-profile__cat')!.getAttribute('aria-label')).toContain('三毛');
+  expect(root.querySelector('.karuta-profile__cat')!.getAttribute('aria-label')).toContain('三毛・花8');
   expect(JSON.parse(localStorage.getItem('hyakunin.karuta.player-name.v1')!).code).toBe(code);
 });
 

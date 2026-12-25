@@ -100,15 +100,36 @@ const installNoticeSessionKey = "hyakunin:install-notice-session-hidden";
 const syncIntroSessionKey = "hyakunin:sync-intro-session-dismissed";
 const syncIntroForeverKey = "hyakunin:sync-intro-forever-dismissed";
 
+/*
+ * 学年は初回には聞かず、使った日が3日目になったときに一度だけアンケートとして聞く（2026-12-24 利用者指示）。
+ * 続けて使う人に絞って聞くためで、答えなかった人にも二度と聞かない。日数は端末ごとに数える。
+ */
+const visitDaysKey = "hyakunin:visit-days";
+const gradeSurveyKey = "hyakunin:grade-survey-done";
+const SURVEY_DAY = 3;
+function localDay(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+/** Counts today among the days this device has opened the app, keeping only as many as the survey needs. */
+function countVisitDay(): number {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(visitDaysKey) ?? "[]");
+    const days = Array.isArray(stored) ? stored.filter((day): day is string => typeof day === "string") : [];
+    const today = localDay();
+    const next = days.includes(today) ? days : [...days, today].slice(-SURVEY_DAY);
+    window.localStorage.setItem(visitDaysKey, JSON.stringify(next));
+    return next.length;
+  } catch { return 0; }
+}
+function gradeSurveyWasDone() {
+  try { return window.localStorage.getItem(gradeSurveyKey) === "true"; }
+  catch { return false; }
+}
+
 function syncIntroWasDismissed() {
   try { return window.localStorage.getItem(syncIntroForeverKey) === "true" || window.sessionStorage.getItem(syncIntroSessionKey) === "true"; }
   catch { return false; }
 }
-const gradeRanges: Readonly<Record<string, { from: number; to: number }>> = {
-  中一: { from: 1, to: 20 },
-  中二: { from: 21, to: 60 },
-  中三: { from: 61, to: 100 },
-};
 
 function isStandaloneLaunch() {
   return window.matchMedia?.("(display-mode: standalone)").matches === true ||
@@ -237,6 +258,14 @@ export function Home({
   const [installSessionHidden, setInstallSessionHidden] = useState(installNoticeWasSessionHidden);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [syncIntroDismissed, setSyncIntroDismissed] = useState(syncIntroWasDismissed);
+  const [visitDays] = useState(countVisitDay);
+  const [survey, setSurvey] = useState<"pending" | "thanks" | "done">(() => gradeSurveyWasDone() ? "done" : "pending");
+  function finishSurvey(grade: string | undefined) {
+    try { window.localStorage.setItem(gradeSurveyKey, "true"); } catch { /* 保存できなくても、この表示中は閉じる。 */ }
+    if (grade === undefined) { setSurvey("done"); return; }
+    void persist({ ...settings, grade });
+    setSurvey("thanks");
+  }
   function dismissSyncIntro(forever: boolean) {
     setSyncIntroDismissed(true);
     try {
@@ -398,17 +427,7 @@ export function Home({
     );
   }, [activePort, poem, viewSessionId, viewing]);
   function confirmNotice() {
-    if (pendingGrade === undefined) return;
-    void persist({ ...settings, grade: pendingGrade, noticeConfirmed: true });
-  }
-  function selectPendingGrade(grade: string | undefined) {
-    setPendingGrade(grade);
-    // **URL で範囲を指定して来た人の範囲は動かさない**（依頼者指示・2026-09-07）。
-    // 学年の既定で上書きすると、配った番号付きURLがその場で意味を失う。
-    if (initialRange.explicit) return;
-    const range = gradeRanges[grade ?? ""] ?? { from: 1, to: 100 };
-    setFrom(range.from);
-    setTo(range.to);
+    void persist({ ...settings, noticeConfirmed: true });
   }
   function returnToRangeSelection() {
     returnedFromViewer.current = true;
@@ -553,6 +572,9 @@ export function Home({
   const settled = (settingsLoaded && resumeChecked) || settleTimedOut;
   const showStatsOnboarding =
     statsCollectionEnabled && settingsLoaded && !settings.noticeConfirmed;
+  // 先生が配った番号付きURLで来た人には聞かない。授業の画面にアンケートを割り込ませない。
+  const showGradeSurvey = survey === "thanks" || (statsCollectionEnabled && settingsLoaded && settings.noticeConfirmed
+    && settings.grade === undefined && survey === "pending" && visitDays >= SURVEY_DAY && !initialRange.explicit);
   return (
     <main class="home" ref={routeRoot} data-settling={settled ? undefined : ""}>
       <header class="nav-edge">
@@ -560,10 +582,26 @@ export function Home({
       </header>
       {showStatsOnboarding && (
         <div class="onboarding" role="region" aria-label="初回設定">
-          <div class="onboarding__dialog" role="dialog" aria-modal="true" aria-labelledby="grade-picker-title">
-            <GradePicker value={pendingGrade} onChange={selectPendingGrade} />
+          <div class="onboarding__dialog" role="dialog" aria-modal="true" aria-label="利用状況の集計">
             <StatsNotice />
-            <button class="stats-notice__confirm" type="button" disabled={pendingGrade === undefined} onClick={confirmNotice}>OK</button>
+            <button class="stats-notice__confirm" type="button" onClick={confirmNotice}>OK</button>
+          </div>
+        </div>
+      )}
+      {showGradeSurvey && (
+        <div class="onboarding grade-survey" role="region" aria-label="アンケート">
+          <div class="onboarding__dialog" role="dialog" aria-modal="true" aria-label="利用状況アンケート">
+            {survey === "thanks" ? <>
+              <p class="grade-survey__thanks" role="status">ご回答ありがとうございます。</p>
+              <button class="stats-notice__confirm" type="button" onClick={() => setSurvey("done")}>OK</button>
+            </> : <>
+              <p class="grade-survey__lead">利用状況アンケートにご協力ください。</p>
+              <GradePicker value={pendingGrade} onChange={setPendingGrade} />
+              <div class="grade-survey__actions">
+                <button class="stats-notice__confirm" type="button" disabled={pendingGrade === undefined} onClick={() => finishSurvey(pendingGrade)}>答える</button>
+                <button type="button" onClick={() => finishSurvey(undefined)}>答えない</button>
+              </div>
+            </>}
           </div>
         </div>
       )}
@@ -572,7 +610,7 @@ export function Home({
           範囲を読み込めなかったため、全範囲を表示しています。
         </p>
       )}
-      {appConfig.features.sync && settingsLoaded && !showStatsOnboarding && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
+      {appConfig.features.sync && settingsLoaded && !showStatsOnboarding && !showGradeSurvey && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
         <span class="sync-intro__sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5Z" fill="currentColor" /></svg></span>
         <h2 id="sync-intro-title">端末同士をつなごう</h2>
         <p>QRコードでスマホやタブレットの学習記録を同期できます。</p>

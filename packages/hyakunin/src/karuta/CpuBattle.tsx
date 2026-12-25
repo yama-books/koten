@@ -7,7 +7,7 @@ import { MemorizeControls } from './StudyCardDialog.tsx';
 import { FeedbackMark } from '../ui/components/FeedbackMark.tsx';
 import { TakenPile } from './taken-pile.tsx';
 import { BattleResult } from './BattleResult.tsx';
-import { CardClue, ClueCat } from './CardClue.tsx';
+import { CardClue, ClueCat, MEMORIZE_CLUE } from './CardClue.tsx';
 import { NameText, Phrases } from './Phrases.tsx';
 import { ProfileCat } from './ProfileCat.tsx';
 import { cpuCats, myCat } from './player-cat.ts';
@@ -18,7 +18,7 @@ import { boardAngles, cpuLevels, drawCards, type BattleSettings } from './battle
 import { rangeContext } from './battle-range.ts';
 import { calibrate, chooseCharacter, CpuMind, lowerSpan, CHARACTER_VERSION, type Choice, type CardPlan } from './cpu/character.ts';
 import { playerStrongCards, recentCharacters } from './cpu/recommend.ts';
-import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord } from './records.ts';
+import { writeRecord, type BattleCard, type BattleRecord, type BattleRival, type PracticeRecord, type RoomRecord } from './records.ts';
 
 // A battle against the computer runs only on this screen; its caller may tell the ranking who won.
 // The lower verse follows the upper one after a breath; a card nobody takes ends a little after it.
@@ -32,7 +32,7 @@ type Owner = 'me' | 'none' | number;
 type Opponent = { choice: Choice; mind: CpuMind };
 type Phase = 'dealing' | 'memorize' | 'reading' | 'review' | 'results';
 
-export type BattleHistory = { battle: readonly BattleRecord[]; practice: readonly PracticeRecord[] };
+export type BattleHistory = { battle: readonly BattleRecord[]; practice: readonly PracticeRecord[]; room?: readonly RoomRecord[] };
 const localDay = () => { const now = new Date(); return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`; };
 
 /** Picks this game's characters, all different, and tunes each to its step; the plain CPU stays the reference for strength. */
@@ -72,6 +72,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
   const cats = useMemo(() => cpuCats(opponents.map(({ choice: c }) => c.character.id), cat), [opponents, cat]);
   const [savedId, setSavedId] = useState('');
   /** The question at which this game's one look at the clues was used. */
+  // The reading the clue was used on, or MEMORIZE_CLUE when it was used while memorizing.
   const [clueAt, setClueAt] = useState<number | null>(null);
   const level = choice.level;
   const plans = useRef<CardPlan[]>([]);
@@ -279,7 +280,8 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
           {typeof decidedOwner === 'number' && `${nameOf(decidedOwner)}が取りました。`}
           {decidedOwner === 'none' && '時間切れです。'}
         </div>
-        {!memorizing && phase !== 'dealing' && <ClueCat cat={cat} used={clueAt !== null} open={phase === 'reading'} onUse={() => setClueAt(index)} />}
+        {phase !== 'dealing' && <ClueCat cat={cat} used={clueAt !== null} open={memorizing || phase === 'reading'} memorizing={memorizing}
+          onUse={() => setClueAt(memorizing ? MEMORIZE_CLUE : index)} />}
       </div>
       <div class="karuta-board karuta-battle-board" ref={boardRef} data-hy-motion-deal="stack" data-turned={orientation !== 'upright' ? 'true' : undefined}
         data-dealing={phase === 'dealing' ? 'true' : undefined} aria-label="取り札">
@@ -301,7 +303,7 @@ export function CpuBattle({ cards, settings, history = { battle: [], practice: [
                   {state !== 'answer' && <span class="karuta-card-mark-glyph">{state === 'wrong' ? '×' : '✓'}</span>}
                 </span>}
               </span>
-              {clueAt === index && phase === 'reading' && <CardClue text={card.prefix} />}
+              {((clueAt === index && phase === 'reading') || (clueAt === MEMORIZE_CLUE && memorizing)) && <CardClue text={card.prefix} />}
             </button>}
             {showing && typeof owner === 'number' && <small class="karuta-battle-owner" aria-hidden="true">{several ? nameOf(owner) : 'CPU'}</small>}
           </div>;
