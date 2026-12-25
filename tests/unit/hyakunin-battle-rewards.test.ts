@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { summarizeHistory } from '../../packages/hyakunin/src/domain/history.ts';
 import { projectBattleTitles, titlesFromGame } from '../../packages/hyakunin/src/achievements/battle-titles.ts';
 import { BATTLE_TAKE_POINTS, battlePoints } from '../../packages/hyakunin/src/karuta/battle-points.ts';
-import { CAT_NAMES, catFor, catUrl, cpuCats } from '../../packages/hyakunin/src/karuta/player-cat.ts';
+import { CAT_NAMES, catFor, catParts, catUrl, cpuCats, flowerCatPath } from '../../packages/hyakunin/src/karuta/player-cat.ts';
 import type { BattleCard, BattleRecord, RoomRecord } from '../../packages/hyakunin/src/karuta/records.ts';
 import { jstDay } from '../../packages/hyakunin/src/karuta/tomofuda-model.ts';
 
@@ -63,6 +63,20 @@ test('cats: 30 pictures and names, a steady cat for each id, and no two alike at
   assert.equal(new Set(given).size, 30);
   assert.equal(catFor('c001'), catFor('c001'));
   for (let mine = 1; mine <= 30; mine++) assert.equal(new Set([mine, ...cpuCats(['c001', 'c001', 'c002'], mine)]).size, 4);
+});
+
+test('CPU cats: a flower cat for each CPU, its coat neither the player\'s nor another CPU\'s, and all 1500 pictures present', () => {
+  const ids = Array.from({ length: 500 }, (_, i) => 'c' + String(i).padStart(3, '0'));
+  const flowers = new Set(ids.map((id) => catParts(cpuCats([id], 1)[0]).flower));
+  assert.equal(flowers.size, 50);
+  assert.deepEqual(cpuCats(['c001'], 1), cpuCats(['c001'], 1));
+  for (let mine = 1; mine <= 30; mine++) {
+    const coats = cpuCats(['c001', 'c002', 'c003'], mine).map((cat) => catParts(cat).coat);
+    assert.equal(new Set([mine, ...coats]).size, 4);
+  }
+  for (let coat = 1; coat <= 30; coat++) for (let flower = 1; flower <= 50; flower++) {
+    assert.ok(existsSync(fileURLToPath(new URL('../../assets/' + flowerCatPath(coat, flower), import.meta.url))), flowerCatPath(coat, flower));
+  }
 });
 
 test('a player who has only battled still sees the points in the records', () => {
