@@ -10,6 +10,16 @@ export const CAT_NAMES: readonly string[] = ['白猫', 'クリーム', '茶色',
   '黒ハチワレ', '茶ハチワレ', 'パンダ風', '虎柄', '白虎柄', '牛柄', '片目ぶち', '青灰の背柄', '赤茶白', '三毛ハチワレ'];
 
 /**
+ * The 50 flowers in number order (assets/mascot/flower-cats), in Japanese names written in kanji where one exists (2026-12-26 利用者指示), read from the drawings: a candidate list until the user approves it (2026-12-26).
+ * Shown small under each flower to choose from.
+ */
+export const FLOWER_NAMES: readonly string[] = ['梅', '金盞花', '鬱金香', '菫', '鈴蘭', '雛罌粟', '木春菊', '瑠璃唐草', '蒲公英', '薫衣草',
+  '桜', '朝顔', '茉莉花', '三色菫', '天竺葵', '仏桑花', '勿忘草', '向日葵', '桃', '百合',
+  '金鳳花', '待雪草', '桔梗', '加密列', '薔薇', '紫陽花', '梨', '椿', '蓮', '菖蒲',
+  '野菊', '蛍袋', '麝香撫子', '山吹', '牡丹一華', '金魚草', 'ミモザ', '満天星', '薊', '彼岸花',
+  '綿毛', '矢車菊', '鬼百合', '水仙', '梔子', '桜草', '白詰草', '黄菫', '野茨', '南天'];
+
+/**
  * プロフィールの猫の毛色（1〜30）に花の猫（1〜50）の花を合わせた絵（assets/mascot/flower-coats、1500 枚）。
  * 番号は毛色 + 100 × 花で表し、花なしは毛色だけ（1〜30）。CPU の猫と、自分で選んだ花の猫に使う。
  */

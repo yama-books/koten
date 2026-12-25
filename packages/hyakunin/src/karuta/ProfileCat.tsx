@@ -1,7 +1,7 @@
 import { Phrases } from './Phrases.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
-import { CAT_NAMES, catParts, catUrl, chooseCat, FLOWER_COUNT, flowerCat, myCat, watchCat } from './player-cat.ts';
+import { CAT_NAMES, catParts, catUrl, chooseCat, FLOWER_COUNT, FLOWER_NAMES, flowerCat, myCat, watchCat } from './player-cat.ts';
 import { myNameCode } from './player-name.ts';
 import { PlayerName } from './PlayerName.tsx';
 
@@ -20,7 +20,7 @@ function useMyCat(): number {
 /** The cat's name read out on the button, with its flower if it wears one. */
 function catLabel(cat: number): string {
   const { coat, flower } = catParts(cat);
-  return CAT_NAMES[coat - 1] + (flower ? `・花${flower}` : '');
+  return CAT_NAMES[coat - 1] + (flower ? `・${FLOWER_NAMES[flower - 1]}` : '');
 }
 
 /** The player's own cat as a button that opens the choices. `id` names the fold that CatChoices draws. */
@@ -43,8 +43,9 @@ export function CatChoices({ id, open, onChosen }: { id: string; open: boolean; 
     {flowers
       ? <><button type="button" class="karuta-cat-back" onClick={() => setFlowers(false)}>‹ 猫</button>
         <ul class="karuta-cat-choices karuta-cat-choices--flowers">{FLOWERS.map((choice) => <li key={choice}>
-          <button type="button" aria-label={choice ? `花${choice}` : '花なし'} aria-pressed={flower === choice}
-            onClick={() => { chooseCat(flowerCat(coat, choice)); onChosen?.(); }}><ProfileCat cat={flowerCat(coat, choice)} /></button>
+          <button type="button" aria-label={choice ? FLOWER_NAMES[choice - 1] : '花なし'} aria-pressed={flower === choice}
+            onClick={() => { chooseCat(flowerCat(coat, choice)); onChosen?.(); }}><ProfileCat cat={flowerCat(coat, choice)} />
+            <span class="karuta-cat-choices__name">{choice ? FLOWER_NAMES[choice - 1] : 'なし'}</span></button>
         </li>)}</ul></>
       : <ul class="karuta-cat-choices">{CAT_NAMES.map((name, index) => <li key={name}>
         <button type="button" aria-label={name} aria-pressed={coat === index + 1}
