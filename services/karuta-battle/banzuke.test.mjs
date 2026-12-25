@@ -341,7 +341,8 @@ test('the gateway takes a token or nothing, and says so when there is no banzuke
   const cpu = { token: token(1), matchId: '1'.repeat(32), name, cat: 5, result: 'W' };
   assert.equal(await ask('banzuke-cpu', cpu), 200);
   assert.equal(await ask('banzuke-cpu', { ...cpu, level: 10 }), 200);
+  assert.equal(await ask('banzuke-cpu', { ...cpu, cat: 817 }), 200);
   for (const level of [0, 11, 1.5, '3', null]) assert.equal(await ask('banzuke-cpu', { ...cpu, level }), 400);
-  for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
+  for (const wrong of [{ token: 'x' }, { matchId: 'x' }, { name: 'x' }, { cat: 0 }, { cat: 5101 }, { result: 'X' }, { extra: 1 }]) assert.equal(await ask('banzuke-cpu', { ...cpu, ...wrong }), 400);
   assert.equal(await ask('banzuke', {}, { ADMISSION: env.ADMISSION }), 404);
 });

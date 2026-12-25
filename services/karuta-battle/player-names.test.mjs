@@ -50,7 +50,7 @@ test('approved names are drawn once there are any, and names given earlier stay 
   assert.equal(isProvisional(drawNameCode()), false);
 });
 
-test('a snapshot carries cat numbers the same way, and only 1 to 30 are cats', () => {
+test('a snapshot carries cat numbers the same way: 1 to 30, or one of those with a flower', () => {
   const cards = ['a', 'b'].map((id) => ({ id, label: id, prompt: id }));
   let state = createRoomState({ roomId: 'r', datasetVersion: 'd', createdAt: 1000, capacity: 2, cards, order: ['a', 'b'], matchId: 'm', requireRoundAck: true });
   state = bindSeat(state, 1, 1000).state;
@@ -58,4 +58,6 @@ test('a snapshot carries cat numbers the same way, and only 1 to 30 are cats', (
   state.connections[0].cat = 17;
   assert.deepEqual(publicSnapshot(restoreRoomState(encodeRoomState(state))).payload.cats, { 1: 17 });
   assert.deepEqual([1, 30, 0, 31, 1.5, '1', null, undefined].map(validCat), [true, true, false, false, false, false, false, false]);
+  // With a flower: coat + 100 × flower.
+  assert.deepEqual([101, 130, 5001, 5030, 100, 131, 5101, 199, -70, 101.5].map(validCat), [true, true, true, true, false, false, false, false, false, false]);
 });

@@ -1,7 +1,7 @@
 import { Phrases } from './Phrases.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
-import { CAT_NAMES, catUrl, chooseCat, myCat, watchCat } from './player-cat.ts';
+import { CAT_NAMES, catParts, catUrl, chooseCat, FLOWER_COUNT, flowerCat, myCat, watchCat } from './player-cat.ts';
 import { myNameCode } from './player-name.ts';
 import { PlayerName } from './PlayerName.tsx';
 
@@ -17,25 +17,43 @@ function useMyCat(): number {
   return cat;
 }
 
-/** The player's own cat as a button that opens the 30 to choose from. `id` names the fold that CatChoices draws. */
+/** The cat's name read out on the button, with its flower if it wears one. */
+function catLabel(cat: number): string {
+  const { coat, flower } = catParts(cat);
+  return CAT_NAMES[coat - 1] + (flower ? `・花${flower}` : '');
+}
+
+/** The player's own cat as a button that opens the choices. `id` names the fold that CatChoices draws. */
 export function CatButton({ id, open, onToggle }: { id: string; open: boolean; onToggle: () => void }) {
   const cat = useMyCat();
-  return <button id={id + '-trigger'} type="button" class="karuta-profile__cat" aria-label={`猫を選ぶ（いまは${CAT_NAMES[cat - 1]}）`}
+  return <button id={id + '-trigger'} type="button" class="karuta-profile__cat" aria-label={`猫を選ぶ（いまは${catLabel(cat)}）`}
     aria-expanded={open} aria-controls={id + '-choices'} onClick={onToggle}><ProfileCat cat={cat} />
     <svg class="karuta-profile__edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17l.8-3.4 7-7 2.6 2.6-7 7zM13.2 8.2l2.6 2.6" /></svg></button>;
 }
 
+const FLOWERS = Array.from({ length: FLOWER_COUNT + 1 }, (_, flower) => flower);
+
+/** First the 30 cats, then that cat with no flower or one of the 50. A cat keeps its flower until another is chosen. */
 export function CatChoices({ id, open, onChosen }: { id: string; open: boolean; onChosen?: () => void }) {
   const cat = useMyCat();
+  const { coat, flower } = catParts(cat);
+  const [flowers, setFlowers] = useState(false);
+  useEffect(() => { if (!open) setFlowers(false); }, [open]);
   return <MotionDisclosure open={open} id={id + '-choices'} triggerId={id + '-trigger'} lazy>
-    <ul class="karuta-cat-choices">{CAT_NAMES.map((name, index) => <li key={name}>
-      <button type="button" aria-label={name} aria-pressed={cat === index + 1} onClick={() => { chooseCat(index + 1); onChosen?.(); }}>
-        <ProfileCat cat={index + 1} /></button>
-    </li>)}</ul>
+    {flowers
+      ? <><button type="button" class="karuta-cat-back" onClick={() => setFlowers(false)}>‹ 猫</button>
+        <ul class="karuta-cat-choices karuta-cat-choices--flowers">{FLOWERS.map((choice) => <li key={choice}>
+          <button type="button" aria-label={choice ? `花${choice}` : '花なし'} aria-pressed={flower === choice}
+            onClick={() => { chooseCat(flowerCat(coat, choice)); onChosen?.(); }}><ProfileCat cat={flowerCat(coat, choice)} /></button>
+        </li>)}</ul></>
+      : <ul class="karuta-cat-choices">{CAT_NAMES.map((name, index) => <li key={name}>
+        <button type="button" aria-label={name} aria-pressed={coat === index + 1}
+          onClick={() => { chooseCat(flowerCat(index + 1, flower)); setFlowers(true); }}><ProfileCat cat={index + 1} /></button>
+      </li>)}</ul>}
   </MotionDisclosure>;
 }
 
-/** The player's own cat and name. A tap on the cat opens all 30 to choose from; the name cannot be chosen. */
+/** The player's own cat and name. A tap on the cat opens the cats, then the flowers, to choose from; the name cannot be chosen. */
 export function MyProfile({ shown }: { /** Whether other people will see it. */ shown: boolean }) {
   const [open, setOpen] = useState(false);
   return <section class="karuta-profile" aria-label="あなたの猫と名前">

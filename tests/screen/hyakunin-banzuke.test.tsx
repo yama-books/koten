@@ -143,5 +143,8 @@ it('gathers the icon, the name and the switch behind the gear, and changes the c
   await act(async () => { panel.querySelector<HTMLButtonElement>(`button[aria-label="${other}"]`)!.click(); }); await settle();
   expect(myCat()).toBe(other === '三毛' ? 17 : 1);
   expect([...root.querySelectorAll('.karuta-profile__cat')].map((item) => item.getAttribute('aria-label'))).toEqual(Array(2).fill(`猫を選ぶ（いまは${other}）`));
+  // 猫のあとは花を選ぶ。選ぶと閉じる。
+  expect(panel.querySelector('#karuta-ranking-cat-trigger')!.getAttribute('aria-expanded')).toBe('true');
+  await act(async () => { panel.querySelector<HTMLButtonElement>('button[aria-label="花なし"]')!.click(); }); await settle();
   expect(panel.querySelector('#karuta-ranking-cat-trigger')!.getAttribute('aria-expanded')).toBe('false');
 });
