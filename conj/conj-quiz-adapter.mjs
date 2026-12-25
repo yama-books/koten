@@ -181,7 +181,8 @@ export function resolveDrillRecords(eligibility, examples, items) {
     const exampleId = 'drill:'+example.id, source = example.work ?? '';
     const record = {...eligibility.gates,exampleId,itemId:item.id,partOfSpeech:POS[item.pos],lemma:item.lemma,
       conjugationType:item.kind,form:allow.formCandidates ? null : example.form,
-      ...(allow.formCandidates ? {formCandidates:allow.formCandidates} : {}),classification:'standard',bucket:'standard',
+      ...(allow.formCandidates ? {formCandidates:allow.formCandidates} : {}),
+      ...(allow.hardNote ? {hardNote:allow.hardNote} : {}),classification:'standard',bucket:'standard',
       formQuizEligible:allow.form === true,typeQuizEligible:allow.type === true,
       quotationExcerpt:excerpt,originalTarget:target,targetOccurrence:occurrence,source,
       tableItem:{...item,id:'quiz:'+exampleId,example:excerpt,target,occurrence,poem:example.poem ?? null,source,

@@ -453,7 +453,7 @@
   animation:quiz-example-bubble-pop .46s cubic-bezier(.18,1.18,.32,1) both;
 }
 .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-body{
-  position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  position:relative;box-sizing:border-box;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:1px;
   width:100%;height:100%;border:1px solid var(--line-strong);border-radius:8px;
   background:var(--card);color:var(--table-label-ink);
   box-shadow:0 2px 5px rgba(30,30,30,.06);
@@ -470,6 +470,38 @@
   font:700 9px/1.1 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   letter-spacing:0;text-align:center;
 }
+/* 「難」：活用形の説明が分かれる用例や、紛れやすい用例の印。吹き出し・解説・カードで共用する。 */
+.hard-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+  width:20px;height:20px;border-radius:50%;background:#a8452f;color:#fff;
+  font:700 12px/1 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;letter-spacing:0;
+  writing-mode:horizontal-tb;
+}
+.card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble .hard-badge{
+  position:absolute;top:-5px;right:-6px;width:14px;height:14px;font-size:9px;
+}
+.quiz-hard-note{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:start;
+  box-sizing:border-box;max-width:520px;margin:8px auto 0;padding:8px 12px;
+  border:1px solid var(--line-strong);border-radius:10px;background:var(--card);
+  font-size:13px;line-height:1.6;text-align:left;
+}
+.quiz-hard-note[hidden]{display:none}
+.quiz-hard-note.is-beside{position:absolute;top:0;left:calc(100% + 60px);width:200px;margin:0;z-index:3}
+.card.is-quiz #tablePanel:has(.quiz-hard-note.is-beside){position:relative;overflow:visible}
+/* 「難」の用例では、入力の案内と空のヒント行を外して解説を結果のすぐ下に寄せる。 */
+.card.is-quiz.quiz-lemma-graded:has(.quiz-hard-note:not([hidden])) :is(#quizLemmaNote,#quizLemmaHint){display:none}
+@media(min-width:701px){
+  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble.is-labelled{width:40px}
+  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble.is-labelled .quiz-example-form-bubble-text{font-size:11px}
+  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble .hard-badge{width:18px;height:18px;font-size:11px;top:-7px;right:-8px}
+}
+@media(max-width:700px){
+  /* 表の右に出る吹き出しと印が、狭い画面の端で切れないようにする。 */
+  .card.is-quiz.quiz-lemma-graded:has(.quiz-example-form-bubble) :is(.example-panel,#tablePanel){translate:-12px 0}
+}
+.quiz-hard-note strong{font-weight:700}
+.quiz-hard-note p{grid-column:2;margin:0}
 @keyframes quiz-example-bubble-pop{
   0%{opacity:0;transform:translateX(-5px) scale(.72)}
   72%{opacity:1;transform:translateX(0) scale(1.06)}
@@ -481,6 +513,7 @@
 }
 @media(max-width:700px){
   .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-text{font-size:7.3px;line-height:1.08}
+  .card.is-quiz.quiz-lemma-graded #formBody .is-labelled .quiz-example-form-bubble-text{font-size:8.5px}
 }
 @media(max-width:350px){
   .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble{

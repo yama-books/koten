@@ -29,10 +29,7 @@ test('conj identification bank: representative 127 metadata is complete and sour
 });
 
 // 語法で活用形が決まるが、説明が分かれるなどの理由で活用形の問いには出さないもの（decisions.py の FORM_READ、2026-12-26）。
-const READ_FORMS: Record<string, string> = {
-  'aux-001': '未然形', 'aux-002': '未然形', 'aux-003': '未然形', 'aux-118': '未然形', 'adj-083': '未然形',
-  'verb-160': '終止形', 'verb-177': '連体形', 'aux-260': '終止形',
-};
+const READ_FORMS: Record<string, string> = { 'verb-160': '終止形', 'verb-177': '連体形', 'aux-421': '連体形', 'aux-424': '連体形' };
 
 test('conj identification bank: answer keys and gates are explicit and quotations stay out of metadata', () => {
   const forms = new Set(formChoices());
@@ -47,7 +44,7 @@ test('conj identification bank: answer keys and gates are explicit and quotation
     assert.ok(forms.has(String(r.form)), String(r.exampleId));
     assert.ok(String(r.lemma), String(r.exampleId));
     assert.ok(String(r.conjugationType), String(r.exampleId));
-    assert.equal(r.formQuizEligible, !(String(r.exampleId) in READ_FORMS), String(r.exampleId));
+    assert.equal(r.formQuizEligible, !(String(r.exampleId) in READ_FORMS) && !r.formCandidates, String(r.exampleId));
     assert.equal(r.typeQuizEligible, true, String(r.exampleId));
     assert.equal(r.reviewStatus, 'ai-audited', String(r.exampleId));
     assert.equal(r.humanApprovalStatus, 'approved', String(r.exampleId));
@@ -304,11 +301,26 @@ test('conj identification bank: the 2026-12 collected batch follows the user rul
     assert.ok((r.formCandidates as string[]).includes(String(r.form)), String(r.exampleId));
     assert.equal(r.formQuizEligible, false, String(r.exampleId));
   }
-  // 語法で決まるものは、決まった活用形を示す（2026-12-26）。二説のある仮定の「ずは」「くは」は、活用形の問いには出さない。
-  // 仮定の「は」は未然形、主語の「の」を受ける述語は連体形。打消を取り立てるだけの「書くべくはあらぬ」は連用形。
+  // 仮定の「ずは」「くは」は、未然形＋接続助詞「は」と連用形＋係助詞「は」の二説を並べ、活用形は問わない（2026-12-26 ユーザー裁定）。
+  const published = bank.records as Array<Record<string, any>>;
+  for (const id of ['aux-001', 'aux-002', 'aux-003', 'aux-118', 'adj-083']) {
+    const r = published.find((x) => x.exampleId === id);
+    assert.deepEqual([r?.formCandidates, r?.hardNote.labels], [['未然形', '連用形'], { 未然形: ['＋は', '接続助詞'], 連用形: ['＋は', '係助詞'] }], id);
+    assert.match(r?.hardNote.text, /という仮定です/u, id);
+  }
+  // 語法で決まるもの（主語の「の」・係助詞「か」の結びなど）は、決まった活用形を示す。活用形を問うのは「通ふらし」だけ。
   for (const [id, form] of Object.entries({ ...READ_FORMS, 'aux-072': '連用形' })) {
-    const r = (bank.records as Array<Record<string, unknown>>).find((x) => x.exampleId === id);
+    const r = published.find((x) => x.exampleId === id);
     assert.deepEqual([r?.form, r?.formCandidates, r?.formQuizEligible, r?.typeQuizEligible], [form, undefined, false, true], id);
+  }
+  const kayofurashi = published.find((x) => x.exampleId === 'aux-260');
+  assert.deepEqual([kayofurashi?.form, kayofurashi?.formQuizEligible, kayofurashi?.typeQuizEligible], ['終止形', true, true]);
+  // 活用形を特定できない用例と、語法で読んだ用例には、すべて「難」の解説がある。
+  for (const r of published.filter((x) => x.publicEnabled && (x.formCandidates || x.exampleId in READ_FORMS))) assert.ok(r.hardNote?.text, r.exampleId);
+  // 吹き出しの短い説明は、当てはまりうる活用形のそれぞれに付け、縦に4字までに収める。
+  for (const r of published.filter((x) => x.hardNote?.labels)) {
+    assert.deepEqual(Object.keys(r.hardNote.labels).sort(), [...r.formCandidates].sort(), r.exampleId);
+    for (const line of Object.values<string[]>(r.hardNote.labels).flat()) assert.ok(line.length <= 4, r.exampleId + line);
   }
 });
 
@@ -316,13 +328,13 @@ test('conj identification bank: 足りない活用形を補う用例は、決ま
   const texts = new Map((readJson('conjugation-quiz-examples.json').records as Array<Record<string, any>>).map((r) => [r.exampleId, r]));
   const c = bank.counts.supplement2026_12;
   assert.equal(supplement.length, 142);
-  assert.deepEqual([c.total, c.publicEnabled, c.formQuizEligible, c.typeQuizEligible, c.formDisputed], [142, 142, 136, 142, 6]);
+  assert.deepEqual([c.total, c.publicEnabled, c.formQuizEligible, c.typeQuizEligible, c.formDisputed], [142, 142, 136, 142, 4]);
   assert.equal(bank.publicationBoundary.supplementApproval.decidedBy, 'user');
   for (const r of supplement) {
     const id = String(r.exampleId), text = texts.get(id)!;
     assert.equal(r.reviewStatus, 'ai-judged', id);
     assert.equal(r.formQuizEligible, (r.holdReasons as string[]).length === 0, id);
-    assert.equal(r.formDisputed === true, !r.formQuizEligible, id);
+    assert.equal(r.formDisputed === true || id in READ_FORMS, !r.formQuizEligible, id);
     // 途中で切れた文を出さない。句読点の無い本文は和歌。
     if (/[。、「」『』]/u.test(text.quotationExcerpt)) assert.match(text.quotationExcerpt, /[。、」』]$/u, id);
     if (r.partOfSpeech === 'auxiliary') assert.ok(text.itemId, id);
@@ -335,10 +347,12 @@ test('conj identification bank: 足りない活用形を補う用例は、決ま
   // 「侍らじなれども」は、「なり」が断定か伝聞・推定かで上の活用形が変わるので問わない。
   assert.equal(at('侍らじなれども').formQuizEligible, false);
   // 助動詞は確定していて、活用形だけに異説があるものは、活用の種類だけを問う（ユーザー裁定 2026-12-25）。
-  for (const s of ['妻ごひすらし', 'なにかあらまし', 'いかに深く染めまし', 'ながらふらむ', 'うるしぬりけむ']) {
+  for (const s of ['妻ごひすらし', 'いかに深く染めまし', 'ながらふらむ']) {
     const r = at(s);
     assert.deepEqual([r.partOfSpeech, r.formDisputed, r.formQuizEligible, r.typeQuizEligible], ['auxiliary', true, false, true], s);
   }
+  // 係助詞「か」の結びと、主語の「の」を受ける述語は、連体形に決まる。
+  for (const s of ['なにかあらまし', 'うるしぬりけむ']) assert.deepEqual([at(s).form, at(s).formDisputed, at(s).formQuizEligible], ['連体形', undefined, false], s);
   // 語や品詞に異説があるものと、一語の形容動詞の一部は入れない。
   const shown = supplement.map((r) => String(texts.get(r.exampleId as string)!.quotationExcerpt)).join('\n');
   for (const out of ['おはしますがごとくなり', 'したがふがごとくなる', 'しづくとなるなれば', '待ちきこえさするに', '衣短かなる']) assert.ok(!shown.includes(out), out);

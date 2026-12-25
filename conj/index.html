@@ -2933,8 +2933,8 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261224-ui3">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261224-ui4">
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261226-note">
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note">
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -3083,6 +3083,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     </div>
 
     <div class="feedback" id="feedback" role="status"></div>
+    <div class="quiz-hard-note" id="quizHardNote" role="status" hidden></div>
 
     <div class="actions">
       <button class="ghost" id="reveal">答えを見る</button>
@@ -3404,7 +3405,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./conj-level.js?v=20261224-ui4"></script>
 <script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261225-drill"></script>
+<script src="./conj-quiz-ui.js?v=20261226-note"></script>
 <script src="./conj-session.js?v=20261224-ui4"></script>
 <script src="./conj-session-ui.js?v=20261224-ui5"></script>
 <script src="./conj-study-ui.js?v=20261224-ui5"></script>
@@ -7042,7 +7043,7 @@ window.addEventListener('storage',event=>{
 (async()=>{
   // Cards are on for everyone; ?kotodama=0 turns them off for this page.
   if(new URLSearchParams(location.search).get("kotodama")!=="0"){
-    try{await import("./kotodama-reward-ui.js?v=20261224-ui4")}
+    try{await import("./kotodama-reward-ui.js?v=20261226-note")}
     catch(error){console.warn("Cards unavailable",error)}
   }
   await bootConj();

@@ -1,4 +1,4 @@
-import {cardModel,renderDetail,setFoil,connectPager} from "./kotodama-release/card-detail.mjs";
+import {cardModel,renderDetail,setFoil,connectPager} from "./kotodama-release/card-detail.mjs?v=20261226-note";
 import {buildSeries} from "./kotodama-release/series-catalog.mjs";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";

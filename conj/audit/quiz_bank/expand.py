@@ -34,7 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN, FORM_READ  # noqa: E402
+from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN, FORM_READ, FORM_READ_ASKED, HARD_NOTES  # noqa: E402
 from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
@@ -69,7 +69,7 @@ waka = {w["id"]: w for w in waka["records"]}
 
 bank = json.loads(BANK.read_text(encoding="utf-8"))
 texts = json.loads(TEXTS.read_text(encoding="utf-8"))
-# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じ、語法で決めた活用形（FORM_READ）を写すほかはそのまま残し、この増補分だけを作り直す。
+# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じ、二説ある活用形（FORM_OPEN）と解説（HARD_NOTES）を写すほかはそのまま残し、この増補分だけを作り直す。
 base_records = [r for r in bank["records"] if r.get("batch") not in (BATCH, SUPPLEMENT["batch"])]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
@@ -78,9 +78,13 @@ for r in base_records:
     if r["exampleId"] in BANK_WITHDRAWN:
         r.update({"publicEnabled": False, "holdReasons": [BANK_WITHDRAWN[r["exampleId"]]],
                   "quotationStatus": "pending", "finalComplianceStatus": "pending", "releaseQaStatus": "pending"})
-    if r["exampleId"] in FORM_READ:
-        form, reason = FORM_READ[r["exampleId"]]
-        r.update({"form": form, "formQuizEligible": False, "holdReasons": [reason]})
+    if r["exampleId"] in FORM_OPEN:
+        candidates = list(FORM_OPEN[r["exampleId"]])
+        r.update({"form": candidates[0], "formQuizEligible": False, "holdReasons": ["語形が " + "・".join(candidates) + " に当たり、説明が分かれる"],
+                  "formCandidates": candidates, "hardNote": HARD_NOTES[r["exampleId"]]})
+
+HARD_HOLD = "「難」の解説を付ける用例なので、活用形は問わない"
+
 
 def kana_key(rec):
     """語形の比べ方をそろえる: 上一段・下一段の漢字の語幹は仮名に、助動詞の「ん」は「む」に。"""
@@ -176,7 +180,7 @@ for rec in ALL:
     if fix:
         rec = {**rec, "form": fix["form"]}
     if rec["id"] in FORM_READ:
-        rec = {**rec, "form": FORM_READ[rec["id"]][0]}
+        rec = {**rec, "form": FORM_READ[rec["id"]]}
     pos = rec["partOfSpeech"]
     if pos == "verb":
         table, kind = verb_table(rec["conjugationType"]), rec["conjugationType"]
@@ -208,7 +212,8 @@ for rec in ALL:
     if at is not None and len(cands) > 1:
         before, after = c[:at], c[at + len(t):]
         if rec["id"] in FORM_READ:
-            hold_form.append(FORM_READ[rec["id"]][1])
+            if rec["id"] not in FORM_READ_ASKED:
+                hold_form.append(HARD_HOLD)
         elif (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
             hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
@@ -249,12 +254,13 @@ for rec in ALL:
         "hasAttentionNote": attention,
         "holdReasons": kept if adopted else both + hold_form + hold_type,
         **({"formCandidates": list(FORM_OPEN[rec["id"]])} if rec["id"] in FORM_OPEN else {}),
+        **({"hardNote": HARD_NOTES[rec["id"]]} if rec["id"] in HARD_NOTES else {}),
         **({"adoptedOver": both + hold_form + hold_type, "adoptedFor": adopted} if adopted else {}),
         **({"formCorrectedFrom": fix["from"], "formCorrectionReason": fix["reason"]} if fix else {}),
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
     assert rec["id"] not in FORM_OPEN or (not form_ok and type_ok and rec["form"] in FORM_OPEN[rec["id"]]), rec["id"]
-    assert rec["id"] not in FORM_READ or (not form_ok and type_ok), rec["id"]
+    assert rec["id"] not in FORM_READ or (form_ok == (rec["id"] in FORM_READ_ASKED) and type_ok), rec["id"]
     new_meta.append(meta)
     report.append({**meta, "excerpt": ex, "target": tg, "key": rec["normalizedKey"]})
     if public:
@@ -286,8 +292,10 @@ for rec in SUPPLEMENT["records"]:
     cands, stem, key = form_candidates({**rec, "conjugationType": kind, "normalizedKey": t}, table)
     assert stem is not None and rec["form"] in cands, rec["id"]
     assert rec["lemma"] not in HARD and not type_ambiguous({**rec, "conjugationType": kind}, stem, key), rec["id"]
-    hold_form = [rec["formHeld"]] if "formHeld" in rec else []
-    assert ("formCandidates" in rec) == bool(hold_form), rec["id"]
+    disputed, read = "formHeld" in rec, rec["id"] in FORM_READ
+    assert ("formCandidates" in rec) == disputed and not (disputed and read), rec["id"]
+    assert not read or rec["form"] == FORM_READ[rec["id"]], rec["id"]
+    hold_form = [rec["formHeld"]] if disputed else [HARD_HOLD] if read else []
     settled = decided_by_context(rec["form"], cands, c[:at], c[at + len(t):])
     # 規則で決まらないものには、読んで決めた理由か、活用形を問わない理由のどちらかが要る。
     assert settled or hold_form or rec.get("formDecided"), rec["id"]
@@ -301,7 +309,8 @@ for rec in SUPPLEMENT["records"]:
         "targetOccurrence": None if len(starts) == 1 else occ,
         "hasAttentionNote": False, "holdReasons": hold_form,
         # 活用形に異説があるもの。画面では活用の種類だけを問う。文中の活用形は、特定できないと書く。
-        **({"formDisputed": True, "formCandidates": rec["formCandidates"]} if hold_form else {}),
+        **({"formDisputed": True, "formCandidates": rec["formCandidates"]} if disputed else {}),
+        **({"hardNote": HARD_NOTES[rec["id"]]} if hold_form else {}),
         **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
         "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
     })

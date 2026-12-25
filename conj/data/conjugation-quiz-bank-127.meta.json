@@ -72,7 +72,7 @@
     "collected2026_12": {
       "total": 783,
       "publicEnabled": 684,
-      "formQuizEligible": 609,
+      "formQuizEligible": 610,
       "typeQuizEligible": 681,
       "held": 99
     },
@@ -81,7 +81,7 @@
       "publicEnabled": 142,
       "formQuizEligible": 136,
       "typeQuizEligible": 142,
-      "formDisputed": 6
+      "formDisputed": 4
     }
   },
   "primarySourceAudit": {
@@ -1064,8 +1064,26 @@
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved",
       "holdReasons": [
-        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
-      ]
+        "語形が 未然形・連用形 に当たり、説明が分かれる"
+      ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
+      "hardNote": {
+        "text": "「おなじくは」は「同じことなら」という仮定です。未然形＋接続助詞「は」とする説と、連用形＋係助詞「は」とする説があり、どちらでも意味は変わりません。一語の副詞とする辞書もあります。",
+        "labels": {
+          "未然形": [
+            "＋は",
+            "接続助詞"
+          ],
+          "連用形": [
+            "＋は",
+            "係助詞"
+          ]
+        },
+        "card": "「同じことなら」という仮定です。連用形＋係助詞「は」とする説もあります。"
+      }
     },
     {
       "exampleId": "adj-140",
@@ -1284,8 +1302,26 @@
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved",
       "holdReasons": [
-        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
-      ]
+        "語形が 未然形・連用形 に当たり、説明が分かれる"
+      ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
+      "hardNote": {
+        "text": "「空しからずは」は「もしむなしくないなら」という仮定です。未然形＋接続助詞「は」とする説と、連用形＋係助詞「は」とする説があり、どちらでも意味は変わりません。",
+        "labels": {
+          "未然形": [
+            "＋は",
+            "接続助詞"
+          ],
+          "連用形": [
+            "＋は",
+            "係助詞"
+          ]
+        },
+        "card": "「もしむなしくないなら」という仮定です。連用形＋係助詞「は」とする説もあります。"
+      }
     },
     {
       "exampleId": "aux-066",
@@ -6558,8 +6594,11 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "「用ゐるなる」。唐での扱いを伝え聞く伝聞の「なり」に続く"
+        "「難」の解説を付ける用例なので、活用形は問わない"
       ],
+      "hardNote": {
+        "text": "下の「なる」は、人から聞いたことを表す伝聞の「なり」です。伝聞の「なり」は終止形に付きます。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -6974,8 +7013,11 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "「人のやすらふ」。主語を示す「の」を受ける述語は連体形になる"
+        "「難」の解説を付ける用例なので、活用形は問わない"
       ],
+      "hardNote": {
+        "text": "「人の」の「の」は主語を示します。この「の」を受ける文末は、係助詞がなくても連体形になります。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -15905,8 +15947,26 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
+        "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
+      "hardNote": {
+        "text": "「思ひなさずは」は「もし思わないなら」という仮定です。未然形＋接続助詞「は」とする説と、連用形＋係助詞「は」とする説があり、どちらでも意味は変わりません。",
+        "labels": {
+          "未然形": [
+            "＋は",
+            "接続助詞"
+          ],
+          "連用形": [
+            "＋は",
+            "係助詞"
+          ]
+        },
+        "card": "「もし思わないなら」という仮定です。連用形＋係助詞「は」とする説もあります。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -15918,7 +15978,7 @@
       "lemma": "ず",
       "conjugationType": "特殊型",
       "series": "本活用",
-      "form": "未然形",
+      "form": "連用形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -15930,8 +15990,26 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
+        "語形が 未然形・連用形・終止形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
+      "hardNote": {
+        "text": "「変らずは」は「もし変わらないなら」という仮定です。未然形＋接続助詞「は」とする説と、連用形＋係助詞「は」とする説があり、どちらでも意味は変わりません。",
+        "labels": {
+          "未然形": [
+            "＋は",
+            "接続助詞"
+          ],
+          "連用形": [
+            "＋は",
+            "係助詞"
+          ]
+        },
+        "card": "「もし変わらないなら」という仮定です。連用形＋係助詞「は」とする説もあります。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -17349,6 +17427,9 @@
       "holdReasons": [
         "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
       ],
+      "hardNote": {
+        "text": "この「は」は仮定ではなく、「書くべく」を取り立てる係助詞です。係助詞の「は」が付くので連用形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -18305,7 +18386,7 @@
       "lemma": "まじ",
       "conjugationType": "形容詞（シク活用）型",
       "series": "本活用",
-      "form": "未然形",
+      "form": "連用形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -18317,8 +18398,26 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "仮定の「は」に続く未然形。連用形＋係助詞「は」とする説もあるので、活用形は問わない"
+        "語形が 未然形・連用形 に当たり、直後の語からも決まらない"
       ],
+      "formCandidates": [
+        "未然形",
+        "連用形"
+      ],
+      "hardNote": {
+        "text": "「まかりなるまじくは」は「もしなれそうにないなら」という仮定です。未然形＋接続助詞「は」とする説と、連用形＋係助詞「は」とする説があり、どちらでも意味は変わりません。",
+        "labels": {
+          "未然形": [
+            "＋は",
+            "接続助詞"
+          ],
+          "連用形": [
+            "＋は",
+            "係助詞"
+          ]
+        },
+        "card": "「もしなれそうにないなら」という仮定です。連用形＋係助詞「は」とする説もあります。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -19744,6 +19843,9 @@
       "holdReasons": [
         "語形が 終止形・連体形・已然形 に当たり、直後の語からも決まらない"
       ],
+      "hardNote": {
+        "text": "「よみつくすとも」を後に置いた倒置です。「つきじ」は二句で言い切るので終止形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -19842,6 +19944,9 @@
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
       ],
+      "hardNote": {
+        "text": "条件の「教へざりせば」を後に置いた倒置です。「迷はまし」は初句で言い切るので終止形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -19871,6 +19976,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いかに」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21111,6 +21228,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いかに」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21192,6 +21321,9 @@
       "holdReasons": [
         "語形が 終止形・連体形 に当たり、直後の語からも決まらない"
       ],
+      "hardNote": {
+        "text": "「いかが」は「いかにか」が縮まった語で、係助詞「か」を含みます。その結びなので連体形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21269,6 +21401,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いかなる」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21406,7 +21550,7 @@
       "form": "終止形",
       "classification": "standard",
       "difficulty": "standard",
-      "formQuizEligible": false,
+      "formQuizEligible": true,
       "typeQuizEligible": true,
       "reviewStatus": "rule-screened",
       "humanApprovalStatus": "approved",
@@ -21414,9 +21558,10 @@
       "positionStrategy": "unique",
       "targetOccurrence": null,
       "hasAttentionNote": false,
-      "holdReasons": [
-        "「通ふらし」。主語の「同じ眺めは」を後に置いた倒置で、初句で切れる"
-      ],
+      "holdReasons": [],
+      "hardNote": {
+        "text": "主語の「同じ眺めは」を歌の最後に置いた倒置です。「通ふらし」は初句で言い切るので終止形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21494,6 +21639,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いづこに」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21594,6 +21751,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いかばかり」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -21623,6 +21792,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「さぞ」の「ぞ」を係助詞とみれば、その結びで連体形です。「さぞ」を一語の副詞とみれば、言い切りの終止形です。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "ぞの",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -22878,6 +23059,9 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "下の「なれ」が断定の「なり」なら連体形、伝聞・推定の「なり」なら終止形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25220,6 +25404,9 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "二句で切れるとみれば終止形、「時鳥」に続くとみれば連体形です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25231,7 +25418,7 @@
       "lemma": "まし",
       "conjugationType": "特殊型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -25243,13 +25430,11 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+        "「難」の解説を付ける用例なので、活用形は問わない"
       ],
-      "formDisputed": true,
-      "formCandidates": [
-        "終止形",
-        "連体形"
-      ],
+      "hardNote": {
+        "text": "「なにか」の「か」は係助詞なので、文末は連体形で結びます。「何ほどのことがあろうか」という反語です。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25280,6 +25465,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「いかに」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25310,6 +25507,18 @@
         "終止形",
         "連体形"
       ],
+      "hardNote": {
+        "text": "「何として」は係助詞ではありませんが、平安時代の散文では、疑問語を受けて連体形で結ぶのが基本です。和歌などには、終止形で言い切る例もあります。",
+        "labels": {
+          "終止形": [
+            "言い切り"
+          ],
+          "連体形": [
+            "疑問語の",
+            "結び"
+          ]
+        }
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"
@@ -25321,7 +25530,7 @@
       "lemma": "けむ",
       "conjugationType": "四段型",
       "series": null,
-      "form": "終止形",
+      "form": "連体形",
       "classification": "standard",
       "difficulty": "standard",
       "formQuizEligible": false,
@@ -25333,13 +25542,11 @@
       "targetOccurrence": null,
       "hasAttentionNote": false,
       "holdReasons": [
-        "疑問語・係助詞の結びで、終止形とも連体形とも説明される"
+        "「難」の解説を付ける用例なので、活用形は問わない"
       ],
-      "formDisputed": true,
-      "formCandidates": [
-        "終止形",
-        "連体形"
-      ],
+      "hardNote": {
+        "text": "「いかなる人の」の「の」は主語を示します。この「の」を受ける文末は、係助詞がなくても連体形になります。"
+      },
       "quotationStatus": "approved",
       "finalComplianceStatus": "approved",
       "releaseQaStatus": "approved"

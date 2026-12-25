@@ -692,6 +692,8 @@ button.kd-group[aria-expanded="true"], button.kd-group:active { background: #f3e
   margin-block: .35em;
 }
 .kd-vertical-copy mark { color: inherit; background: #e6cb9c; }
+.kd-vertical-copy .kc-hard-note { font-size: .78em; line-height: 1.3; margin-block: 0; }
+.kd-vertical-copy .hard-badge { width: 1.4em; height: 1.4em; margin-block-end: 0; margin-inline-end: .35em; font-size: .9em; }
 .kd-series-back[data-template="tip"] .kd-vertical-copy { font-size: clamp(.87rem,4.3cqw,1.02rem); }
 .kd-vertical-copy .kc-tip-heading { color: #614630; font-weight: 700; margin-block-end: .5em; }
 .kd-pager {

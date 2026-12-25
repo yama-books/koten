@@ -1840,15 +1840,10 @@
    "partOfSpeech": "auxiliary",
    "lemma": "まし",
    "itemId": "mashi_aux",
-   "form": "終止形",
+   "form": "連体形",
    "excerpt": "夜討にだにもしたらば、源氏なにかあらまし。",
    "target": "まし",
    "occurrence": 0,
-   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
-   "formCandidates": [
-    "終止形",
-    "連体形"
-   ],
    "work": "平家物語",
    "sampleId": "30-平家1250_11005",
    "start": 19110
@@ -1894,15 +1889,10 @@
    "partOfSpeech": "auxiliary",
    "lemma": "けむ",
    "itemId": "kemu_aux",
-   "form": "終止形",
+   "form": "連体形",
    "excerpt": "「あな黒々、黒き頭かな、いかなる人のうるしぬりけむ」",
    "target": "けむ",
    "occurrence": 0,
-   "formHeld": "疑問語・係助詞の結びで、終止形とも連体形とも説明される",
-   "formCandidates": [
-    "終止形",
-    "連体形"
-   ],
    "work": "平家物語",
    "sampleId": "30-平家1250_01002",
    "start": 11670

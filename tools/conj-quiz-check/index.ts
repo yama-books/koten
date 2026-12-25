@@ -376,7 +376,7 @@ try{
       assert.ok((await page.locator('#formBody > tr').nth(2).getAttribute('class'))?.includes('quiz-lemma-terminal-answer'));
       const markers=page.locator('#formBody > tr.quiz-lemma-example-form .quiz-example-form-bubble');
       assert.equal(await markers.count(),1,phase+' shows exactly one example-form bubble');
-      assert.equal(await markers.innerText(),'例文はこれ',phase+' shows the requested marker text');
+      assert.equal(await markers.locator('.quiz-example-form-bubble-text').innerText(),'例文はこれ',phase+' shows the requested marker text');
       const actualRow=await page.locator('#formBody > tr.quiz-lemma-example-form').evaluate(tr=>Array.from(tr.parentElement!.children).indexOf(tr));
       const expectedForm=await page.evaluate('quizState.example.form');
       assert.equal(actualRow,['未然形','連用形','終止形','連体形','已然形','命令形'].indexOf(expectedForm),
@@ -555,11 +555,11 @@ try{
       },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
       if(mode==='type'&&part===0){
-        // 活用形が1つに決まらない用例は、答え合わせで1つに決めて示さず、当てはまりうる2つを書く。
+        // 「難」の用例は、答え合わせで印と解説を出す。活用形が1つに決まらないものは、1つに決めて示さず、当てはまりうる2つを書く。
         const openForms=async(lemma:boolean)=>realPage.evaluate(async(lemma:boolean)=>{
           const all=quizRecords,out:string[]=[],names=['未然形','連用形','終止形','連体形','已然形','命令形'];let shown=0;
-          for(const record of all.filter((r:any)=>r.formCandidates&&!(lemma&&r.formDisputed))){
-            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=record.partOfSpeech==='動詞'?'verb':'aux';
+          for(const record of all.filter((r:any)=>r.hardNote&&!(lemma&&r.formDisputed))){
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=({'動詞':'verb','形容詞':'adj'} as any)[record.partOfSpeech]??'aux';
             // 10問の区切りで結果画面に替わらないよう、1問ごとに始め直す。
             (window as any).startSession();nextQuestion();shown++;
             if(lemma){quizState.selectedAnswer='あ';(window as any).gradeQuiz();}
@@ -568,15 +568,17 @@ try{
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             const id=record.exampleId+(lemma?' lemma':' type'),event=stats.quiz.events.at(-1);
             if(quizState.example.exampleId!==record.exampleId||event.exampleId!==record.exampleId)out.push(id+': not shown');
-            if(event.form!==null)out.push(id+': form recorded');
-            if(document.querySelector('#formBody .quiz-answer'))out.push(id+': one form is marked');
-            const marked=[...document.querySelectorAll('#formBody > tr')].flatMap((tr,i)=>{const text=tr.querySelector('.quiz-example-form-bubble')?.textContent;return text?[names[i]+text]:[];});
-            const expected=lemma?record.formCandidates.map((f:string)=>f+'どちらか'):[];
+            if(record.formCandidates&&event.form!==null)out.push(id+': form recorded');
+            if(record.formCandidates&&document.querySelector('#formBody .quiz-answer'))out.push(id+': one form is marked');
+            const marked=[...document.querySelectorAll('#formBody > tr')].flatMap((tr,i)=>{const bubble=tr.querySelector('.quiz-example-form-bubble');return bubble?[names[i]+bubble.textContent]:[];});
+            const {labels}=record.hardNote;
+            const expected=lemma?names.filter(f=>(record.formCandidates||[record.form]).includes(f)).map(f=>f+(labels?.[f]?.join('')??(record.formCandidates?'どちらか':'例文はこれ'))+'難'):[];
             if(marked.join()!==expected.join())out.push(id+': bubble '+marked);
-            const note=document.getElementById(lemma?'quizLemmaNote':'feedback')!;
-            const text=record.formCandidates.join('か')+'か、この例文では活用形を特定できない「'+record.originalTarget+'」です';
-            if(!note.textContent!.endsWith(text)||!note.getClientRects().length)out.push(id+': note '+note.textContent);
-            if(lemma&&getComputedStyle(note).textAlign!=='left')out.push(id+': note is not left-aligned');
+            const note=document.getElementById('quizHardNote')!;
+            const head=record.formCandidates?record.formCandidates.join('か')+'か、この例文では活用形を特定できない「'+record.originalTarget+'」です':'この例文の「'+record.originalTarget+'」は'+record.form+'です';
+            if(note.textContent!=='難'+head+record.hardNote.text||!note.getClientRects().length)out.push(id+': note '+note.textContent);
+            if(getComputedStyle(note).textAlign!=='left')out.push(id+': note is not left-aligned');
+            for(const e of [note,...document.querySelectorAll('.quiz-example-form-bubble,.quiz-example-form-bubble .hard-badge')]){const b=e.getBoundingClientRect();if(b.left<0||b.right>innerWidth+0.5)out.push(id+': cut off at the screen edge '+e.className);}
             if(document.documentElement.scrollWidth>innerWidth+1)out.push(id+': horizontal overflow');
           }
           quizRecords=all;
@@ -585,7 +587,7 @@ try{
         const openType=await openForms(false);
         await chooseMode(realPage,'lemma');
         const openLemma=await openForms(true);
-        const open=published.map((r:any)=>publishedBank.records.find((b:any)=>b.exampleId===r.exampleId)).filter((r:any)=>r.formCandidates).length+drill.filter((r:any)=>r.flags.formCandidates).length;
+        const open=published.map((r:any)=>publishedBank.records.find((b:any)=>b.exampleId===r.exampleId)).filter((r:any)=>r.hardNote).length+drill.filter((r:any)=>r.flags.hardNote).length;
         assert.deepEqual([...openType.out,...openLemma.out],[],'open forms');
         assert.deepEqual([openType.shown,openLemma.shown],[open,open-publishedBank.counts.supplement2026_12.formDisputed]);
       }

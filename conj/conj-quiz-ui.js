@@ -17,7 +17,7 @@ async function collectQuizRecords(){
 
 async function initQuizUI(){
   try{
-    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261225-drill')]);
+    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261226-note')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
@@ -27,6 +27,12 @@ async function initQuizUI(){
     renderSourceCredits([...sourceCreditArgs.publicRecords,...publicAdjvRecords],sourceCreditArgs.chj);
     quizMasterPractice=quizAdapter.buildMasterPractice(items,{publicAdjvRecords,auxExampleRecords:auxExampleData.records});
     quizRecords=records;
+    // 「難」の解説は、同じ用例を載せるカードでも使う。
+    const hardNotes=new Map(records.filter(r=>r.hardNote).map(r=>[r.exampleId,r.hardNote]));
+    for(const item of items)for(const example of item.auxExamples||[]){
+      const note=hardNotes.get('drill:'+example.id);
+      if(note)example.hardNote=note;
+    }
     if(quizRecords.length) refreshSourceCredits();
     // Name each example's drill item, then move old answers into the running totals once.
     const itemIds=new Map([...quizMasterPractice.form,...quizMasterPractice.type,...quizMasterPractice.lemma,...quizRecords].map(e=>[e.exampleId,e.itemId]));
@@ -162,11 +168,18 @@ function applyQuizTableMask(){
       bubble.setAttribute('role','note');
       const body=document.createElement('span');
       body.className='quiz-example-form-bubble-body';
-      const text=document.createElement('span');
-      text.className='quiz-example-form-bubble-text';
-      text.textContent=open?'どちらか':'例文はこれ';
-      body.append(text);
+      const {hardNote}=quizState.example;
+      // 縦の列を右から左へ並べる（CSS の row-reverse）。二説あるときは活用形ごとの短い説明を入れる。
+      const labels=hardNote?.labels?.[names[i]];
+      bubble.classList.toggle('is-labelled',!!labels);
+      for(const line of labels||[open?'どちらか':'例文はこれ']){
+        const text=document.createElement('span');
+        text.className='quiz-example-form-bubble-text';
+        text.textContent=line;
+        body.append(text);
+      }
       bubble.append(body);
+      if(hardNote)bubble.append(hardBadge());
       heading.append(bubble);
     }else if(!exampleForm){
       existing?.remove();
@@ -178,11 +191,37 @@ function applyQuizTableMask(){
   document.getElementById('trackHeads').setAttribute('aria-hidden','true');
 }
 
-// 例文の活用形が1つに決まらないとき、答え合わせで添える文。
-function quizOpenFormNote(){
-  const {formCandidates,originalTarget}=quizState.example;
-  return quizState.answered&&formCandidates?formCandidates.join('か')+'か、この例文では活用形を特定できない「'+originalTarget+'」です':'';
+function hardBadge(){
+  const badge=document.createElement('span');
+  badge.className='hard-badge';
+  badge.textContent='難';
+  return badge;
 }
+// 活用形の説明が分かれる用例や紛れやすい用例は、答え合わせのあとに「難」の印と解説を出す。
+function renderHardNote(){
+  const box=document.getElementById('quizHardNote');
+  const {hardNote,formCandidates,form,originalTarget}=(isIdentificationMode()&&quizState?.answered&&quizState.example)||{};
+  box.hidden=!hardNote;
+  box.replaceChildren();
+  if(!hardNote)return;
+  const head=document.createElement('strong');
+  head.textContent=formCandidates?formCandidates.join('か')+'か、この例文では活用形を特定できない「'+originalTarget+'」です'
+    :'この例文の「'+originalTarget+'」は'+form+'です';
+  const text=document.createElement('p');
+  text.textContent=hardNote.text;
+  box.append(hardBadge(),head,text);
+  placeHardNote();
+}
+// 広い画面では活用表の右の空きに解説を置き、下に固定されるボタンの行に隠れないようにする。空きがなければ採点結果の下に出す。
+function placeHardNote(){
+  const box=document.getElementById('quizHardNote'),panel=document.getElementById('tablePanel');
+  if(box.hidden)return;
+  const room=document.querySelector('main.card').getBoundingClientRect().right-panel.getBoundingClientRect().right;
+  const beside=window.innerWidth>700&&room>=270;
+  box.classList.toggle('is-beside',beside);
+  if(beside)panel.append(box);else document.getElementById('feedback').after(box);
+}
+window.addEventListener('resize',placeHardNote);
 // Full-lemma headings with no written inflection cannot be graded from kanji alone.
  // e.g. 来（く）/寝（ぬ）: the single kanji says nothing about the terminal form.
 function lemmaKanjiOnly(item){
@@ -234,9 +273,9 @@ function renderQuizUI(){
     const hint=document.getElementById('quizLemmaHint');
     const kanaOnly=lemmaKanjiOnly(current);
     document.getElementById('quizLemmaKanjiBan').hidden=!kanaOnly;
-    document.getElementById('quizLemmaNote').textContent=quizOpenFormNote()||(kanaOnly
+    document.getElementById('quizLemmaNote').textContent=kanaOnly
       ?'歴史的仮名遣いの平仮名で入力'
-      :'歴史的仮名遣いの平仮名でもOK');
+      :'歴史的仮名遣いの平仮名でもOK';
     const stage=quizState.masteryStage;
     hint.textContent=quizState.answered?''
       :stage===0?'ヒント：'+current.label+'・'+current.kind
@@ -278,6 +317,7 @@ function renderQuizUI(){
   document.getElementById('check').style.display=lemmaMode&&!quizState.answered?'inline-block':'none';
   document.getElementById('check').disabled=lemmaMode?!String(quizState.selectedAnswer||'').trim():false;
   document.getElementById('next').style.display=quizState.answered?'inline-block':'none';
+  renderHardNote();
   requestAnimationFrame(()=>{syncQuizFormChoiceHeight();syncStudyHeights();requestAnimationFrame(syncStudyHeightsAtCurrentZoom);});
 }
 // スマホで表を隠している間に、活用形の6段のせいでカードが画面の下へはみ出すときは、
@@ -463,7 +503,7 @@ async function gradeQuiz(){
   renderQuizUI();
   const answerType=quizState.example.partOfSpeech==='助動詞'?quizEngine.auxTypeFamily(quizState.example.conjugationType):quizState.example.conjugationType;
   const detail=isLemma?'正答：'+lemmaHeadingText(current):quizState.quizMode==='type'?'正答：'+answerType:'正答：'+quizState.example.form;
-  document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail+(!isLemma&&quizOpenFormNote()?'。'+quizOpenFormNote():'');
+  document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail;
   const missed=isLemma?{label:'終止形',answer:lemmaHeadingText(current)}
     :quizState.quizMode==='type'?{label:'活用の種類',answer:answerType}:{label:'活用形',answer:quizState.example.form};
   noteResult({
@@ -515,7 +555,7 @@ function revealQuizActions(){
     if(!actions)return;
     // 広い画面ではボタンの行が画面の下に固定されるので、行の位置だけでは足りない。その上の中身の終わりが、行より上に出るまで送る。
     const bar=actions.getBoundingClientRect();
-    const contentBottom=Math.max(...['feedback','quizAnswerPanel','tablePanel'].map(id=>document.getElementById(id).getBoundingClientRect().bottom));
+    const contentBottom=Math.max(...['feedback','quizAnswerPanel','tablePanel','quizHardNote'].map(id=>document.getElementById(id).getBoundingClientRect().bottom));
     const over=Math.max(bar.bottom+12-window.innerHeight,contentBottom+6-bar.top);
     if(over<=0)return;
     quizAutoScrolled=true;

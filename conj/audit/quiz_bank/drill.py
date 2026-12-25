@@ -26,7 +26,7 @@ from collections import Counter
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from decisions import (  # noqa: E402
-    DRILL_EXCLUDED, DRILL_FORM_DECIDED, DRILL_TYPE_HELD, DRILL_TYPE_PAIRS, FORM_OPEN, FORM_READ)
+    DRILL_EXCLUDED, DRILL_FORM_DECIDED, DRILL_TYPE_HELD, DRILL_TYPE_PAIRS, FORM_OPEN, FORM_READ, HARD_NOTES)
 from rules import FORMS, NEXT, QUOTE_KAKARI, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 
 DATA = HERE.parents[1] / "data"
@@ -90,8 +90,8 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
         if form not in rows:
             both.append("見えている仮名が表の行に当たらない")
     if example["id"] in FORM_READ:
-        assert form == FORM_READ[example["id"]][0], example["id"]
-        hold_form.append(FORM_READ[example["id"]][1])
+        assert form == FORM_READ[example["id"]], example["id"]
+        hold_form.append("「難」の解説を付ける用例なので、活用形は問わない")
     elif len(rows) > 1:
         if form == "終止形" and "連体形" in rows and after[:1] in ("と", "。", "」", "") \
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1].replace("をかし", "")):
@@ -116,7 +116,8 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
     held = both + hold_form + hold_type
     records.append({"id": example["id"], "form": not both and not hold_form, "type": not both and not hold_type,
                     **({"holdReasons": held} if held else {}),
-                    **({"formCandidates": list(FORM_OPEN[example["id"]])} if example["id"] in FORM_OPEN else {})})
+                    **({"formCandidates": list(FORM_OPEN[example["id"]])} if example["id"] in FORM_OPEN else {}),
+                    **({"hardNote": HARD_NOTES[example["id"]]} if example["id"] in HARD_NOTES else {})})
     if example["id"] in FORM_OPEN:
         assert not records[-1]["form"] and records[-1]["type"] and form in FORM_OPEN[example["id"]], example["id"]
     if records[-1]["form"] or records[-1]["type"]:
