@@ -1,7 +1,7 @@
 import { Phrases } from './Phrases.tsx';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
-import { CAT_NAMES, catParts, catUrl, chooseCat, FLOWER_COUNT, flowerCat, myCat, watchCat } from './player-cat.ts';
+import { CAT_NAMES, catParts, catUrl, chooseCat, FLOWER_COUNT, FLOWER_NAMES, FLOWER_READINGS, flowerCat, myCat, watchCat } from './player-cat.ts';
 import { myNameCode } from './player-name.ts';
 import { PlayerName } from './PlayerName.tsx';
 
@@ -20,7 +20,7 @@ function useMyCat(): number {
 /** The cat's name read out on the button, with its flower if it wears one. */
 function catLabel(cat: number): string {
   const { coat, flower } = catParts(cat);
-  return CAT_NAMES[coat - 1] + (flower ? `・花${flower}` : '');
+  return CAT_NAMES[coat - 1] + (flower ? `・${FLOWER_NAMES[flower - 1]}` : '');
 }
 
 /** The player's own cat as a button that opens the choices. `id` names the fold that CatChoices draws. */
@@ -31,6 +31,25 @@ export function CatButton({ id, open, onToggle }: { id: string; open: boolean; o
     <svg class="karuta-profile__edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17l.8-3.4 7-7 2.6 2.6-7 7zM13.2 8.2l2.6 2.6" /></svg></button>;
 }
 
+/** How long the reading of a chosen flower stays before the choices close. */
+export const FLOWER_READING_MS = 1800;
+
+/** The bubble over a chosen flower with how its name reads, kept inside the list at the edges. */
+function FlowerReading({ flower }: { flower: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [reading, usual] = FLOWER_READINGS[flower - 1];
+  useLayoutEffect(() => {
+    const bubble = ref.current, list = bubble?.closest('ul');
+    if (!bubble || !list) return;
+    const box = bubble.getBoundingClientRect(), edge = list.getBoundingClientRect();
+    const shift = Math.max(0, edge.left - box.left) - Math.max(0, box.right - edge.right);
+    bubble.style.setProperty('--shift', `${shift}px`);
+  }, [flower]);
+  return <span ref={ref} class="karuta-flower-reading" role="status">
+    {reading && <b>{reading}</b>}{usual && <b>{usual}</b>}{!reading && !usual && <b>{FLOWER_NAMES[flower - 1]}</b>}
+  </span>;
+}
+
 const FLOWERS = Array.from({ length: FLOWER_COUNT + 1 }, (_, flower) => flower);
 
 /** First the 30 cats, then that cat with no flower or one of the 50. A cat keeps its flower until another is chosen. */
@@ -38,13 +57,26 @@ export function CatChoices({ id, open, onChosen }: { id: string; open: boolean; 
   const cat = useMyCat();
   const { coat, flower } = catParts(cat);
   const [flowers, setFlowers] = useState(false);
-  useEffect(() => { if (!open) setFlowers(false); }, [open]);
+  const [told, setTold] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => { if (!open) { setFlowers(false); setTold(null); } }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  /** A chosen flower shows how its name reads for a moment before the choices close. */
+  const choose = (choice: number) => {
+    chooseCat(flowerCat(coat, choice));
+    clearTimeout(timer.current);
+    if (!choice) { setTold(null); onChosen?.(); return; }
+    setTold(choice);
+    timer.current = setTimeout(() => { setTold(null); onChosen?.(); }, FLOWER_READING_MS);
+  };
   return <MotionDisclosure open={open} id={id + '-choices'} triggerId={id + '-trigger'} lazy>
     {flowers
       ? <><button type="button" class="karuta-cat-back" onClick={() => setFlowers(false)}>‹ 猫</button>
         <ul class="karuta-cat-choices karuta-cat-choices--flowers">{FLOWERS.map((choice) => <li key={choice}>
-          <button type="button" aria-label={choice ? `花${choice}` : '花なし'} aria-pressed={flower === choice}
-            onClick={() => { chooseCat(flowerCat(coat, choice)); onChosen?.(); }}><ProfileCat cat={flowerCat(coat, choice)} /></button>
+          <button type="button" aria-label={choice ? FLOWER_NAMES[choice - 1] : '花なし'} aria-pressed={flower === choice}
+            onClick={() => choose(choice)}><ProfileCat cat={flowerCat(coat, choice)} />
+            <span class="karuta-cat-choices__name">{choice ? FLOWER_NAMES[choice - 1] : 'なし'}</span></button>
+          {told === choice && <FlowerReading flower={choice} />}
         </li>)}</ul></>
       : <ul class="karuta-cat-choices">{CAT_NAMES.map((name, index) => <li key={name}>
         <button type="button" aria-label={name} aria-pressed={coat === index + 1}
