@@ -7,7 +7,7 @@ import { myNameCode, playerName } from '../../packages/hyakunin/src/karuta/playe
 import { myCat } from '../../packages/hyakunin/src/karuta/player-cat.ts';
 import { MyProfile } from '../../packages/hyakunin/src/karuta/ProfileCat.tsx';
 import { drawNameCode } from '../../services/karuta-battle/player-names.mjs';
-import { WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
+import { TITLE_IDS, WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
 
 // The own week and the banzuke (2026-12-23 利用者指示).
 let root: HTMLDivElement;
@@ -171,4 +171,34 @@ it('keeps the note on climbing once the player is on it', async () => {
   answer({ week: 1, now: { open: true, rows: [{ rank: '侍従', name: drawNameCode(), cat: 4 }], me: { rank: '侍従', record: 'L' } }, last: closed });
   await show();
   expect(root.querySelector('.karuta-banzuke .karuta-level-note')!.textContent).toContain('大臣になれるのは、人に勝った人だけです。');
+});
+
+it('sends the own learning titles and opens a person on a tap with the week and the titles, never a count (2026-12-26)', async () => {
+  joinBanzuke();
+  const code = drawNameCode();
+  const titles = [[TITLE_IDS[0], 2], [TITLE_IDS[1], 4]] as const;
+  answer({ week: 1, now: { open: true, rows: [{ rank: '太政大臣', name: code, cat: 3, record: 'WLW', titles: [...titles, ['made.up', 1]] }], me: null }, last: closed });
+  await act(async () => { render(<Banzuke endpoint="https://battle.invalid" loadTitles={() => Promise.resolve(titles)} />, root); });
+  await settle();
+  expect(sent().find(([path]) => path === 'banzuke')![1]).toEqual({ token: banzukeToken(), titles });
+  const who = root.querySelector<HTMLButtonElement>('.karuta-banzuke__who')!;
+  expect(who.getAttribute('aria-expanded')).toBe('false');
+  expect(root.querySelector('.karuta-banzuke__person')).toBeNull();
+  await act(async () => { who.click(); });
+  const person = root.querySelector('.karuta-banzuke__person')!;
+  expect(person.querySelector('.karuta-banzuke__record')!.getAttribute('aria-label')).toBe('2勝1敗');
+  expect(person.querySelectorAll('.karuta-stamp')).toHaveLength(3);
+  expect(person.querySelectorAll('.karuta-banzuke__titles li')).toHaveLength(2);
+  expect(person.querySelector('.karuta-banzuke__titles li')!.getAttribute('aria-label')).toMatch(/3段のうち2段$/);
+  expect(person.textContent).not.toMatch(/回正解|首|習熟|ポイント/);
+  await act(async () => { who.click(); });
+  expect(root.querySelector('.karuta-banzuke__person')).toBeNull();
+});
+
+it('reads the banzuke without titles when they cannot be read', async () => {
+  joinBanzuke();
+  answer({ week: 1, now: closed, last: closed });
+  await act(async () => { render(<Banzuke endpoint="https://battle.invalid" loadTitles={() => Promise.reject(new Error('x'))} />, root); });
+  await settle();
+  expect(sent().find(([path]) => path === 'banzuke')![1]).toEqual({ token: banzukeToken() });
 });

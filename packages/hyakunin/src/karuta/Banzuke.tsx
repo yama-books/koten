@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
-import { COURT, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { COURT, type ShownTitle, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { MedalFace } from '../achievements/Medal.tsx';
+import { parseMaster, type Tier } from '../achievements/model.ts';
+import { tierSteps, titleView } from '../achievements/title-view.ts';
+import masterJson from '../achievements/master.generated.json' with { type: 'json' };
 import { banzukeToken, joinBanzuke, leaveBanzuke, readBanzuke, weekBouts, type BanzukeView, type Bout } from './banzuke-store.ts';
 import { Choices, SettingToggle } from './controls.tsx';
 import { MotionDisclosure } from '../ui/motion/MotionDisclosure.tsx';
@@ -45,8 +49,27 @@ function CourtHeading({ name }: { name: string }) {
   </>;
 }
 
+const TAGS = new Map(parseMaster(masterJson).tags.map((tag) => [tag.tagId, tag]));
+const TIER: readonly Tier[] = ['none', 'bronze', 'silver', 'gold', 'goldPlus'];
+const total = (record: string) => {
+  const count = (kind: Bout) => Array.from(record).filter((bout) => bout === kind).length;
+  return `${count('W')}勝${count('L')}敗${count('D') ? count('D') + '分け' : ''}`;
+};
+
+/** A person on the banzuke, opened: the week's results and the learning titles they show (2026-12-26 利用者指示). */
+function Person({ row }: { row: Standing['rows'][number] }) {
+  const titles = row.titles.flatMap(([id, step]: ShownTitle) => { const tag = TAGS.get(id); return tag ? [{ id, view: titleView(tag), tier: TIER[step] ?? 'bronze' }] : []; });
+  return <div class="karuta-banzuke__person">
+    <p class="karuta-banzuke__record" role="img" aria-label={total(row.record)}>
+      {Array.from(row.record).map((bout, i) => <ResultStamp result={RESULT[bout as Bout]} key={i} />)}<b aria-hidden="true">{total(row.record)}</b></p>
+    {titles.length > 0 && <ul class="karuta-banzuke__titles" aria-label="称号">{titles.map(({ id, view, tier }) =>
+      <li key={id} aria-label={`${view.name}、3段のうち${tierSteps[tier]}段${tier === 'goldPlus' ? '、全文達成' : ''}`}><MedalFace mark={view.mark} tier={tier} /></li>)}</ul>}
+  </div>;
+}
+
 /** The offices from the highest. Before the week opens each shows its seats; after that, the people in them. */
 function Table({ table }: { table: Standing }) {
+  const [opened, setOpened] = useState<string | null>(null);
   if (table.open && !table.rows.length) return <p class="karuta-level-note"><Phrases>まだ名前を出せる人がいません。</Phrases></p>;
   const title = (office: string, grade: string) => <b class="karuta-banzuke__rank">{office}<small>{grade}</small></b>;
   if (!table.open) return <>
@@ -61,10 +84,16 @@ function Table({ table }: { table: Standing }) {
     return held.length > 0 && <section key={name}>
       <CourtHeading name={name} />
       <ul>{held.map(({ office, grade, rows }) => <li key={office}>{title(office, grade)}
-        <ul class="karuta-banzuke__rows">{rows.map((row, index) => <li key={index}>
-          <ProfileCat cat={row.cat} />
-          <span class="karuta-banzuke__name"><NameText>{playerName(row.name)}</NameText></span>
-        </li>)}</ul></li>)}</ul>
+        <ul class="karuta-banzuke__rows">{rows.map((row, index) => {
+          const key = `${office}-${index}`;
+          return <li key={index}>
+            <button type="button" class="karuta-banzuke__who" aria-expanded={opened === key} onClick={() => setOpened(opened === key ? null : key)}>
+              <ProfileCat cat={row.cat} />
+              <span class="karuta-banzuke__name"><NameText>{playerName(row.name)}</NameText></span>
+            </button>
+            {opened === key && <Person row={row} />}
+          </li>;
+        })}</ul></li>)}</ul>
     </section>;
   })}</div>;
 }
@@ -85,16 +114,22 @@ function RankingSettings({ joined, busy, failed, onChoose }: { joined: boolean; 
 }
 
 /** The player's own week, then the week's banzuke. Everyone starts on it and can leave in its settings. */
-export function Banzuke({ endpoint, onMatch, onJoined }: { endpoint: string; /** Opens the search for an opponent. */ onMatch?: () => void; onJoined?: () => void }) {
+export function Banzuke({ endpoint, onMatch, onJoined, loadTitles }: { endpoint: string; /** The learning titles to show on the own row. */ loadTitles?: () => Promise<readonly ShownTitle[] | undefined>; /** Opens the search for an opponent. */ onMatch?: () => void; onJoined?: () => void }) {
   const [joined, setJoined] = useState(() => !!banzukeToken());
   const [view, setView] = useState<BanzukeView | null>(null);
   const [week, setWeek] = useState<'now' | 'last'>('now');
   const [settings, setSettings] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The parent makes a new function on every render; only the one at the time of reading counts.
+  const titlesRef = useRef(loadTitles);
+  titlesRef.current = loadTitles;
   useEffect(() => {
     let live = true;
-    void readBanzuke(endpoint).then((answer) => { if (live) setView(answer); }, () => { if (live) setView(null); });
+    // Titles that cannot be read are not sent, and what was sent before stays.
+    const load = titlesRef.current;
+    const titles = joined && load ? load().catch(() => undefined) : Promise.resolve(undefined);
+    void titles.then((shown) => readBanzuke(endpoint, shown)).then((answer) => { if (live) setView(answer); }, () => { if (live) setView(null); });
     return () => { live = false; };
   }, [endpoint, joined]);
 

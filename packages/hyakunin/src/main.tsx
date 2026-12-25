@@ -514,6 +514,7 @@ function AppScreens({ port }: { port: ApplicationPort }) {
   if (Multiplayer && battleEndpoint && battle) return <Suspense fallback={<main aria-busy="true">対戦画面を開いています</main>}>
     <Multiplayer endpoint={battleEndpoint} poems={battle.poems} initialInvite={battle.invite}
       fullDeck={!!privateBattle} roomCapacity={battleCapacity}
+      loadTitles={() => import('./achievements/shown.ts').then(({ shownTitles }) => shownTitles(port, homeData.current.questions ?? [], karutaEnabled && battle.poems.length === 100))}
       onBack={() => { setBattle(null); setRouteMotion('back'); }}
       onPractice={(practiceIds) => {
         setKaruta({ mode: 'practice', poems: battle.poems, practiceIds });
