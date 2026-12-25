@@ -25,22 +25,30 @@
   {
    "id": "aux-ru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-ru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "aux-ru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-ru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "aux-ru-002",
@@ -53,212 +61,302 @@
   {
    "id": "aux-ru-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-ru-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "aux-ru-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-ru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ru-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ru-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「嫁」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ru-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心地」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ru-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ru-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ru-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ru-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ru-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-ru-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-ru-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-ru-023",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-raru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ぬ」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-raru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-raru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-raru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-raru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-raru-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-raru-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-raru-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-raru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-raru-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-raru-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-raru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「婿」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-raru-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "aux-raru-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「も」に続くので、連体形です。",
+   "formReasonTag": "も に続く",
+   "formTier": 2
   },
   {
    "id": "aux-raru-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-raru-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-raru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-raru-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-raru-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-raru-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-raru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-raru-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-raru-023",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-su-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "aux-su-007",
@@ -271,27 +369,37 @@
   {
    "id": "aux-su-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "終助詞「ばや」に続くので、未然形です。",
+   "formReasonTag": "ばや に続く"
   },
   {
    "id": "aux-su-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "補助動詞「給ふ」に続くので、連用形です。",
+   "formReasonTag": "補助動詞 に続く"
   },
   {
    "id": "aux-su-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "aux-su-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "aux-su-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-su-003",
@@ -304,42 +412,58 @@
   {
    "id": "aux-su-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-su-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-su-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "aux-su-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-su-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-su-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-su-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-su-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-su-018",
@@ -352,17 +476,23 @@
   {
    "id": "aux-su-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-su-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-su-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-sasu-001",
@@ -375,112 +505,157 @@
   {
    "id": "aux-sasu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まほし」の「まほしき」に続くので、未然形です。",
+   "formReasonTag": "まほし に続く"
   },
   {
    "id": "aux-sasu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "aux-sasu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-sasu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-sasu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-sasu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "aux-sasu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-sasu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-sasu-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-sasu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-sasu-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-sasu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-sasu-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-sasu-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-sasu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-sasu-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-sasu-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-sasu-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-shimu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-shimu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-shimu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-shimu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "補助動詞「奉り」に続くので、連用形です。",
+   "formReasonTag": "補助動詞 に続く"
   },
   {
    "id": "aux-shimu-009",
@@ -493,47 +668,67 @@
   {
    "id": "aux-shimu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "aux-shimu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-shimu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-shimu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-shimu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-shimu-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-shimu-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-shimu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-shimu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-zu-001",
@@ -555,17 +750,23 @@
   {
    "id": "aux-zu-023",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まし」の「ましか」に続くので、未然形です。",
+   "formReasonTag": "まし に続く"
   },
   {
    "id": "aux-zu-024",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-zu-025",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-zu-003",
@@ -627,57 +828,81 @@
   {
    "id": "aux-zu-026",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-zu-027",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-zu-028",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けむ」の「けん」に続くので、連用形です。",
+   "formReasonTag": "けむ に続く"
   },
   {
    "id": "aux-zu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-zu-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-zu-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-zu-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-zu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「沖」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-zu-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「御事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-zu-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 3
   },
   {
    "id": "aux-zu-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "断定の助動詞「なり」の「に」に続くので、連体形です。",
+   "formReasonTag": "なり に続く",
+   "formTier": 2
   },
   {
    "id": "aux-zu-007",
@@ -690,17 +915,26 @@
   {
    "id": "aux-zu-029",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "aux-zu-030",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "「ざる」は「ず」の連体形にだけ出てくる形です。文末の「や」はふつう終止形に付きますが、ここでは連体形に付いています。",
+   "formReasonTag": "形 で決まる",
+   "formTier": 3
   },
   {
    "id": "aux-zu-031",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "断定の助動詞「なり」に続くので、連体形です。",
+   "formReasonTag": "なり に続く",
+   "formTier": 2
   },
   {
    "id": "aux-zu-008",
@@ -713,17 +947,24 @@
   {
    "id": "aux-zu-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-zu-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-zu-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-zu-009",
@@ -736,12 +977,16 @@
   {
    "id": "aux-zu-032",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-zu-033",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-zu-010",
@@ -770,12 +1015,16 @@
   {
    "id": "aux-mu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mu-006",
@@ -804,77 +1053,112 @@
   {
    "id": "aux-mu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「か」の結びなので、連体形です。",
+   "formReasonTag": "か の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「方」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-mu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-mu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「をり」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-mu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-mu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "aux-muzu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-muzu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ぞ」に続くので、連体形です。",
+   "formReasonTag": "ぞ に続く",
+   "formTier": 2
   },
   {
    "id": "aux-muzu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ji-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ji-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ji-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ji-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ji-002",
@@ -887,7 +1171,9 @@
   {
    "id": "aux-ji-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ji-007",
@@ -903,32 +1189,49 @@
   {
    "id": "aux-mashi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mashi-009",
@@ -957,7 +1260,9 @@
   {
    "id": "aux-mashi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mashi-011",
@@ -994,12 +1299,18 @@
   {
    "id": "aux-mashi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ものを」に続くので、連体形です。",
+   "formReasonTag": "ものを に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ものを」に続くので、連体形です。",
+   "formReasonTag": "ものを に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mashi-014",
@@ -1015,7 +1326,10 @@
   {
    "id": "aux-mashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mahoshi-001",
@@ -1070,17 +1384,24 @@
   {
    "id": "aux-mahoshi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「のみ」をはさんで用言「思ひ」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く",
+   "formTier": 2
   },
   {
    "id": "aux-mahoshi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「をかし」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-mahoshi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "補助動詞「はべる」に続くので、連用形です。",
+   "formReasonTag": "補助動詞 に続く"
   },
   {
    "id": "aux-mahoshi-004",
@@ -1093,7 +1414,9 @@
   {
    "id": "aux-mahoshi-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「し」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-mahoshi-022",
@@ -1106,37 +1429,53 @@
   {
    "id": "aux-mahoshi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mahoshi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mahoshi-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-mahoshi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mahoshi-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「わざ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-mahoshi-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mahoshi-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-mahoshi-007",
@@ -1157,62 +1496,90 @@
   {
    "id": "aux-mahoshi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-mahoshi-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-mahoshi-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-mahoshi-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ki-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ki-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ki-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ki-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ki-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ki-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ki-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「月」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ki-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ki-010",
@@ -1225,42 +1592,59 @@
   {
    "id": "aux-ki-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ki-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ki-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "aux-ki-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-keri-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-keri-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-keri-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-keri-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-keri-002",
@@ -1273,17 +1657,24 @@
   {
    "id": "aux-keri-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「かな」に続くので、連体形です。",
+   "formReasonTag": "かな に続く",
+   "formTier": 2
   },
   {
    "id": "aux-keri-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-keri-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-keri-003",
@@ -1296,12 +1687,16 @@
   {
    "id": "aux-keri-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-keri-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tsu-001",
@@ -1314,122 +1709,173 @@
   {
    "id": "aux-tsu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tsu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tsu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tsu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tsu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tsu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tsu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-tsu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tsu-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tsu-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tsu-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "aux-tsu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ぞ」に続くので、連体形です。",
+   "formReasonTag": "ぞ に続く",
+   "formTier": 2
   },
   {
    "id": "aux-tsu-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tsu-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「より」に続くので、連体形です。",
+   "formReasonTag": "より に続く",
+   "formTier": 2
   },
   {
    "id": "aux-tsu-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-tsu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tsu-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-tsu-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tsu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-tsu-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-tsu-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-nu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-nu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-nu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-nu-002",
@@ -1442,17 +1888,23 @@
   {
    "id": "aux-nu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nu-003",
@@ -1465,77 +1917,110 @@
   {
    "id": "aux-nu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nu-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nu-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "aux-nu-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「かな」に続くので、連体形です。",
+   "formReasonTag": "かな に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nu-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nu-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-nu-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ぞ」に続くので、連体形です。",
+   "formReasonTag": "ぞ に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nu-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nu-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nu-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-nu-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-nu-023",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-tari-comp-001",
@@ -1548,17 +2033,23 @@
   {
    "id": "aux-tari-comp-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tari-comp-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tari-comp-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-tari-comp-002",
@@ -1571,17 +2062,23 @@
   {
    "id": "aux-tari-comp-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tari-comp-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tari-comp-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-tari-comp-003",
@@ -1594,172 +2091,245 @@
   {
    "id": "aux-tari-comp-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tari-comp-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tari-comp-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tari-comp-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「しがらみ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tari-comp-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tari-comp-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「かたゐ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tari-comp-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tari-comp-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tari-comp-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tari-comp-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tari-comp-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-tari-comp-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令",
+   "formTier": 2
   },
   {
    "id": "aux-tari-comp-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令",
+   "formTier": 2
   },
   {
    "id": "aux-ri-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-ri-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-ri-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-ri-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-ri-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-ri-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-ri-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-ri-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-ri-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ri-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ri-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ri-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ri-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ri-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "断定の助動詞「なり」の「なる」に続くので、連体形です。",
+   "formReasonTag": "なり に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ri-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "断定の助動詞「なり」に続くので、連体形です。",
+   "formReasonTag": "なり に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ri-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ri-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ri-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ri-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ri-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-ri-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "aux-kemu-001",
@@ -1773,7 +2343,9 @@
   {
    "id": "aux-kemu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-kemu-002",
@@ -1787,37 +2359,53 @@
   {
    "id": "aux-kemu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ぞ」に続くので、連体形です。",
+   "formReasonTag": "ぞ に続く",
+   "formTier": 2
   },
   {
    "id": "aux-kemu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-kemu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-kemu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-kemu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "aux-kemu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-ramu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-ramu-004",
@@ -1854,37 +2442,53 @@
   {
    "id": "aux-ramu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ramu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-ramu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「も」に続くので、連体形です。",
+   "formReasonTag": "も に続く",
+   "formTier": 2
   },
   {
    "id": "aux-ramu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-ramu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-ramu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-ramu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-beshi-001",
@@ -1923,17 +2527,23 @@
   {
    "id": "aux-beshi-020",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-beshi-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ざり」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-beshi-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-beshi-003",
@@ -1946,12 +2556,17 @@
   {
    "id": "aux-beshi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「も」をはさんで用言「あら」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く",
+   "formTier": 2
   },
   {
    "id": "aux-beshi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「慎む」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-beshi-004",
@@ -1964,12 +2579,16 @@
   {
    "id": "aux-beshi-023",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-beshi-024",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-beshi-005",
@@ -1982,37 +2601,52 @@
   {
    "id": "aux-beshi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-beshi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-beshi-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-beshi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「や」の結びなので、連体形です。",
+   "formReasonTag": "や の結び",
+   "formTier": 2
   },
   {
    "id": "aux-beshi-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-beshi-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-beshi-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-beshi-007",
@@ -2057,17 +2691,25 @@
   {
    "id": "aux-beshi-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-beshi-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-beshi-019",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-maji-001",
@@ -2113,12 +2755,16 @@
   {
    "id": "aux-maji-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「頼もしげなき」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-maji-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「見え」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-maji-004",
@@ -2131,12 +2777,16 @@
   {
    "id": "aux-maji-021",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-maji-022",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-maji-023",
@@ -2149,17 +2799,23 @@
   {
    "id": "aux-maji-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-maji-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-maji-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-maji-013",
@@ -2180,17 +2836,23 @@
   {
    "id": "aux-maji-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-maji-015",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-maji-016",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-maji-007",
@@ -2211,12 +2873,18 @@
   {
    "id": "aux-maji-017",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-maji-018",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-rashi-001",
@@ -2229,7 +2897,9 @@
   {
    "id": "aux-rashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-rashi-005",
@@ -2267,27 +2937,37 @@
   {
    "id": "aux-meri-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-meri-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-meri-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-meri-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-meri-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-meri-003",
@@ -2300,17 +2980,26 @@
   {
    "id": "aux-meri-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-meri-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ものを」に続くので、連体形です。",
+   "formReasonTag": "ものを に続く",
+   "formTier": 2
   },
   {
    "id": "aux-meri-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-meri-004",
@@ -2323,12 +3012,16 @@
   {
    "id": "aux-meri-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-meri-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-nari-hearsay-001",
@@ -2336,7 +3029,9 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "助動詞「き」の「しか」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-nari-hearsay-002",
@@ -2358,7 +3053,9 @@
   {
    "id": "aux-nari-hearsay-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-hearsay-007",
@@ -2366,7 +3063,9 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-hearsay-003",
@@ -2382,7 +3081,10 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nari-hearsay-009",
@@ -2390,7 +3092,10 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nari-hearsay-010",
@@ -2398,7 +3103,10 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "助詞「も」に続くので、連体形です。",
+   "formReasonTag": "も に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nari-hearsay-004",
@@ -2411,7 +3119,9 @@
   {
    "id": "aux-nari-hearsay-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-nari-hearsay-012",
@@ -2419,97 +3129,137 @@
    "type": false,
    "holdReasons": [
     "四段の動詞に付き、断定の「なり」とも読める"
-   ]
+   ],
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nari-hearsay-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nari-assert-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nari-assert-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "aux-nari-assert-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nari-assert-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nari-assert-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "aux-nari-assert-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「も」をはさんで用言「あら」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く",
+   "formTier": 2
   },
   {
    "id": "aux-nari-assert-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-assert-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-assert-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-assert-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-nari-assert-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「うつの山」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-nari-assert-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "aux-nari-assert-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "aux-tari-assert-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "aux-tari-assert-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "aux-tari-assert-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-tari-assert-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "aux-tashi-001",
@@ -2556,12 +3306,16 @@
   {
    "id": "aux-tashi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「覚え」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-tashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「つ」の「つれ」に続くので、連用形です。",
+   "formReasonTag": "つ に続く"
   },
   {
    "id": "aux-tashi-014",
@@ -2582,7 +3336,10 @@
   {
    "id": "aux-tashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで一つの文が終わり、次の文に移っているので、終止形です。",
+   "formReasonTag": "言い切り",
+   "formTier": 2
   },
   {
    "id": "aux-tashi-006",
@@ -2595,17 +3352,25 @@
   {
    "id": "aux-tashi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「木」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "aux-tashi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "aux-tashi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-tashi-007",
@@ -2618,217 +3383,305 @@
   {
    "id": "aux-tashi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "aux-tashi-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "aux-gotoshi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文をいったん止めて、あとに続けているので、連用形です（中止法）。",
+   "formReasonTag": "中止法"
   },
   {
    "id": "aux-gotoshi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文をいったん止めて、あとに続けているので、連用形です（中止法）。",
+   "formReasonTag": "中止法"
   },
   {
    "id": "aux-gotoshi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "用言「すれ」に続くので、連用形です。",
+   "formReasonTag": "用言 に続く"
   },
   {
    "id": "aux-gotoshi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-gotoshi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-gotoshi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-gotoshi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "aux-gotoshi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「君」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-naku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まし」の「ましか」に続くので、未然形です。",
+   "formReasonTag": "まし に続く"
   },
   {
    "id": "word-naku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-naku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-naku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-naku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」の「らん」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-naku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-naku-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「時」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-naku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-naku-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-omou-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-omou-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-omou-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-omou-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けむ」に続くので、連用形です。",
+   "formReasonTag": "けむ に続く"
   },
   {
    "id": "word-omou-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-omou-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-omou-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-omou-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-omou-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-omou-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-omou-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-miru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-miru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-miru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-miru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-miru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-miru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-miru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-miru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-miru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-miru-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-miru-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-miru-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-nu-verb-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「ものか」に続くので、連体形です。",
+   "formReasonTag": "ものか に続く",
+   "formTier": 2
   },
   {
    "id": "word-nu-verb-002",
@@ -2841,92 +3694,128 @@
   {
    "id": "word-kohu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kohu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kohu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「故」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kohu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「思」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-ari-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-ari-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-ari-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-ari-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-ari-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「物」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-ari-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-ari-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-ari-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-ari-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-ari-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-shiru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-shiru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-shiru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-shiru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-shiru-005",
@@ -2934,7 +3823,9 @@
    "type": false,
    "holdReasons": [
     "ラ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-shiru-006",
@@ -2942,67 +3833,93 @@
    "type": false,
    "holdReasons": [
     "ラ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-shiru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-shiru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kuru-dusk-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kuru-dusk-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kuru-dusk-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kuru-dusk-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kuru-dusk-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-kuru-dusk-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-wasuru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-wasuru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-wasuru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-wasuru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-wasuru-005",
@@ -3010,7 +3927,9 @@
    "type": false,
    "holdReasons": [
     "ラ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-wasuru-006",
@@ -3018,27 +3937,38 @@
    "type": false,
    "holdReasons": [
     "ラ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-wasuru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-wasuru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-tayu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tayu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-tayu-003",
@@ -3051,27 +3981,37 @@
   {
    "id": "word-tayu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-tayu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べから」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-tayu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「すなはち」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tayu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「をり」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kikoyu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-kikoyu-002",
@@ -3084,77 +4024,108 @@
   {
    "id": "word-kikoyu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-kikoyu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-kikoyu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-kikoyu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「さま」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kikoyu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-kikoyu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-kikoyu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-izu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-izu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-izu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-izu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-izu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-izu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-izu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-izu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-izu-009",
@@ -3167,57 +4138,79 @@
   {
    "id": "word-izu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-izu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-izu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-yuku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yuku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yuku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-yuku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-yuku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-yuku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-yuku-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「方」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yuku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yuku-009",
@@ -3230,17 +4223,23 @@
   {
    "id": "word-yuku-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-yuku-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-yuku-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-ku-001",
@@ -3248,7 +4247,9 @@
    "type": false,
    "holdReasons": [
     "四段の「来（きた）る」とも読める"
-   ]
+   ],
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-ku-002",
@@ -3256,7 +4257,9 @@
    "type": false,
    "holdReasons": [
     "四段の「来（きた）る」とも読める"
-   ]
+   ],
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-ku-003",
@@ -3264,7 +4267,9 @@
    "type": false,
    "holdReasons": [
     "四段の「来（きた）る」とも読める"
-   ]
+   ],
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-ku-004",
@@ -3272,7 +4277,9 @@
    "type": false,
    "holdReasons": [
     "四段の「来（きた）る」とも読める"
-   ]
+   ],
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-ku-005",
@@ -3285,157 +4292,221 @@
   {
    "id": "word-au-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-au-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-au-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-au-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-au-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-inoru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-inoru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-inoru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-inoru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-inoru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-inoru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-su-verb-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-su-verb-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-su-verb-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-su-verb-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-su-verb-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-su-verb-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "伝聞・推定の助動詞「なり」の「なる」に続くので、終止形です。",
+   "formReasonTag": "なり に続く"
   },
   {
    "id": "word-su-verb-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-su-verb-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-su-verb-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-su-verb-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-su-verb-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "念を押す終助詞「かし」の前で、命令や願いを言い切っているので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-su-verb-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-nuru-wet-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nuru-wet-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nuru-wet-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「顔」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nuru-wet-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「顔」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-sugu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-sugu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-sugu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-sugu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-sugu-005",
@@ -3448,27 +4519,37 @@
   {
    "id": "word-sugu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まじ」に続くので、終止形です。",
+   "formReasonTag": "まじ に続く"
   },
   {
    "id": "word-sugu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-sugu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-sugu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-sugu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-sugu-011",
@@ -3481,97 +4562,137 @@
   {
    "id": "word-sugu-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-sugusu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-sugusu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-sugusu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-sugusu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-sugusu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まじ」の「まじき」に続くので、終止形です。",
+   "formReasonTag": "まじ に続く"
   },
   {
    "id": "word-sugusu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-sugusu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心地」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-sugusu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-kiku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-kiku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-kiku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kiku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kiku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-kiku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」の「らん」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-kiku-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kiku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「が」に続くので、連体形です。",
+   "formReasonTag": "が に続く",
+   "formTier": 2
   },
   {
    "id": "word-kiku-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-kiku-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-kiku-011",
@@ -3584,32 +4705,44 @@
   {
    "id": "word-oku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-oku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-oku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-oku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-oku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-oku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-oku-007",
@@ -3622,112 +4755,157 @@
   {
    "id": "word-oku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「時」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-oku-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-oku-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-fuku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-fuku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「め」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-fuku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-fuku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-fuku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-fuku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「時」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-fuku-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-fuku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tozu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「つ」の「て」に続くので、連用形です。",
+   "formReasonTag": "つ に続く"
   },
   {
    "id": "word-tozu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たれ」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-todomu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-todomu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らる」に続くので、未然形です。",
+   "formReasonTag": "らる に続く"
   },
   {
    "id": "word-todomu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「契り」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-todomu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-otsu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-otsu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-otsu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-otsu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-otsu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-otsu-006",
@@ -3740,27 +4918,38 @@
   {
    "id": "word-tsumoru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tsumoru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tsumoru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-tsumoru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tsumoru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-naru-verb-001",
@@ -3773,72 +4962,100 @@
   {
    "id": "word-naru-verb-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-naru-verb-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「ぬれ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-naru-verb-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-naru-verb-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-naru-verb-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べから」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-naru-verb-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-naru-verb-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-naru-verb-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-naru-verb-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-naru-verb-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-midaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-midaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-midaru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-midaru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-midaru-005",
@@ -3851,82 +5068,114 @@
   {
    "id": "word-midaru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「をり」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tsumu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-tsumu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-ou-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-ou-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-ou-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「富草」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-matsu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-matsu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-matsu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-matsu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-matsu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-matsu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まじ」に続くので、終止形です。",
+   "formReasonTag": "まじ に続く"
   },
   {
    "id": "word-matsu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-matsu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-matsu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-matsu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-matsu-011",
@@ -3939,282 +5188,395 @@
   {
    "id": "word-kaeru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-kaeru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-kaeru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-kaeru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-kaeru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-kaeru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-kaeru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kaeru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「やう」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kaeru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-kaeru-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-yoru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yoru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yoru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yoru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yoru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「めり」の「める」に続くので、終止形です。",
+   "formReasonTag": "めり に続く"
   },
   {
    "id": "word-yoru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yoru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「方」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yoru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-toru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-toru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-toru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-toru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-toru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-toru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-toru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-toru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-toru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-toru-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-toru-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-toru-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-nagaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-nagaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-nagaru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nagaru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nagaru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「音」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nagaru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「水」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-oru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-oru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-oru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-chiru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-chiru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-chiru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-chiru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-chiru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-chiru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「方」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-chiru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「が」に続くので、連体形です。",
+   "formReasonTag": "が に続く",
+   "formTier": 2
   },
   {
    "id": "word-chiru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-yadoru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yadoru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yadoru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-yadoru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まじ」に続くので、終止形です。",
+   "formReasonTag": "まじ に続く"
   },
   {
    "id": "word-yadoru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-yadoru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yadoru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-chikau-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-chikau-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-shinobu-001",
@@ -4222,7 +5584,9 @@
    "type": false,
    "holdReasons": [
     "バ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-shinobu-002",
@@ -4230,82 +5594,114 @@
    "type": false,
    "holdReasons": [
     "バ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-shinobu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「やう」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tou-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-tou-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-tou-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tou-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tou-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tou-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「やう」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tou-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tou-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tou-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-tou-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-tatsu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-tatsu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-tatsu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tatsu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-tatsu-006",
@@ -4313,267 +5709,377 @@
    "type": false,
    "holdReasons": [
     "タ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べく」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-tatsu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-tatsu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-tatsu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-shiboru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-shiboru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-omohoyu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-omohoyu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たれ」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-wataru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-wataru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-wataru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-wataru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-wataru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-wataru-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-wataru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-wataru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-wataru-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-kudaku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-kudaku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「し」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-kudaku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「しか」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-kudaku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「時」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kudaku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-moyu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-moyu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-moyu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「炎」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-moyu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-sumu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-sumu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-sumu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-sumu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-sumu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-sumu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-sumu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tsugu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らる」に続くので、未然形です。",
+   "formReasonTag": "らる に続く"
   },
   {
    "id": "word-tsugu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tsugu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tsugu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tsugu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「者」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tsugu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-tsugu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-karu-wither-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-karu-wither-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-furu-snow-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-furu-snow-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-furu-snow-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-furu-snow-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-furu-snow-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「をり」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-furu-snow-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「やう」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-furu-snow-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-furu-snow-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-tsuranuku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-kosu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-uramu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-uramu-002",
@@ -4581,7 +6087,9 @@
    "type": false,
    "holdReasons": [
     "マ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-uramu-003",
@@ -4589,7 +6097,9 @@
    "type": false,
    "holdReasons": [
     "マ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-uramu-004",
@@ -4597,12 +6107,16 @@
    "type": false,
    "holdReasons": [
     "マ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-uramu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-waku-001",
@@ -4623,162 +6137,227 @@
   {
    "id": "word-waku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-waku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「かた」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-fuku-late-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-fuku-late-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-fuku-late-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「程」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-fuku-late-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yurusu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-yurusu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-yurusu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「つ」に続くので、連用形です。",
+   "formReasonTag": "つ に続く"
   },
   {
    "id": "word-yurusu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yurusu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-yurusu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-yurusu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-arawaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-arawaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-hosu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-hosu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nagamu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-saku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-saku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-saku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-saku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-saku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「が」に続くので、連体形です。",
+   "formReasonTag": "が に続く",
+   "formTier": 2
   },
   {
    "id": "word-inu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-inu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-inu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-inu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「し」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-inu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-inu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「らむ」に続くので、終止形です。",
+   "formReasonTag": "らむ に続く"
   },
   {
    "id": "word-inu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「かほ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-inu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「者」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-inu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-inu-010",
@@ -4791,27 +6370,37 @@
   {
    "id": "word-inu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-kogu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kogu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kogu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-waru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-waru-002",
@@ -4819,7 +6408,9 @@
    "type": false,
    "holdReasons": [
     "「破（やぶ）る」とも読める"
-   ]
+   ],
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-waru-003",
@@ -4832,72 +6423,100 @@
   {
    "id": "word-waru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-waru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「やう」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tanabiku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-tanabiku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nokoru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-nokoru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-nokoru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-nokoru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nokoru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tau-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たら」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-iru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-iru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-iru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-iru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-iru-005",
@@ -4905,7 +6524,9 @@
    "type": false,
    "holdReasons": [
     "ラ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-iru-006",
@@ -4913,17 +6534,23 @@
    "type": false,
    "holdReasons": [
     "ラ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-iru-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-iru-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「事」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-iru-009",
@@ -4931,7 +6558,9 @@
    "type": false,
    "holdReasons": [
     "ラ行下二段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-iru-010",
@@ -4945,12 +6574,16 @@
   {
    "id": "word-iru-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-iru-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-aku-dawn-001",
@@ -4958,187 +6591,263 @@
    "type": false,
    "holdReasons": [
     "カ行四段活用にも同じ語形がある"
-   ]
+   ],
+   "formReason": "仮定条件の「ば」（もし〜なら）に続くので、未然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-aku-dawn-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-aku-dawn-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-aku-dawn-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-aku-dawn-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-aku-dawn-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「すなはち」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-aku-dawn-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-aku-dawn-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-nageku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-nageku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-nageku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-nageku-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-nageku-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-nageku-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nageku-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「程」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nageku-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-yowaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-yowaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ところ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-yowaru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-kawaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-kawaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-kawaru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「まじ」の「まじき」に続くので、終止形です。",
+   "formReasonTag": "まじ に続く"
   },
   {
    "id": "word-kawaru-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「さま」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kawaru-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-miyu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-miyu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-miyu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-miyu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-miyu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-miyu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-miyu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「ほど」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-miyu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-miyu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-miyu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-kawaku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kawaku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」の「に」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-kawaku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「所」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kawaku-004",
@@ -5146,557 +6855,804 @@
    "type": false,
    "holdReasons": [
     "見出しの「乾く」と漢字が違う"
-   ]
+   ],
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-utsu-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-utsu-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-utsu-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-utsu-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-utsu-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べから」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-utsu-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「べし」の「べき」に続くので、終止形です。",
+   "formReasonTag": "べし に続く"
   },
   {
    "id": "word-utsu-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「時」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-utsu-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「様」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-utsu-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-utsu-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ども」に続くので、已然形です。",
+   "formReasonTag": "ども に続く"
   },
   {
    "id": "word-utsu-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "命令や願いを言い切る形なので、命令形です。",
+   "formReasonTag": "命令"
   },
   {
    "id": "word-oou-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」の「たる」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-sasou-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yaku-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「す」の「せ」に続くので、未然形です。",
+   "formReasonTag": "す に続く"
   },
   {
    "id": "word-yaku-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-yaku-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-amaru-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ぬ」に続くので、連用形です。",
+   "formReasonTag": "ぬ に続く"
   },
   {
    "id": "word-amaru-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「たり」に続くので、連用形です。",
+   "formReasonTag": "たり に続く"
   },
   {
    "id": "word-amaru-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「心地」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kanasi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ぬ」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-kanasi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ざら」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-kanasi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kanasi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kanasi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「しか」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-kanasi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-kanasi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-kanasi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "終助詞「な」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り",
+   "formTier": 2
   },
   {
    "id": "word-kanasi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-kanasi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kanasi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-kanasi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-kanasi-013",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-kanasi-014",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-usi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「し」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-usi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「き」の「し」に続くので、連用形です。",
+   "formReasonTag": "き に続く"
   },
   {
    "id": "word-usi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-usi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「わざ」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-usi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「こと」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-usi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-sabisi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「に」に続くので、連体形です。",
+   "formReasonTag": "に に続く",
+   "formTier": 2
   },
   {
    "id": "word-hisashi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」の「ん」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-hisashi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-hisashi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-hisashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-hisashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「つ」の「つる」に続くので、連用形です。",
+   "formReasonTag": "つ に続く"
   },
   {
    "id": "word-hisashi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「つ」の「つる」に続くので、連用形です。",
+   "formReasonTag": "つ に続く"
   },
   {
    "id": "word-hisashi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-hisashi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-hisashi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "「事の」の「の」は主語を示します。この「の」を受ける文末なので、係助詞がなくても連体形です。",
+   "formReasonTag": "の を受ける",
+   "formTier": 3
   },
   {
    "id": "word-hisashi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "word-hisashi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「らむ」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "らむ に続く",
+   "formTier": 2
   },
   {
    "id": "word-hisashi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "word-urameshi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-urameshi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「は」に続くので、連体形です。",
+   "formReasonTag": "は に続く",
+   "formTier": 2
   },
   {
    "id": "word-urameshi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "word-urameshi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-katashi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-katashi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-katashi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 3
   },
   {
    "id": "word-katashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-katashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「こそ」の結びなので、已然形です。",
+   "formReasonTag": "こそ の結び",
+   "formTier": 2
   },
   {
    "id": "word-tohoshi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ぬ」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-tohoshi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」の「ぬ」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-tohoshi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tohoshi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tohoshi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tohoshi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tohoshi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-tohoshi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-tohoshi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「を」に続くので、連体形です。",
+   "formReasonTag": "を に続く",
+   "formTier": 2
   },
   {
    "id": "word-tohoshi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「物」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tohoshi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tohoshi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-nagashi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "打消の接続助詞「で」に続くので、未然形です。",
+   "formReasonTag": "で に続く"
   },
   {
    "id": "word-nagashi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-nagashi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-nagashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「けれ」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-nagashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ここで文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-nagashi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "「、」が付いていますが、ここで一つの文が終わっているので、終止形です。",
+   "formReasonTag": "言い切り",
+   "formTier": 2
   },
   {
    "id": "word-nagashi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「爪」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nagashi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「藤」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-nagashi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「まじ」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "まじ に続く",
+   "formTier": 2
   },
   {
    "id": "word-kohishi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-kohishi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「じ」に続くので、未然形です。",
+   "formReasonTag": "じ に続く"
   },
   {
    "id": "word-kohishi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-kohishi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けむ」の「けん」に続くので、連用形です。",
+   "formReasonTag": "けむ に続く"
   },
   {
    "id": "word-kohishi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-kohishi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「もの」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kohishi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「物」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-kohishi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-kohishi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   },
   {
    "id": "word-tsurenashi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tsurenashi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-tsurenashi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」の「ける」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-tsurenashi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "体言「人」に続くので、連体形です。",
+   "formReasonTag": "体言 に続く"
   },
   {
    "id": "word-tsurenashi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助詞「も」に続くので、連体形です。",
+   "formReasonTag": "も に続く",
+   "formTier": 2
   },
   {
    "id": "word-tsurenashi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-tsurenashi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-oshi-001",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「む」に続くので、未然形です。",
+   "formReasonTag": "む に続く"
   },
   {
    "id": "word-oshi-002",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「ず」に続くので、未然形です。",
+   "formReasonTag": "ず に続く"
   },
   {
    "id": "word-oshi-003",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "接続助詞「て」に続くので、連用形です。",
+   "formReasonTag": "て に続く"
   },
   {
    "id": "word-oshi-004",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "助動詞「けり」に続くので、連用形です。",
+   "formReasonTag": "けり に続く"
   },
   {
    "id": "word-oshi-005",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-oshi-006",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "引用の「と」の前で文を言い切っているので、終止形です。",
+   "formReasonTag": "言い切り"
   },
   {
    "id": "word-oshi-007",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "係助詞「ぞ」の結びなので、連体形です。",
+   "formReasonTag": "ぞ の結び",
+   "formTier": 2
   },
   {
    "id": "word-oshi-008",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "断定の助動詞「なり」の「なる」に続くので、連体形です。",
+   "formReasonTag": "なり に続く",
+   "formTier": 2
   },
   {
    "id": "word-oshi-009",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-oshi-010",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "ラ変型に活用する語は、助動詞「べし」に続くとき連体形になります（ほかの語なら終止形です）。",
+   "formReasonTag": "べし に続く",
+   "formTier": 2
   },
   {
    "id": "word-oshi-011",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "逆接の接続助詞「ど」に続くので、已然形です。",
+   "formReasonTag": "ど に続く"
   },
   {
    "id": "word-oshi-012",
    "form": true,
-   "type": true
+   "type": true,
+   "formReason": "確定条件の「ば」（〜ので・〜と）に続くので、已然形です。",
+   "formReasonTag": "ば に続く"
   }
  ]
 }

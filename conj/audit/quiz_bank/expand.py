@@ -35,6 +35,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN, FORM_READ, FORM_READ_ASKED, HARD_NOTES  # noqa: E402
+from reasons import fields  # noqa: E402
 from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
@@ -209,12 +210,12 @@ for rec in ALL:
     cands, stem, key = form_candidates(rec, table)
     if FORMS.index(rec["form"]) not in [FORMS.index(g) for g in cands] and stem is not None:
         both.append("語形が表の行に当たらない")
-    if at is not None and len(cands) > 1:
+    if rec["id"] in FORM_READ:
+        if rec["id"] not in FORM_READ_ASKED:
+            hold_form.append(HARD_HOLD)
+    elif at is not None and len(cands) > 1:
         before, after = c[:at], c[at + len(t):]
-        if rec["id"] in FORM_READ:
-            if rec["id"] not in FORM_READ_ASKED:
-                hold_form.append(HARD_HOLD)
-        elif (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
+        if (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
             hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
         elif rec["id"] not in FORM_CORRECTED and not decided_by_context(rec["form"], cands, before, after):
@@ -363,6 +364,18 @@ bank["publicationBoundary"]["withdrawn"] = {
 assert not set(BANK_WITHDRAWN) & published, set(BANK_WITHDRAWN) & published
 texts["records"] = base_texts + new_texts
 order = {r["exampleId"]: i for i, r in enumerate(records)}
+# 活用形を問う用例に、答え合わせの理由と、出し始めるレベルを付ける（reasons.py）。
+text_of = {t["exampleId"]: t for t in texts["records"]}
+for r in records:
+    for key in ("formReason", "formReasonTag", "formTier"):
+        r.pop(key, None)
+    if not (r["publicEnabled"] and r["formQuizEligible"]):
+        continue
+    t = text_of[r["exampleId"]]
+    shown = t.get("display") or {"excerpt": t["quotationExcerpt"], "target": t["originalTarget"]}
+    body, word = compact(shown["excerpt"]), compact(shown["target"])
+    starts = [m.start() for m in re.finditer(re.escape(word), body)]
+    r.update(fields(r["exampleId"], r["form"], body, word, starts[t.get("targetOccurrence", r.get("targetOccurrence")) or 0]))
 texts["records"].sort(key=lambda t: order[t["exampleId"]])
 assert [t["exampleId"] for t in texts["records"]] == [r["exampleId"] for r in records if r["publicEnabled"]]
 

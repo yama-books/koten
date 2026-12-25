@@ -554,6 +554,42 @@ try{
         return out;
       },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
+      if(mode==='form'&&part===0){
+        // 活用形の問いは、採点すると正解の行の横に短い理由、結果の下に理由の文を出す。吹き出しの語と表の幅の組ごとに、本文の長い1件で見る。
+        // 採点は記録を書く。同時に採点する「難」の検査と記録が混ざらないよう、別のコンテキストで開く。
+        const reasonContext=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
+        const reasonPage=await reasonContext.newPage();reasonPage.on('pageerror',error=>realErrors.push(error.message));
+        await reasonPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
+        await reasonPage.goto(`http://127.0.0.1:${port}/conj/`);
+        await reasonPage.waitForFunction("!document.getElementById('quizMode').disabled");
+        await chooseMode(reasonPage,'form');
+        const reasons=await reasonPage.evaluate(async()=>{
+          const all=quizRecords,out:string[]=[],names=['未然形','連用形','終止形','連体形','已然形','命令形'],seen=new Set<string>();let shown=0;
+          for(const record of all.filter((r:any)=>r.formQuizEligible).sort((a:any,b:any)=>b.quotationExcerpt.length-a.quotationExcerpt.length)){
+            const kind=record.formReasonTag+(record.tableItem.forms2?'2':'1')+(record.hardNote?'難':'');
+            if(seen.has(kind))continue;seen.add(kind);
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=({'動詞':'verb','形容詞':'adj','形容動詞':'adjv'} as any)[record.partOfSpeech]??'aux';
+            (window as any).startSession();nextQuestion();shown++;
+            if(document.querySelector('.quiz-example-form-bubble,.quiz-form-reason'))out.push(record.exampleId+': reason before grading');
+            (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
+            for(let t=0;t<100&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));
+            for(let i=0;i<4;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+            const bubbles=[...document.querySelectorAll('.quiz-example-form-bubble')],bubble=bubbles[0];
+            if(bubbles.length!==1){out.push(record.exampleId+': '+bubbles.length+' bubbles');continue;}
+            if(names[[...document.querySelectorAll('#formBody > tr')].indexOf(bubble.closest('tr')!)]!==record.form)out.push(record.exampleId+': bubble on another row');
+            if(bubble.textContent!==record.formReasonTag.replace(' ','')+(record.hardNote?'難':''))out.push(record.exampleId+': bubble '+bubble.textContent);
+            const text=document.getElementById('feedback')!.textContent!;
+            if(text.endsWith(record.formReason)===!!record.hardNote||!text.includes('正答：'+record.form))out.push(record.exampleId+': feedback '+text);
+            const b=bubble.getBoundingClientRect();if(b.left<0||b.right>innerWidth+0.5)out.push(record.exampleId+': cut off at the screen edge');
+            if(document.documentElement.scrollWidth>innerWidth+1)out.push(record.exampleId+': horizontal overflow');
+          }
+          quizRecords=all;
+          return {out,shown};
+        });
+        await reasonContext.close();
+        assert.deepEqual(reasons.out,[],`${viewport.width}x${viewport.height} form reasons`);
+        assert.ok(reasons.shown>50,'form reasons shown '+reasons.shown);
+      }
       if(mode==='type'&&part===0){
         // 「難」の用例は、答え合わせで印と解説を出す。活用形が1つに決まらないものは、1つに決めて示さず、当てはまりうる2つを書く。
         const openForms=async(lemma:boolean)=>realPage.evaluate(async(lemma:boolean)=>{

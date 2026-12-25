@@ -17,7 +17,7 @@ async function collectQuizRecords(){
 
 async function initQuizUI(){
   try{
-    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261224-ui2'),import('./conj-quiz-adapter.mjs?v=20261226-note')]);
+    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261226-reason'),import('./conj-quiz-adapter.mjs?v=20261226-reason')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
@@ -107,7 +107,9 @@ function quizEntryMatchesRange(entry){
 
 function nextQuizQuestion(){
   const mode=document.getElementById('quizMode').value;
-  const eligible=quizRecords.filter(e=>quizEngine?.isPublicQuizEligible(e,mode) && quizEntryMatchesRange(e));
+  const inRange=quizRecords.filter(e=>quizEngine?.isPublicQuizEligible(e,mode) && quizEntryMatchesRange(e));
+  const levels={yogen:levelFor(mode,'yogen'),aux:levelFor(mode,'aux')};
+  const eligible=quizEngine?quizEngine.stageExamples(inRange,{quizMode:mode,maxLevel:ConjLevel.MAX[mode],levelOf:e=>levels[ConjLevel.groupOf(e)]}):[];
   const previous=quizState?.example;
   const entry=ConjSession.nextEntry(session);
   const ex=entry?entry.example:eligible.length
@@ -142,7 +144,7 @@ function applyQuizTableMask(){
   const panel=document.getElementById('tablePanel');
   if(!quizState || !isIdentificationMode()){
     delete panel.dataset.support;
-    panel.querySelectorAll('.quiz-masked,.quiz-answer,.quiz-lemma-terminal-answer,.quiz-lemma-example-form').forEach(e=>e.classList.remove('quiz-masked','quiz-answer','quiz-lemma-terminal-answer','quiz-lemma-example-form'));
+    panel.querySelectorAll('.quiz-masked,.quiz-answer,.quiz-lemma-terminal-answer,.quiz-lemma-example-form,.quiz-form-reason-row').forEach(e=>e.classList.remove('quiz-masked','quiz-answer','quiz-lemma-terminal-answer','quiz-lemma-example-form','quiz-form-reason-row'));
     panel.querySelectorAll('.quiz-example-form-bubble').forEach(e=>e.remove());
     panel.querySelectorAll('[aria-hidden]').forEach(e=>{if(e.matches('td>*'))e.removeAttribute('aria-hidden');});
     return;
@@ -160,18 +162,22 @@ function applyQuizTableMask(){
     const open=!!quizState.example.formCandidates?.includes(names[i]);
     const exampleForm=quizState.quizMode==='lemma' && quizState.answered && (open || names[i]===quizState.example.form);
     tr.classList.toggle('quiz-lemma-example-form',exampleForm);
+    // 活用形の問いでは、正解の行の横に、その活用形になる理由を短く出す（文は採点結果の下に出す）。
+    const reasonTag=quizState.quizMode==='form' && quizState.answered && names[i]===quizState.example.form ? quizState.example.formReasonTag : '';
+    tr.classList.toggle('quiz-form-reason-row',!!reasonTag);
     const heading=tr.querySelector('th.label');
     const existing=heading?.querySelector('.quiz-example-form-bubble');
-    if(exampleForm && heading && !existing){
+    if((exampleForm || reasonTag) && heading && !existing){
       const bubble=document.createElement('span');
       bubble.className='quiz-example-form-bubble';
-      bubble.setAttribute('role','note');
+      if(reasonTag)bubble.setAttribute('aria-hidden','true');else bubble.setAttribute('role','note');
       const body=document.createElement('span');
       body.className='quiz-example-form-bubble-body';
       const {hardNote}=quizState.example;
       // 縦の列を右から左へ並べる（CSS の row-reverse）。二説あるときは活用形ごとの短い説明を入れる。
-      const labels=hardNote?.labels?.[names[i]];
+      const labels=reasonTag?reasonTag.split(' '):hardNote?.labels?.[names[i]];
       bubble.classList.toggle('is-labelled',!!labels);
+      bubble.classList.toggle('is-reason',!!reasonTag);
       for(const line of labels||[open?'どちらか':'例文はこれ']){
         const text=document.createElement('span');
         text.className='quiz-example-form-bubble-text';
@@ -181,7 +187,7 @@ function applyQuizTableMask(){
       bubble.append(body);
       if(hardNote)bubble.append(hardBadge());
       heading.append(bubble);
-    }else if(!exampleForm){
+    }else if(!exampleForm && !reasonTag){
       existing?.remove();
     }
     tr.querySelectorAll('td>*').forEach(e=>hidden?e.setAttribute('aria-hidden','true'):e.removeAttribute('aria-hidden'));
@@ -237,6 +243,7 @@ function renderQuizUI(){
   card.classList.toggle('quiz-example-layout',active && !!quizState);
   card.classList.toggle('quiz-lemma-layout',active && quizState?.quizMode==='lemma');
   card.classList.toggle('quiz-lemma-graded',active && quizState?.quizMode==='lemma' && !!quizState.answered);
+  card.classList.toggle('quiz-form-graded',active && quizState?.quizMode==='form' && !!quizState.answered);
   updateLevelBadge();
   document.getElementById('quizPrompt').hidden=!active || !quizState;
   document.getElementById('quizAnswerPanel').hidden=!active || !quizState;
@@ -252,7 +259,7 @@ function renderQuizUI(){
   if(!active){
     document.getElementById('reveal').textContent='答えを見る';
     document.getElementById('check').textContent='採点';document.getElementById('check').disabled=false;
-    applyQuizTableMask();return;
+    applyQuizTableMask();fitReasonBubble();return;
   }
   if(!quizState){
     document.getElementById('quizEmpty').textContent=quizLoadFailed?'問題を読み込めませんでした。活用表ドリルをご利用ください。':'この範囲の判別問題は準備中です。活用表ドリルで練習できます。';
@@ -317,9 +324,20 @@ function renderQuizUI(){
   document.getElementById('check').style.display=lemmaMode&&!quizState.answered?'inline-block':'none';
   document.getElementById('check').disabled=lemmaMode?!String(quizState.selectedAnswer||'').trim():false;
   document.getElementById('next').style.display=quizState.answered?'inline-block':'none';
-  renderHardNote();
-  requestAnimationFrame(()=>{syncQuizFormChoiceHeight();syncStudyHeights();requestAnimationFrame(syncStudyHeightsAtCurrentZoom);});
+  renderHardNote();fitReasonBubble();
+  requestAnimationFrame(()=>{syncQuizFormChoiceHeight();syncStudyHeights();requestAnimationFrame(()=>{syncStudyHeightsAtCurrentZoom();fitReasonBubble();});});
 }
+// 表が広い用例では、右に出す理由の吹き出しが狭い画面の端に掛かる。はみ出す分だけ、問題の並び全体を左へ寄せる。
+function fitReasonBubble(){
+  const layout=document.querySelector('main.card .study-layout'),bubble=document.querySelector('#formBody .is-reason');
+  layout.style.translate='';
+  if(!bubble)return;
+  // 出てくる動き（拡大）の途中でも変わらないよう、見えている幅でなくレイアウト上の幅で測る。
+  const right=bubble.parentElement.getBoundingClientRect().left+bubble.offsetLeft+bubble.offsetWidth;
+  const over=Math.ceil(right+6-document.documentElement.clientWidth);
+  if(over>0)layout.style.translate=`${-over}px 0`;
+}
+window.addEventListener('resize',fitReasonBubble);
 // スマホで表を隠している間に、活用形の6段のせいでカードが画面の下へはみ出すときは、
 // 表の行と同じ変数（--mobile-form-row-h）を詰めて、操作ボタンを画面内に残す。押しやすさのため 48px より低くしない。
 function fitQuizFormChoices(){
@@ -504,6 +522,13 @@ async function gradeQuiz(){
   const answerType=quizState.example.partOfSpeech==='助動詞'?quizEngine.auxTypeFamily(quizState.example.conjugationType):quizState.example.conjugationType;
   const detail=isLemma?'正答：'+lemmaHeadingText(current):quizState.quizMode==='type'?'正答：'+answerType:'正答：'+quizState.example.form;
   document.getElementById('feedback').textContent=(evaluation.correct?'正解。':evaluation.typeCorrect?'型は正解。行の正答を確認しましょう。':'不正解。')+' '+detail;
+  // 活用形の問いには理由を添える。「難」の解説があるときは、そちらに任せる。
+  if(quizState.quizMode==='form' && quizState.example.formReason && !quizState.example.hardNote){
+    const reason=document.createElement('span');
+    reason.className='quiz-form-reason';
+    reason.textContent=quizState.example.formReason;
+    document.getElementById('feedback').append(reason);
+  }
   const missed=isLemma?{label:'終止形',answer:lemmaHeadingText(current)}
     :quizState.quizMode==='type'?{label:'活用の種類',answer:answerType}:{label:'活用形',answer:quizState.example.form};
   noteResult({

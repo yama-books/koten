@@ -578,6 +578,27 @@ export function buildLearningEvent({
   };
 }
 
+// 用例の難しさ。活用形の問いは formTier（1〜3）、ほかの問いは「難」の解説が付くものだけを3とする。
+export function questionTier(example, quizMode) {
+  if (quizMode === QUIZ_MODE.FORM) return example?.formTier ?? 1;
+  return example?.hardNote ? 3 : 1;
+}
+
+// 難しい用例は、レベルが上がってから出す。3はいちばん上のレベルだけ、2はレベル2から。
+// 範囲を狭めて用例が足りないときだけ、次の難しさまで広げる（1回分の10問で同じ文を繰り返さないため）。
+export function stageExamples(examples, { quizMode, levelOf, maxLevel, minimum = 10 }) {
+  const over = (example) => {
+    const level = levelOf(example);
+    return questionTier(example, quizMode) - (level >= maxLevel ? 3 : Math.min(2, level));
+  };
+  const enough = Math.min(minimum, examples.length);
+  for (const allowance of [0, 1]) {
+    const pool = examples.filter((example) => over(example) <= allowance);
+    if (pool.length >= enough) return pool;
+  }
+  return examples;
+}
+
 export function pickQuestion(
   examples,
   {

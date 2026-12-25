@@ -29,7 +29,7 @@ test('conj identification bank: representative 127 metadata is complete and sour
 });
 
 // 語法で活用形が決まるが、説明が分かれるなどの理由で活用形の問いには出さないもの（decisions.py の FORM_READ、2026-12-26）。
-const READ_FORMS: Record<string, string> = { 'verb-160': '終止形', 'verb-177': '連体形', 'aux-421': '連体形', 'aux-424': '連体形' };
+const READ_FORMS: Record<string, string> = { 'aux-122': '終止形', 'verb-160': '終止形', 'verb-177': '連体形', 'aux-421': '連体形', 'aux-424': '連体形' };
 
 test('conj identification bank: answer keys and gates are explicit and quotations stay out of metadata', () => {
   const forms = new Set(formChoices());
