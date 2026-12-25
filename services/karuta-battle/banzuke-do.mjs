@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Buckets, digest, longCapability } from './admission-policy.mjs';
-import { countedBouts, MIN_PEOPLE, ranked, standings, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
+import { countedBouts, MIN_PEOPLE, ranked, standings, validTitles, WEEK_MS, weekOf, weekStart } from './banzuke.mjs';
 import { playerName, validCat } from './player-names.mjs';
 
 export const BANZUKE_NAME = 'banzuke-v1';
@@ -36,6 +36,8 @@ export class BanzukeDO extends DurableObject {
     // Whom each result was against, for the strength: [[opponent digest or null for a CPU, result, CPU step, match id], …], oldest first.
     // A table of its own, so the version before it can still run on this storage.
     this.sql.exec('CREATE TABLE IF NOT EXISTS bouts (week INTEGER NOT NULL, id TEXT NOT NULL, list TEXT NOT NULL, PRIMARY KEY (week, id)) WITHOUT ROWID');
+    // The learning titles a device sent with its latest look at the banzuke: [[title id, step], …]. No count or score.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS titles (id TEXT PRIMARY KEY, week INTEGER NOT NULL, list TEXT NOT NULL) WITHOUT ROWID');
     // Someone who withdrew stays out even if a match they were in ends later.
     this.sql.exec('CREATE TABLE IF NOT EXISTS withdrawn (id TEXT PRIMARY KEY, week INTEGER NOT NULL) WITHOUT ROWID');
     // For the operator page: how many devices and matches a day, and the digests of today's devices so one counts once.
@@ -69,7 +71,7 @@ export class BanzukeDO extends DurableObject {
   }
 
   #sweep(week) {
-    for (const table of ['entry', 'met', 'bouts', 'withdrawn']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
+    for (const table of ['entry', 'met', 'bouts', 'withdrawn', 'titles']) this.sql.exec(`DELETE FROM ${table} WHERE week < ?`, week - 1);
     for (const kept of this.weeks.keys()) if (kept < week - 1) this.weeks.delete(kept);
   }
 
@@ -77,8 +79,9 @@ export class BanzukeDO extends DurableObject {
     let entries = this.weeks.get(week);
     if (!entries) {
       const lists = new Map(this.sql.exec('SELECT id, list FROM bouts WHERE week = ?', week).toArray().map(({ id, list }) => [id, JSON.parse(list)]));
+      const titles = new Map(this.sql.exec('SELECT id, list FROM titles').toArray().map(({ id, list }) => [id, JSON.parse(list)]));
       entries = ranked(this.sql.exec('SELECT id, name, cat, record FROM entry WHERE week = ?', week).toArray()
-        .map((entry) => ({ ...entry, bouts: lists.get(entry.id) ?? [] })));
+        .map((entry) => ({ ...entry, titles: titles.get(entry.id) ?? [], bouts: lists.get(entry.id) ?? [] })));
       this.weeks.set(week, entries);
     }
     return entries;
@@ -155,13 +158,21 @@ export class BanzukeDO extends DurableObject {
     return { status: 200, body: { recorded: true } };
   }
 
-  /** This week's table and the last one's, with the caller's own line when they take part. */
-  async view(token, client) {
+  /**
+   * This week's table and the last one's, with the caller's own line when they take part.
+   * A device on the banzuke may send its learning titles along; they replace what it sent before.
+   */
+  async view(token, client, titles) {
     const now = this.now();
     if (!this.#allowed(client, now)) return { status: 429, body: { code: 'RATE_LIMIT' } };
     const id = token === undefined ? undefined : await banzukeId(token);
     const week = weekOf(now);
     this.#sweep(week);
+    if (id !== undefined && validTitles(titles) && !this.#left(id) &&
+        (this.sql.exec('SELECT id FROM titles WHERE id = ?', id).toArray().length || this.sql.exec('SELECT count(*) AS n FROM titles').one().n < MAX_ENTRIES)) {
+      this.sql.exec('INSERT OR REPLACE INTO titles VALUES (?, ?, ?)', id, week, JSON.stringify(titles));
+      this.weeks.clear();
+    }
     return { status: 200, body: { week, now: standings(this.#entries(week), id), last: standings(this.#entries(week - 1), id) } };
   }
 
@@ -179,6 +190,7 @@ export class BanzukeDO extends DurableObject {
       }
       this.sql.exec('DELETE FROM bouts WHERE id = ?', id);
       this.sql.exec('DELETE FROM entry WHERE id = ?', id);
+      this.sql.exec('DELETE FROM titles WHERE id = ?', id);
       this.sql.exec('DELETE FROM met WHERE id = ? OR opponent = ?', id, id);
       this.sql.exec('DELETE FROM today WHERE id = ?', id);
       this.sql.exec('INSERT OR REPLACE INTO withdrawn VALUES (?, ?)', id, week);
@@ -195,7 +207,7 @@ export class BanzukeDO extends DurableObject {
   async alarm() {
     const week = weekOf(this.now());
     this.#sweep(week);
-    const left = ['entry', 'met', 'withdrawn'].some((table) => this.sql.exec(`SELECT week FROM ${table} LIMIT 1`).toArray().length);
+    const left = ['entry', 'met', 'withdrawn', 'titles'].some((table) => this.sql.exec(`SELECT week FROM ${table} LIMIT 1`).toArray().length);
     if (left) await this.storage.setAlarm(weekStart(week) + WEEK_MS);
   }
 }
