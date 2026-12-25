@@ -157,17 +157,17 @@ test('conj: answer reveal is unscored and leaves no redundant feedback sentence'
 
 test('conj: every table level changes the question, with the same blank ratios for both groups', () => {
   const ratios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*includeZero:(?:true|false),\s*hideKind:(?:true|false),\s*label:/g)]
-    .slice(0, 7)
+    .slice(0, 6)
     .map(match => Number(match[1]));
   const generalRatios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*hideKind:/g)].map(match => Number(match[1]));
-  assert.deepEqual(ratios, [.16, .33, .50, .66, .66, .83, 1]);
+  assert.deepEqual(ratios, [.16, .33, .50, .66, .83, 1]);
   assert.deepEqual(generalRatios, ratios);
   // 空欄の数は表のマス全体から決める。〇の多い助動詞でも段ごとに増えることは check:conj-ui の levels で全語を見る。
-  // 6マスの表では 1,2,3,4,4,5,6。レベル5は空欄が増えないが、活用の種類が隠れる。
-  assert.deepEqual(ratios.map(ratio => Math.max(1, Math.ceil(6 * ratio))), [1, 2, 3, 4, 4, 5, 6]);
-  assert.ok(ratios.every((ratio, index) => index === 0 || ratio >= ratios[index - 1]));
+  // 6マスの表では 1,2,3,4,5,6。レベル5からは、活用の種類も隠れる。
+  assert.deepEqual(ratios.map(ratio => Math.max(1, Math.ceil(6 * ratio))), [1, 2, 3, 4, 5, 6]);
+  assert.ok(ratios.every((ratio, index) => index === 0 || ratio > ratios[index - 1]));
   assert.match(html, /4:\{ratio:\.66, includeZero:true,\s+hideKind:false/);
-  assert.match(html, /5:\{ratio:\.66, includeZero:true,\s+hideKind:true/);
+  assert.match(html, /5:\{ratio:\.83, includeZero:true,\s+hideKind:true/);
   assert.match(html, /function blankCount\(total,ratio\)\{\s*return Math\.max\(1,Math\.ceil\(total\*ratio\)\);\s*\}[\s\S]*count=blankCount\(all\.length,p\.ratio\)/);
 });
 

@@ -85,22 +85,22 @@ test('quiz: formal labels fade only after independent practice within the same d
   assert.equal(engine.quizMasteryStage(history,'動詞'),2);
   assert.equal(engine.quizMasteryStage(history,'形容詞'),2);
   assert.equal(engine.quizMasteryStage(history,'助動詞'),0);
-  assert.equal(engine.scopeForMasteryStage(engine.quizMasteryStage(history,'動詞')),'cross_pos');
+  assert.equal(engine.scopeForMasteryStage(engine.quizMasteryStage(history,'動詞')),'part_of_speech');
   assert.equal(engine.quizMasteryStage({events:Array.from({length:20},()=>event('動詞'))},'動詞'),3);
-  assert.equal(engine.scopeForMasteryStage(3),'all');
+  assert.equal(engine.scopeForMasteryStage(5),'all');
   assert.equal(engine.quizMasteryStage({events:[...history.events.slice(0,5),...Array.from({length:5},()=>event('動詞',true,1))]},'動詞'),1);
   assert.equal(engine.formalTypeLabel({partOfSpeech:'動詞',rowRequired:true,family:'上二',canonical:'カ行上二段活用'}),'上二段活用');
 });
-test('quiz: adaptive stage is sticky and auto verb rows start at stage 3/4',()=>{
+test('quiz: adaptive stage is sticky and auto verb rows start at level 4',()=>{
   assert.equal(engine.rowModeForMasteryStage(0,'auto'),'omitted');
   assert.equal(engine.rowModeForMasteryStage(1,'auto'),'omitted');
-  assert.equal(engine.rowModeForMasteryStage(2,'auto'),'select');
+  assert.equal(engine.rowModeForMasteryStage(2,'auto'),'omitted');
   assert.equal(engine.rowModeForMasteryStage(3,'auto'),'select');
   assert.equal(engine.rowModeForMasteryStage(3,'input'),'select','the retired text-input row mode falls back to choosing the row');
   const good=()=>({quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0,rowCorrect:true});
   const badRow=()=>({quizMode:'type',partOfSpeech:'動詞',correct:false,maxHintLevel:0,typeCorrect:true,rowCorrect:false});
   const earned={events:Array.from({length:10},good)};
-  assert.equal(engine.quizMasteryStage(earned,'動詞'),2,'ten independent successes earn stage 3/4');
+  assert.equal(engine.quizMasteryStage(earned,'動詞'),2,'ten independent successes earn level 3');
   assert.equal(engine.quizMasteryStage({events:[...earned.events,badRow()]},'動詞'),2,'one row miss does not bounce the stage down');
   assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:4},badRow)]},'動詞'),2,'four wrong answers do not lower an earned stage');
   assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:8},badRow)]},'動詞'),2,'a long bad run does not lower an earned stage either');
@@ -188,7 +188,7 @@ test('quiz: hints preserve the six-row renderer and record only pre-answer suppo
   const masks=engine.FORMS.map(form=>engine.buildHintMask({quizMode:'form',hintLevel:1,example:{...ex,form},tableRows:rows}));
   masks.forEach(mask=>assert.deepEqual(mask,masks[0],'hint mask must not reveal the answer through its row pattern'));
   assert.ok(engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:0}).visibleIndexes.length>
-    engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:2}).visibleIndexes.length);
+    engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:4}).visibleIndexes.length);
   const event=engine.buildLearningEvent({...state,maxHintLevel:0,hintCount:0,evaluation:{correct:true},responseTimeMs:1});
   assert.equal(event.masteryEvidenceWeight,1);assert.equal(event.fullTableViewed,false);
 });

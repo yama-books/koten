@@ -174,8 +174,29 @@ def lemma_of(rec):
 
 POS_KEY = {"verb": "verb", "adjective": "adjective", "adjectivalVerb": "adjectivalVerb", "auxiliary": "auxiliary"}
 new_meta, new_texts, report = [], [], []
+SOLE = {}  # 用例 id → 語形が活用表の1つの活用形だけに当たるか（reasons.py の level_of）。
+base_form = {r["exampleId"]: r["form"] for r in base_records}
+
+
+def table_of(rec):
+    """活用表と活用の種類。"""
+    pos, kind = rec["partOfSpeech"], rec["conjugationType"]
+    if pos == "verb":
+        if kind == "サ行変格活用" and rec["lemma"].endswith("ず"):
+            return [["ぜ"], ["じ"], ["ず"], ["ずる"], ["ずれ"], ["ぜよ"]], kind
+        return verb_table(kind), kind
+    if pos == "adjective":
+        return ADJ[kind], kind
+    if pos == "adjectivalVerb":
+        return ADJV[kind], kind
+    item = aux_items[AUX_ITEM[rec["lemma"]]]
+    return aux_table(item), item["kind"]
+
+
 for rec in ALL:
     if rec["id"] in base_ids:
+        rec = {**rec, "form": base_form[rec["id"]]}
+        SOLE[rec["id"]] = len(form_candidates(rec, table_of(rec)[0])[0]) == 1
         continue
     fix = CORRECTED.get(rec["id"])
     if fix:
@@ -183,17 +204,7 @@ for rec in ALL:
     if rec["id"] in FORM_READ:
         rec = {**rec, "form": FORM_READ[rec["id"]]}
     pos = rec["partOfSpeech"]
-    if pos == "verb":
-        table, kind = verb_table(rec["conjugationType"]), rec["conjugationType"]
-        if kind == "サ行変格活用" and rec["lemma"].endswith("ず"):
-            table = [["ぜ"], ["じ"], ["ず"], ["ずる"], ["ずれ"], ["ぜよ"]]
-    elif pos == "adjective":
-        table, kind = ADJ[rec["conjugationType"]], rec["conjugationType"]
-    elif pos == "adjectivalVerb":
-        table, kind = ADJV[rec["conjugationType"]], rec["conjugationType"]
-    else:
-        item = aux_items[AUX_ITEM[rec["lemma"]]]
-        table, kind = aux_table(item), item["kind"]
+    table, kind = table_of(rec)
     hold_form, hold_type, both = [], [], []
     if rec["lemma"] in HARD:
         both.append("難しい語・複合語: " + HARD[rec["lemma"]])
@@ -208,6 +219,7 @@ for rec in ALL:
         if at is None:
             both.append("問う語の位置が決まらない")
     cands, stem, key = form_candidates(rec, table)
+    SOLE[rec["id"]] = len(cands) == 1
     if FORMS.index(rec["form"]) not in [FORMS.index(g) for g in cands] and stem is not None:
         both.append("語形が表の行に当たらない")
     if rec["id"] in FORM_READ:
@@ -291,6 +303,7 @@ for rec in SUPPLEMENT["records"]:
     starts = [m.start() for m in re.finditer(re.escape(t), c)]
     at = starts[occ]
     cands, stem, key = form_candidates({**rec, "conjugationType": kind, "normalizedKey": t}, table)
+    SOLE[rec["id"]] = len(cands) == 1
     assert stem is not None and rec["form"] in cands, rec["id"]
     assert rec["lemma"] not in HARD and not type_ambiguous({**rec, "conjugationType": kind}, stem, key), rec["id"]
     disputed, read = "formHeld" in rec, rec["id"] in FORM_READ
@@ -367,7 +380,7 @@ order = {r["exampleId"]: i for i, r in enumerate(records)}
 # 活用形を問う用例に、答え合わせの理由と、出し始めるレベルを付ける（reasons.py）。
 text_of = {t["exampleId"]: t for t in texts["records"]}
 for r in records:
-    for key in ("formReason", "formReasonTag", "formTier"):
+    for key in ("formReason", "formReasonTag", "formTier", "formLevel"):
         r.pop(key, None)
     if not (r["publicEnabled"] and r["formQuizEligible"]):
         continue
@@ -375,7 +388,7 @@ for r in records:
     shown = t.get("display") or {"excerpt": t["quotationExcerpt"], "target": t["originalTarget"]}
     body, word = compact(shown["excerpt"]), compact(shown["target"])
     starts = [m.start() for m in re.finditer(re.escape(word), body)]
-    r.update(fields(r["exampleId"], r["form"], body, word, starts[t.get("targetOccurrence", r.get("targetOccurrence")) or 0]))
+    r.update(fields(r["exampleId"], r["form"], body, word, starts[t.get("targetOccurrence", r.get("targetOccurrence")) or 0], SOLE[r["exampleId"]]))
 texts["records"].sort(key=lambda t: order[t["exampleId"]])
 assert [t["exampleId"] for t in texts["records"]] == [r["exampleId"] for r in records if r["publicEnabled"]]
 

@@ -113,7 +113,7 @@ export async function answerQuiz(page: any, correct: boolean): Promise<void> {
     if(quizState.rowRequired){const row=[...document.querySelectorAll('#quizRows button,#quizRow button')].find(button=>button.dataset.row===quizState.example.row);row?.click();}
     if(quizState.answered)return;
     const ok=choice=>quizState.quizMode==='form'?choice.canonical===quizState.example.form:choice.canonicals.includes(quizState.example.conjugationType);
-    const choice=quizChoices.find(entry=>ok(entry)===correct);
+    const choice=quizChoices.find(entry=>!entry.outside&&ok(entry)===correct);
     [...document.querySelectorAll('#quizChoices button')].find(button=>button.dataset.canonical===choice.canonical).click();
   })()`);
   await saved(page);

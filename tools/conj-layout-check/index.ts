@@ -305,7 +305,7 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
       check(sweep.total >= 200, `${vp}: Enter の走査が ${sweep.total} 件しかない`);
       for (const bad of sweep.bad.slice(0, 20)) failures.push(`${vp} ${bad}`);
       if (sweep.bad.length > 20) failures.push(`${vp}: Enter の走査 ほか ${sweep.bad.length - 20} 件`);
-      notes.push(`${vp}: Enter だけで解く走査 ${sweep.total} 件（全問 × レベル4・7）、不合格 ${sweep.bad.length} 件`);
+      notes.push(`${vp}: Enter だけで解く走査 ${sweep.total} 件（全問 × レベル4・6）、不合格 ${sweep.bad.length} 件`);
     }
     if (pageErrors.length) failures.push(`${vp}: ページのエラー ${pageErrors.join(' | ')}`);
   } finally {
@@ -393,11 +393,11 @@ async function sweepEnterFlow(page: any): Promise<{ total: number; bad: string[]
   const singleAdjv = !adjvExpected && ids.filter((entry) => entry.pos === 'adjv').length === 1;
   for (const { id, pos, adjv } of ids) {
     const sameAllowed = singleAdjv && pos === 'adjv';
-    for (const level of [4, 7]) {
+    for (const level of [4, 6]) {
       total++;
       const setup = await page.evaluate(({ id, pos, level }: { id: string; pos: string; level: number }) => {
         (document.getElementById('pos') as HTMLSelectElement).value = pos;
-        tablePrefs = { version: 1, mode: 'manual', manualLevel: level };
+        tablePrefs = { version: 2, mode: 'manual', manualLevel: level };
         updateLevelUI();
         startSession();
         closeEditor(false);

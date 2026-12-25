@@ -19,7 +19,7 @@ async function answer(page: Page, correct = true): Promise<void> {
     const ex=quizState.example, ok=${correct};
     if(quizState.quizMode==='lemma')quizState.selectedAnswer=ok?lemmaTerminalWritten(current):'ん';
     else{
-      quizState.selectedAnswer=quizChoices.find(c=>(quizState.quizMode==='form'?c.canonical===ex.form:c.canonicals.includes(ex.conjugationType))===ok).canonical;
+      quizState.selectedAnswer=quizChoices.find(c=>!c.outside&&(quizState.quizMode==='form'?c.canonical===ex.form:c.canonicals.includes(ex.conjugationType))===ok).canonical;
       quizState.selectedRow=quizState.rowMode==='omitted'?'':ex.row||'ア';
     }
     return gradeQuiz();
@@ -180,7 +180,7 @@ async function levelUps(context: Context): Promise<void> {
   await solve(page, 'oooooooooo');
   await finish(page);
   assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル\dに上がりました/);
-  assert.match(await page.locator('#resultLevelUp').innerText(), /レベルが上がるほど、選択肢が増えます/);
+  assert.match(await page.locator('#resultLevelUp').innerText(), /レベルが上がるほど、出る活用の種類と選択肢が増えます/);
   assert.match(await badge(), /用言 レベル[34]/);
   await page.locator('#nextSession').click();
   await settle(page);
@@ -241,13 +241,13 @@ async function silent(context: Context): Promise<void> {
   // 途中で記録を消したら、10問も最初から。解いている問題は変わらない。点数は、その問題のレベルで付く。
   await page.locator('#nextSession').click();
   await mode(page, 'table');
-  await page.evaluate("activeLevels.table.yogen=7;startSession()");
-  await page.evaluate("activeLevels.table.yogen=7;drawQuestion()");
+  await page.evaluate("activeLevels.table.yogen=6;startSession()");
+  await page.evaluate("activeLevels.table.yogen=6;drawQuestion()");
   const before = await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})");
   await page.evaluate('confirmEraseRecord()');
   assert.deepEqual(await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})"), before);
   await answer(page);
-  const expected = await page.evaluate("[...blankSlots].reduce(sum=>sum+pointsForCell(true,7,{c:0,w:0}),0)");
+  const expected = await page.evaluate("[...blankSlots].reduce(sum=>sum+pointsForCell(true,6,{c:0,w:0}),0)");
   assert.equal(await page.evaluate('stats.points'), expected, '消去のあと、問題を作ったレベルと違う点数になる');
   assert.equal(await page.evaluate('ConjSession.summary(session).points'), expected);
   await page.context().close();
@@ -283,7 +283,7 @@ async function scores(context: Context): Promise<void> {
   // 活用表: マスの数を主にし、できた表の数を添える。答えを見た問題は成績に入れない。
   // 四段はどれも6マス。「来」は命令形（こ・こよ）の欄が2つに分かれるので、7マスになる。
   const only = (family: string) => page.evaluate((name: string) => { setRangeSelection({ version: 1, preset: 'custom', verbFamilies: [name], adjectiveFamilies: [], auxiliaryItemIds: [] }); }, family);
-  await page.evaluate("setManualLevel('table',7)");
+  await page.evaluate("setManualLevel('table',6)");
   await only('yodan');
   await page.locator('#nextSession').click();
   await mode(page, 'table');
@@ -317,7 +317,7 @@ async function retry(context: Context): Promise<void> {
   const total = await page.evaluate('stats.total');
   await finish(page);
   assert.equal(await page.locator('#retryMissed').innerText(), 'まちがえた2問をもう一度');
-  await page.evaluate('questionLevel=7');
+  await page.evaluate('questionLevel=6');
   await page.locator('#retryMissed').click();
   await settle(page);
   assert.equal(await count(page), '1 / 2');
@@ -402,20 +402,20 @@ async function twice(context: Context): Promise<void> {
 /** 途中で届いたレベルは、そのあと正答率が下がっても、結果で知らせて使う。 */
 async function peak(context: Context): Promise<void> {
   const page = await context.open({ width: 375, height: 667 }, { storage: verb });
-  await page.evaluate("window.__compute=computeLevels;computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===2?6:5,aux:1}});activeLevels.table.yogen=5;reachedLevels.table.yogen=5;ConjLevel.save(localStorage,reachedLevels);startSession()");
+  await page.evaluate("window.__compute=computeLevels;computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===2?5:4,aux:1}});activeLevels.table.yogen=4;reachedLevels.table.yogen=4;ConjLevel.save(localStorage,reachedLevels);startSession()");
   await solve(page, 'ooo');
   await page.locator('#levelBadge').click();
-  assert.equal(await page.locator('#levelNext').innerText(), '次の10問から、レベル6になります。');
+  assert.equal(await page.locator('#levelNext').innerText(), '次の10問から、レベル5になります。');
   await page.locator('#closeLevelDialog').click();
   await page.evaluate('nextQuestion()');
   await solve(page, 'ooooooo');
   await finish(page);
-  assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル6に上がりました/);
-  assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル6');
+  assert.match(await page.locator('#resultLevelUp').innerText(), /^用言がレベル5に上がりました/);
+  assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル5');
   // 記録を消したら、途中で届いたレベルも残さない。
-  await page.evaluate("computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===1?7:1,aux:1}});startSession()");
+  await page.evaluate("computeLevels=()=>({...window.__compute(),table:{yogen:session.results.length===1?6:1,aux:1}});startSession()");
   await answer(page);
-  assert.equal(await page.evaluate('seenLevels.table.yogen'), 7);
+  assert.equal(await page.evaluate('seenLevels.table.yogen'), 6);
   await page.evaluate("computeLevels=window.__compute;confirmEraseRecord()");
   await saved(page);
   assert.equal(await page.evaluate('activeLevels.table.yogen'), 1, '消した記録からレベルが戻る');

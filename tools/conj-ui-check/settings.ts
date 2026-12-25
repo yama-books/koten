@@ -67,15 +67,15 @@ async function levels(context: Context, size: Size): Promise<void> {
   assert.match(await page.locator('#studyLevelNow').innerText(), /いまは 用言 レベル1/);
   await pick(page, 'levelMode', 'manual');
   const blanks: number[] = [];
-  for (let level = 1; level <= 7; level++) {
+  for (let level = 1; level <= 6; level++) {
     await slide(page, level);
     assert.equal(await page.locator('#levelSliderLabel').innerText(), `レベル${level}`);
     blanks.push(await page.locator('#levelSample [data-blank="true"]').count());
     assert.equal(await page.locator('.level-sample-kind').isVisible(), level < 5, `レベル${level}: 見本の活用の種類`);
   }
-  assert.deepEqual(blanks, [1, 2, 3, 4, 4, 5, 6]);
+  assert.deepEqual(blanks, [1, 2, 3, 4, 5, 6]);
   assert.match(await page.locator('#studyLevelNote').innerText(), /^レベルが上がるほど、空欄が増えます。/);
-  for (const [mode, max] of [['table', 7], ['form', 3], ['type', 4], ['lemma', 3]] as const) {
+  for (const [mode, max] of [['table', 6], ['form', 6], ['type', 6], ['lemma', 6]] as const) {
     await pick(page, 'studyMode', mode);
     await pick(page, 'levelMode', 'manual');
     assert.equal(await page.locator('#levelSlider').getAttribute('max'), String(max), mode);
@@ -86,14 +86,14 @@ async function levels(context: Context, size: Size): Promise<void> {
     assert.equal(await page.evaluate(mode === 'table' ? 'questionLevel' : 'quizState.masteryStage+1'), max, mode);
     await open(page);
   }
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('conjQuizPreferences')!).levels), { form: 3, type: 4, lemma: 3 });
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('conjQuizPreferences')!).levels), { form: 6, type: 6, lemma: 6 });
   // おまかせに戻すと、達しているレベルになる。開き直しても、自分で決めたレベルは残る。
   await pick(page, 'levelMode', 'auto');
   await start(page);
   assert.equal(await page.locator('#levelBadge').innerText(), '用言 レベル1');
   await page.reload();
   await page.waitForFunction("!document.getElementById('quizMode').disabled&&window.ConjRecordReady===true");
-  assert.equal(await page.locator('#levelBadge').innerText(), 'レベル7（固定）');
+  assert.equal(await page.locator('#levelBadge').innerText(), 'レベル6（固定）');
   // 活用表も、おまかせに戻せる。
   await open(page);
   await pick(page, 'levelMode', 'auto');
@@ -313,7 +313,7 @@ async function desktop(context: Context): Promise<void> {
 /** 自分で決めるときは、いまのレベルから。用言と助動詞は別。 */
 async function startLevel(context: Context): Promise<void> {
   const reached = { yogen: 3, aux: 5 };
-  const page = await context.open({ width: 375, height: 667 }, { storage: { conjLevels: JSON.stringify({ version: 1, reached: { table: reached, form: { yogen: 1, aux: 1 }, type: { yogen: 1, aux: 1 }, lemma: { yogen: 1, aux: 1 } } }) } });
+  const page = await context.open({ width: 375, height: 667 }, { storage: { conjLevels: JSON.stringify({ version: 2, reached: { table: reached, form: { yogen: 1, aux: 1 }, type: { yogen: 1, aux: 1 }, lemma: { yogen: 1, aux: 1 } } }) } });
   await open(page);
   assert.equal(await page.locator('#studyLevelNow').innerText(), 'いまは 用言 レベル3・助動詞 レベル5');
   for (const [preset, level, now] of [['verb', reached.yogen, 'いまは 用言 レベル3'], ['aux', reached.aux, 'いまは 助動詞 レベル5']] as const) {

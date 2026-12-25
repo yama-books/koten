@@ -85,6 +85,15 @@
   line-height:1.3;
   white-space:nowrap;
 }
+/* 今の段の上に座る猫。画像の下の余白の分だけ段に重ねて、足を段の上に着ける。 */
+.level-cat{
+  position:relative;
+  z-index:1;
+  width:36px;
+  height:36px;
+  margin-bottom:-5px;
+  object-fit:contain;
+}
 .level-dialog .level-next{
   font-weight:700;
 }

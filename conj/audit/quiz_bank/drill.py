@@ -119,7 +119,7 @@ for example in read("aux-examples.json")["records"] + read("word-examples.json")
                     **({"holdReasons": held} if held else {}),
                     **({"formCandidates": list(FORM_OPEN[example["id"]])} if example["id"] in FORM_OPEN else {}),
                     **({"hardNote": HARD_NOTES[example["id"]]} if example["id"] in HARD_NOTES else {}),
-                    **(fields(example["id"], form, text, word, at) if not both and not hold_form else {})})
+                    **(fields(example["id"], form, text, word, at, len(rows) == 1) if not both and not hold_form else {})})
     if example["id"] in FORM_OPEN:
         assert not records[-1]["form"] and records[-1]["type"] and form in FORM_OPEN[example["id"]], example["id"]
     if records[-1]["form"] or records[-1]["type"]:

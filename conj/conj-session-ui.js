@@ -86,7 +86,7 @@ function levelForPos(pos=current?.pos){
   return levelFor("table",ConjLevel.groupOf(pos));
 }
 
-// 段の数が違うモードでも、いちばん下といちばん上が同じ色になるように、7段の色へ割り当てる。
+// いちばん下といちばん上が端の色になるように、7色へ割り当てる。
 function levelColor(mode,level){
   return String(1+Math.round((level-1)/(ConjLevel.MAX[mode]-1)*6));
 }
@@ -106,7 +106,7 @@ function updateLevelBadge(){
   badge.textContent=manual ? `レベル${level}（固定）` : `${ConjLevel.GROUP_NAMES[group]} レベル${level}`;
 }
 
-// 階段の図。達した段に色を付け、いまの段に「いまここ」、次の段には進み具合（0〜1）の分だけ色を付ける。
+// 階段の図。達した段に色を付け、いまの段に猫と「いまここ」、次の段には進み具合（0〜1）の分だけ色を付ける。
 function renderLevelSteps(list,mode,level,progress=null){
   list.replaceChildren(...Array.from({length:ConjLevel.MAX[mode]},(_,index)=>{
     const step=index+1, row=document.createElement("li"), bar=document.createElement("span"), name=document.createElement("span");
@@ -114,11 +114,14 @@ function renderLevelSteps(list,mode,level,progress=null){
     row.dataset.reached=String(step<=level);
     row.style.setProperty("--rise",String(index/(ConjLevel.MAX[mode]-1)));
     if(step===level){
-      const mark=document.createElement("strong");
+      const mark=document.createElement("strong"), cat=document.createElement("img");
       mark.className="level-here";
       mark.textContent="いまここ";
+      cat.className="level-cat";
+      cat.src="./img/record-cat.webp";
+      cat.alt="";
       row.setAttribute("aria-current","step");
-      row.append(mark);
+      row.append(mark,cat);
     }
     if(step===level+1 && progress!==null) row.style.setProperty("--fill",`${Math.floor(progress*100)}%`);
     bar.className="level-bar";

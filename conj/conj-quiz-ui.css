@@ -47,6 +47,8 @@
 .card.is-quiz #exampleText mark{font-weight:700}
 .card.is-quiz #exampleText mark{white-space:nowrap}
 .quiz-choice:disabled{opacity:1;color:var(--ink);cursor:default}
+/* レベル1で選べない活用形。表の行と位置をそろえるため、消さずに薄くする。 */
+.quiz-choice.is-outside{border-style:dashed;background:transparent;opacity:.38}
 .quiz-choice:focus-visible,.quiz-row-choice:focus-visible{outline:2px solid var(--accent-strong);outline-offset:1px}
 .quiz-row-answer{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:6px;font-size:12px}
 .quiz-row-answer[hidden]{display:none!important}
@@ -159,7 +161,7 @@
 /* 範囲の「詳しく選ぶ」：すべて選ぶ／すべて外す */
 .range-bulk{display:flex;gap:6px;margin:6px 0}
 .range-bulk button{min-height:32px;padding:0 10px;font-size:12px}
-/* 段（4段階）とレベル（7段階）の色。レベルは4色の間に中間色を挟む
+/* レベルの色。4色の間に中間色を挟んだ7色から、6段階へ割り当てる
    （1=1色目、2=1色目と2色目の中間、3=2色目 … 7=4色目。段の数が少ないモードは conj-session-ui.js の levelColor で割り当てる）。文字色は全テーマ共通の濃い茶。 */
 :root{--stage-c1:#f2e2b8;--stage-c2:#d3e7c5;--stage-c3:#c4dcef;--stage-c4:#dccbee;--stage-ink:#3a2f25}
 [data-level="1"]{--stage-bg:var(--stage-c1)}

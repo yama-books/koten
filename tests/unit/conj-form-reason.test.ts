@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FORMS, questionTier, stageExamples } from '../../conj/conj-quiz-engine.mjs';
+import { FORMS, buildFormChoices, levelWeight, pickQuestion, questionLevel, stageExamples } from '../../conj/conj-quiz-engine.mjs';
 import { auxExamplesExpected, heldDataExpected, quizExamplesPath, wordExamplesPath } from '../../tools/conj-layout-check/held-data.ts';
 
 // 2026-12-26: 活用形の問いの答え合わせに理由を出し、見分けにくい用例はレベルが上がってから出す。
@@ -43,11 +43,11 @@ test('form reason: 活用形を問う用例のすべてに理由があり、問�
     assert.match(r.formReason, /。$/u, r.id);
     assert.ok(r.formReasonTag.split(' ').length <= 2, r.id);
     for (const part of r.formReasonTag.split(' ')) assert.ok(part.length >= 1 && part.length <= 4, r.id + part);
-    assert.ok([undefined, 2, 3].includes(r.formTier), r.id);
-    if (r.hardNote) assert.equal(r.formTier, 3, r.id);
+    assert.ok([1, 2, 3, 4, 5, 6].includes(r.formLevel), r.id);
+    if (r.hardNote) assert.equal(r.formLevel, 6, r.id);
   }
   const rest = [...bank.filter((r: any) => !(r.publicEnabled && r.formQuizEligible)), ...drill.filter((r: any) => !r.form)];
-  for (const r of rest) assert.deepEqual([r.formReason, r.formReasonTag, r.formTier], [undefined, undefined, undefined], r.exampleId ?? r.id);
+  for (const r of rest) assert.deepEqual([r.formReason, r.formReasonTag, r.formLevel], [undefined, undefined, undefined], r.exampleId ?? r.id);
 });
 
 dataTest('form reason: 理由の文は、正解の活用形と、実際に続く語に合っている', () => {
@@ -84,29 +84,71 @@ test('form reason: 直後の語だけでは取り違える用例は、読んで�
   assert.equal(asked.some((r: any) => r.id === 'aux-122'), false); // 「まじげ」は語幹の役
 });
 
-test('question stages: 難しい用例は、レベルが上がってから出す', () => {
-  const make = (tier: number, count: number, extra = {}) => Array.from({ length: count }, (_, i) => ({ exampleId: `t${tier}-${i}`, formTier: tier, ...extra }));
-  const pool = [...make(1, 20), ...make(2, 12), ...make(3, 6, { hardNote: { text: '解説' } })];
-  const tiers = (quizMode: string, level: number, maxLevel: number, examples = pool) =>
-    [...new Set(stageExamples(examples, { quizMode, maxLevel, levelOf: () => level }).map((e: any) => questionTier(e, 'form')))].sort();
-  assert.deepEqual([1, 2, 3].map((level) => tiers('form', level, 3)), [[1], [1, 2], [1, 2, 3]]);
-  // 活用の種類・終止形では、「難」の解説が付くものだけを、いちばん上のレベルまで待たせる。
-  assert.deepEqual([1, 3, 4].map((level) => tiers('type', level, 4)), [[1, 2], [1, 2], [1, 2, 3]]);
-  assert.deepEqual([1, 2, 3].map((level) => tiers('lemma', level, 3)), [[1, 2], [1, 2], [1, 2, 3]]);
-  // 範囲を狭めて10問に足りないときは、次の難しさまで広げる。足りるなら広げない。
-  assert.deepEqual(tiers('form', 1, 3, [...make(1, 4), ...make(2, 12), ...make(3, 6)]), [1, 2]);
-  assert.deepEqual(tiers('form', 1, 3, make(3, 1)), [3]);
-  assert.deepEqual(stageExamples([], { quizMode: 'form', maxLevel: 3, levelOf: () => 1 }), []);
+test('question stages: レベルが上がるほど、出る用例の種類が増える', () => {
+  const make = (formLevel: number, count: number, extra = {}) => Array.from({ length: count }, (_, i) => ({ exampleId: `t${formLevel}-${i}`, formLevel, ...extra }));
+  const pool = [1, 2, 3, 4, 5, 6].flatMap((level) => make(level, 12));
+  const shown = (level: number, examples = pool) => [...new Set(stageExamples(examples, { quizMode: 'form', levelOf: () => level }).map((e: any) => e.formLevel))];
+  for (const level of [1, 2, 3, 4, 5, 6]) assert.deepEqual(shown(level), [1, 2, 3, 4, 5, 6].slice(0, level));
+  // 範囲を狭めて10問に足りないときは、足りるところまで先のレベルへ広げる。足りるなら広げない。
+  assert.deepEqual(shown(1, [...make(1, 4), ...make(2, 12), ...make(3, 6)]), [1, 2]);
+  assert.deepEqual(shown(1, [...make(1, 4), ...make(4, 3), ...make(5, 6), ...make(6, 6)]), [1, 4, 5]);
+  assert.deepEqual(shown(1, make(6, 1)), [6]);
+  assert.deepEqual(stageExamples([], { quizMode: 'form', levelOf: () => 1 }), []);
   // 用言と助動詞は、それぞれのレベルで決める。
   const mixed = [...make(1, 10, { partOfSpeech: '動詞' }), ...make(2, 10, { partOfSpeech: '助動詞' })];
-  assert.equal(stageExamples(mixed, { quizMode: 'form', maxLevel: 3, levelOf: (e: any) => (e.partOfSpeech === '助動詞' ? 2 : 1) }).length, 20);
+  assert.equal(stageExamples(mixed, { quizMode: 'form', levelOf: (e: any) => (e.partOfSpeech === '助動詞' ? 2 : 1) }).length, 20);
 });
 
-dataTest('question stages: 最初のレベルでも、6つの活用形がすべて出る', () => {
+test('question stages: いまのレベルの用例が半分ほど出る。少ないときは4倍まで', () => {
+  const make = (formLevel: number, count: number) => Array.from({ length: count }, (_, i) => ({ exampleId: `t${formLevel}-${i}`, formLevel, partOfSpeech: '動詞' }));
+  const share = (examples: any[]) => {
+    const weightOf = levelWeight(examples, { quizMode: 'form', levelOf: () => 2 });
+    const sum = (list: any[]) => list.reduce((total, e) => total + weightOf(e), 0);
+    return sum(examples.filter((e) => e.formLevel === 2)) / sum(examples);
+  };
+  assert.equal(share([...make(1, 30), ...make(2, 10)]), 0.5);
+  assert.equal(share([...make(1, 10), ...make(2, 30)]), 0.75, '多いものを減らしはしない');
+  assert.equal(share([...make(1, 96), ...make(2, 1)]), 0.04);
+  assert.equal(share(make(1, 5)), 0);
+  const gates = { publicEnabled: true, humanApprovalStatus: 'approved', quotationStatus: 'approved', finalComplianceStatus: 'approved', releaseQaStatus: 'approved', bucket: 'standard', formQuizEligible: true, form: '未然形' };
+  const [first, second] = [make(1, 1)[0], make(2, 1)[0]].map((e) => ({ ...e, ...gates }));
+  const weightOf = (e: any) => (e === second ? 3 : 1);
+  assert.equal(pickQuestion([first, second], { quizMode: 'form', weightOf, rng: () => 0.2 } as any), first);
+  assert.equal(pickQuestion([first, second], { quizMode: 'form', weightOf, rng: () => 0.3 } as any), second);
+});
+
+test('question stages: 活用形のレベル1は3つから選ぶ。先のレベルの用例が出たときは6つから選ぶ', () => {
+  const open = (options: any) => buildFormChoices(options).filter((c: any) => !c.outside).map((c: any) => c.canonical);
+  assert.deepEqual(open({ level: 1, example: { formLevel: 1 } }), ['未然形', '終止形', '已然形']);
+  for (const options of [{ level: 1, example: { formLevel: 3 } }, { level: 2, example: { formLevel: 1 } }, undefined]) assert.deepEqual(open(options), FORMS);
+  assert.equal(buildFormChoices({ level: 1, example: { formLevel: 1 } } as any).length, 6, '表の行と位置をそろえる');
+});
+
+test('question stages: 活用の種類と終止形は、活用の種類と紛らわしさで決まる', () => {
+  const level = (partOfSpeech: string, conjugationType: string, extra = {}) => questionLevel({ partOfSpeech, conjugationType, ...extra }, 'type');
+  assert.deepEqual(['カ行四段活用', 'マ行上二段活用', 'マ行上一段活用', 'カ行下一段活用', 'カ行変格活用', 'ラ行変格活用', 'ヤ行下二段活用', 'ワ行上一段活用', 'ア行下二段活用']
+    .map((kind) => level('動詞', kind)), [1, 1, 2, 2, 3, 3, 5, 5, 5]);
+  assert.deepEqual([level('形容詞', 'シク活用'), level('形容動詞', 'ナリ活用'), level('形容動詞', 'タリ活用')], [1, 1, 3]);
+  assert.deepEqual(['四段型', 'ラ変型', '形容詞（ク活用）型', '特殊型', 'ナ変型', 'サ変型', '無変化型'].map((kind) => level('助動詞', kind)), [1, 1, 2, 3, 4, 5, 5]);
+  assert.equal(level('助動詞', 'ラ変型（伝聞・推定）', { originalTarget: 'なり' }), 6);
+  assert.equal(level('助動詞', '特殊型', { originalTarget: 'ぬ' }), 6);
+  assert.equal(level('動詞', 'カ行四段活用', { hardNote: { text: '解説' } }), 6);
+});
+
+dataTest('question stages: 活用形のどのレベルにも、用言・助動詞とも10問以上の新しい用例がある', () => {
   const texts = contexts();
-  const forms = (keep: (r: any) => boolean) => new Set(asked.filter((r: any) => !r.formTier && keep(r)).map((r: any) => texts.get(r.id)!.form));
-  assert.equal(forms((r) => r.partOfSpeech && r.partOfSpeech !== 'auxiliary').size, FORMS.length);
-  assert.equal(forms((r) => r.partOfSpeech === 'auxiliary' || r.id.startsWith('aux-')).size, FORMS.length);
-  const count = (tier: number) => asked.filter((r: any) => (r.formTier ?? 1) === tier).length;
-  assert.ok(count(1) > count(2) && count(2) > count(3) && count(3) < 40, [1, 2, 3].map(count).join());
+  const isAux = (r: any) => r.partOfSpeech === 'auxiliary' || (!r.partOfSpeech && r.id.startsWith('aux-'));
+  for (const aux of [true, false]) for (const level of [1, 2, 3, 4, 5, 6]) {
+    const fresh = asked.filter((r: any) => isAux(r) === aux && r.formLevel === level);
+    assert.ok(fresh.length >= 20, `${aux} ${level}: ${fresh.length}`);
+    const forms = new Set(fresh.map((r: any) => texts.get(r.id)!.form));
+    if (level === 1) assert.deepEqual([...forms].sort(), ['未然形', '終止形', '已然形'].sort());
+  }
+  // レベル1は「ず」「ど・ども」に続くものと、引用でない言い切りだけ。係り結びは5から。
+  for (const r of asked) {
+    if (r.formLevel === 1) assert.match(r.formReasonTag, /^(?:(?:ず|ども?) に続く|言い切り)$/u, r.id);
+    if (/^引用の/u.test(r.formReason)) assert.ok(r.formLevel >= 2, r.id);
+    if (/の結び$/u.test(r.formReasonTag)) assert.ok(r.formLevel >= 5, r.id);
+    assert.equal(/活用表でも、この形は/u.test(r.formReason), r.formLevel === 2, r.id);
+  }
 });

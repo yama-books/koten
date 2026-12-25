@@ -123,7 +123,7 @@ test('range: autoTableLevel follows the §42-4 mastery thresholds',()=>{
   assert.equal(range.autoTableLevel({},keys),1);
   assert.equal(range.autoTableLevel({'x:main:0':{c:1,w:0}},[]),1);
   const all=Object.fromEntries(keys.slice(0,24).map(key=>[key,{c:2,w:0}]));
-  assert.equal(range.autoTableLevel(all,keys),7);
+  assert.equal(range.autoTableLevel(all,keys),6);
   // 12/24 distinct, all correct: coverage .5 -> mastery .5 -> Lv4
   const half=Object.fromEntries(keys.slice(0,12).map(key=>[key,{c:1,w:0}]));
   assert.equal(range.autoTableLevel(half,keys),4);
@@ -167,7 +167,17 @@ test('range: the table mastery behind the automatic level is available on its ow
   assert.equal(range.tableMastery({},keys),0);
   assert.equal(range.tableMastery(slots,[]),0);
   assert.equal(range.tableMastery(null,null),0);
-  assert.deepEqual(range.LEVEL_THRESHOLDS,[.18,.32,.48,.64,.78,.90]);
+  assert.deepEqual(range.LEVEL_THRESHOLDS,[.18,.32,.48,.64,.82]);
+});
+
+test('range: 前の版の7段階で決めたレベルは、空欄の数がいちばん近い6段階に読み替える',()=>{
+  const read=(value:object)=>range.loadTablePrefs({getItem:()=>JSON.stringify(value)}).manualLevel;
+  assert.deepEqual([1,2,3,4,5,6,7].map(manualLevel=>read({version:1,mode:'manual',manualLevel})),[1,2,3,4,5,5,6]);
+  assert.deepEqual([1,4,5,6].map(manualLevel=>read({version:2,mode:'manual',manualLevel})),[1,4,5,6]);
+  assert.equal(read({version:2,mode:'manual',manualLevel:7}),4);
+  let saved='';
+  range.saveTablePrefs({setItem:(_key:string,value:string)=>{saved=value;}},{mode:'manual',manualLevel:6});
+  assert.equal(read(JSON.parse(saved)),6,'保存し直しても、もう一度は読み替えない');
 });
 
 test('range: 1つずつ選んだ結果が同じ中身なら、「動詞」などの名前に戻す',()=>{

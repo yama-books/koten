@@ -231,10 +231,10 @@ test('gloss §8-10: 百人一首 itadura shows only the basic gloss and いた[�
   assert.match(html, /if\(emphasis\.includes\(word\)\)\{/);
 });
 
-test('gloss: aux kind line carries the connection and follows hideKind; Lv5–7 labels say 接続なし', () => {
+test('gloss: aux kind line carries the connection and follows hideKind; Lv5・6 labels say 接続なし', () => {
   assert.match(html, /function renderKindText\(el,item\)\{[\s\S]*?conn\.textContent=item\.connectionShort\+"接続";/);
   assert.match(html, /function renderKindInitial\(\)\{[\s\S]*?if\(hideKindAtStart\(\)\)\{\s*renderKindText\(el,current\);\s*el\.classList\.add\("kind-hidden"\);/);
-  for (const n of [5, 6, 7]) assert.match(html, new RegExp(`${n}:\\{ratio:[^}]*hideKind:true,\\s*label:"[^"]*・活用型・接続なし"\\}`));
+  for (const n of [5, 6]) assert.match(html, new RegExp(`${n}:\\{ratio:[^}]*hideKind:true,\\s*label:"[^"]*・活用型・接続なし"\\}`));
   assert.doesNotMatch(html, /id="auxInfo"/);
 });
 

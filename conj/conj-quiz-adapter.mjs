@@ -1,4 +1,4 @@
-import { FORMS, isPublicQuizEligible, buildTypeCatalog } from './conj-quiz-engine.mjs?v=20261226-reason';
+import { FORMS, isPublicQuizEligible, buildTypeCatalog } from './conj-quiz-engine.mjs?v=20261226-six';
 
 const POS = { verb:'動詞', adj:'形容詞', adjv:'形容動詞', aux:'助動詞' };
 const POS_KEYS = { verb:'verb', adjective:'adj', adjectivalVerb:'adjv', adjectival_noun:'adjv', auxiliary:'aux', ...Object.fromEntries(Object.entries(POS).map(([k,v])=>[v,k])), adj:'adj', adjv:'adjv', aux:'aux' };
@@ -183,7 +183,7 @@ export function resolveDrillRecords(eligibility, examples, items) {
       conjugationType:item.kind,form:allow.formCandidates ? null : example.form,
       ...(allow.formCandidates ? {formCandidates:allow.formCandidates} : {}),
       ...(allow.hardNote ? {hardNote:allow.hardNote} : {}),
-      ...(allow.formReason ? {formReason:allow.formReason,formReasonTag:allow.formReasonTag,formTier:allow.formTier ?? 1} : {}),classification:'standard',bucket:'standard',
+      ...(allow.formReason ? {formReason:allow.formReason,formReasonTag:allow.formReasonTag,formLevel:allow.formLevel} : {}),classification:'standard',bucket:'standard',
       formQuizEligible:allow.form === true,typeQuizEligible:allow.type === true,
       quotationExcerpt:excerpt,originalTarget:target,targetOccurrence:occurrence,source,
       tableItem:{...item,id:'quiz:'+exampleId,example:excerpt,target,occurrence,poem:example.poem ?? null,source,

@@ -278,35 +278,54 @@ export function quizMasteryStage(history, partOfSpeech, quizMode='type') {
   const auxiliary=normalizePartOfSpeech(partOfSpeech)==='助動詞';
   const historyForDomain=(history?.events || []).filter(e=>e.quizMode===quizMode &&
     (normalizePartOfSpeech(e.partOfSpeech)==='助動詞')===auxiliary);
-  const stageAt=(events)=>{
-    const passes=(count,minIndependent,maxWrong,minSamples)=>{
-      const recent=events.slice(-count);
-      return recent.length>=minSamples &&
-        recent.filter(e=>e.correct===true && Number(e.maxHintLevel)===0).length>=minIndependent &&
-        recent.filter(e=>e.correct!==true).length<=maxWrong;
-    };
-    if(passes(20,16,2,18))return 3;
-    if(passes(12,9,1,10))return 2;
-    if(passes(8,3,1,5))return 1;
-    return 0;
-  };
+  // 段を上げる条件：直近 count 問のうち、ヒントなしの正解が independent 以上、まちがいが wrong 以下、解いた数が samples 以上。
+  const total=historyForDomain.length, independent=[0], wrong=[0];
+  historyForDomain.forEach((e,i)=>{
+    independent.push(independent[i]+(e.correct===true && Number(e.maxHintLevel)===0 ? 1 : 0));
+    wrong.push(wrong[i]+(e.correct!==true ? 1 : 0));
+  });
   // A stage once earned is kept: return the highest one ever reached, so a run of
   // misses never lowers the level.
   let peak=0;
-  for(let end=1;end<=historyForDomain.length;end++)peak=Math.max(peak,stageAt(historyForDomain.slice(Math.max(0,end-20),end)));
+  for(let end=1;end<=total && peak<STAGE_RULES.length;end++){
+    for(let stage=STAGE_RULES.length;stage>peak;stage--){
+      const rule=STAGE_RULES[stage-1], start=Math.max(0,end-rule.count);
+      if(end-start>=rule.samples && independent[end]-independent[start]>=rule.independent && wrong[end]-wrong[start]<=rule.wrong){peak=stage;break;}
+    }
+  }
   return peak;
 }
+const STAGE_RULES=[
+  {count:8,independent:3,wrong:1,samples:5},
+  {count:12,independent:9,wrong:1,samples:10},
+  {count:20,independent:16,wrong:2,samples:18},
+  {count:30,independent:25,wrong:3,samples:28},
+  {count:40,independent:34,wrong:4,samples:38},
+];
+// 段（0〜5）は、レベル1〜6に当たる。
 export function scopeForMasteryStage(stage) {
-  return [CHOICE_SCOPE.NEAR,CHOICE_SCOPE.PART_OF_SPEECH,CHOICE_SCOPE.CROSS_POS,CHOICE_SCOPE.ALL][Math.max(0,Math.min(3,Number(stage)||0))];
+  const {NEAR,PART_OF_SPEECH,CROSS_POS,ALL}=CHOICE_SCOPE;
+  return [NEAR,NEAR,PART_OF_SPEECH,PART_OF_SPEECH,CROSS_POS,ALL][Math.max(0,Math.min(5,Number(stage)||0))];
 }
 
 export function rowModeForMasteryStage(stage, requested='auto') {
   if(requested==='input')return ROW_MODE.SELECT; // 「入力」は廃止
   if(requested!=='auto')return requested;
-  return Math.max(0,Math.min(3,Number(stage)||0))>=2 ? ROW_MODE.SELECT : ROW_MODE.OMITTED;
+  return (Number(stage)||0)>=3 ? ROW_MODE.SELECT : ROW_MODE.OMITTED;
 }
 
-export function buildTypeChoices({ example, masterEntries, scope = CHOICE_SCOPE.NEAR, nearCount = 4, rng = Math.random }) {
+// 活用の種類を出し始めるレベル。選択肢も同じ順に増やす。
+// 用言は 四段・上二段・下二段 → 上一段・下一段 → 変格活用。助動詞は 四段型・下二段型・ラ変型 → 形容詞型 → 特殊型 → ナ変型・形容動詞型 → 残り。
+const VERB_KIND_LEVELS = { 四: 1, 上二: 1, 下二: 1, 上一: 2, 下一: 2 };
+const AUX_KIND_LEVELS = { 四段型: 1, 下二段型: 1, ラ変型: 1, 形容詞型: 2, 特殊型: 3, ナ変型: 4, 形容動詞型: 4 };
+function kindLevel(partOfSpeech, canonical) {
+  const pos = normalizePartOfSpeech(partOfSpeech);
+  if (pos === '動詞') return VERB_KIND_LEVELS[familyForType(canonical)] ?? 3;
+  if (pos === '助動詞') return AUX_KIND_LEVELS[auxTypeFamily(canonical)] ?? 5;
+  return 1;
+}
+
+export function buildTypeChoices({ example, masterEntries, scope = CHOICE_SCOPE.NEAR, level = null, nearCount = 4, rng = Math.random }) {
   if (!example?.conjugationType) return [];
   const catalog = buildTypeCatalog(masterEntries);
   const pos = normalizePartOfSpeech(example.partOfSpeech);
@@ -339,7 +358,11 @@ export function buildTypeChoices({ example, masterEntries, scope = CHOICE_SCOPE.
   const others = stableShuffle(domain.filter(x => x.partOfSpeech !== pos), rng);
   const auxiliary=pos==='助動詞';
   let pool;
-  if (scope === CHOICE_SCOPE.ALL) pool = [correct, ...samePos, ...others];
+  // level があるときは、そのレベルまでに出てくる活用の種類だけを並べる。問いの答えがそれより先の種類なら、そこまで広げる。
+  const reach = level === null ? 0 : Math.max(level, kindLevel(pos, correct.canonical));
+  if (reach && reach < 5) pool = [correct, ...samePos.filter(x => kindLevel(pos, x.canonical) <= reach)];
+  else if (reach === 5 && !auxiliary) pool = [correct, ...samePos, ...others.slice(0,2)];
+  else if (reach || scope === CHOICE_SCOPE.ALL) pool = [correct, ...samePos, ...others];
   else if (scope === CHOICE_SCOPE.CROSS_POS) pool = auxiliary ? [correct,...near.slice(0,7)] : [correct, ...samePos, ...others.slice(0,2)];
   else if (scope === CHOICE_SCOPE.PART_OF_SPEECH) pool = auxiliary ? [correct,...near.slice(0,5)] : [correct, ...samePos];
   else pool = [correct, ...near.slice(0, Math.max(1, nearCount-1))];
@@ -356,8 +379,12 @@ export function buildTypeChoices({ example, masterEntries, scope = CHOICE_SCOPE.
   })));
 }
 
-export function buildFormChoices() {
+// レベル1では、このレベルの用例の答えになる3つだけから選ぶ。ほかの活用形は、表の行と位置をそろえるために並べ、選べなくする。
+const FIRST_FORMS = ["未然形", "終止形", "已然形"];
+export function buildFormChoices({ level = null, example = null } = {}) {
+  const narrow = level === 1 && example?.formLevel === 1;
   return FORMS.map((form) => ({
+    outside: narrow && !FIRST_FORMS.includes(form),
     canonical: form,
     label: form.replace(/形$/, ""),
     displayLabel: form.replace(/形$/, ""),
@@ -488,12 +515,12 @@ export function buildHintMask({
   // H1: the same rows are shown for every answer at a given mastery stage.
   // Support becomes sparser only after independent answers have accumulated.
   if (quizMode === QUIZ_MODE.FORM) {
-    const fixed=masteryStage>=2?[0,2]:masteryStage>=1?[0,2,4]:[0,2,3,4];
+    const fixed=masteryStage>=4?[0,2]:masteryStage>=2?[0,2,4]:[0,2,3,4];
     fixed.filter(i => i < rows.length).forEach(i => visible.add(i));
   } else {
     const profileIndexes = hintProfile?.rowIndexes;
     if (Array.isArray(profileIndexes) && profileIndexes.length) {
-      profileIndexes.slice(0, masteryStage>=2?1:masteryStage>=1?2:3).forEach((i) => {
+      profileIndexes.slice(0, masteryStage>=4?1:masteryStage>=2?2:3).forEach((i) => {
         if (i >= 0 && i < rows.length) visible.add(i);
       });
     } else {
@@ -504,7 +531,7 @@ export function buildHintMask({
           const value = typeof row === "string" ? row : row?.value;
           return value && value !== "○";
         })
-        .slice(0, masteryStage>=2?1:masteryStage>=1?2:3)
+        .slice(0, masteryStage>=4?1:masteryStage>=2?2:3)
         .forEach(({ i }) => visible.add(i));
     }
   }
@@ -578,25 +605,44 @@ export function buildLearningEvent({
   };
 }
 
-// 用例の難しさ。活用形の問いは formTier（1〜3）、ほかの問いは「難」の解説が付くものだけを3とする。
-export function questionTier(example, quizMode) {
-  if (quizMode === QUIZ_MODE.FORM) return example?.formTier ?? 1;
-  return example?.hardNote ? 3 : 1;
+// 同じ形が別の助動詞にもあり、前後から見分ける必要がある語形（断定と伝聞の「なり」、「ず」と「ぬ」の「ぬ・ね」など）。
+const AUX_LOOKALIKES = new Set(['なり', 'なる', 'なれ', 'に', 'ぬ', 'ね', 'る', 'れ']);
+
+// 用例を出し始めるレベル（1〜6）。活用形の問いは生成のときに付けた formLevel、
+// 活用の種類と終止形の問いは活用の種類で決める。「難」の解説が付くものは、いちばん上のレベルだけに出す。
+export function questionLevel(example, quizMode) {
+  if (quizMode === QUIZ_MODE.FORM) return example?.formLevel ?? 1;
+  if (example?.hardNote) return 6;
+  const pos = normalizePartOfSpeech(example?.partOfSpeech);
+  if (pos === '助動詞' && AUX_LOOKALIKES.has(example.originalTarget)) return 6;
+  // 「得」「見ゆ」「植う」のように、行を取り違えやすい動詞。
+  if (pos === '動詞' && ['ア', 'ヤ', 'ワ'].includes(rowForType(example.conjugationType))) return 5;
+  if (example?.conjugationType === 'タリ活用') return 3;
+  return kindLevel(pos, example?.conjugationType);
 }
 
-// 難しい用例は、レベルが上がってから出す。3はいちばん上のレベルだけ、2はレベル2から。
-// 範囲を狭めて用例が足りないときだけ、次の難しさまで広げる（1回分の10問で同じ文を繰り返さないため）。
-export function stageExamples(examples, { quizMode, levelOf, maxLevel, minimum = 10 }) {
-  const over = (example) => {
-    const level = levelOf(example);
-    return questionTier(example, quizMode) - (level >= maxLevel ? 3 : Math.min(2, level));
-  };
+// レベルが上がるにつれて、出る用例の種類を増やす。
+// 範囲を狭めて用例が足りないときだけ、足りるまで先のレベルの用例へ広げる（1回分の10問で同じ文を繰り返さないため）。
+export function stageExamples(examples, { quizMode, levelOf, minimum = 10 }) {
   const enough = Math.min(minimum, examples.length);
-  for (const allowance of [0, 1]) {
-    const pool = examples.filter((example) => over(example) <= allowance);
+  for (let allowance = 0; allowance < 5; allowance++) {
+    const pool = examples.filter((example) => questionLevel(example, quizMode) - levelOf(example) <= allowance);
     if (pool.length >= enough) return pool;
   }
   return examples;
+}
+
+// いまのレベルで増えた種類が、前からある種類に埋もれないようにする重み。半分ほどがいまのレベルの用例になる。
+// 数が少ないときは同じ文ばかりにならないよう、4倍までにする。
+export function levelWeight(examples, { quizMode, levelOf }) {
+  const auxiliary = (example) => normalizePartOfSpeech(example.partOfSpeech) === '助動詞';
+  const isNew = (example) => questionLevel(example, quizMode) === levelOf(example);
+  const weights = new Map([true, false].map((aux) => {
+    const group = examples.filter((example) => auxiliary(example) === aux);
+    const fresh = group.filter(isNew).length;
+    return [aux, fresh ? Math.max(1, Math.min(4, (group.length - fresh) / fresh)) : 1];
+  }));
+  return (example) => (isNew(example) ? weights.get(auxiliary(example)) : 1);
 }
 
 export function pickQuestion(
@@ -606,6 +652,7 @@ export function pickQuestion(
     partOfSpeech = null,
     attentionWeight = DEFAULT_ATTENTION_WEIGHT,
     lastExampleId = null,
+    weightOf = () => 1,
     rng = Math.random,
   }
 ) {
@@ -619,10 +666,10 @@ export function pickQuestion(
 
   const weighted = pool.map((example) => ({
     example,
-    weight:
-      (example.bucket ?? example.standardOrAttention) === "attention"
+    weight: weightOf(example) *
+      ((example.bucket ?? example.standardOrAttention) === "attention"
         ? Math.min(1, Math.max(0, Number.isFinite(attentionWeight) ? attentionWeight : DEFAULT_ATTENTION_WEIGHT))
-        : 1,
+        : 1),
   }));
 
   const total = weighted.reduce((s, x) => s + x.weight, 0);

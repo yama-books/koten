@@ -86,7 +86,7 @@ async function levels(context: Context, size: Size): Promise<void> {
   assert.deepEqual([await page.locator('#recordScreen').isVisible(), await page.evaluate('document.activeElement.id')], [true, 'openRecordSettings']);
   // 自分で決めているモードがあるときは、この表が何かを書く。
   await page.locator('#closeRecord').click();
-  await page.evaluate("setManualLevel('table',7)");
+  await page.evaluate("setManualLevel('table',6)");
   await openRecord(page);
   assert.equal(await page.locator('#recordLevelsNote').isVisible(), true);
   assert.equal(await page.locator('#recordLevels tr').nth(1).locator('td').first().innerText(), '4');

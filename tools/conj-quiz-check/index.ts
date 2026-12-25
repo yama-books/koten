@@ -499,7 +499,7 @@ try{
   assert.equal(await empty.locator('#examplePanel').isVisible(),true,'drill example control still works');
   await chooseMode(empty,'type');await setPos(empty,'verb');
   await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));startSession();});
-  assert.equal(await empty.evaluate('quizState.choiceScope'),'all');
+  assert.equal(await empty.evaluate('quizState.choiceScope'),'part_of_speech');
   assert.equal(await empty.evaluate('quizState.shortLabels'),true);
   assert.equal(await empty.evaluate('quizState.rowMode'),'select','level 4 asks the verb row');
   assert.equal(await empty.locator('#levelBadge').innerText(),'用言 レベル4');
@@ -817,10 +817,10 @@ try{
     const beforeRowLedger=await page.evaluate(()=>localStorage.getItem('katsuyoProtoV37'));
     for(const pos of ['verb','adj','adjv','aux']){
       await setPos(page,pos);
-      for(const stage of [2,3])for(const requested of ['auto','select']){
+      for(const stage of [3,5])for(const requested of ['auto','select']){
         await page.evaluate(({stage,requested})=>{
           forgetLevels();
-          stats.quiz={events:Array.from({length:stage===2?10:20},()=>({quizMode:'type',partOfSpeech:quizState.example.partOfSpeech,correct:true,maxHintLevel:0}))};
+          stats.quiz={events:Array.from({length:stage===3?18:38},()=>({quizMode:'type',partOfSpeech:quizState.example.partOfSpeech,correct:true,maxHintLevel:0}))};
           quizSettings.choiceScope='auto';quizSettings.rowMode=requested;raiseLevels();nextQuizQuestion();
         },{stage,requested});
         assert.equal(await page.evaluate('quizState.masteryStage'),stage);

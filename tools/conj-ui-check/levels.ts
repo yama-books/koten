@@ -23,7 +23,7 @@ async function everyLevel(context: Context): Promise<void> {
   const result: { count: number; bad: string[] } = await page.evaluate(() => {
     const saved = [current, tablePrefs, blankSlots, questionLevel], bad: string[] = [];
     for (const item of items) {
-      const seen = [1, 2, 3, 4, 5, 6, 7].map((manualLevel) => {
+      const seen = [1, 2, 3, 4, 5, 6].map((manualLevel) => {
         current = item; tablePrefs = { mode: 'manual', manualLevel }; chooseBlankSlots();
         return { blanks: blankSlots.size, hidden: (item.pos === 'aux' ? auxLevelPresets : generalLevelPresets)[questionLevel].hideKind };
       });
@@ -46,7 +46,7 @@ async function separate(context: Context): Promise<void> {
   await page.evaluate((list: object[]) => { stats.quiz.events = list; startSession(); }, events(20, 'type', '動詞'));
   await settle(page);
   assert.equal(await badge(page), '用言 レベル4');
-  assert.deepEqual(await page.evaluate('[quizState.shortLabels,quizState.choiceScope,quizState.rowMode]'), [true, 'all', 'select']);
+  assert.deepEqual(await page.evaluate('[quizState.shortLabels,quizState.choiceScope,quizState.rowMode]'), [true, 'part_of_speech', 'select']);
   await pos(page, 'adj');
   assert.equal(await badge(page), '用言 レベル4', '形容詞も用言のレベルを使う');
   assert.equal(await page.evaluate('quizState.shortLabels'), true);
@@ -82,19 +82,19 @@ async function firstOpen(context: Context): Promise<void> {
   }
   await page.context().close();
 
-  // 前の版は、選んだ範囲だけで数えていた。狭い範囲で高かった人のレベルを下げない（カ変だけを全部正解 → レベル7）。
+  // 前の版は、選んだ範囲だけで数えていた。狭い範囲で高かった人のレベルを下げない（カ変だけを全部正解 → いちばん上のレベル）。
   const narrow = JSON.stringify({ version: 1, preset: 'custom', verbFamilies: ['ka_hen'], adjectiveFamilies: [], auxiliaryItemIds: [] });
   const [slots, auxCode] = await (async () => { const probe = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: narrow } }); const found = await probe.evaluate("[selectableSlotKeys(),ConjRange.encodeRangeCode(ConjRange.normalize({preset:'aux'},items),items)]"); await probe.context().close(); return found as [string[], string]; })();
   assert.ok(slots.length > 0 && slots.length < 18, `カ変のマスが ${slots.length} 個`);
   const old = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: narrow, katsuyoProtoV37: JSON.stringify({ slots: Object.fromEntries(slots.map((slot) => [slot, { c: 1, w: 0 }])) }) } });
-  assert.equal((await kept(old)).table.yogen, 7, '更新前に見えていたレベルより下がる');
+  assert.equal((await kept(old)).table.yogen, 6, '更新前に見えていたレベルより下がる');
   assert.equal((await kept(old)).table.aux, 1, '範囲にない助動詞まで上がる');
   await old.context().close();
 
   // 更新後、最初に先生の範囲（助動詞だけ）で開いても、自分の範囲で見えていたレベルを下げない。
   const taught = await context.open({ width: 1280, height: 800 }, { storage: { conjRangePreferences: narrow, conjTeacherRangeCode: auxCode, katsuyoProtoV37: JSON.stringify({ slots: Object.fromEntries(slots.map((slot) => [slot, { c: 1, w: 0 }])) }) } });
   assert.equal(await taught.evaluate("Boolean(teacherRangeCode)&&pool().every(item=>item.pos==='aux')"), true, '先生の範囲になっていない');
-  assert.equal((await kept(taught)).table.yogen, 7, '先生の範囲で開くと、自分の範囲で見えていたレベルより下がる');
+  assert.equal((await kept(taught)).table.yogen, 6, '先生の範囲で開くと、自分の範囲で見えていたレベルより下がる');
   await taught.context().close();
 }
 
@@ -158,8 +158,8 @@ async function dialog(context: Context): Promise<void> {
   await page.locator('#levelBadge').click();
   assert.equal(await page.locator('#levelTitle').innerText(), '活用の種類（用言） レベル1');
   assert.match(await body.innerText(), /ヒントなしの正解が、あと最短5問続くと上がります/);
-  assert.match(await body.innerText(), /レベルが上がるほど、選択肢が増えます/);
-  assert.deepEqual(await steps(), { count: 4, here: 1, reached: 1 });
+  assert.match(await body.innerText(), /レベルが上がるほど、出る活用の種類と選択肢が増えます/);
+  assert.deepEqual(await steps(), { count: 6, here: 1, reached: 1 });
   assert.equal((await body.innerText()).match(/いまここ/g)?.length, 1);
   assert.equal(await inside(), true, 'いちばん下の段で、図がはみ出す');
   // 説明を開いているあいだの Enter は、後ろの問題に効かない。閉じると、押したボタンへ戻る。
@@ -180,7 +180,7 @@ async function dialog(context: Context): Promise<void> {
 
   await mode(page, 'lemma');
   await page.locator('#levelBadge').click();
-  assert.deepEqual(await steps(), { count: 3, here: 1, reached: 1 });
+  assert.deepEqual(await steps(), { count: 6, here: 1, reached: 1 });
   await close();
 
   await page.evaluate(() => (document.getElementById('supportLevel') as HTMLElement).click());
@@ -195,7 +195,7 @@ async function dialog(context: Context): Promise<void> {
   await mode(page, 'table');
   await pos(page, 'verb');
   await page.locator('#levelBadge').click();
-  assert.deepEqual(await steps(), { count: 7, here: 3, reached: 3 });
+  assert.deepEqual(await steps(), { count: 6, here: 3, reached: 3 });
   assert.match(await body.innerText(), /次のレベルまで 60%/);
   await page.locator('#levelTitle').press('Enter');
   assert.deepEqual(await page.evaluate("[document.getElementById('emptyGradeConfirm').open,answered]"), [false, false], '説明の上に、空のままの採点の確認が開く');
@@ -211,13 +211,15 @@ async function dialog(context: Context): Promise<void> {
   await close();
 
   // 自分で決めているとき。いちばん上の段でも、図は画面に収まる。
-  await page.evaluate('setManualLevel("table",7);restartQuestions()');
+  await page.evaluate('setManualLevel("table",6);restartQuestions()');
   await settle(page);
-  assert.equal(await badge(page), 'レベル7（固定）');
+  assert.equal(await badge(page), 'レベル6（固定）');
   await page.locator('#levelBadge').click();
   assert.match(await body.innerText(), /自分で決めたレベル/);
   assert.doesNotMatch(await body.innerText(), /次のレベルまで/);
-  assert.deepEqual(await steps(), { count: 7, here: 7, reached: 7 });
+  assert.deepEqual(await steps(), { count: 6, here: 6, reached: 6 });
   assert.equal(await inside(), true, 'いちばん上の段で、図がはみ出す');
+  // 猫は、今の段にだけ載る。
+  assert.deepEqual(await page.locator('.level-cat').evaluateAll((cats: HTMLImageElement[]) => cats.map((cat) => [cat.closest('li')!.getAttribute('aria-current'), cat.naturalWidth > 0])), [['step', true]]);
   await page.context().close();
 }

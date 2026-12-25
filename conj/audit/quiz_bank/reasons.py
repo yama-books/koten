@@ -3,8 +3,9 @@
 直後の語だけで決まるものは規則で作り、係り結び・離れた語に係るもの・歌の切れ目などは、本文を読んで確かめた一覧から引く。
 どちらにも当たらない用例は、誤った理由を出さないよう、生成を止める（ValueError）。
 
-段階（tier）: 1 = 直後の語や言い切りで素直に決まる。2 = 助詞の上の連体形、係り結び、ラ変型の連体形など。
-3 = ふつうの規則からは見つけにくいもの。活用形の問いではレベル1から1、レベル2から2、レベル3から3も出す。
+難しさ（tier）: 1 = 直後の語や言い切りで素直に決まる。2 = 助詞の上の連体形、係り結び、ラ変型の連体形など。
+3 = ふつうの規則からは見つけにくいもの。これと、語形が活用表の1か所だけに当たるか（sole）から、
+活用形の問いで出し始めるレベル（formLevel、1〜6）を決める。段の中身は level_of を見る。
 """
 import re
 
@@ -108,13 +109,48 @@ def _noun(rid, after):
     return m.group(0) if m else None
 
 
-def fields(rid, form, text, word, at):
+# レベル3で出す、助動詞以外の続き方（同じ語形が表の2か所以上にあるもの）。
+PLAIN_HEADS = {"体言", "用言", "補助動詞", "て", "つつ", "して", "ながら", "で"}
+
+
+def level_of(form, head, tail, tier, sole, quoted):
+    """活用形の問いで、この用例を出し始めるレベル。sole は、語形が活用表の1つの活用形だけに当たること、quoted は、引用の「と」の前で言い切ること。
+
+    1 = 「ず」「ど・ども」に続くものと、係り結びのない言い切り。2 = 活用表の形だけで決まるもの。
+    3 = 体言・用言・「て」などに続くもの、引用の「と」の前の言い切り、命令。4 = 助動詞の接続で決まるもの。
+    5 = 「ば」、助詞の上の連体形、ラ変型の連体形、二つの「なり」、係り結び（表の形と、ほかの手がかりを合わせる）。
+    6 = 表の形では決まらない係り結び、離れた用言にかかるもの、句切れなど。
+    """
+    if tier == 3:
+        return 6
+    if tail == "の結び":
+        return 5 if sole else 6
+    if head == "用言" and tier == 2:
+        return 6  # 離れた用言にかかるもの、助詞をはさむもの。
+    if head == "ば":
+        return 6 if tier == 2 else 5
+    if head == "なり":
+        return 5
+    if tier == 2:
+        return 3 if sole and head in PARTICLES else 5
+    if tail == "言い切り" and not quoted or (head, form) in (("ず", "未然形"), ("ど", "已然形"), ("ども", "已然形")):
+        return 1
+    if sole:
+        return 2
+    return 3 if head in PLAIN_HEADS or not head else 4
+
+
+def fields(rid, form, text, word, at, sole):
     """用例の記録に足す項目。text は空白を除いた本文、at は問う語の開始位置。
 
     formReason は採点結果に添える文、formReasonTag は表の吹き出しに出す短い語（「ず に続く」。空白の前は続く相手の語）。
+    formLevel は、活用形の問いで出し始めるレベル。
     """
     head, tail, reason, tier = explain(rid, form, text[:at], word, text[at + len(word):])
-    return {"formReason": reason, "formReasonTag": f"{head} {tail}".strip(), **({"formTier": tier} if tier > 1 else {})}
+    level = level_of(form, head, tail, tier, sole, reason.startswith("引用の"))
+    if level == 2:
+        reason += f"活用表でも、この形は{form}だけです。"
+    return {"formReason": reason, "formReasonTag": f"{head} {tail}".strip(), "formLevel": level}
 
 
 def explain(rid, form, before, word, after):

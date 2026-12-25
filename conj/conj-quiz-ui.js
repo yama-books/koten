@@ -17,7 +17,7 @@ async function collectQuizRecords(){
 
 async function initQuizUI(){
   try{
-    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261226-reason'),import('./conj-quiz-adapter.mjs?v=20261226-reason')]);
+    [quizEngine,quizAdapter]=await Promise.all([import('./conj-quiz-engine.mjs?v=20261226-six'),import('./conj-quiz-adapter.mjs?v=20261226-six')]);
     stats.quiz=quizAdapter.normalizeHistory(stats.quiz);
     quizMaster=quizAdapter.masterFromItems(items);
     const optionalRecords=async url=>{try{const response=await fetch(url);return response.ok?(await response.json()).records||[]:[];}catch(_error){return[];}};
@@ -108,12 +108,12 @@ function quizEntryMatchesRange(entry){
 function nextQuizQuestion(){
   const mode=document.getElementById('quizMode').value;
   const inRange=quizRecords.filter(e=>quizEngine?.isPublicQuizEligible(e,mode) && quizEntryMatchesRange(e));
-  const levels={yogen:levelFor(mode,'yogen'),aux:levelFor(mode,'aux')};
-  const eligible=quizEngine?quizEngine.stageExamples(inRange,{quizMode:mode,maxLevel:ConjLevel.MAX[mode],levelOf:e=>levels[ConjLevel.groupOf(e)]}):[];
+  const levels={yogen:levelFor(mode,'yogen'),aux:levelFor(mode,'aux')}, levelOf=e=>levels[ConjLevel.groupOf(e)];
+  const eligible=quizEngine?quizEngine.stageExamples(inRange,{quizMode:mode,levelOf}):[];
   const previous=quizState?.example;
   const entry=ConjSession.nextEntry(session);
   const ex=entry?entry.example:eligible.length
-    ? quizEngine.pickQuestion(eligible,{quizMode:mode,attentionWeight:.65,lastExampleId:previous?.exampleId})
+    ? quizEngine.pickQuestion(eligible,{quizMode:mode,attentionWeight:.65,weightOf:quizEngine.levelWeight(eligible,{quizMode:mode,levelOf}),lastExampleId:previous?.exampleId})
     : quizAdapter?.pickMasterPractice(quizMasterPractice[mode].filter(quizEntryMatchesRange),previous?.origin==='master'?previous.itemId:null);
   if(!ex){
     current=null;quizState=null;answered=false;answers={};blankSlots=new Set();
@@ -122,20 +122,18 @@ function nextQuizQuestion(){
   current={...ex.tableItem};answers={};selected=null;answered=false;blankSlots=new Set();
   questionLevel=null;
   const masteryStage=levelFor(mode,ConjLevel.groupOf(ex))-1;
-  const resolvedScope=quizSettings.choiceScope==='auto'
-    ? (quizEngine.scopeForMasteryStage?.(masteryStage)??['near','part_of_speech','cross_pos','all'][Math.min(3,masteryStage)])
-    : quizSettings.choiceScope;
-  const resolvedRowMode=quizEngine.rowModeForMasteryStage?.(masteryStage,quizSettings.rowMode)
-    ?? (quizSettings.rowMode==='auto'?(masteryStage>=2?'select':'omitted'):quizSettings.rowMode);
+  const autoChoices=quizSettings.choiceScope==='auto';
+  const resolvedScope=autoChoices?quizEngine.scopeForMasteryStage(masteryStage):quizSettings.choiceScope;
+  const resolvedRowMode=quizEngine.rowModeForMasteryStage(masteryStage,quizSettings.rowMode);
   quizState=quizEngine.createQuizState({example:ex,quizMode:mode,...quizSettings,choiceScope:resolvedScope,rowMode:resolvedRowMode});
   quizState.rowSetting=quizSettings.rowMode;
-  quizState.shortLabels=mode==='type' && masteryStage>=2;
+  quizState.shortLabels=mode==='type' && masteryStage>=3;
   quizState.masteryStage=masteryStage;
   quizRowChoices=[];
   const tableDialog=document.getElementById('quizTableDialog');if(tableDialog.open)tableDialog.close();
   document.getElementById('quizChoices').scrollTop=0;
   if(quizAutoScrolled){quizAutoScrolled=false;window.scrollTo({top:0});}
-  quizChoices=mode==='lemma'?[]:mode==='form'?quizEngine.buildFormChoices():quizEngine.buildTypeChoices({example:ex,masterEntries:quizMaster,scope:quizState.choiceScope});
+  quizChoices=mode==='lemma'?[]:mode==='form'?quizEngine.buildFormChoices({level:masteryStage+1,example:ex}):quizEngine.buildTypeChoices({example:ex,masterEntries:quizMaster,scope:quizState.choiceScope,level:autoChoices?masteryStage+1:null});
   quizRowChoices=mode==='type'?quizEngine.buildRowChoicesForTypes(quizMaster,quizChoices):[];
   render();
 }
@@ -285,8 +283,8 @@ function renderQuizUI(){
       :'歴史的仮名遣いの平仮名でもOK';
     const stage=quizState.masteryStage;
     hint.textContent=quizState.answered?''
-      :stage===0?'ヒント：'+current.label+'・'+current.kind
-      :stage===1?'ヒント：'+current.label:'';
+      :stage<2?'ヒント：'+current.label+'・'+current.kind
+      :stage<4?'ヒント：'+current.label:'';
     input.value=quizState.selectedAnswer||'';
     input.disabled=quizState.answered;
     input.classList.toggle('is-graded',quizState.answered);
@@ -407,7 +405,9 @@ function renderQuizChoices(){
   // 3×3を超えるときは略称にする。用言は正格活用・変格活用・形容詞と形容動詞の列に分ける。
   // 行も答えるときは種類を略称にする（行の欄と並べても横幅に収めるため）。
   const asksRow=quizState.quizMode==='type'&&quizState.rowMode!=='omitted'&&quizChoices.some(c=>c.rowRequired);
-  const short=quizState.shortLabels||quizChoices.length>9||asksRow;
+  // 背の低いスマホでは、正式名を縦に5つ並べると操作ボタンが画面の下へ出るので、略称にする。
+  const lowScreen=window.innerWidth<=700&&window.innerHeight<=770&&quizChoices.length>4;
+  const short=quizState.shortLabels||quizChoices.length>9||asksRow||lowScreen;
   const placement=quizChoicePlacement(quizChoices,short,quizState.quizMode);
   box.dataset.columns=String(placement.columns);
   box.toggleAttribute('data-grouped',!!placement.grouped);
@@ -434,7 +434,10 @@ function renderQuizChoices(){
         const mark=document.createElement('img');mark.className=correct?'quiz-correct-mark':'quiz-wrong-mark';mark.src=correct?'./img/result-ok.png':'./img/result-ng.png';mark.alt='';mark.setAttribute('aria-hidden','true');button.append(mark);
       }
     }
-    button.disabled=quizState.answered;
+    // レベル1で選べない活用形。答え合わせのあとは、ほかの選択肢と同じ見た目に戻す。
+    const outside=!!choice.outside&&!quizState.answered;
+    button.classList.toggle('is-outside',outside);
+    button.disabled=quizState.answered||outside;
     // 行と活用の種類は、どちらを先に答えてもよい。両方そろった時点で採点する。
     button.addEventListener('click',()=>{
       if(quizState.answered)return;

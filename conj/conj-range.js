@@ -179,7 +179,8 @@
 
   // 活用表ドリルの自動Lv（§42-4）。範囲内のマスの履歴だけから算出する。
   const TABLE_PREF_KEY="conjTablePreferences";
-  const LEVEL_THRESHOLDS=[.18,.32,.48,.64,.78,.90];
+  const TABLE_PREF_VERSION=2;
+  const LEVEL_THRESHOLDS=[.18,.32,.48,.64,.82];
   const COVERAGE_CAP=24;
 
   // 正答率 × 取り組んだマスの割合（0〜1）。
@@ -209,11 +210,13 @@
 
   function normalizeTablePrefs(raw){
     const safe=raw && typeof raw==="object" ? raw : {};
-    const level=Math.round(Number(safe.manualLevel));
+    // 前の版は7段階だった。空欄の数が同じか、いちばん近いレベルに読み替える（5と6が新しい5、7が新しい6）。
+    const saved=Math.round(Number(safe.manualLevel));
+    const level=safe.version===TABLE_PREF_VERSION ? saved : saved>=6 ? saved-1 : saved;
     return {
-      version:1,
+      version:TABLE_PREF_VERSION,
       mode:safe.mode==="manual" ? "manual" : "auto",
-      manualLevel:level>=1 && level<=7 ? level : 4
+      manualLevel:level>=1 && level<=6 ? level : 4
     };
   }
 
@@ -223,7 +226,7 @@
   }
 
   function saveTablePrefs(storage,prefs){
-    const normalized=normalizeTablePrefs(prefs);
+    const normalized=normalizeTablePrefs({...prefs,version:TABLE_PREF_VERSION});
     try{ storage?.setItem?.(TABLE_PREF_KEY,JSON.stringify(normalized)); }catch(_error){}
     return normalized;
   }
