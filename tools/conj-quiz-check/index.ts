@@ -695,6 +695,7 @@ try{
     assert.equal(await page.evaluate('stats.quiz.events.at(-1).typeCorrect'),true);assert.equal(await page.evaluate('stats.quiz.events.at(-1).rowCorrect'),false);
     // Row first, then type: either order grades once both are chosen (the text-input row mode is retired).
     await page.evaluate('nextQuestion()');
+    await redrawn(page);   // 並びが変わり、いま押した「ガ」と同じ位置に「カ」が来ることがある
     await page.locator('#quizRowAnswer button').filter({hasText:/^カ$/}).click();
     await page.locator('#quizChoices button').evaluateAll((buttons)=>{(buttons.find(b=>(b as HTMLElement).dataset.canonical==='カ行四段活用') as HTMLButtonElement).click();});
     await page.waitForFunction(()=>!window.ConjRecordSaving);

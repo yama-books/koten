@@ -10,6 +10,9 @@ const mode = async (page: Page, name: string) => { await page.locator(`[data-qui
 const result = (page: Page) => page.locator('#sessionResult');
 const sessionState = (page: Page) => page.evaluate("({id:current&&current.id,example:quizState&&quizState.example.exampleId,results:session.results.length,kind:session.kind})");
 /** いまの1問に答える。活用表の誤答は、先頭のマスだけ。 */
+// 画面が入れ替わって0.5秒以内に同じ場所を押すと、二度押しとして受け取らない（noteScreenSwap）。検査の操作は人より速く、
+// ボタンの位置が重なると捨てられるので、人が次を押すまでの時間がたったことにする。二度押しそのものは twice で確かめる。
+const later = (page: Page) => page.evaluate('swapPress=null');
 async function answer(page: Page, correct = true): Promise<void> {
   if (await page.evaluate('!isIdentificationMode()')) { await fillTable(page, correct ? 0 : 1); await page.evaluate('grade(false)'); }
   else await page.evaluate(`(()=>{
@@ -23,6 +26,7 @@ async function answer(page: Page, correct = true): Promise<void> {
   })()`);
   await saved(page);
   await page.waitForFunction('answered');
+  await later(page);
 }
 /** 続けて解き、最後の答えのところで止まる。plan の o は正解、x は誤答、- は答えを見る。 */
 async function solve(page: Page, plan: string): Promise<void> {
@@ -32,7 +36,7 @@ async function solve(page: Page, plan: string): Promise<void> {
   }
   await settle(page);
 }
-const finish = async (page: Page) => { assert.equal(await page.locator('#next').innerText(), '結果を見る'); await page.locator('#next').click(); await settle(page); assert.equal(await result(page).isVisible(), true); };
+const finish = async (page: Page) => { assert.equal(await page.locator('#next').innerText(), '結果を見る'); await page.locator('#next').click(); await settle(page); assert.equal(await result(page).isVisible(), true); await later(page); };
 /** 「4 / 10」が、ほかのものに隠れず、重ならずに見えているか。 */
 const countHidden = (page: Page) => page.evaluate(() => {
   const count = document.getElementById('sessionCount')!, box = count.getBoundingClientRect();
