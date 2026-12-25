@@ -1,4 +1,4 @@
-import { countedBouts, MAX_CPU_BOUTS, weekOf, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
+import { countedBouts, MAX_CPU_BOUTS, weekOf, type ShownTitle, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
 import { myCat } from './player-cat.ts';
 import { myNameCode } from './player-name.ts';
 
@@ -85,10 +85,11 @@ export async function addCpuBout(endpoint: string, result: Bout, level: number):
   await sendCpuBouts(endpoint);
 }
 
-export async function readBanzuke(endpoint: string): Promise<BanzukeView> {
+/** This week's and last week's banzuke. A device on it sends its learning titles along, when they could be read. */
+export async function readBanzuke(endpoint: string, titles?: readonly ShownTitle[]): Promise<BanzukeView> {
   await sendCpuBouts(endpoint);
   const token = banzukeToken();
-  return post<BanzukeView>(endpoint, 'banzuke', token ? { token } : {});
+  return post<BanzukeView>(endpoint, 'banzuke', token ? { token, ...(titles && { titles }) } : {});
 }
 
 /** The service erases its record first; the token is replaced by the choice to stay out only after that, so a failure can be tried again. */

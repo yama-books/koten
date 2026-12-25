@@ -28,7 +28,7 @@ import { playerName } from './player-name.ts';
 import { MyProfile, ProfileCat } from './ProfileCat.tsx';
 import { Banzuke, WeekStars } from './Banzuke.tsx';
 import { addBout, addCpuBout, banzukeToken, weekBouts, type Bout } from './banzuke-store.ts';
-import { MIN_CARDS_READ } from '../../../../services/karuta-battle/banzuke.mjs';
+import { MIN_CARDS_READ, type ShownTitle } from '../../../../services/karuta-battle/banzuke.mjs';
 import { BattleResult } from './BattleResult.tsx';
 import { catFor, cpuCats, myCat } from './player-cat.ts';
 import type { RoomCpu } from './multiplayer-transport.ts';
@@ -147,7 +147,8 @@ function Countdown({ starts, offset }: { starts: number; offset: number }) {
   return seconds ? <span aria-hidden="true"> {seconds}</span> : null;
 }
 
-export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck, fullDeck = false, roomCapacity = 4 }: {
+export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice, deck, fullDeck = false, roomCapacity = 4, loadTitles }: {
+  /** The learning titles to show on the own row of the ranking. */ loadTitles?: () => Promise<readonly ShownTitle[] | undefined>;
   endpoint: string; poems: Poem[]; initialInvite: string; onBack?: () => void; onPractice?: (ids: string[]) => void; roomCapacity?: 2 | 4; fullDeck?: boolean; deck?: { ids: readonly string[]; version: string; cardIdForPrompt: (prompt: string) => string };
 }) {
   const battle = useBattle(endpoint, fullDeck ? HYAKUNIN_VERSION : deck?.version, roomCapacity);
@@ -261,7 +262,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
 
   // Everyone starts on the ranking, so the screens before a match say so.
   const [ranked, setRanked] = useState(() => fullDeck && !!banzukeToken());
-  const rankedNote = '勝敗は、猫と名前と一緒に今週のランキングに載ります。';
+  const rankedNote = '勝敗と称号は、猫と名前と一緒に今週のランキングに載ります。';
 
   function configure<K extends keyof BattleSettings>(key: K, value: BattleSettings[K]) {
     setSettings((current) => { const next = { ...current, [key]: value }; saveBattleSettings(next); return next; });
@@ -443,7 +444,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} rooms={history.room} /></section>
         </MotionDisclosure>
         {fullDeck && <MotionDisclosure open={shelf === 'banzuke'} id="karuta-banzuke" triggerId="karuta-banzuke-trigger" lazy unmountOnClose>
-          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} onJoined={() => setRanked(!!banzukeToken())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
+          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} loadTitles={loadTitles} onJoined={() => setRanked(!!banzukeToken())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
         </MotionDisclosure>}
         </div>
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine

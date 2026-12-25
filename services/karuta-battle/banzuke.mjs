@@ -1,3 +1,4 @@
+import master from '../../packages/hyakunin/src/achievements/master.generated.json' with { type: 'json' };
 // 週のランキング: the week, one match's stars, and the ranks. No storage here (2026-12-23 利用者指示).
 const HOUR = 3_600_000;
 export const WEEK_MS = 7 * 24 * HOUR;
@@ -18,8 +19,25 @@ export function countedBouts(bouts, isCpu) {
   let over = bouts.filter(isCpu).length - MAX_CPU_BOUTS;
   return bouts.filter((bout) => !isCpu(bout) || over-- <= 0);
 }
-/** Fewer people than this make no banzuke. */
-export const MIN_PEOPLE = 5;
+/** Fewer people than this make no banzuke. One is enough, so the first match already puts a name on it (2026-12-25 利用者指示). */
+export const MIN_PEOPLE = 1;
+/** The approved learning titles. A person on the banzuke may show theirs beside the name, never to order it (2026-12-26 利用者指示). */
+export const TITLE_IDS = Object.freeze(master.tags.map(({ tagId }) => tagId));
+/** The steps of a title: bronze, silver, gold, and gold with every poem written out twice. */
+export const TITLE_STEPS = 4;
+/** A device's learning titles as [title id, step], each title once, or null when the list is not one. */
+export function validTitles(list) {
+  if (!Array.isArray(list) || list.length > TITLE_IDS.length) return null;
+  const seen = new Set();
+  for (const pair of list) {
+    if (!Array.isArray(pair) || pair.length !== 2) return null;
+    const [id, step] = pair;
+    if (!TITLE_IDS.includes(id) || seen.has(id) || !Number.isInteger(step) || step < 1 || step > TITLE_STEPS) return null;
+    seen.add(id);
+  }
+  return list;
+}
+
 /** Up to this many names are shown even when they are more than the upper half. */
 const MIN_NAMES = 10;
 /** A match someone left counts only after this many cards were read. */
@@ -124,10 +142,11 @@ export function ranked(entries) {
 }
 
 /**
- * The table people see, from the strongest. Equal people share an office, and the next ones take the office of their own place: two
+ * The table people see, from the strongest. Everyone who played this week is on it, a win or not (2026-12-25 利用者指示). Equal people share an office, and the next ones take the office of their own place: two
  * at the top leave the second office empty. Names stop at the upper half of the people (ten when there are fewer than twenty) and
  * before a group that would pass it, so no low place is shown and no tie-break leaves anyone out. Among those, the strongest who
- * beat a person are the ministers, and everyone else starts below them. No strength leaves the service.
+ * beat a person are the ministers, and everyone else starts below them. Each row tells the week's results and the learning titles the person
+ * sent; no strength leaves the service.
  */
 export function standings(people, ownId) {
   const own = people.find(({ id }) => id === ownId);
@@ -137,7 +156,6 @@ export function standings(people, ownId) {
   let count = 0;
   for (const person of open ? people : []) {
     const last = groups.at(-1);
-    if (!person.won) break;
     if (last && last.members[0].strength === person.strength && last.members[0].beatPerson === person.beatPerson) last.members.push(person);
     else if (count >= limit) break;
     else groups.push({ members: [person] });
@@ -157,6 +175,6 @@ export function standings(people, ownId) {
   others.reduce((seat, group) => { group.office = SEATS[seat]; return seat + group.members.length; }, MINISTERS);
   // With an empty minister's place the last people may find no office left.
   const table = [...ministers, ...others].filter(({ office }) => office);
-  return { open, rows: table.filter(({ unnamed }) => !unnamed).flatMap(({ members, office }) => members.map(({ name, cat }) => ({ rank: office, name, cat }))),
+  return { open, rows: table.filter(({ unnamed }) => !unnamed).flatMap(({ members, office }) => members.map(({ name, cat, record, titles }) => ({ rank: office, name, cat, record, titles: titles ?? [] }))),
     me: own ? { rank: open ? table.find(({ members }) => members.includes(own))?.office ?? REST : null, record: own.record } : null };
 }

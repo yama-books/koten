@@ -5,6 +5,7 @@ import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
 import { BANZUKE_NAME, BanzukeDO } from './banzuke-do.mjs';
+import { validTitles } from './banzuke.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
 
@@ -67,6 +68,10 @@ function validate(action, body, datasetVersion) {
     return null;
   }
   if (action === 'banzuke' && strict(body, [])) return null;
+  // A device on the banzuke may send its learning titles with a look at it.
+  if (action === 'banzuke' && Object.hasOwn(body ?? {}, 'titles')) {
+    return strict(body, ['token', 'titles']) && longCapability(body.token) && validTitles(body.titles) ? null : 'INVALID_REQUEST';
+  }
   if (action === 'banzuke-cpu') {
     const level = Object.hasOwn(body ?? {}, 'level') ? ['level'] : [];
     return strict(body, ['token', 'matchId', 'name', 'cat', 'result', ...level]) &&
@@ -166,7 +171,7 @@ export async function dispatchBattle(request, env, action, origin, client) {
     if (action.startsWith('banzuke')) {
       if (!env.BANZUKE) return battleResponse(404, { code: 'NOT_FOUND' }, origin);
       const banzuke = trialObjectStub(env, 'BANZUKE', BANZUKE_NAME);
-      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client) :
+      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client, parsed.body.titles) :
         action === 'banzuke-cpu' ? banzuke.recordCpu(parsed.body, client) : banzuke.withdraw(parsed.body.token, client));
       return battleResponse(status, body, origin);
     }
