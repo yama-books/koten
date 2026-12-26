@@ -92,6 +92,7 @@ conj/data/drill-quiz-eligibility.json
 conj/icon.svg
 conj/manifest.webmanifest
 conj/img/**
+conj/install-steps/**
 conj/data/adjectival-noun-paradigms.json
 conj/data/adjectival-noun-lemma-pool.json
 conj/data/adjectival-noun-integration-audit.json

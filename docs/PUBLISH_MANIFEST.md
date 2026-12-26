@@ -178,6 +178,7 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 | `conj/conj-motion.js` | 現存 | 押したときの揺れと画面の切り替わり（2026-12-24）。自作 |
 | `conj/branding.css` / `conj/icon.svg` / `conj/manifest.webmanifest` | 現存 | 実行時に読む。`icon.svg` は PNG を埋め込んだ SVG（外部参照なし） |
 | `conj/img/**` | 現存 | 4 点（はなまる・記録の猫・結果の丸／バツ）。自作 |
+| `conj/install-steps/**` | 現存 | 5 点。ホーム画面に追加する手順の画像（2026-12-26）。オーナーの iPhone の Chrome の画面の切り出しで、公開リポジトリ something-cat の `assets/` と同じもの |
 | `conj/data/adjectival-noun-paradigms.json` | 現存 | 活用表。自作 |
 | `conj/data/adjectival-noun-lemma-pool.json` | 現存 | 語幹候補。本文を含まない |
 | `conj/data/adjectival-noun-example-index-120.json` | **条件つき（内部扱い）** | 実例の索引。本文は含まない（`rawTextPublished: false`）が、**CHJ 由来の書誌データ**（サンプル ID・文字位置・JapanKnowledge のリンク）である。**2026-09-28 依頼者決定で内部扱いとし、§5 のブロックから外した。** アプリが実行時に読む（形容動詞 115 語の出題に必須）ので GitHub Pages には配信する（§6.2） |

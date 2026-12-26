@@ -10,7 +10,7 @@ export type Context = {
   browser: any;
   origin: string;
   /** conj を開き、4つのモードが使えるまで待つ。storage は読み込む前に localStorage へ入れる。 */
-  open(size: Size, options?: { storage?: Record<string, string>; reducedMotion?: 'reduce'; path?: string }): Promise<any>;
+  open(size: Size, options?: { storage?: Record<string, string>; reducedMotion?: 'reduce'; path?: string; userAgent?: string }): Promise<any>;
   /** 開いたページで起きた、受け止められていないエラー。 */
   pageErrors: string[];
 };
@@ -53,7 +53,7 @@ export function createContext(browser: any, origin: string): Context {
     browser, origin, pageErrors,
     async open(size, options = {}) {
       const touch = size.width < 768;
-      const context = await browser.newContext({ viewport: size, isMobile: touch, hasTouch: touch, reducedMotion: options.reducedMotion ?? 'no-preference' });
+      const context = await browser.newContext({ viewport: size, isMobile: touch, hasTouch: touch, reducedMotion: options.reducedMotion ?? 'no-preference', ...(options.userAgent ? { userAgent: options.userAgent } : {}) });
       // 外部への通信はしない。
       await context.route((url: URL) => url.origin !== origin, (route: any) => route.abort());
       const page = await context.newPage();
