@@ -7,6 +7,15 @@ import type { Word } from '../../../packages/kanazukai/src/data/schema.ts';
 import { createMemoryStore, type RecordStore } from '../../../packages/kanazukai/src/storage/records.ts';
 import { App } from '../../../packages/kanazukai/src/ui/App.tsx';
 
+// 同期先の確認だけを偽物にし、Firebase へはつながない。
+vi.mock('@koten/shared/sync/group-client', () => ({
+  verifyGroup: async () => true,
+  joinGroup: async () => {},
+  createGroup: async () => {},
+  groupHyakuninEvents: async () => [],
+  appRemote: async () => ({ list: async () => [], put: async () => {} }),
+}));
+
 const WORDS = words as unknown as readonly Word[];
 let container: HTMLDivElement;
 let now = 0;
@@ -182,4 +191,34 @@ test('保存に失敗したときは、その場で知らせる', async () => {
   await click('とりあえず始める');
   await type(current().modern); await click('答える');
   expect(container.querySelector('[role="alert"]')!.textContent).toContain('保存できませんでした');
+});
+
+test('記録: 端末間同期の接続操作と、消しても戻る注意を示す', async () => {
+  localStorage.clear();
+  await open();
+  await click('記録');
+  expect(text()).toContain('端末間同期');
+  expect(text()).toContain('送るのは解答だけです。気になる点は送りません。');
+  expect(text()).toContain('クラウドの記録は消せません。端末で消しても、同期すると戻ります。');
+  expect(text()).toContain('接続していません。');
+  expect(button('新しい同期グループを作る')).toBeTruthy();
+  expect(button('同期先を確認')).toBeTruthy();
+  expect(text()).toContain('この端末の記録を消す');
+  expect(text()).toContain('次に同期すると戻ります');
+});
+
+test('記録: 接続中に別のグループの招待を開くと確認を出し、「やめる」後は再び出さない', async () => {
+  localStorage.clear();
+  localStorage.setItem('koten:sync-app:kanazukai:v1', 'abcdefghjkmnpqrs');
+  await open(createMemoryStore(), '?join=tuvwxyz23456789a');
+  for (let wait = 0; wait < 100 && !text().includes('今と異なる同期先です。この端末の解答を追加します。'); wait += 1) await act(async () => { await tick(); });
+  expect(text()).toContain('今と異なる同期先です。この端末の解答を追加します。');
+  expect(button('確認して参加する')).toBeTruthy();
+  await click('やめる');
+  expect(text()).not.toContain('今と異なる同期先です');
+  await backHome('ホームへ戻る');
+  await click('記録');
+  for (let wait = 0; wait < 20; wait += 1) await act(async () => { await tick(); });
+  expect(text()).not.toContain('今と異なる同期先です');
+  localStorage.clear();
 });

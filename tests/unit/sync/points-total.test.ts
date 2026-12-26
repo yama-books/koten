@@ -33,6 +33,14 @@ test('group points: one primary legacy baseline plus unique increments; independ
   assert.equal(appPoints('conj', [baseline('empty')]).points, 0);
   assert.throws(() => appPoints('conj', [baseline('old', 80), baseline('old', 100)]));
 });
+test('group points: kanazukai answers recompute with the on-device calculation, reports never count', () => {
+  const kana = (id: string) => event({ eventId: id, product: 'kanazukai', poemId: 'k0001', itemKey: 'k0001' });
+  const records: AppRecord[] = [kana('a'), kana('b')].map(e => ({ id: e.eventId, type: 'answer', value: e }));
+  assert.equal(appPoints('kanazukai', [...records, ...records]).points, computePoints([kana('a'), kana('b')]).total);
+  assert.equal(appPoints('kanazukai', []).points, null);
+  assert.throws(() => appPoints('kanazukai', [{ id: 'a', type: 'report', value: kana('a') }]));
+  assert.throws(() => appPoints('kanazukai', [{ id: 'a', type: 'answer', value: event({ eventId: 'a' }) }]));
+});
 test('group points: concurrent/offline records converge read-only and wrong app/group ciphertext is rejected', async () => {
   const code = makePairingCode(), data = new Map<string, string>();
   const remote = { async list() { return [...data].map(([id, enc]) => ({ id, enc })); }, async put(id: string, enc: string) { data.set(id, enc); } };
@@ -69,4 +77,21 @@ test('group points: stop/switch discards delayed replies and clears the old grou
   release(); await old; assert.deepEqual(state.entries, {});
   await controller.refresh(false); assert.equal(state.entries.hyakunin?.points, null); assert.equal(state.entries.conj?.points, 3);
   controller.stop(); await controller.refresh(); assert.deepEqual(state.entries, {});
+});
+test('group points: kanazukai screen list covers four apps; default stays three', async () => {
+  const { POINTS_APPS, POINTS_APPS_WITH_KANAZUKAI } = await import('../../../packages/shared/src/sync/points-state.ts');
+  assert.deepEqual(POINTS_APPS, ['hyakunin', 'vintage-kana', 'conj']);
+  assert.deepEqual(POINTS_APPS_WITH_KANAZUKAI, ['hyakunin', 'vintage-kana', 'conj', 'kanazukai']);
+  let state!: PointsState;
+  const controller = pointsState('kanazukai', async () => 5,
+    async (_code, app) => ({ points: { hyakunin: 10, 'vintage-kana': 20, conj: 30, kanazukai: 0 }[app] }),
+    s => { state = s; }, POINTS_APPS_WITH_KANAZUKAI);
+  controller.select('group-a'); await controller.refresh();
+  assert.equal(state.entries.kanazukai?.points, 5);
+  assert.equal(state.entries.hyakunin?.points, 10);
+  assert.equal(state.entries['vintage-kana']?.points, 20);
+  assert.equal(state.entries.conj?.points, 30);
+  const total = POINTS_APPS_WITH_KANAZUKAI.reduce((n, app) => n + (state.entries[app]?.points ?? 0), 0);
+  assert.equal(total, 65);
+  controller.stop(); assert.deepEqual(state.entries, {});
 });

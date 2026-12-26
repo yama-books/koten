@@ -5,7 +5,7 @@ import '../../../../conj/record-transfer.js';
 import '../../../../vintage-kana/record-transfer.js';
 import '../../../../vintage-kana/points.js';
 
-export type PointsApp = 'hyakunin' | 'vintage-kana' | 'conj';
+export type PointsApp = 'hyakunin' | 'vintage-kana' | 'conj' | 'kanazukai';
 export type PointsValue = { points: number | null; note?: string };
 type Ledger = { version: number; baselineId: string; baseline: { points: number }; events: unknown[]; backups: unknown[] };
 const apis = (typeof window === 'undefined' ? globalThis : window) as unknown as {
@@ -37,9 +37,15 @@ export function hyakuninPoints(values: unknown[]): PointsValue {
   if (!values.every(isEvent)) throw Error('百人一首の記録形式が違います。');
   return checked(computePoints(unique(values, e => e.eventId)).total);
 }
-export function appPoints(app: 'conj' | 'vintage-kana', values: AppRecord[]): PointsValue {
+export function appPoints(app: 'conj' | 'vintage-kana' | 'kanazukai', values: AppRecord[]): PointsValue {
   const records = unique(values, r => r.type + ':' + r.id);
   if (!records.length) return { points: null };
+  if (app === 'kanazukai') {
+    // Answers only, exactly as the tool syncs them; points are recomputed
+    // with the same calculation the tool uses on-device.
+    if (records.some(r => r.type !== 'answer' || !isEvent(r.value) || r.value.product !== 'kanazukai' || r.value.eventId !== r.id)) throw Error('仮名遣いの記録形式が違います。');
+    return checked(computePoints(records.map(r => r.value) as Parameters<typeof computePoints>[0]).total);
+  }
   if (app === 'vintage-kana') {
     if (records.some(r => !['learning', 'decipher'].includes(r.type) || (r.value as { id?: string })?.id !== r.id)) throw Error('変体仮名の記録形式が違います。');
     const archive = apis.VintageKanaRecordTransfer.decodeArchive(JSON.stringify({ app: 'vintage-kana-record', exportVersion: 1, decipherLevel: 1,
