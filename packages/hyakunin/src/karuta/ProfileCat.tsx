@@ -39,10 +39,12 @@ function FlowerReading({ flower }: { flower: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [reading, usual] = FLOWER_READINGS[flower - 1];
   useLayoutEffect(() => {
-    const bubble = ref.current, list = bubble?.closest('ul');
-    if (!bubble || !list) return;
-    const box = bubble.getBoundingClientRect(), edge = list.getBoundingClientRect();
-    const shift = Math.max(0, edge.left - box.left) - Math.max(0, box.right - edge.right);
+    const bubble = ref.current, item = bubble?.parentElement, list = bubble?.closest('ul');
+    if (!bubble || !item || !list) return;
+    // The bubble pops up from nothing, so its drawn box is still tiny here: measure its laid-out width instead.
+    const slot = item.getBoundingClientRect(), edge = list.getBoundingClientRect();
+    const middle = slot.left + slot.width / 2, half = bubble.offsetWidth / 2;
+    const shift = Math.max(0, edge.left - (middle - half)) - Math.max(0, middle + half - edge.right);
     bubble.style.setProperty('--shift', `${shift}px`);
   }, [flower]);
   return <span ref={ref} class="karuta-flower-reading" role="status">
