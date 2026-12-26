@@ -68,7 +68,7 @@ jobs:
           <p>正式公開ではありません。動作を確かめていただくための版です。</p>
           <ul>
             <li><a href="/$REPO/100/">百人一首練習帳</a></li>
-            <li><a href="/$REPO/kana/">歴史的仮名遣い確認ツール（準備中）</a></li>
+            <li><a href="/$REPO/kana/">歴史的仮名遣い確認ツール（試験版）</a></li>
             <li><a href="/$REPO/conj/">活用ドリル（開発中）</a></li>
             <li><a href="/$REPO/vintage-kana/">vintage-kana（開発中）</a></li>
             <li><a href="/$REPO/checkpoint/">checkpoint（開発中）</a></li>

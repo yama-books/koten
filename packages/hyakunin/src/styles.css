@@ -249,6 +249,18 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .install-guide__minor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
 .install-guide__actions button { min-width: 0; font-size: var(--text-sm); }
 .install-guide__add { background: var(--color-ink); color: var(--color-paper); font-weight: 700; }
+/* ホーム画面に追加する手順。押す場所に丸のついた画像を、手順ごとに添える（something-cat と同じ画像）。 */
+.install-steps { text-align: start; }
+.install-steps > summary { inline-size: fit-content; margin-inline: auto; color: var(--color-ink-muted); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.install-steps ol { margin: var(--space-xs) 0 0; padding-inline-start: 1.5em; font-size: var(--text-sm); }
+.install-steps li { margin-block-end: var(--space-sm); }
+.install-steps__shot { display: block; inline-size: 100%; margin: .35rem 0 0; padding: 0; border: 0; background: none; color: var(--color-ink-muted); font: inherit; font-size: .7rem; text-align: end; cursor: zoom-in; touch-action: manipulation; }
+.install-steps__shot img { display: block; inline-size: 100%; block-size: auto; border-radius: 12px; }
+.install-steps__icon img { display: block; inline-size: 44px; block-size: 44px; margin-block-start: .35rem; border-radius: 12px; }
+.install-steps__viewer { max-inline-size: min(94vw, 560px); max-block-size: 92svh; padding: 0; border: 0; background: none; }
+.install-steps__viewer button { display: block; padding: 0; border: 0; background: none; cursor: zoom-out; }
+.install-steps__viewer img { display: block; max-inline-size: 100%; max-block-size: 92svh; inline-size: auto; block-size: auto; border-radius: 22px; }
+.install-steps__viewer::backdrop { background: #514d4599; }
 @media (min-width: 48rem) {
   /* 文字を拡大したときは、はみ出さずに折り返して2段になる。 */
   .install-guide--first { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); padding-inline: var(--space-md) var(--space-sm); }

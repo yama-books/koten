@@ -1,0 +1,1012 @@
+[
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "人や物の正面の側",
+    "historical": "まへ",
+    "id": "k0001",
+    "kanji": "前",
+    "modern": "まえ",
+    "rules": [
+      "H1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "鼻に感じる香り。古文では美しい色つやも指す",
+    "historical": "にほひ",
+    "id": "k0002",
+    "kanji": "匂ひ",
+    "modern": "におい",
+    "rules": [
+      "H1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "心に深くしみる思い",
+    "historical": "あはれ",
+    "id": "k0003",
+    "kanji": "哀れ",
+    "modern": "あわれ",
+    "rules": [
+      "H1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "草や木に咲くもの",
+    "historical": "はな",
+    "id": "k0004",
+    "kanji": "花",
+    "modern": "はな",
+    "rules": [
+      "H1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "秋の次の季節",
+    "historical": "ふゆ",
+    "id": "k0005",
+    "kanji": "冬",
+    "modern": "ふゆ",
+    "rules": [
+      "H1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "夜空に光って見えるもの",
+    "historical": "ほし",
+    "id": "k0006",
+    "kanji": "星",
+    "modern": "ほし",
+    "rules": [
+      "H1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ]
+    },
+    "gloss": "朝にのぼる太陽",
+    "historical": "あさひ",
+    "id": "k0007",
+    "kanji": "朝日",
+    "modern": "あさひ",
+    "rules": [
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ]
+    },
+    "gloss": "月と太陽。過ぎていく時間",
+    "historical": "つきひ",
+    "id": "k0008",
+    "kanji": "月日",
+    "modern": "つきひ",
+    "rules": [
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        1
+      ]
+    },
+    "gloss": "夜がおそくなったころ",
+    "historical": "よふけ",
+    "id": "k0009",
+    "kanji": "夜更け",
+    "modern": "よふけ",
+    "rules": [
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "百人一首由来",
+    "context": {},
+    "gloss": "人や動物が口から出す音",
+    "historical": "こゑ",
+    "id": "k0010",
+    "kanji": "声",
+    "modern": "こえ",
+    "rules": [
+      "W1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "物事の終わりのほう",
+    "historical": "すゑ",
+    "id": "k0011",
+    "kanji": "末",
+    "modern": "すえ",
+    "rules": [
+      "W1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "都から離れた土地",
+    "historical": "ゐなか",
+    "id": "k0012",
+    "kanji": "田舎",
+    "modern": "いなか",
+    "rules": [
+      "W1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "男性",
+    "historical": "をとこ",
+    "id": "k0013",
+    "kanji": "男",
+    "modern": "おとこ",
+    "rules": [
+      "W2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "晴れた空のような色",
+    "historical": "あを",
+    "id": "k0014",
+    "kanji": "青",
+    "modern": "あお",
+    "rules": [
+      "W2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "趣がある。おもしろい",
+    "historical": "をかし",
+    "id": "k0015",
+    "kanji": null,
+    "modern": "おかし",
+    "rules": [
+      "W2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "川や海をつくる透きとおった液体",
+    "historical": "みづ",
+    "id": "k0016",
+    "kanji": "水",
+    "modern": "みず",
+    "rules": [
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "百人一首由来",
+    "context": {},
+    "gloss": "秋に木の葉が赤や黄に色づくこと",
+    "historical": "もみぢ",
+    "id": "k0017",
+    "kanji": "紅葉",
+    "modern": "もみじ",
+    "rules": [
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "めったになくて心がひかれる",
+    "historical": "めづらし",
+    "id": "k0018",
+    "kanji": "珍し",
+    "modern": "めずらし",
+    "rules": [
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "d1ExceptionRanges": [
+        {
+          "end": 2,
+          "start": 1
+        }
+      ]
+    },
+    "gloss": "とぎれずにつながる",
+    "historical": "つづく",
+    "id": "k0019",
+    "kanji": "続く",
+    "modern": "つづく",
+    "rules": [
+      "D1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "d1ExceptionRanges": [
+        {
+          "end": 3,
+          "start": 2
+        }
+      ]
+    },
+    "gloss": "弓のように細い形の月",
+    "historical": "みかづき",
+    "id": "k0020",
+    "kanji": "三日月",
+    "modern": "みかづき",
+    "rules": [
+      "D1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "d1ExceptionRanges": [
+        {
+          "end": 3,
+          "start": 2
+        }
+      ]
+    },
+    "gloss": "することがなく、たいくつなこと",
+    "historical": "つれづれ",
+    "id": "k0021",
+    "kanji": "徒然",
+    "modern": "つれづれ",
+    "rules": [
+      "D1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "k1Ranges": [
+        {
+          "end": 2,
+          "start": 0
+        }
+      ]
+    },
+    "gloss": "建物などが燃える災害",
+    "historical": "くわじ",
+    "id": "k0022",
+    "kanji": "火事",
+    "modern": "かじ",
+    "rules": [
+      "K1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "k1Ranges": [
+        {
+          "end": 2,
+          "start": 0
+        }
+      ],
+      "s1ExcludedPositions": [
+        4
+      ]
+    },
+    "gloss": "一年の最初の日",
+    "historical": "ぐわんじつ",
+    "id": "k0023",
+    "kanji": "元日",
+    "modern": "がんじつ",
+    "rules": [
+      "K1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "k1Ranges": [
+        {
+          "end": 2,
+          "start": 0
+        }
+      ]
+    },
+    "gloss": "笛や琴などの楽器。その演奏",
+    "historical": "くわんげん",
+    "id": "k0024",
+    "kanji": "管絃",
+    "modern": "かんげん",
+    "rules": [
+      "K1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "百人一首由来",
+    "context": {
+      "n1Positions": [
+        1
+      ]
+    },
+    "gloss": "「今ごろ…しているだろう」と推量する助動詞",
+    "historical": "らむ",
+    "id": "k0025",
+    "kanji": null,
+    "modern": "らん",
+    "rules": [
+      "N1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "n1Positions": [
+        1
+      ]
+    },
+    "gloss": "「…しただろう」と過去を推量する助動詞",
+    "historical": "けむ",
+    "id": "k0026",
+    "kanji": null,
+    "modern": "けん",
+    "rules": [
+      "N1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "n1Positions": [
+        2
+      ]
+    },
+    "gloss": "「行こう」「行くだろう」にあたる言い方",
+    "historical": "ゆかむ",
+    "id": "k0027",
+    "kanji": "行かむ",
+    "modern": "ゆかん",
+    "rules": [
+      "N1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "「言ふ」のへりくだった言い方",
+    "historical": "まうす",
+    "id": "k0028",
+    "kanji": "申す",
+    "modern": "もうす",
+    "rules": [
+      "L1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "外から見たありさま",
+    "historical": "やうす",
+    "id": "k0029",
+    "kanji": "様子",
+    "modern": "ようす",
+    "rules": [
+      "L1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "あるはずのものがなく、もの足りない",
+    "historical": "さうざうし",
+    "id": "k0030",
+    "kanji": null,
+    "modern": "そうぞうし",
+    "rules": [
+      "L1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "細長くて緑色の夏野菜",
+    "historical": "きうり",
+    "id": "k0031",
+    "kanji": "胡瓜",
+    "modern": "きゅうり",
+    "rules": [
+      "L2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "奥深く、はかり知れない味わい",
+    "historical": "いうげん",
+    "id": "k0032",
+    "kanji": "幽玄",
+    "modern": "ゆうげん",
+    "rules": [
+      "L2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "「美しく」の音が変わった形",
+    "historical": "うつくしう",
+    "id": "k0033",
+    "kanji": "美しう",
+    "modern": "うつくしゅう",
+    "rules": [
+      "L2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "材料に手を加えて食べ物を作ること",
+    "historical": "れうり",
+    "id": "k0034",
+    "kanji": "料理",
+    "modern": "りょうり",
+    "rules": [
+      "L3"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "女性から見た兄や弟",
+    "historical": "せうと",
+    "id": "k0035",
+    "kanji": "兄人",
+    "modern": "しょうと",
+    "rules": [
+      "L3"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "身の回りに置く道具や家具",
+    "historical": "てうど",
+    "id": "k0036",
+    "kanji": "調度",
+    "modern": "ちょうど",
+    "rules": [
+      "L3"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "カメラで写しとった画像",
+    "historical": "しやしん",
+    "id": "k0037",
+    "kanji": "写真",
+    "modern": "しゃしん",
+    "rules": [
+      "S1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "まちがいなく。必ず",
+    "historical": "きつと",
+    "id": "k0038",
+    "kanji": null,
+    "modern": "きっと",
+    "rules": [
+      "S1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "s1SokuonPositions": [
+        1
+      ]
+    },
+    "gloss": "すっかり。完全に",
+    "historical": "まつたく",
+    "id": "k0039",
+    "kanji": "全く",
+    "modern": "まったく",
+    "rules": [
+      "S1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "人の話す声",
+    "historical": "ひとごゑ",
+    "id": "k0040",
+    "kanji": "人声",
+    "modern": "ひとごえ",
+    "rules": [
+      "H1-a",
+      "W1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "水辺で鳴く、跳びはねる小さな生き物",
+    "historical": "かはづ",
+    "id": "k0041",
+    "kanji": "蛙",
+    "modern": "かわず",
+    "rules": [
+      "H1",
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ]
+    },
+    "gloss": "ちょうどその時。季節",
+    "historical": "をりふし",
+    "id": "k0042",
+    "kanji": "折節",
+    "modern": "おりふし",
+    "rules": [
+      "W2",
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "身分が高い。敬うべきである",
+    "historical": "たふとし",
+    "id": "k0043",
+    "kanji": "尊し",
+    "modern": "とうとし",
+    "rules": [
+      "H1",
+      "L1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "家へ帰る道",
+    "historical": "いへぢ",
+    "id": "k0044",
+    "kanji": "家路",
+    "modern": "いえじ",
+    "rules": [
+      "H1",
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "手や顔を洗い清める水",
+    "historical": "てうづ",
+    "id": "k0045",
+    "kanji": "手水",
+    "modern": "ちょうず",
+    "rules": [
+      "L3",
+      "D1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ],
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "その年に初めて咲く花",
+    "historical": "はつはな",
+    "id": "k0046",
+    "kanji": "初花",
+    "modern": "はつはな",
+    "rules": [
+      "H1-a",
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1WordInitialPositions": [
+        0
+      ]
+    },
+    "gloss": "髪の生えぎわから眉までの部分",
+    "historical": "ひたひ",
+    "id": "k0047",
+    "kanji": "額",
+    "modern": "ひたい",
+    "rules": [
+      "H1-a",
+      "H1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ]
+    },
+    "gloss": "夕方に沈んでいく太陽",
+    "historical": "ゆふひ",
+    "id": "k0048",
+    "kanji": "夕日",
+    "modern": "ゆうひ",
+    "rules": [
+      "H1",
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "h1CompoundInitialPositions": [
+        2
+      ]
+    },
+    "gloss": "先へ行くほど広がること。扇",
+    "historical": "すゑひろ",
+    "id": "k0049",
+    "kanji": "末広",
+    "modern": "すえひろ",
+    "rules": [
+      "W1",
+      "H1-b"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "梅雨のころ、小さな花が集まって咲く木",
+    "historical": "あぢさゐ",
+    "id": "k0050",
+    "kanji": "紫陽花",
+    "modern": "あじさい",
+    "rules": [
+      "D1",
+      "W1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "d1ExceptionRanges": [
+        {
+          "end": 2,
+          "start": 1
+        }
+      ]
+    },
+    "gloss": "自由に使える少しのお金",
+    "historical": "こづかひ",
+    "id": "k0051",
+    "kanji": "小遣ひ",
+    "modern": "こづかい",
+    "rules": [
+      "D1-a",
+      "H1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "d1ExceptionRanges": [
+        {
+          "end": 3,
+          "start": 2
+        }
+      ]
+    },
+    "gloss": "話を聞きながら入れる短い返事",
+    "historical": "あひづち",
+    "id": "k0052",
+    "kanji": "相槌",
+    "modern": "あいづち",
+    "rules": [
+      "H1",
+      "D1-a"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "k1Ranges": [
+        {
+          "end": 5,
+          "start": 3
+        }
+      ]
+    },
+    "gloss": "一年の最初の月",
+    "historical": "しやうぐわつ",
+    "id": "k0053",
+    "kanji": "正月",
+    "modern": "しょうがつ",
+    "rules": [
+      "K1",
+      "L1",
+      "S1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {
+      "k1Ranges": [
+        {
+          "end": 2,
+          "start": 0
+        }
+      ]
+    },
+    "gloss": "国を治める君主",
+    "historical": "くわうてい",
+    "id": "k0054",
+    "kanji": "皇帝",
+    "modern": "こうてい",
+    "rules": [
+      "K1",
+      "L1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {
+      "n1Positions": [
+        2
+      ]
+    },
+    "gloss": "「言おう」「言うだろう」にあたる言い方",
+    "historical": "いはむ",
+    "id": "k0055",
+    "kanji": "言はむ",
+    "modern": "いわん",
+    "rules": [
+      "H1",
+      "N1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "百人一首由来",
+    "context": {
+      "n1Positions": [
+        2
+      ]
+    },
+    "gloss": "「折ろう」「折るだろう」にあたる言い方",
+    "historical": "をらむ",
+    "id": "k0056",
+    "kanji": "折らむ",
+    "modern": "おらん",
+    "rules": [
+      "W2",
+      "N1"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "満月の夜",
+    "historical": "じふごや",
+    "id": "k0057",
+    "kanji": "十五夜",
+    "modern": "じゅうごや",
+    "rules": [
+      "H1",
+      "L2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "入試重要古語",
+    "context": {},
+    "gloss": "「くやしく」「残念に」にあたる言い方",
+    "historical": "くちをしう",
+    "id": "k0058",
+    "kanji": "口惜しう",
+    "modern": "くちおしゅう",
+    "rules": [
+      "W2",
+      "L2"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "百人一首由来",
+    "context": {},
+    "gloss": "きのうの次の日",
+    "historical": "けふ",
+    "id": "k0059",
+    "kanji": "今日",
+    "modern": "きょう",
+    "rules": [
+      "H1",
+      "L3"
+    ],
+    "status": "未確認"
+  },
+  {
+    "accepted": [],
+    "category": "日常語",
+    "context": {},
+    "gloss": "木のわくに紙をはった、部屋の仕切り",
+    "historical": "しやうじ",
+    "id": "k0060",
+    "kanji": "障子",
+    "modern": "しょうじ",
+    "rules": [
+      "L1",
+      "S1"
+    ],
+    "status": "未確認"
+  }
+]

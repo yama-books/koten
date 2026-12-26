@@ -2,6 +2,7 @@
 
 - 状態: 採択
 - 日付: 2026-08-30
+- 一部改定: 2026-12-26。仮名遣いツールの保存領域は、百人一首と分ける（`docs/KANAZUKAI_DECISIONS_2026-12-26.md` KZ-10）
 - 決定者: 依頼者（裁定）
 - 関連: `docs/IMPLEMENTATION_PLAN.md` §4.4、§6.3、`docs/HANDOFF.md` §4.3、`docs/superpowers/specs/2026-08-30-歴史的仮名遣い確認ツール-design.md` §6・§8、`CONSTITUTION.md` §1・§6
 

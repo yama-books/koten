@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { convertHistoricalKana } from '../../../packages/kanazukai/src/domain/converter.ts';
-import { KANAZUKAI_RULES } from '../../../packages/kanazukai/src/domain/rules.v1.ts';
+import { KANAZUKAI_RULES, type KanazukaiRuleId } from '../../../packages/kanazukai/src/domain/rules.v1.ts';
 import type { RuleContext } from '../../../packages/kanazukai/src/domain/rule-context.ts';
 
 const cases: readonly [string, string, RuleContext, string, readonly string[], readonly string[]][] = [
@@ -68,4 +68,56 @@ test('A-5/A-6: conversion is deterministic and does not mutate the context', () 
 
 test('A-10: the copied rule identifiers are exactly the 16 specified identifiers', () => {
   assert.deepEqual(KANAZUKAI_RULES.map((rule) => rule.ruleId), ['H1', 'H1-a', 'H1-b', 'H1-c', 'W1', 'W2', 'W2-a', 'D1', 'D1-a', 'K1', 'N1', 'L1', 'L2', 'L3', 'L4', 'S1']);
+});
+
+// 濁音のエ段長音（KANAZUKAI_IMPLEMENTATION_PLAN §7.1 の追補）。「で」は「ぢよ」ではなく「じよ」を経る。
+for (const [input, output] of [
+  ['でうし', 'じょうし'], ['ぜうし', 'じょうし'], ['べうべう', 'びょうびょう'], ['げうてん', 'ぎょうてん'], ['さんでう', 'さんじょう'],
+] as const) {
+  test(`§7.1 L3 濁音: ${input} → ${output}`, () => {
+    const result = convertHistoricalKana(input);
+    assert.equal(result.output, output);
+    assert.ok(result.appliedRules.includes('L3') && result.appliedRules.includes('S1'));
+  });
+}
+
+test('§7.1 L1: ワ行の「わう」は「おう」になる', () => {
+  assert.equal(convertHistoricalKana('わうじ').output, 'おうじ');
+  assert.equal(convertHistoricalKana('くわうみやう', { k1Ranges: [{ start: 0, end: 2 }] }).output, 'こうみょう');
+});
+
+test('§7.1 S1: 小書きにしない位置と、イ段以外の後の促音は、呼出側が明示する', () => {
+  assert.equal(convertHistoricalKana('みやこ', { s1ExcludedPositions: [1] }).output, 'みやこ');
+  assert.ok(!convertHistoricalKana('みやこ', { s1ExcludedPositions: [1] }).appliedRules.includes('S1'));
+  assert.equal(convertHistoricalKana('ふりつつ', { s1ExcludedPositions: [2] }).output, 'ふりつつ');
+  const sokuon = convertHistoricalKana('まつたく', { s1SokuonPositions: [1] });
+  assert.equal(sokuon.output, 'まったく');
+  assert.ok(sokuon.appliedRules.includes('S1'));
+  // 長音変換で字数が増えても、位置は元の文字列で数える。
+  assert.equal(convertHistoricalKana('けふみやこ', { s1ExcludedPositions: [3] }).output, 'きょうみやこ');
+});
+
+test('§7.1 L: 語の切れ目をまたぐ「う」は、呼出側が明示して長音にしない', () => {
+  const result = convertHistoricalKana('いふ', { longVowelExcludedPositions: [1] });
+  assert.equal(result.output, 'いう');
+  assert.ok(!result.appliedRules.includes('L2'));
+});
+
+test('誤答診断: 指定した規則だけを適用せずに変換できる', () => {
+  const partial = (...disabled: KanazukaiRuleId[]) => convertHistoricalKana('てうづ', {}, { disabledRules: disabled }).output;
+  assert.equal(partial('L3', 'D1', 'S1'), 'てうづ');
+  assert.equal(partial('L3', 'S1'), 'てうず');
+  assert.equal(partial('D1'), 'ちょうづ');
+  assert.equal(partial('S1'), 'ちようず');
+  assert.equal(partial(), 'ちょうず');
+  assert.equal(convertHistoricalKana('ぢやうど', {}, { disabledRules: ['D1'] }).output, 'ぢょうど');
+});
+
+test('区切り: まとめて変わる範囲と、その範囲で使った規則が分かる', () => {
+  const view = (input: string, context: RuleContext = {}) => convertHistoricalKana(input, context).segments.map(({ historical, modern, rules }) => [historical, modern, rules.join('+')]);
+  assert.deepEqual(view('てうづ'), [['てう', 'ちょう', 'L3+S1'], ['づ', 'ず', 'D1']]);
+  assert.deepEqual(view('けふ'), [['けふ', 'きょう', 'L3+S1+H1']]);
+  assert.deepEqual(view('しやうぐわつ', { k1Ranges: [{ start: 3, end: 5 }] }), [['しやう', 'しょう', 'L1+S1'], ['ぐわ', 'が', 'K1'], ['つ', 'つ', '']]);
+  assert.deepEqual(view('あさひ', { h1CompoundInitialPositions: [2] }), [['あ', 'あ', ''], ['さ', 'さ', ''], ['ひ', 'ひ', 'H1-b']]);
+  assert.deepEqual(view('まつたく', { s1SokuonPositions: [1] }), [['まつ', 'まっ', 'S1'], ['た', 'た', ''], ['く', 'く', '']]);
 });
