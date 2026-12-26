@@ -5,6 +5,7 @@ import { createContext, startServer, type Group } from './harness.ts';
 import { bar } from './bar.ts';
 import { controls } from './controls.ts';
 import { fixes } from './fixes.ts';
+import { install } from './install.ts';
 import { levels } from './levels.ts';
 import { marks } from './marks.ts';
 import { motion } from './motion.ts';
@@ -12,7 +13,7 @@ import { record } from './record.ts';
 import { session } from './session.ts';
 import { settings } from './settings.ts';
 
-const groups: Record<string, Group> = { marks, controls, motion, fixes, bar, levels, settings, session, record };
+const groups: Record<string, Group> = { marks, controls, motion, fixes, bar, install, levels, settings, session, record };
 
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter((name) => !groups[name]) ?? [];

@@ -415,9 +415,25 @@ select{margin-left:4px;padding:7px 8px;background:var(--card);border:1px solid v
 .install-guide__btn{min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .install-guide__btn[hidden]{display:none}
 .install-guide__btn--primary{width:100%;min-height:40px;border-color:var(--accent-strong);background:var(--accent-strong);color:var(--on-accent);font-size:13px}
+/* ホーム画面に追加する手順。押す場所に丸のついた画像を、手順ごとに添える（百人一首・変体仮名と同じ画像）。 */
+.install-steps{text-align:left;color:var(--ink)}
+.install-steps[hidden]{display:none}
+.install-steps>summary{width:fit-content;margin:0 auto;padding:6px 0;color:var(--muted);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.install-steps ol{margin:8px 0 0;padding-left:1.5em}
+.install-steps li{margin:0 0 10px}
+.install-steps__shot{display:block;width:100%;max-width:420px;margin:6px 0 0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:10px;text-align:right;cursor:zoom-in;touch-action:manipulation}
+.install-steps__shot img,img.install-steps__shot{display:block;width:100%;height:auto;border-radius:12px}
+img.install-steps__shot{cursor:auto}
+.install-steps__icon{display:block;width:44px;height:44px;margin-top:6px;border-radius:12px}
+.install-steps__viewer{max-width:min(94vw,560px);max-height:92svh;padding:0;border:0;background:none}
+.install-steps__viewer button{display:block;padding:0;border:0;background:none;cursor:zoom-out}
+.install-steps__viewer img{display:block;max-width:100%;max-height:92svh;width:auto;height:auto;border-radius:22px}
+.install-steps__viewer::backdrop{background:var(--source-backdrop)}
 @media(min-width:701px){
   .install-guide{max-width:none;padding:12px 12px 12px 20px;border-radius:16px;font-size:12px}
-  .install-guide__row{display:flex;align-items:center;gap:10px 16px}
+  .install-guide__row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .install-steps{order:1;flex:1 0 100%}
+  .install-steps>summary{margin:0}
   .install-guide__text{flex:1 1 auto;text-align:left}
   .install-guide__btn--primary{width:auto;padding-inline:18px}
   .install-guide__minor{display:flex;flex:0 0 auto}
@@ -3121,6 +3137,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   <section class="install-guide" id="installGuide" hidden aria-label="ホーム画面への追加">
     <div class="install-guide__row">
       <p id="installGuideText" class="install-guide__text"></p>
+      <details id="installSteps" class="install-steps" hidden><summary>やり方を見る</summary><ol id="installStepsList"></ol></details>
       <button id="installGuideAdd" class="install-guide__btn install-guide__btn--primary" type="button" hidden>ホーム画面に追加する</button>
       <div class="install-guide__minor">
         <button id="installGuideLater" class="install-guide__btn" type="button">今は追加しない</button>
@@ -3128,6 +3145,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
       </div>
     </div>
   </section>
+  <dialog class="install-steps__viewer" id="installStepsViewer"><button type="button" aria-label="大きい画像を閉じる"><img alt=""></button></dialog>
   <dialog class="source-credits" id="sourceCredits" aria-labelledby="sourceCreditsTitle">
     <h2 id="sourceCreditsTitle">用例の出典</h2>
     <p>用例は、次の資料から短く引用しています（空白を詰めて掲載）。</p>
@@ -6623,6 +6641,8 @@ document.addEventListener("keydown",e=>{
   if(resultOpen()) return;
   if(document.getElementById("levelDialog").open) return;
   if(document.getElementById("emptyGradeConfirm").open) return;
+  // ホーム画面追加の案内（手順の開閉と、画像の拡大）では、Enter を問題に使わない。
+  if(e.target.closest?.("#installGuide,#installStepsViewer")) return;
   // 回答後は、どのモードでも Enter で次の問題へ進む。次の問題ボタン自身は既定の click を止めて一度だけ進める。
   // ほかのボタン・選択欄・入力欄を操作しているときは、その操作を優先する。
   if(e.key==="Enter" && answered){
@@ -6918,6 +6938,60 @@ function rememberInstallNoticeSessionHidden(){
     // プライベートブラウズなどで保存できなくても、案内そのものは使える。
   }
 }
+// ホーム画面に追加する手順。画像はオーナーの iPhone の Chrome の画面で、百人一首・変体仮名と同じもの（2026-12-26 利用者指示）。
+const INSTALL_SHOTS={
+  bar:{src:"install-steps/home-share.webp",width:780,height:115,alt:"画面の左上、アドレスの左にある共有ボタンに丸がついた画像"},
+  icon:{src:"install-steps/home-share-icon.webp",width:128,height:128,alt:"共有ボタンの絵。四角から上向きの矢印が出ている"},
+  more:{src:"install-steps/home-more.webp",width:1100,height:370,alt:"右端にある「表示を増やす」に丸がついた画像",large:"install-steps/home-more.webp"},
+  list:{src:"install-steps/home-ios.webp",width:780,height:272,alt:"一覧の下のほうにある「ホーム画面に追加」に丸がついた画像",large:"install-steps/home-ios-large.webp"},
+};
+const INSTALL_AFTER_SHARE=[
+  ["出てきた画面で「表示を増やす」を押します。","more"],
+  ["下へ動かして、「ホーム画面に追加」を押します。","list"],
+  ["「追加」を押します。「Webアプリとして開く」が出ているときは、オンのままにします。"],
+];
+const INSTALL_STEPS={
+  "ios-chrome":[["左上の共有ボタンを押します。","bar"],...INSTALL_AFTER_SHARE],
+  ios:[["このボタンを押します。見えないときは、「…」を押すと「共有」があります。","icon"],...INSTALL_AFTER_SHARE],
+  android:[["Chrome の右上の「︙」を押します。"],["「ホーム画面に追加」を押します。"],["「インストール」か「追加」を押します。"]],
+};
+function installPlatform(installForIos){
+  if(installForIos) return /CriOS\//.test(navigator.userAgent) ? "ios-chrome" : "ios";
+  return /Android/.test(navigator.userAgent) ? "android" : "other";
+}
+function installShot(shot){
+  const img=document.createElement("img");
+  Object.assign(img,{src:shot.src,width:shot.width,height:shot.height,alt:shot.alt,loading:"lazy",decoding:"async"});
+  if(!shot.large){
+    img.className=shot.width<200 ? "install-steps__icon" : "install-steps__shot";
+    return img;
+  }
+  const button=document.createElement("button"),hint=document.createElement("span");
+  button.type="button";
+  button.className="install-steps__shot";
+  hint.textContent="押すと大きくなります";
+  button.append(img,hint);
+  button.addEventListener("click",()=>{
+    // 前の画像が残って見えないよう、img ごと入れ替える。
+    const viewer=document.getElementById("installStepsViewer"),big=document.createElement("img");
+    Object.assign(big,{src:shot.large,alt:shot.alt});
+    viewer.querySelector("img").replaceWith(big);
+    viewer.showModal();
+  });
+  return button;
+}
+// 手順のないブラウザ（パソコンなど）と、ブラウザが追加のボタンを出せるときは、何も出さない。
+function renderInstallSteps(platform){
+  const steps=INSTALL_STEPS[platform],list=document.getElementById("installStepsList");
+  document.getElementById("installSteps").hidden=!steps;
+  if(!steps || list.childElementCount) return;
+  for(const [text,key] of steps){
+    const item=document.createElement("li");
+    item.textContent=text;
+    if(key) item.append(installShot(INSTALL_SHOTS[key]));
+    list.append(item);
+  }
+}
 function initInstallGuide(){
   if(isStandaloneLaunch() || installNoticeWasDismissed() || installNoticeWasSessionHidden()) return;
   const guide=document.getElementById("installGuide");
@@ -6950,6 +7024,7 @@ function initInstallGuide(){
       addBtn.hidden=true;
     }
     guide.hidden=false;
+    renderInstallSteps(installPrompt ? "other" : installPlatform(installForIos));
   }
   window.addEventListener("beforeinstallprompt",event=>{
     event.preventDefault();
@@ -6957,6 +7032,7 @@ function initInstallGuide(){
     render();
   });
   window.addEventListener("appinstalled",dismissPermanently);
+  document.getElementById("installStepsViewer").addEventListener("click",event=>event.currentTarget.close());
   laterBtn.addEventListener("click",dismissForSession);
   neverBtn.addEventListener("click",dismissPermanently);
   addBtn.addEventListener("click",async()=>{

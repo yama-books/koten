@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { chjQuotationsExpected } from '../../tools/conj-layout-check/held-data.ts';
 
 const html = readFileSync(new URL('../../conj/index.html', import.meta.url), 'utf8');
@@ -400,6 +400,20 @@ test('conj: install guide resolves the add-to-home prompt outcome instead of hid
   assert.match(html, /const choice=await event\.userChoice;/);
   assert.match(html, /if\(choice\?\.outcome==="accepted"\)\{\s*\n\s*dismissPermanently\(\);\s*\n\s*\}else\{\s*\n\s*dismissForSession\(\);\s*\n\s*\}/);
   assert.match(html, /\}catch\{\s*\n\s*\/\/[^\n]*\n\s*dismissForSession\(\);\s*\n\s*\}/);
+});
+
+test('conj: install guide folds the numbered steps under its text, with the published pictures', () => {
+  assert.match(html, /<p id="installGuideText" class="install-guide__text"><\/p>\s*<details id="installSteps" class="install-steps" hidden><summary>やり方を見る<\/summary><ol id="installStepsList"><\/ol><\/details>/);
+  for (const step of [
+    '左上の共有ボタンを押します。', 'このボタンを押します。見えないときは、「…」を押すと「共有」があります。', '出てきた画面で「表示を増やす」を押します。',
+    '下へ動かして、「ホーム画面に追加」を押します。', '「追加」を押します。「Webアプリとして開く」が出ているときは、オンのままにします。',
+    'Chrome の右上の「︙」を押します。', '「ホーム画面に追加」を押します。', '「インストール」か「追加」を押します。',
+  ]) assert.ok(html.includes(`["${step}"`), step);
+  const pictures = new Set([...html.matchAll(/"(install-steps\/[\w-]+\.webp)"/g)].map((match) => match[1]));
+  assert.equal(pictures.size, 5);
+  for (const picture of pictures) assert.ok(existsSync(`conj/${picture}`), picture);
+  // ブラウザが追加のボタンを出せるときは、手順を出さない。
+  assert.match(html, /renderInstallSteps\(installPrompt \? "other" : installPlatform\(installForIos\)\);/);
 });
 
 test('conj: install guide sits outside the study card, near the source-credits link', () => {
