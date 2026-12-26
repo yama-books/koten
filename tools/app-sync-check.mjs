@@ -93,7 +93,7 @@ async function kanaAnswer(page){
   await page.getByRole('button',{name:'とりあえず始める',exact:true}).click();
   await page.locator('#answer').fill('あ');
   await page.getByRole('button',{name:'答える',exact:true}).click();
-  await page.waitForFunction(()=>/正解です|ちがいます|まだ/.test(document.body.textContent),{},{timeout:30000});
+  await page.waitForFunction(()=>document.body.textContent.includes('正解です')||document.querySelector('#answer')?.getAttribute('aria-invalid')==='true',{},{timeout:30000});
   await page.getByRole('button',{name:'練習をやめてホームへ戻る',exact:true}).click();
   await page.getByRole('button',{name:'記録',exact:true}).click();
 }
@@ -197,24 +197,24 @@ try{
   }
   // 仮名遣い: 1台目で作ったグループへ2台目が招待で参加し、解答が往復する。
   stage='kanazukai two-device round trip';
-  const kanaA=await kanaPage();
+  stage='kanazukai A answer';const kanaA=await kanaPage();
   await kanaAnswer(kanaA.page);
   await kanaWaitText(kanaA.page,'解答 1件');
-  await kanaA.page.getByRole('button',{name:'新しい同期グループを作る',exact:true}).click();
+  stage='kanazukai A create';await kanaA.page.getByRole('button',{name:'新しい同期グループを作る',exact:true}).click();
   await kanaWaitText(kanaA.page,'端末間同期が有効です');
   const kanaCode=await selected(kanaA.page,'kanazukai');
   assert.ok(kanaCode,'kanazukai group selection');checks++;
-  const kanaB=await kanaPage(kanaCode);
+  stage='kanazukai B join';const kanaB=await kanaPage(kanaCode);
   await kanaWaitText(kanaB.page,'この端末の解答を共有します');
   await kanaB.page.getByRole('button',{name:'確認して参加する',exact:true}).click();
   await kanaWaitText(kanaB.page,'端末間同期が有効です');
   await kanaWaitText(kanaB.page,'解答 1件');
   assert.ok(await selected(kanaB.page,'kanazukai')===kanaCode,'kanazukai joined group');checks++;
-  await kanaB.page.getByRole('button',{name:'ホームへ戻る',exact:true}).click();
+  stage='kanazukai B answer';await kanaB.page.getByRole('button',{name:'ホームへ戻る',exact:true}).click();
   await kanaAnswer(kanaB.page);
   await kanaSyncNow(kanaB.page);
   await kanaWaitText(kanaB.page,'解答 2件');
-  await kanaSyncNow(kanaA.page);
+  stage='kanazukai A receive';await kanaSyncNow(kanaA.page);
   await kanaWaitText(kanaA.page,'解答 2件');
   checks++;
   for(const context of contexts.splice(0))await context.close();
