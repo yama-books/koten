@@ -106,10 +106,10 @@ service cloud.firestore {
         allow list, update, delete: if false;
       }
       match /apps/{appId}/records/{recordId} {
-        allow get: if member() && appId in ['vintage-kana','conj'];
-        allow list: if member() && appId in ['vintage-kana','conj']
+        allow get: if member() && appId in ['vintage-kana','conj','kanazukai'];
+        allow list: if member() && appId in ['vintage-kana','conj','kanazukai']
           && request.query.limit != null && request.query.limit <= 200;
-        allow create: if member() && appId in ['vintage-kana','conj']
+        allow create: if member() && appId in ['vintage-kana','conj','kanazukai']
           && recordId.matches('^[a-f0-9]{64}$')
           && request.resource.data.keys().hasOnly(['enc','createdAt'])
           && request.resource.data.enc is string && request.resource.data.enc.matches('^enc:.+$')

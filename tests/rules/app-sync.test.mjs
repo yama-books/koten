@@ -15,7 +15,7 @@ test('new sync: anonymous auth alone cannot read or write records',async()=>{
 test('new sync: invitation capability enrolls only self, then allows isolated app records',async()=>{
   const d=db();await enroll(d);
   await assertFails(setDoc(doc(d,'sharedGroups',group,'members','bob'),{version:1}));
-  for(const app of ['conj','vintage-kana'])await assertSucceeds(setDoc(record(d,group,app),{enc:'enc:fixture',createdAt:serverTimestamp()}));
+  for(const app of ['conj','vintage-kana','kanazukai'])await assertSucceeds(setDoc(record(d,group,app),{enc:'enc:fixture',createdAt:serverTimestamp()}));
   await assertSucceeds(getDoc(record(d)));await assertFails(getDoc(record(db('outsider'))));
   await assertFails(getDoc(record(d,other)));await assertFails(setDoc(record(d,group,'unknown'),{enc:'enc:fixture',createdAt:serverTimestamp()}));
 });
@@ -38,4 +38,19 @@ test('new hyakunin: membership required, session completion allowed, foreign gro
   await assertFails(getDoc(doc(d,'sharedGroups',other,'apps','hyakunin','events','synthetic-event')));
   await assertSucceeds(setDoc(doc(d,'sharedGroups',group,'apps','hyakunin','settings','current'),{enc:'enc:preferences'}));
   await assertFails(deleteDoc(doc(d,'sharedGroups',group,'apps','hyakunin','settings','current')));
+});
+
+test('kanazukai: member can create, read and list within the cap; outsiders and deletion are refused',async()=>{
+  const d=db();await enroll(d);
+  const target=record(d,group,'kanazukai');
+  await assertSucceeds(setDoc(target,{enc:'enc:fixture',createdAt:serverTimestamp()}));
+  await assertSucceeds(getDoc(target));
+  const c=collection(d,'sharedGroups',group,'apps','kanazukai','records');
+  await assertSucceeds(getDocs(query(c,limit(200))));await assertFails(getDocs(query(c,limit(201))));await assertFails(getDocs(c));
+  await assertFails(getDoc(record(db('outsider'),group,'kanazukai')));
+  await assertFails(getDoc(record(d,other,'kanazukai')));
+  await assertFails(setDoc(record(d,other,'kanazukai'),{enc:'enc:fixture',createdAt:serverTimestamp()}));
+  await assertFails(setDoc(target,{enc:'enc:changed',createdAt:serverTimestamp()}));
+  await assertFails(deleteDoc(target));
+  await assertFails(setDoc(doc(d,'sharedGroups',group,'apps','kanazukai','records','d'.repeat(64)),{enc:'plain',createdAt:serverTimestamp()}));
 });

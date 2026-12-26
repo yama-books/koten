@@ -183,3 +183,17 @@ test('保存に失敗したときは、その場で知らせる', async () => {
   await type(current().modern); await click('答える');
   expect(container.querySelector('[role="alert"]')!.textContent).toContain('保存できませんでした');
 });
+
+test('記録: 端末間同期の接続操作と、消しても戻る注意を示す', async () => {
+  localStorage.clear();
+  await open();
+  await click('記録');
+  expect(text()).toContain('端末間同期');
+  expect(text()).toContain('送るのは解答だけです。気になる点は送りません。');
+  expect(text()).toContain('クラウドの記録は消せません。端末で消しても、同期すると戻ります。');
+  expect(text()).toContain('接続していません。');
+  expect(button('新しい同期グループを作る')).toBeTruthy();
+  expect(button('同期先を確認')).toBeTruthy();
+  expect(text()).toContain('この端末の記録を消す');
+  expect(text()).toContain('次に同期すると戻ります');
+});

@@ -151,3 +151,6 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } .button:active { transform: none; } }
 @keyframes kana-pop { from { opacity: 0; transform: scale(0.85); } }
 @keyframes kana-rise { from { opacity: 0; transform: translateY(4px); } }
+.sync-input { display: block; width: 100%; min-height: 48px; margin-block-start: var(--space-xs); padding: var(--space-xs) var(--space-md); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--kana-radius); background: var(--color-surface); color: var(--color-ink); }
+.sync-input:focus-visible { outline: 3px solid var(--kana-accent); outline-offset: 3px; }
+.panel canvas { max-width: 100%; height: auto; }
