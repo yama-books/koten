@@ -86,7 +86,9 @@ async function kanaPage(joinCode){
   await context.route('**/*',r=>{const host=new URL(r.request().url()).hostname;return ['127.0.0.1','localhost'].includes(host)?r.continue():r.abort();});
   const page=await context.newPage();
   await page.goto(base+'/kana/'+(joinCode?'?join='+joinCode:''));
-  await page.getByRole('button',{name:'とりあえず始める',exact:true}).waitFor({timeout:30000});
+  // 招待で開くと記録画面へ直接進み、参加の確認が出る。
+  if(joinCode)await page.waitForFunction(()=>document.body.textContent.includes('この端末の解答を共有します'),{},{timeout:30000});
+  else await page.getByRole('button',{name:'とりあえず始める',exact:true}).waitFor({timeout:30000});
   return {page,context};
 }
 async function kanaAnswer(page){
@@ -205,8 +207,6 @@ try{
   const kanaCode=await selected(kanaA.page,'kanazukai');
   assert.ok(kanaCode,'kanazukai group selection');checks++;
   stage='kanazukai B join';const kanaB=await kanaPage(kanaCode);
-  await kanaB.page.getByRole('button',{name:'記録',exact:true}).click();
-  await kanaWaitText(kanaB.page,'この端末の解答を共有します');
   await kanaB.page.getByRole('button',{name:'確認して参加する',exact:true}).click();
   await kanaWaitText(kanaB.page,'端末間同期が有効です');
   await kanaWaitText(kanaB.page,'解答 1件');
