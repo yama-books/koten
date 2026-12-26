@@ -1,0 +1,82 @@
+[
+  {
+    "reviewStatus": "pending",
+    "ruleId": "H1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "H1-a",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "H1-b",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "H1-c",
+    "scope": "phrase"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "W1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "W2",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "W2-a",
+    "scope": "phrase"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "D1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "D1-a",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "K1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "N1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "L1",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "L2",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "L3",
+    "scope": "word"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "L4",
+    "scope": "record"
+  },
+  {
+    "reviewStatus": "pending",
+    "ruleId": "S1",
+    "scope": "word"
+  }
+]

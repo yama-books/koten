@@ -4,7 +4,8 @@ export type StorageFailure = { ok: false; reason: 'unavailable' | 'open-failed' 
 export type StorageSuccess<T> = { ok: true; value: T };
 export type StorageResult<T> = StorageSuccess<T> | StorageFailure;
 export type UpgradeCallback = (database: IDBDatabase, transaction: IDBTransaction) => void;
-export type OpenOptions = { version?: number; afterSchemaUpgrade?: UpgradeCallback };
+/** `name` は保存領域の名前。省略すると、これまでどおり共通の `koten` を開く。 */
+export type OpenOptions = { name?: string; version?: number; afterSchemaUpgrade?: UpgradeCallback };
 
 export function getIndexedDbFactory(): IDBFactory | undefined {
   return globalThis.indexedDB;
@@ -14,7 +15,7 @@ export function openDatabase(factory: IDBFactory | undefined = getIndexedDbFacto
   if (!factory) return Promise.resolve({ ok: false, reason: 'unavailable', error: new Error('IndexedDB is unavailable') });
   return new Promise((resolve) => {
     let request: IDBOpenDBRequest;
-    try { request = factory.open(databaseName, options.version ?? dbVersion); }
+    try { request = factory.open(options.name ?? databaseName, options.version ?? dbVersion); }
     catch (error) { resolve({ ok: false, reason: 'open-failed', error }); return; }
     request.onerror = () => resolve({ ok: false, reason: 'open-failed', error: request.error });
     request.onblocked = () => resolve({ ok: false, reason: 'open-failed', error: new Error('IndexedDB open is blocked') });

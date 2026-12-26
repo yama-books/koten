@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "confirmed": 0,
+    "rules": 16,
+    "unchanged": 10,
+    "words": 60
+  },
+  "dataVersion": 1,
+  "sourceHashes": {
+    "仮名遣い規則_一次データ.md": "04982d807a2ed9c995d966bb969ada71ba8cb46d17238e161deedecf15edd8ee",
+    "仮名遣い語彙_一次データ.md": "821cdc640fb4f39988ee4b02cb6366f1c3a1740c14c04883f7b3dbea7596a5ea"
+  }
+}
