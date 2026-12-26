@@ -205,6 +205,7 @@ try{
   const kanaCode=await selected(kanaA.page,'kanazukai');
   assert.ok(kanaCode,'kanazukai group selection');checks++;
   stage='kanazukai B join';const kanaB=await kanaPage(kanaCode);
+  await kanaB.page.getByRole('button',{name:'記録',exact:true}).click();
   await kanaWaitText(kanaB.page,'この端末の解答を共有します');
   await kanaB.page.getByRole('button',{name:'確認して参加する',exact:true}).click();
   await kanaWaitText(kanaB.page,'端末間同期が有効です');
