@@ -48,7 +48,13 @@ const products: Product[] = [
     async pages(page) {
       await page.goto('http://localhost:4175/kana/', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('main.home');
-      await scan(page, 'kanazukai:準備画面');
+      await scan(page, 'kanazukai:ホーム');
+      await page.getByRole('button', { name: 'とりあえず始める', exact: true }).click();
+      await page.waitForSelector('main.practice');
+      await scan(page, 'kanazukai:出題');
+      for (let step = 0; step < 4 && await page.getByRole('button', { name: /^(ヒント|答えを見る)/ }).count() > 0; step += 1) await page.getByRole('button', { name: /^(ヒント|答えを見る)/ }).click();
+      await page.waitForSelector('.explain');
+      await scan(page, 'kanazukai:答え');
     },
   },
 ];

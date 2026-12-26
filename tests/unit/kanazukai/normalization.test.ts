@@ -12,8 +12,9 @@ test('§7.3: inner spaces and a long-vowel mark are not silently corrected', () 
   assert.notEqual(normalizeForGrading('ちょーず'), 'ちょうず');
 });
 
-test('§7.3: only an explicit button after composition ends can grade', () => {
+test('§7.3: neither the button nor Enter grades while composing, and both do afterwards', () => {
   assert.equal(shouldGrade(true, 'button'), false);
-  assert.equal(shouldGrade(false, 'enter'), false);
+  assert.equal(shouldGrade(true, 'enter'), false);
+  assert.equal(shouldGrade(false, 'enter'), true);
   assert.equal(shouldGrade(false, 'button'), true);
 });
