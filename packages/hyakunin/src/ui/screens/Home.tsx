@@ -38,6 +38,7 @@ import type { ApplicationPort } from "../adapters/indexeddb-port.ts";
 import { initialSettings, loadUserSettings } from "../settings.ts";
 import { PoemToolbar, PoemNumber } from "../components/PoemToolbar.tsx";
 import { SyncInstallGuide } from '../components/SyncInstallGuide.tsx';
+import { InstallSteps, installPlatform } from '../components/InstallSteps.tsx';
 import { MotionDisclosure } from '../motion/MotionDisclosure.tsx';
 import { MenuIcon } from "../components/MenuIcon.tsx";
 import { imageCardsEnabled, imageSource } from "../../karuta/cards.ts";
@@ -751,6 +752,7 @@ export function Home({
                   ? <>ホーム画面に<wbr />追加すると、<wbr />アプリとして<wbr />扱えます</>
                   : <>メニューの<wbr />「ホーム画面に追加」で<wbr />アプリとして<wbr />扱えます</>}
             </p>
+            {!installPrompt && <InstallSteps />}
             <div class="install-guide__actions">
               {installPrompt && <button class="install-guide__add" type="button" onClick={() => void showInstallPrompt()}>ホーム画面に追加する</button>}
               <div class="install-guide__minor">
@@ -761,7 +763,9 @@ export function Home({
           </section>
         )}
         {!showStatsOnboarding && !settings.syncEnabled && !standalone && installDismissed && (
-          <p class="install-guide install-guide--returning">ホーム画面に追加するには、ブラウザのメニューを開いてください。</p>
+          installPlatform() === 'other'
+            ? <p class="install-guide install-guide--returning">ホーム画面に追加するには、ブラウザのメニューを開いてください。</p>
+            : <div class="install-guide install-guide--returning"><InstallSteps summary="ホーム画面に追加する方法" /></div>
         )}
         {/* 版は名乗る。テスト公開の断り書きと既知の制約は README と変更履歴が持つ（発注074 工程3）。 */}
         <p class="app-version">{appConfig.appVersion}</p>

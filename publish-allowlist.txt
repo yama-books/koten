@@ -27,6 +27,7 @@ vitest.config.ts
 百人一首_読み_現代仮名遣い.md
 百人一首_読み_異同確認.md
 仮名遣い規則_一次データ.md
+仮名遣い語彙_一次データ.md
 review/*.yaml
 packages/shared/**
 tools/blank-chunks/**

@@ -6,8 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "data:build": "node --experimental-strip-types tools/build-data/index.ts",
-    "data:check": "node --experimental-strip-types tools/build-data/index.ts --check",
+    "data:build": "node --experimental-strip-types tools/build-data/index.ts && node --experimental-strip-types tools/build-data/kanazukai/index.ts",
+    "data:check": "node --experimental-strip-types tools/build-data/index.ts --check && node --experimental-strip-types tools/build-data/kanazukai/index.ts --check",
     "pretest": "npm run build:app-sync",
     "test": "npm run test:node && npm run test:screen",
     "test:app-sync": "node tools/app-sync-validation.mjs",

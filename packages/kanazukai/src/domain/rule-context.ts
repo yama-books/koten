@@ -10,4 +10,10 @@ export type RuleContext = Readonly<{
   d1ExceptionRanges?: readonly ProtectedRange[];
   k1Ranges?: readonly ProtectedRange[];
   n1Positions?: readonly number[];
+  /** 「みやこ」の「や」のように、小書きにしない「や・ゆ・よ・つ」の位置。 */
+  s1ExcludedPositions?: readonly number[];
+  /** 「まつたく」の「つ」のように、イ段以外の仮名の後で促音になる「つ」の位置。 */
+  s1SokuonPositions?: readonly number[];
+  /** 「いふ（言ふ）」の「ふ」のように、前の仮名と合わせて長音にしない「う・ふ」の位置。 */
+  longVowelExcludedPositions?: readonly number[];
 }>;
