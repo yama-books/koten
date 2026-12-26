@@ -103,7 +103,11 @@ if(process.argv.includes('--internal-127-qa')){
 }
 const viewports=[{width:360,height:640},{width:375,height:667},{width:375,height:812},{width:390,height:664},{width:768,height:1024},{width:820,height:1180},{width:1180,height:820},{width:1440,height:900}];
 const themes=['coffee','matcha','indigo','sumi','sakura'];
-const selectedViewports=process.argv.includes('--smoke')?viewports.slice(0,1):viewports;
+// --viewports=820x1180,768x1024 で、画面の大きさを絞る（手元で分けて並行に流すため。CI は全部を見る）。
+const onlyViewports=process.argv.find(arg=>arg.startsWith('--viewports='))?.slice('--viewports='.length).split(',');
+const selectedViewports=onlyViewports?viewports.filter(v=>onlyViewports.includes(`${v.width}x${v.height}`))
+  :process.argv.includes('--smoke')?viewports.slice(0,1):viewports;
+if(onlyViewports&&selectedViewports.length!==onlyViewports.length)throw Error('画面の大きさの指定が違います: '+onlyViewports.join(' '));
 const expectedCases=selectedViewports.length*themes.length*2*4;
 const failures:string[]=[];let cases=0,masterCases=0,realCases=0;
 // Windows WebKit's full-page capture can stall; geometry/interaction checks still run.
@@ -668,7 +672,11 @@ try{
         const select=document.getElementById('quizMode') as HTMLSelectElement;
         select.value=mode;select.dispatchEvent(new Event('change'));
         for(let i=0;i<12;i++){
-          w.nextQuestion();await frames();
+          // 記録の保存が済むまでは次へ進めない。10問の区切りで結果画面に替わらないよう、途中で始め直す。
+          for(let t=0;t<100&&w.ConjRecordSaving;t++)await new Promise(resolve=>setTimeout(resolve,20));
+          if(i%6===0)w.startSession();else w.nextQuestion();
+          await frames();
+          if((0,eval)('quizState').answered)problems.push(mode+' #'+i+': the next question did not appear');
           const text=document.getElementById('exampleText')!;
           const tag=mode+' '+text.textContent!.slice(0,8);
           const range=document.createRange();range.selectNodeContents(text);

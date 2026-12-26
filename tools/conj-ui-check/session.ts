@@ -246,8 +246,9 @@ async function silent(context: Context): Promise<void> {
   const before = await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})");
   await page.evaluate('confirmEraseRecord()');
   assert.deepEqual(await page.evaluate("({id:current.id,level:questionLevel,cells:blankSlots.size})"), before);
+  // 「来」「まし」は1つの活用形に答えの欄が2つあるので、画面の欄の数で数える。
+  const expected = await page.evaluate("document.querySelectorAll('.katsuyo .editable-answer').length*pointsForCell(true,6,{c:0,w:0})");
   await answer(page);
-  const expected = await page.evaluate("[...blankSlots].reduce(sum=>sum+pointsForCell(true,6,{c:0,w:0}),0)");
   assert.equal(await page.evaluate('stats.points'), expected, '消去のあと、問題を作ったレベルと違う点数になる');
   assert.equal(await page.evaluate('ConjSession.summary(session).points'), expected);
   await page.context().close();

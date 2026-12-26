@@ -36,6 +36,8 @@ async function layout(context: Context, size: Size): Promise<void> {
   // すべて開いても、横にはみ出さず、文字と押す範囲は足り、「この設定で始める」がいつも見える。
   await pick(page, 'levelMode', 'manual');
   await page.evaluate("document.querySelectorAll('#studyDialog details').forEach(one=>one.open=true)");
+  // 押したときに縮む動きが終わってから測る。
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) => one.finished.catch(() => undefined))));
   const found = await page.evaluate(() => {
     const body = document.querySelector<HTMLElement>('#studyDialog .study-body')!, start = document.getElementById('startStudy')!, small: string[] = [], hidden: number[] = [];
     for (const one of document.querySelectorAll<HTMLElement>('#studyDialog :is(button,summary,label:has(input:not([type=range])),select,input[type=text])')) {
@@ -298,7 +300,8 @@ async function desktop(context: Context): Promise<void> {
   assert.deepEqual([await question(page), await draws(page), await chip(page)], [before, 0, '出題：動詞 ▾'], '外して戻しただけで出し直す');
 
   // 始めたら、すぐ書ける。何も変えていなければ、押したボタンへ戻る。
-  await page.locator('#rangeChip').click();
+  // WebKit は、マウスで押したボタンへフォーカスを移さない。戻り先を確かめるため、キーボードで開く。
+  await page.locator('#rangeChip').press('Enter');
   await start(page);
   assert.equal(await page.evaluate('document.activeElement.id'), 'rangeChip');
   await open(page);

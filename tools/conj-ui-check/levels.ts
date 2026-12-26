@@ -155,7 +155,8 @@ async function dialog(context: Context): Promise<void> {
   const close = () => page.locator('#closeLevelDialog').click();
   await mode(page, 'type');
   await pos(page, 'verb');
-  await page.locator('#levelBadge').click();
+  // WebKit は、マウスで押したボタンへフォーカスを移さない。戻り先を確かめるため、キーボードで開く。
+  await page.locator('#levelBadge').press('Enter');
   assert.equal(await page.locator('#levelTitle').innerText(), '活用の種類（用言） レベル1');
   assert.match(await body.innerText(), /ヒントなしの正解が、あと最短5問続くと上がります/);
   assert.match(await body.innerText(), /レベルが上がるほど、出る活用の種類と選択肢が増えます/);

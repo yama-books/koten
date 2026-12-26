@@ -80,7 +80,8 @@ async function levels(context: Context, size: Size): Promise<void> {
   const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#recordScreen button:not(.kind-ring)')].filter((one) => { const box = one.getBoundingClientRect(); return box.width && (box.height < 43.5 || parseFloat(getComputedStyle(one).fontSize) < 14); }).map((one) => one.id || one.textContent));
   assert.deepEqual(small, []);
   assert.equal(await page.evaluate("document.querySelector('.record-shell').scrollWidth-document.querySelector('.record-shell').clientWidth"), 0);
-  await page.locator('#openRecordSettings').click();
+  // WebKit は、マウスで押したボタンへフォーカスを移さない。戻り先を確かめるため、キーボードで開く。
+  await page.locator('#openRecordSettings').press('Enter');
   assert.deepEqual([await page.locator('#settingsDialog').isVisible(), await page.locator('[data-settings-tab="record"]').getAttribute('aria-selected'), await page.locator('#exportRecord').isVisible()], [true, 'true', true]);
   await page.locator('#closeSettings').click();
   assert.deepEqual([await page.locator('#recordScreen').isVisible(), await page.evaluate('document.activeElement.id')], [true, 'openRecordSettings']);

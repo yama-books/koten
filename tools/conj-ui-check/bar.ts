@@ -28,7 +28,9 @@ export async function bar(context: Context): Promise<void> {
         await answerQuiz(page, false);
         await settle(page);
         for (const selector of ['#feedback', '#quizChoices .is-correct']) {
-          const why = await seen(page, selector);
+          // 答えの位置まで送るのは描き直しの後なので、遅い環境では少し待つ。
+          let why = await seen(page, selector);
+          for (let wait = 0; why && wait < 10; wait += 1) { await page.waitForTimeout(100); why = await seen(page, selector); }
           if (why) failures.push(`${tag} ${name}: 答えの後の ${selector} が見えない（${why}）`);
         }
         await page.evaluate('nextQuestion()');

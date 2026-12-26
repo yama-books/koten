@@ -225,6 +225,15 @@ function placeHardNote(){
   box.classList.toggle('is-beside',beside);
   if(beside)panel.append(box);else document.getElementById('feedback').after(box);
 }
+// 表は、空きを測ったあとで拡大される。拡大後に解説がカードからはみ出すときは、下へ移して大きさを合わせ直す。
+function settleHardNote(){
+  const box=document.getElementById('quizHardNote');
+  if(box.hidden||!box.classList.contains('is-beside'))return;
+  if(box.getBoundingClientRect().right<=document.querySelector('main.card').getBoundingClientRect().right-3)return;
+  box.classList.remove('is-beside');
+  document.getElementById('feedback').after(box);
+  syncStudyHeights();
+}
 window.addEventListener('resize',placeHardNote);
 // Full-lemma headings with no written inflection cannot be graded from kanji alone.
  // e.g. 来（く）/寝（ぬ）: the single kanji says nothing about the terminal form.
@@ -323,7 +332,7 @@ function renderQuizUI(){
   document.getElementById('check').disabled=lemmaMode?!String(quizState.selectedAnswer||'').trim():false;
   document.getElementById('next').style.display=quizState.answered?'inline-block':'none';
   renderHardNote();fitReasonBubble();
-  requestAnimationFrame(()=>{syncQuizFormChoiceHeight();syncStudyHeights();requestAnimationFrame(()=>{syncStudyHeightsAtCurrentZoom();fitReasonBubble();});});
+  requestAnimationFrame(()=>{syncQuizFormChoiceHeight();syncStudyHeights();settleHardNote();requestAnimationFrame(()=>{syncStudyHeightsAtCurrentZoom();fitReasonBubble();});});
 }
 // 表が広い用例では、右に出す理由の吹き出しが狭い画面の端に掛かる。はみ出す分だけ、問題の並び全体を左へ寄せる。
 function fitReasonBubble(){

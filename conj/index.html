@@ -4647,6 +4647,8 @@ function highlight(text,target,occurrence){
 // 拡大で増えた高さだけ下に余白を確保する（transform は周りのレイアウトを押し広げないため）。
 const STUDY_ZOOM_MIN_WIDTH=701;
 const STUDY_ZOOM_MAX=1.7;
+// 判別の問題で、画面の下に固定したボタンの行が用例の終わりを隠すときに、縮めてよい限度。
+const QUIZ_ZOOM_MIN=.8;
 // 右の列の語釈は、この幅（語釈の文字サイズの倍数）より狭めない（v54）。
 const GLOSS_SIDE_MIN_EM=8;
 let mobileRowFitKey="";
@@ -4762,8 +4764,14 @@ function fitStudyLayout(){
     m=measureStudyZoom(layout,card,gloss);
     if(!m) return;
   }
-  const zoom=Math.min(STUDY_ZOOM_MAX,m.byHeight,m.byWidth);
-  if(zoom<=1.02) return;
+  let zoom=Math.min(STUDY_ZOOM_MAX,m.byHeight,m.byWidth);
+  if(zoom<=1.02){
+    // 少し縮めれば全部見えるときだけ縮める。限度まで縮めても入らないときは、等倍のままスクロールで読む。
+    if(!isIdentificationMode()) return;
+    const room=window.innerHeight-actions.getBoundingClientRect().height-(m.layoutRect.top+window.scrollY);
+    zoom=Math.floor(room/m.layoutRect.height*100)/100;
+    if(zoom>=1 || zoom<QUIZ_ZOOM_MIN) return;
+  }
   const scale=Math.round(zoom*100)/100;
   const originX=m.centerX-m.layoutRect.left;
   layout.style.transformOrigin=originX+"px 0";
@@ -6598,7 +6606,7 @@ initLevelUI();
 initStudyUI();
 initSessionUI();
 updateLevelUI();
-window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();placePerfectStamp();}));
+window.addEventListener("resize",()=>requestAnimationFrame(()=>{syncStudyHeights();settleHardNote();placePerfectStamp();}));
 
 document.addEventListener("keydown",e=>{
   if(isImeKey(e))return;
