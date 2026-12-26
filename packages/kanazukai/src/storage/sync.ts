@@ -2,6 +2,7 @@ import { makePairingCode, normalizeCode } from '@koten/shared/sync/crypto';
 import { savedGroup, saveGroup } from '@koten/shared/sync/group-store';
 import { isPairingCode } from '@koten/shared/sync/pairing';
 import { makePortableInvite, readPortableInvite } from '@koten/shared/sync/portable-invite';
+import { syncApp, type AppRemote } from '@koten/shared/sync/app-engine';
 import type { RecordStore } from './records.ts';
 import { createSyncAdapter } from './sync-adapter.ts';
 
@@ -34,10 +35,12 @@ function persistSyncCode(code: string): void {
   if (!store) throw new Error('この端末に設定を保存できませんでした。');
   saveGroup(store, code, discoveredSyncCode());
   store.setItem(SYNC_SELECTION_KEY, normalizeCode(code));
+  runner.select(normalizeCode(code));
 }
 
 export function clearSyncCode(): void {
   storage()?.removeItem(SYNC_SELECTION_KEY);
+  runner.select(null);
 }
 
 export function newSyncCode(): string {
@@ -75,20 +78,152 @@ export async function joinSyncGroup(code: string): Promise<void> {
   persistSyncCode(code);
 }
 
-let running: Promise<{ received: number; sent: number }> | null = null;
+/** group-client のうち、同期の実行に要る部分。試験では偽物に差し替える。 */
+export type SyncClient = {
+  joinGroup: (code: string) => Promise<void>;
+  appRemote: (code: string, app: 'kanazukai') => Promise<AppRemote>;
+};
+export type SyncOutcome = { received: number; sent: number };
+type SyncOptions = { force?: boolean };
+type RunnerDeps = {
+  now?: () => number;
+  schedule?: (run: () => void, delayMs: number) => unknown;
+  cancel?: (handle: unknown) => void;
+  notifySynced?: () => void;
+};
 
-/** 解答を送り、ほかの端末の解答を受け取る。重なった呼び出しは1つにまとめる。 */
-export function runSync(store: RecordStore, code: string, onMerged: () => void = () => {}): Promise<{ received: number; sent: number }> {
-  running ??= runSyncOnce(store, code, onMerged).finally(() => { running = null; });
-  return running;
+/**
+ * 同期の実行管理。static-sync.js の generation と同じ考え方で、
+ * 停止・切り替えのあとは進行中の同期が新しい送信を始めないようにする
+ * （送信中の1件は止められない）。
+ * 同じグループの間は appRemote を使い回し、全件を読み直さない。
+ * 同期中に新しい解答が入ったら、終わったあとにもう一度同期する。
+ * 失敗が続くときは間隔をあけて再試行する。
+ */
+export function createSyncRunner(loadClient: () => Promise<SyncClient>, deps: RunnerDeps = {}) {
+  const now = deps.now ?? Date.now;
+  const schedule = deps.schedule ?? ((run, delayMs) => setTimeout(run, delayMs));
+  const cancel = deps.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+  const notifySynced = deps.notifySynced ?? (() => {
+    try { window.dispatchEvent(new Event('koten:remote-records')); } catch { /* 表示だけの問題なので続ける */ }
+  });
+
+  let generation = 0;
+  /** 接続先。undefined は「まだ決まっていない」で、最初の同期で決まる。 */
+  let selected: string | null | undefined;
+  let remoteCache: { code: string; remote: AppRemote } | null = null;
+  let running: { code: string; generation: number; promise: Promise<SyncOutcome> } | null = null;
+  let again = false;
+  let latestOnMerged: () => void = () => {};
+  let failures = 0;
+  let nextRetryAt = 0;
+  let retryTimer: unknown = null;
+  let retryRequest: { store: RecordStore; code: string } | null = null;
+
+  function clearRetry() {
+    if (retryTimer !== null) cancel(retryTimer);
+    retryTimer = null;
+    retryRequest = null;
+  }
+
+  /** 接続先の変更を知らせる。止めた・切り替えたあとの送信を打ち切る。 */
+  function select(code: string | null): void {
+    if (selected === code) return;
+    generation += 1;
+    selected = code;
+    remoteCache = null;
+    again = false;
+    failures = 0;
+    nextRetryAt = 0;
+    clearRetry();
+  }
+
+  function scheduleRetry(store: RecordStore, code: string): void {
+    clearRetry();
+    retryRequest = { store, code };
+    retryTimer = schedule(() => {
+      retryTimer = null;
+      const request = retryRequest;
+      retryRequest = null;
+      if (request) void run(request.store, request.code, latestOnMerged, { force: true }).catch(() => {});
+    }, Math.max(0, nextRetryAt - now()));
+  }
+
+  async function once(store: RecordStore, code: string, epoch: number): Promise<SyncOutcome> {
+    const active = () => epoch === generation && selected === code;
+    if (!remoteCache || remoteCache.code !== code) {
+      const client = await loadClient();
+      if (!active()) return { received: 0, sent: 0 };
+      await client.joinGroup(code);
+      if (!active()) return { received: 0, sent: 0 };
+      const remote = await client.appRemote(code, 'kanazukai');
+      if (!active()) return { received: 0, sent: 0 };
+      remoteCache = { code, remote };
+    }
+    return syncApp('kanazukai', code, createSyncAdapter(store, () => latestOnMerged()), remoteCache.remote, active);
+  }
+
+  async function loop(store: RecordStore, code: string, epoch: number): Promise<SyncOutcome> {
+    let outcome: SyncOutcome;
+    try {
+      do {
+        again = false;
+        outcome = await once(store, code, epoch);
+        if (epoch === generation && selected === code) {
+          failures = 0;
+          nextRetryAt = 0;
+          // ポイント表示などを、60秒待たずにすぐ更新させる。
+          notifySynced();
+        }
+      } while (again && epoch === generation && selected === code);
+      return outcome;
+    } catch (error) {
+      if (epoch === generation && selected === code) {
+        failures += 1;
+        nextRetryAt = now() + Math.min(300000, 15000 * 2 ** Math.min(failures, 4));
+        scheduleRetry(store, code);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * 解答を送り、ほかの端末の解答を受け取る。
+   * 同じグループで実行中なら、終わったあとにもう一度同期してから返す。
+   * 別のグループ・停止後の呼び出しは、何も送らずに返す。
+   */
+  function run(store: RecordStore, code: string, onMerged: () => void = () => {}, options: SyncOptions = {}): Promise<SyncOutcome> {
+    if (selected === undefined) selected = code;
+    if (selected !== code) return Promise.resolve({ received: 0, sent: 0 });
+    latestOnMerged = onMerged;
+    if (running && running.code === code && running.generation === generation) {
+      again = true;
+      return running.promise;
+    }
+    if (options.force) {
+      nextRetryAt = 0;
+      clearRetry();
+    } else if (now() < nextRetryAt) {
+      scheduleRetry(store, code);
+      return Promise.resolve({ received: 0, sent: 0 });
+    }
+    const epoch = generation;
+    const promise = loop(store, code, epoch).finally(() => {
+      if (running?.promise === promise) running = null;
+    });
+    running = { code, generation: epoch, promise };
+    return promise;
+  }
+
+  return { run, select };
 }
 
-async function runSyncOnce(store: RecordStore, code: string, onMerged: () => void): Promise<{ received: number; sent: number }> {
-  const [{ joinGroup, appRemote }, { syncApp }] = await Promise.all([
-    import('@koten/shared/sync/group-client'),
-    import('@koten/shared/sync/app-engine'),
-  ]);
-  await joinGroup(code);
-  const remote = await appRemote(code, 'kanazukai');
-  return syncApp('kanazukai', code, createSyncAdapter(store, onMerged), remote);
+const runner = createSyncRunner(async () => {
+  const { joinGroup, appRemote } = await import('@koten/shared/sync/group-client');
+  return { joinGroup, appRemote };
+});
+
+/** 解答を送り、ほかの端末の解答を受け取る。 */
+export function runSync(store: RecordStore, code: string, onMerged: () => void = () => {}, options: SyncOptions = {}): Promise<SyncOutcome> {
+  return runner.run(store, code, onMerged, options);
 }

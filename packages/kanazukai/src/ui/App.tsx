@@ -46,9 +46,9 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
   }
   const invite = new URLSearchParams(search).get('join') ?? undefined;
   /** 接続済みなら、解答だけを同期する。失敗しても練習は止めない。 */
-  function syncInBackground() {
+  function syncInBackground(force = false) {
     const code = savedSyncCode();
-    if (code) void runSync(store, code, () => { void reload(); }).catch(() => {});
+    if (code) void runSync(store, code, () => { void reload(); }, { force }).catch(() => {});
   }
   useEffect(() => {
     void reload().then((loaded) => {
@@ -64,7 +64,10 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
     // 端末の「戻る」では、アプリを閉じずにホームへ戻す。
     const onPop = () => { leavePractice(); show('home'); };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    // 通信が戻ったら、失敗の間隔を待たずに同期する。
+    const onOnline = () => syncInBackground(true);
+    window.addEventListener('online', onOnline);
+    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('online', onOnline); };
   }, []);
   useEffect(() => {
     if (screen === 'practice') return;

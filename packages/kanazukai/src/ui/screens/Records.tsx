@@ -11,6 +11,8 @@ import { clearSyncCode, createSyncGroup, discoveredSyncCode, joinSyncGroup, newS
 import { Header } from '../components/Header.tsx';
 
 type Props = Readonly<{ store: RecordStore; today: string; invite?: string; onChanged: () => Promise<void>; onBack: () => void }>;
+/** 「やめる」を押した招待は、「記録」を開き直しても再び出さない。 */
+let dismissedInvite: string | undefined;
 const countText = (counts: { events: number; sessions: number; reports: number }) => `解答 ${counts.events}件、練習 ${counts.sessions}回、気になる点 ${counts.reports}件`;
 
 export function Records({ store, today, invite, onChanged, onBack }: Props) {
@@ -32,7 +34,7 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
 
   const refresh = async () => { setExported(await store.exportRecords(today)); setReports(await store.listReports()); };
   useEffect(() => { void refresh(); }, []);
-  useEffect(() => { if (invite && invite !== syncCode) void propose(invite); }, []);
+  useEffect(() => { if (invite && invite !== syncCode && invite !== dismissedInvite) void propose(invite); }, []);
   useEffect(() => {
     if (!showShare || !syncCode) return;
     const url = syncInviteUrl(syncCode);
@@ -55,15 +57,17 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
   async function syncNow(code: string) {
     setSyncBusy(true); setSyncStatus('記録を同期しています。');
     try {
-      await runSync(store, code, () => { void refresh(); void onChanged(); });
-      setSyncStatus('端末間同期が有効です。');
+      await runSync(store, code, () => { void refresh(); void onChanged(); }, { force: true });
+      // 同期の途中で止めた・切り替えたときは、その表示を上書きしない。
+      if (savedSyncCode() === code) setSyncStatus('端末間同期が有効です。');
     } catch {
-      setSyncStatus('同期できませんでした。記録は端末に残っています。');
+      if (savedSyncCode() === code) setSyncStatus('同期できませんでした。記録は端末に残っています。');
     } finally { setSyncBusy(false); }
   }
   async function propose(value: string) {
     const code = parseSyncInvite(value);
     if (!code) { setSyncStatus('この招待リンク・共有コードは使えません。'); return; }
+    if (code === syncCode) { setProposed(undefined); setSyncStatus('今の同期先と同じです。'); return; }
     setSyncBusy(true); setSyncStatus('同期先を確認しています。');
     try {
       if (!await verifySyncGroup(code)) throw new Error();
@@ -122,7 +126,7 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
         <div class="row">
           <button type="button" class="button button--primary" disabled={syncBusy} onClick={() => void syncNow(syncCode)}>今すぐ同期する</button>
           <button type="button" class="button" onClick={() => setShowShare(!showShare)}>{showShare ? '共有QRを閉じる' : '別の端末にも共有する'}</button>
-          <button type="button" class="button" disabled={syncBusy} onClick={stopSync}>同期を止める</button>
+          <button type="button" class="button" onClick={stopSync}>同期を止める</button>
         </div>
         <div ref={pointsRef} data-koten-points hidden />
         {showShare && <div class="confirm">
@@ -143,12 +147,12 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
         <label>招待リンク・共有コード
           <input class="sync-input" value={joinInput} autocomplete="off" spellcheck={false} onInput={(event) => setJoinInput(event.currentTarget.value)} /></label>
         <button type="button" class="button" disabled={syncBusy || !joinInput.trim()} onClick={() => void propose(joinInput)}>同期先を確認</button>
-        {proposed && <div class="confirm" role="alert">
-          <p>共有コードの末尾は {proposed.slice(-4)} です。この端末の解答を共有します。</p>
-          <div class="row"><button type="button" class="button" onClick={() => setProposed(undefined)}>やめる</button>
-          <button type="button" class="button button--primary" disabled={syncBusy} onClick={() => void accept(proposed, false)}>確認して参加する</button></div></div>}
         <p class="muted">百人一首練習帳・変体仮名メーカー・古典文法活用ノートで同期を設定済みの場合も、同じQR・招待リンクを使えます。</p>
       </>}
+      {proposed && proposed !== syncCode && <div class="confirm" role="alert">
+        <p>{syncCode ? '今と異なる同期先です。この端末の解答を追加します。' : 'この端末の解答を共有します。'}共有コードの末尾は {proposed.slice(-4)} です。</p>
+        <div class="row"><button type="button" class="button" onClick={() => { dismissedInvite = proposed; setProposed(undefined); }}>やめる</button>
+        <button type="button" class="button button--primary" disabled={syncBusy} onClick={() => void accept(proposed, false)}>確認して参加する</button></div></div>}
     </section>
     <section class="panel"><h2>書き出す</h2>
       <p>機種変更の前や、ほかの端末で続けるときに使います。</p>
