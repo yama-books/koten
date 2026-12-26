@@ -290,6 +290,19 @@ textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:1
 .installGuide__btn{min-height:36px;border:1px solid var(--accent-border);border-radius:999px;background:var(--accent2);color:var(--accent);padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .installGuide__btn[hidden]{display:none}
 .installGuide__btn--primary{width:100%;min-height:40px;border-color:var(--primary);background:var(--primary);color:#fff;font-size:13px}
+/* ホーム画面に追加する手順。押す場所に丸のついた画像を、手順ごとに添える（百人一首・something-cat と同じ画像）。 */
+.installSteps{text-align:left;color:var(--ink,inherit)}
+.installSteps[hidden]{display:none}
+.installSteps>summary{width:fit-content;margin:0 auto;color:var(--muted);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.installSteps ol{margin:8px 0 0;padding-left:1.5em}
+.installSteps li{margin:0 0 10px}
+.installSteps__shot{display:block;width:100%;margin:6px 0 0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:10px;text-align:right;cursor:zoom-in;touch-action:manipulation}
+.installSteps__shot img,img.installSteps__shot{display:block;width:100%;height:auto;border-radius:12px}
+.installSteps__icon{display:block;width:44px;height:44px;margin-top:6px;border-radius:12px}
+.installSteps__viewer{max-width:min(94vw,560px);max-height:92svh;padding:0;border:0;background:none}
+.installSteps__viewer button{display:block;padding:0;border:0;background:none;cursor:zoom-out}
+.installSteps__viewer img{display:block;max-width:100%;max-height:92svh;width:auto;height:auto;border-radius:22px}
+.installSteps__viewer::backdrop{background:#514d4599}
 @media(min-width:701px){
   .installGuide{max-width:none;padding:12px 12px 12px 20px;border-radius:16px;font-size:12px}
   .installGuide__row{display:flex;align-items:center;gap:10px 16px}
@@ -689,6 +702,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.8;padding:5px 3px}
 <div id="installGuide" class="installGuide" hidden>
   <div class="installGuide__row">
     <p id="installGuideText" class="installGuide__text"></p>
+    <details id="installSteps" class="installSteps" hidden><summary>やり方を見る</summary><ol id="installStepsList"></ol></details>
     <button id="installGuideAction" class="installGuide__btn installGuide__btn--primary" type="button" hidden>ホーム画面に追加する</button>
     <div class="installGuide__minor">
       <button id="installGuideLater" class="installGuide__btn" type="button">今は追加しない</button>
@@ -696,6 +710,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.8;padding:5px 3px}
     </div>
   </div>
 </div>
+<dialog id="installStepsViewer" class="installSteps__viewer"><button type="button" aria-label="大きい画像を閉じる"><img alt=""></button></dialog>
 
 <footer>
   vintage-kana / release candidate 1.0 RC25
@@ -2581,6 +2596,44 @@ function rememberInstallNoticeSessionHidden(){
 const installForIos=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
 const SHARE_ICON_SVG='<svg class="installGuide__icon" viewBox="0 0 24 24" role="img" aria-label="共有" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>';
+// ホーム画面に追加する手順。画像はオーナーの iPhone の Chrome の画面で、百人一首・something-cat と同じもの（2026-12-26 利用者指示）。
+const INSTALL_SHOTS={
+ bar:{src:"install-steps/home-share.webp",width:780,height:115,alt:"画面の左上、アドレスの左にある共有ボタンに丸がついた画像"},
+ icon:{src:"install-steps/home-share-icon.webp",width:128,height:128,alt:"共有ボタンの絵。四角から上向きの矢印が出ている"},
+ more:{src:"install-steps/home-more.webp",width:1100,height:370,alt:"右端にある「表示を増やす」に丸がついた画像",large:"install-steps/home-more.webp"},
+ list:{src:"install-steps/home-ios.webp",width:780,height:272,alt:"一覧の下のほうにある「ホーム画面に追加」に丸がついた画像",large:"install-steps/home-ios-large.webp"}
+};
+const INSTALL_MORE=["出てきた画面で「表示を増やす」を押します。","more"],INSTALL_LIST=["下へ動かして、「ホーム画面に追加」を押します。","list"],INSTALL_ADD=["「追加」を押します。「Webアプリとして開く」が出ているときは、オンのままにします。"];
+const INSTALL_STEPS={
+ "ios-chrome":[["左上の共有ボタンを押します。","bar"],INSTALL_MORE,INSTALL_LIST,INSTALL_ADD],
+ ios:[["このボタンを押します。見えないときは、「…」を押すと「共有」があります。","icon"],INSTALL_MORE,INSTALL_LIST,INSTALL_ADD],
+ android:[["Chrome の右上の「︙」を押します。"],["「ホーム画面に追加」を押します。"],["「インストール」か「追加」を押します。"]]
+};
+function installPlatform(){
+ if(installForIos)return /CriOS\//.test(navigator.userAgent)?"ios-chrome":"ios";
+ return /Android/.test(navigator.userAgent)?"android":"other";
+}
+function renderInstallSteps(show){
+ const box=document.getElementById("installSteps"),list=document.getElementById("installStepsList");
+ if(!box||!list)return;
+ const steps=show?INSTALL_STEPS[installPlatform()]:null;
+ box.hidden=!steps;
+ if(!steps||list.childElementCount)return;
+ steps.forEach(([text,key])=>{
+   const li=document.createElement("li");li.textContent=text;
+   const shot=INSTALL_SHOTS[key];
+   if(shot){
+     const img=document.createElement("img");img.src=shot.src;img.width=shot.width;img.height=shot.height;img.alt=shot.alt;img.loading="lazy";img.decoding="async";
+     if(shot.large){
+       const b=document.createElement("button"),hint=document.createElement("span");b.type="button";b.className="installSteps__shot";hint.textContent="押すと大きくなります";b.append(img,hint);
+       b.addEventListener("click",()=>{const v=document.getElementById("installStepsViewer");if(!v?.showModal)return;const big=v.querySelector("img");big.src=shot.large;big.alt=shot.alt;v.showModal();});
+       li.append(b);
+     }else{img.className=shot.width<200?"installSteps__icon":"installSteps__shot";li.append(img);}
+   }
+   list.append(li);
+ });
+}
+document.getElementById("installStepsViewer")?.addEventListener("click",e=>e.currentTarget.close());
 let installPromptEvent=null;
 function renderInstallGuide(){
  const el=document.getElementById("installGuide");
@@ -2595,12 +2648,15 @@ function renderInstallGuide(){
  if(installForIos){
    text.innerHTML="共有ボタン"+SHARE_ICON_SVG+"から<wbr>ホーム画面に<wbr>追加すると、<wbr>アプリとして<wbr>扱えます";
    if(actionBtn)actionBtn.hidden=true;
+   renderInstallSteps(true);
  }else if(installPromptEvent){
    text.innerHTML="ホーム画面に<wbr>追加すると、<wbr>アプリとして<wbr>扱えます";
    if(actionBtn)actionBtn.hidden=false;
+   renderInstallSteps(false);
  }else{
    text.innerHTML="メニューの<wbr>「ホーム画面に追加」で<wbr>アプリとして<wbr>扱えます";
    if(actionBtn)actionBtn.hidden=true;
+   renderInstallSteps(true);
  }
  el.hidden=false;
 }
