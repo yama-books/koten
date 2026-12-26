@@ -288,8 +288,30 @@ try{
         :ex.originalTarget;
     });
     assert.equal(await real.locator('#exampleText mark').innerText(),displayedTarget,`marked text is the displayed target for ${pos}`);
-    assert.equal(await real.locator('#exampleFoot').innerText(),await real.evaluate('quizState.example.source'),`work name only under the example for ${pos}`);
+    // 百人一首の歌には番号と作者を添える。ほかの用例は作品名だけ。どちらが出るかは引いた問題で変わる。
+    const foot=await real.evaluate(()=>{
+      const {source,tableItem:{poem}}=quizState.example;
+      return poem?`小倉百人一首 ${kansuji(poem)}番（${poemAuthors[poem]}）`:source;
+    });
+    assert.equal(await real.locator('#exampleFoot').innerText(),foot,`source line under the example for ${pos}`);
   }
+  // 抽選しだいで見落とさないよう、全用例を1件ずつ描いて、印と出典の行を確かめる。
+  const drawn=await real.evaluate(()=>{
+    const wrong:string[]=[];let poems=0;
+    for(const ex of quizRecords){
+      current={...ex.tableItem};answered=false;answers={};blankSlots=new Set();
+      quizState=quizEngine.createQuizState({example:ex,quizMode:'form',choiceScope:'near',supportLevel:0,rowMode:'omitted'});
+      quizState.masteryStage=0;quizChoices=[];render();
+      const marks=document.querySelectorAll('#exampleText mark').length,foot=document.getElementById('exampleFoot')!.textContent;
+      const {poem}=ex.tableItem,line=poem?`小倉百人一首 ${kansuji(poem)}番（${poemAuthors[poem]}）`:ex.source;
+      if(poem)poems++;
+      if(marks!==1||foot!==line||!foot||foot.includes('undefined')||foot.includes('（）'))wrong.push(`${ex.exampleId}: ${marks} ${foot} / ${line}`);
+    }
+    return {wrong,poems,total:quizRecords.length};
+  });
+  assert.deepEqual(drawn.wrong,[],'every example has one marked target and its own source line');
+  assert.ok(drawn.poems>0&&drawn.poems<drawn.total,'both poems and prose are drawn');
+  await chooseMode(real,'form');
   // Repeated targets keep the reviewed occurrence (aux-013 and aux-055 use the second match).
   for(const [id,occurrence] of [['aux-012',0],['aux-013',1],['aux-054',0],['aux-055',1]] as const){
     assert.equal(await real.evaluate(`quizRecords.find(r=>r.exampleId==='${id}').targetOccurrence`),occurrence,id);
@@ -576,7 +598,7 @@ try{
             (window as any).startSession();nextQuestion();shown++;
             if(document.querySelector('.quiz-example-form-bubble,.quiz-form-reason'))out.push(record.exampleId+': reason before grading');
             (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
-            for(let t=0;t<100&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));
+            for(let t=0;t<1500&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));if(!quizState.answered||(window as any).ConjRecordSaving)throw Error(record.exampleId+': not graded and saved within 30 s');
             for(let i=0;i<4;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
             const bubbles=[...document.querySelectorAll('.quiz-example-form-bubble')],bubble=bubbles[0];
             if(bubbles.length!==1){out.push(record.exampleId+': '+bubbles.length+' bubbles');continue;}
@@ -604,7 +626,7 @@ try{
             (window as any).startSession();nextQuestion();shown++;
             if(lemma){quizState.selectedAnswer='あ';(window as any).gradeQuiz();}
             else (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
-            for(let t=0;t<100&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));
+            for(let t=0;t<1500&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));if(!quizState.answered||(window as any).ConjRecordSaving)throw Error(record.exampleId+': not graded and saved within 30 s');
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             const id=record.exampleId+(lemma?' lemma':' type'),event=stats.quiz.events.at(-1);
             if(quizState.example.exampleId!==record.exampleId||event.exampleId!==record.exampleId)out.push(id+': not shown');
@@ -673,7 +695,7 @@ try{
         select.value=mode;select.dispatchEvent(new Event('change'));
         for(let i=0;i<12;i++){
           // 記録の保存が済むまでは次へ進めない。10問の区切りで結果画面に替わらないよう、途中で始め直す。
-          for(let t=0;t<100&&w.ConjRecordSaving;t++)await new Promise(resolve=>setTimeout(resolve,20));
+          for(let t=0;t<1500&&w.ConjRecordSaving;t++)await new Promise(resolve=>setTimeout(resolve,20));
           if(i%6===0)w.startSession();else w.nextQuestion();
           await frames();
           if((0,eval)('quizState').answered)problems.push(mode+' #'+i+': the next question did not appear');
