@@ -17,6 +17,10 @@ adjectival_verb_examples.json（120）・auxiliary_examples.json（290）。
 - 歌の本文で濁点のないものは、学習者に見せる表記（display）を濁点つきに直す（waka-display.json）。
   表記の直しに自信のないものは保留にする。
 
+あとから集めた用例（supplement-2026-12.json、2026-12-25）:
+- 用例の少ない活用形を補うもの。本文・活用形・問う語はこのファイルに持ち、--source の原資料には無い。
+- 上と同じ規則を当てる。規則では決まらず、読んで決めたものは formDecided に理由を書く。
+
 使い方:
   python conj/audit/quiz_bank/expand.py --source DIR [--check] [--report FILE]
   DIR は katsuyo_v0418/data を展開したフォルダ。--report には保留の理由つきの一覧を書き出す
@@ -30,20 +34,22 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM  # noqa: E402
+from decisions import HARD, HEADING_FIX, DUAL, AUX_ITEM, BANK_WITHDRAWN, FORM_CORRECTED, FORM_OPEN, FORM_READ, FORM_READ_ASKED, HARD_NOTES  # noqa: E402
+from reasons import fields  # noqa: E402
+from rules import ADJ, ADJV, FORMS, QUOTE_KAKARI, ROWS, aux_table, compact, decided_by_context, verb_table  # noqa: E402
 _adopt_path = pathlib.Path(__file__).with_name("adopted.json")
 _adopt = json.loads(_adopt_path.read_text(encoding="utf-8")) if _adopt_path.exists() else {}
 ADOPTED = {r["id"]: r for r in _adopt.get("adopt", [])}
 # 利用者の判断で原資料の活用形を直したもの（id → {form, reason}）。
-CORRECTED = {r["id"]: r for r in _adopt.get("correct", [])}
+CORRECTED = {**{r["id"]: r for r in _adopt.get("correct", [])}, **FORM_CORRECTED}
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "conj" / "data"
 HERE = pathlib.Path(__file__).resolve().parent
 BANK = DATA / "conjugation-quiz-bank-127.meta.json"
 TEXTS = DATA / "conjugation-quiz-examples.json"
-FORMS = ["未然形", "連用形", "終止形", "連体形", "已然形", "命令形"]
 BATCH = "2026-12-collected"
+SUPPLEMENT = json.loads((HERE / "supplement-2026-12.json").read_text(encoding="utf-8"))
 DECIDED_ON = "2026-12-13"
 
 ap = argparse.ArgumentParser()
@@ -64,113 +70,21 @@ waka = {w["id"]: w for w in waka["records"]}
 
 bank = json.loads(BANK.read_text(encoding="utf-8"))
 texts = json.loads(TEXTS.read_text(encoding="utf-8"))
-# 代表127例（とその本文）はそのまま残し、この増補分だけを作り直す。
-base_records = [r for r in bank["records"] if r.get("batch") != BATCH]
+# 代表127例（とその本文）は、取り下げたもの（BANK_WITHDRAWN）を閉じ、二説ある活用形（FORM_OPEN）と解説（HARD_NOTES）を写すほかはそのまま残し、この増補分だけを作り直す。
+base_records = [r for r in bank["records"] if r.get("batch") not in (BATCH, SUPPLEMENT["batch"])]
 base_ids = {r["exampleId"] for r in base_records}
 assert len(base_records) == 127
-base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids]
+base_texts = [t for t in texts["records"] if t["exampleId"] in base_ids - set(BANK_WITHDRAWN)]
+for r in base_records:
+    if r["exampleId"] in BANK_WITHDRAWN:
+        r.update({"publicEnabled": False, "holdReasons": [BANK_WITHDRAWN[r["exampleId"]]],
+                  "quotationStatus": "pending", "finalComplianceStatus": "pending", "releaseQaStatus": "pending"})
+    if r["exampleId"] in FORM_OPEN:
+        candidates = list(FORM_OPEN[r["exampleId"]])
+        r.update({"form": candidates[0], "formQuizEligible": False, "holdReasons": ["語形が " + "・".join(candidates) + " に当たり、説明が分かれる"],
+                  "formCandidates": candidates, "hardNote": HARD_NOTES[r["exampleId"]]})
 
-# ---- 活用表（語尾） -------------------------------------------------------
-ROWS = {
-    "ア": "あいうえお", "カ": "かきくけこ", "ガ": "がぎぐげご", "サ": "さしすせそ", "ザ": "ざじずぜぞ",
-    "タ": "たちつてと", "ダ": "だぢづでど", "ナ": "なにぬねの", "ハ": "はひふへほ", "バ": "ばびぶべぼ",
-    "マ": "まみむめも", "ヤ": "やいゆえよ", "ラ": "らりるれろ", "ワ": "わゐうゑを",
-}
-
-
-def verb_table(kind):
-    m = re.match(r"(.)行(四段|上一段|上二段|下一段|下二段|変格)活用$", kind)
-    assert m, kind
-    a, i, u, e, o = ROWS[m.group(1)]
-    t = m.group(2)
-    if t == "四段":
-        return [[a], [i], [u], [u], [e], [e]]
-    if t == "上二段":
-        return [[i], [i], [u], [u + "る"], [u + "れ"], [i + "よ"]]
-    if t == "下二段":
-        return [[e], [e], [u], [u + "る"], [u + "れ"], [e + "よ"]]
-    if t == "上一段":
-        return [[i], [i], [i + "る"], [i + "る"], [i + "れ"], [i + "よ"]]
-    if t == "下一段":
-        return [[e], [e], [e + "る"], [e + "る"], [e + "れ"], [e + "よ"]]
-    return {
-        "カ": [["こ"], ["き"], ["く"], ["くる"], ["くれ"], ["こ", "こよ"]],
-        "サ": [["せ"], ["し"], ["す"], ["する"], ["すれ"], ["せよ"]],
-        "ナ": [["な"], ["に"], ["ぬ"], ["ぬる"], ["ぬれ"], ["ね"]],
-        "ラ": [["ら"], ["り"], ["り"], ["る"], ["れ"], ["れ"]],
-    }[m.group(1)]
-
-
-ADJ = {
-    "ク活用": [["から"], ["く", "かり"], ["し"], ["き", "かる"], ["けれ"], ["かれ"]],
-    "シク活用": [["しから"], ["しく", "しかり"], ["し"], ["しき", "しかる"], ["しけれ"], ["しかれ"]],
-}
-ADJV = {
-    "ナリ活用": [["なら"], ["なり", "に"], ["なり"], ["なる"], ["なれ"], ["なれ"]],
-    "タリ活用": [["たら"], ["たり", "と"], ["たり"], ["たる"], ["たれ"], ["たれ"]],
-}
-
-
-def aux_table(item):
-    rows = []
-    for i in range(6):
-        main = item["forms"][i] or []
-        sub = (item.get("forms2") or [None] * 6)[i] or []
-        rows.append([v for v in main + sub if v])
-    return rows
-
-
-# ---- 直後の語で活用形を決める ---------------------------------------------
-NEXT = {
-    "未然形": ["ず", "ざ", "ば", "む", "ん", "じ", "まし", "まほし", "る", "れ", "らる", "られ",
-               "す", "さす", "せ", "させ", "しむ", "しめ", "で"],
-    "連用形": ["て", "つ", "たり", "たる", "たれ", "たら", "けり", "ける", "けれ", "けら", "き", "し", "しか",
-               "けむ", "けん", "けめ", "たし", "たく", "たき", "つつ", "ながら", "給", "たま", "侍", "はべ",
-               "奉", "たてまつ", "、"],
-    "終止形": ["。", "」", "と", "べし", "べき", "べく", "べけれ", "べから", "べかり", "らむ", "らん",
-               "らめ", "めり", "める", "めれ", "らし", "まじ", "まじき", "まじく", "かし"],
-    "連体形": ["こと", "事", "もの", "物", "人", "時", "ほど", "程", "ところ", "所", "に", "を", "が",
-               "の", "は", "も", "ばかり", "まで", "より", "ぞ", "なむ", "なん", "かな"],
-    "已然形": ["ば", "ど"],
-    "命令形": ["。", "」", "と", "よ", "かし"],
-}
-# 係り結びは同じ文の中の「ぞ・なむ・こそ」だけを見る（「や・か」は語の中の字と区別できない）。
-KAKARI = ("ぞ", "なむ", "なん")
-
-
-def compact(s):
-    return re.sub(r"[　 ]+", "", s)
-
-
-# 引用の「と」の前で、疑問語や係助詞「や」「か」の結びになっていそうなもの。
-# 学校で教える係り結び（ぞ・なむ・や・か・こそ）と食い違う例があるため、活用形の問いでは保留にする。
-QUOTE_KAKARI = re.compile(r"(いか|いづ|いく|なに|なん[ぞで]|など|なぞ|たれ|誰|何)|[てにをはも][やか]")
-
-
-def decided_by_context(form, cands, before, after):
-    """直後の語（と係り結び）で、cands の中から form だと決まるか。"""
-    others = [g for g in cands if g != form]
-    if not others:
-        return True
-    hit = lambda g: any(after.startswith(p) for p in NEXT[g])
-    sentence = re.split(r"[。「」]", before)[-1]
-    kakari = any(k in sentence for k in KAKARI)
-    koso = "こそ" in sentence
-    if set(cands) <= {"未然形", "連用形"} and form == "連用形" and (after[:1] == "も" or re.match(r"[一-龥々]", after)):
-        return True
-    if form == "連体形" and "終止形" in others and kakari and (after[:1] in ("。", "」", "") ):
-        return all(g in ("終止形",) for g in others)
-    if form == "終止形" and kakari:
-        return False
-    if form == "已然形" and koso and after[:1] in ("。", "」", "、"):
-        return True
-    if form == "命令形" and koso:
-        return False
-    if form == "連体形" and set(others) <= {"終止形"} and re.match(r"[一-龥々]", after):
-        return True
-    if form == "終止形" and "連体形" in others and after[:1] == "と" and QUOTE_KAKARI.search(sentence):
-        return False
-    return hit(form) and not any(hit(g) for g in others)
+HARD_HOLD = "「難」の解説を付ける用例なので、活用形は問わない"
 
 
 def kana_key(rec):
@@ -260,27 +174,42 @@ def lemma_of(rec):
 
 POS_KEY = {"verb": "verb", "adjective": "adjective", "adjectivalVerb": "adjectivalVerb", "auxiliary": "auxiliary"}
 new_meta, new_texts, report = [], [], []
+SOLE = {}  # 用例 id → 語形が活用表の1つの活用形だけに当たるか（reasons.py の level_of）。
+base_form = {r["exampleId"]: r["form"] for r in base_records}
+
+
+def table_of(rec):
+    """活用表と活用の種類。"""
+    pos, kind = rec["partOfSpeech"], rec["conjugationType"]
+    if pos == "verb":
+        if kind == "サ行変格活用" and rec["lemma"].endswith("ず"):
+            return [["ぜ"], ["じ"], ["ず"], ["ずる"], ["ずれ"], ["ぜよ"]], kind
+        return verb_table(kind), kind
+    if pos == "adjective":
+        return ADJ[kind], kind
+    if pos == "adjectivalVerb":
+        return ADJV[kind], kind
+    item = aux_items[AUX_ITEM[rec["lemma"]]]
+    return aux_table(item), item["kind"]
+
+
 for rec in ALL:
     if rec["id"] in base_ids:
+        rec = {**rec, "form": base_form[rec["id"]]}
+        SOLE[rec["id"]] = len(form_candidates(rec, table_of(rec)[0])[0]) == 1
         continue
     fix = CORRECTED.get(rec["id"])
     if fix:
         rec = {**rec, "form": fix["form"]}
+    if rec["id"] in FORM_READ:
+        rec = {**rec, "form": FORM_READ[rec["id"]]}
     pos = rec["partOfSpeech"]
-    if pos == "verb":
-        table, kind = verb_table(rec["conjugationType"]), rec["conjugationType"]
-        if kind == "サ行変格活用" and rec["lemma"].endswith("ず"):
-            table = [["ぜ"], ["じ"], ["ず"], ["ずる"], ["ずれ"], ["ぜよ"]]
-    elif pos == "adjective":
-        table, kind = ADJ[rec["conjugationType"]], rec["conjugationType"]
-    elif pos == "adjectivalVerb":
-        table, kind = ADJV[rec["conjugationType"]], rec["conjugationType"]
-    else:
-        item = aux_items[AUX_ITEM[rec["lemma"]]]
-        table, kind = aux_table(item), item["kind"]
+    table, kind = table_of(rec)
     hold_form, hold_type, both = [], [], []
     if rec["lemma"] in HARD:
         both.append("難しい語・複合語: " + HARD[rec["lemma"]])
+    if rec["id"] in BANK_WITHDRAWN:
+        both.append(BANK_WITHDRAWN[rec["id"]])
     ex, tg, text_problem = shown_text(rec)
     if text_problem:
         both.append(text_problem)
@@ -290,15 +219,21 @@ for rec in ALL:
         if at is None:
             both.append("問う語の位置が決まらない")
     cands, stem, key = form_candidates(rec, table)
+    SOLE[rec["id"]] = len(cands) == 1
     if FORMS.index(rec["form"]) not in [FORMS.index(g) for g in cands] and stem is not None:
         both.append("語形が表の行に当たらない")
-    if at is not None and len(cands) > 1:
+    if rec["id"] in FORM_READ:
+        if rec["id"] not in FORM_READ_ASKED:
+            hold_form.append(HARD_HOLD)
+    elif at is not None and len(cands) > 1:
         before, after = c[:at], c[at + len(t):]
         if (rec["form"] == "終止形" and "連体形" in cands and after[:1] == "と"
                 and QUOTE_KAKARI.search(re.split(r"[。「」]", before)[-1])):
             hold_form.append("引用の中に疑問語・係助詞があり、結びの連体形とも読める（学校で教える係り結びと異なるため、活用形の問いから外す）")
-        elif not decided_by_context(rec["form"], cands, before, after):
+        elif rec["id"] not in FORM_CORRECTED and not decided_by_context(rec["form"], cands, before, after):
             hold_form.append("語形が " + "・".join(cands) + " に当たり、直後の語からも決まらない")
+        elif rec["id"] in FORM_OPEN:
+            hold_form.append("疑問語の結びで、終止形とも連体形とも説明される")
     if type_ambiguous(rec, stem, key):
         hold_type.append("別の活用の種類にも同じ語形がある")
     # 利用者が保留の一覧（確認ページ）で採用したものは、その問いの保留を解く（adopted.json）。
@@ -331,10 +266,14 @@ for rec in ALL:
         "targetOccurrence": None if positions == 1 else (occ if ex is not None else None),
         "hasAttentionNote": attention,
         "holdReasons": kept if adopted else both + hold_form + hold_type,
+        **({"formCandidates": list(FORM_OPEN[rec["id"]])} if rec["id"] in FORM_OPEN else {}),
+        **({"hardNote": HARD_NOTES[rec["id"]]} if rec["id"] in HARD_NOTES else {}),
         **({"adoptedOver": both + hold_form + hold_type, "adoptedFor": adopted} if adopted else {}),
         **({"formCorrectedFrom": fix["from"], "formCorrectionReason": fix["reason"]} if fix else {}),
         "quotationStatus": gate, "finalComplianceStatus": gate, "releaseQaStatus": gate,
     }
+    assert rec["id"] not in FORM_OPEN or (not form_ok and type_ok and rec["form"] in FORM_OPEN[rec["id"]]), rec["id"]
+    assert rec["id"] not in FORM_READ or (form_ok == (rec["id"] in FORM_READ_ASKED) and type_ok), rec["id"]
     new_meta.append(meta)
     report.append({**meta, "excerpt": ex, "target": tg, "key": rec["normalizedKey"]})
     if public:
@@ -350,7 +289,57 @@ for rec in ALL:
                      "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved"})
         new_texts.append(text)
 
-records = base_records + new_meta
+# ---- あとから集めた用例 ---------------------------------------------------
+sup_meta = []
+for rec in SUPPLEMENT["records"]:
+    pos = rec["partOfSpeech"]
+    if pos == "auxiliary":
+        table, kind = aux_table(aux_items[rec["itemId"]]), aux_items[rec["itemId"]]["kind"]
+    else:
+        kind = rec["conjugationType"]
+        table = verb_table(kind) if pos == "verb" else ADJV[kind]
+    ex, tg, occ = rec.get("display") or rec["excerpt"], rec["target"], rec["occurrence"]
+    c, t = compact(ex), compact(tg)
+    starts = [m.start() for m in re.finditer(re.escape(t), c)]
+    at = starts[occ]
+    cands, stem, key = form_candidates({**rec, "conjugationType": kind, "normalizedKey": t}, table)
+    SOLE[rec["id"]] = len(cands) == 1
+    assert stem is not None and rec["form"] in cands, rec["id"]
+    assert rec["lemma"] not in HARD and not type_ambiguous({**rec, "conjugationType": kind}, stem, key), rec["id"]
+    disputed, read = "formHeld" in rec, rec["id"] in FORM_READ
+    assert ("formCandidates" in rec) == disputed and not (disputed and read), rec["id"]
+    assert not read or rec["form"] == FORM_READ[rec["id"]], rec["id"]
+    hold_form = [rec["formHeld"]] if disputed else [HARD_HOLD] if read else []
+    settled = decided_by_context(rec["form"], cands, c[:at], c[at + len(t):])
+    # 規則で決まらないものには、読んで決めた理由か、活用形を問わない理由のどちらかが要る。
+    assert settled or hold_form or rec.get("formDecided"), rec["id"]
+    sup_meta.append({
+        "exampleId": rec["id"], "batch": SUPPLEMENT["batch"], "partOfSpeech": pos, "lemma": rec["lemma"],
+        "conjugationType": kind, "series": None, "form": rec["form"],
+        "classification": "standard", "difficulty": "standard",
+        "formQuizEligible": not hold_form, "typeQuizEligible": True,
+        "reviewStatus": "ai-judged", "humanApprovalStatus": "approved", "publicEnabled": True,
+        "positionStrategy": "unique" if len(starts) == 1 else "occurrence",
+        "targetOccurrence": None if len(starts) == 1 else occ,
+        "hasAttentionNote": False, "holdReasons": hold_form,
+        # 活用形に異説があるもの。画面では活用の種類だけを問う。文中の活用形は、特定できないと書く。
+        **({"formDisputed": True, "formCandidates": rec["formCandidates"]} if disputed else {}),
+        **({"hardNote": HARD_NOTES[rec["id"]]} if hold_form else {}),
+        **({"formDecidedBy": rec["formDecided"]} if "formDecided" in rec else {}),
+        "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
+    })
+    new_texts.append({
+        "exampleId": rec["id"], "quotationExcerpt": rec["excerpt"], "originalTarget": tg,
+        **({"display": {"excerpt": ex, "target": tg,
+                        "orthography": "濁点を補い、踊り字を展開し、仮名遣いを歴史的仮名遣いに揃えた校訂表記"}} if "display" in rec else {}),
+        **({"targetOccurrence": occ} if len(starts) != 1 else {}),
+        **({"itemId": rec["itemId"]} if "itemId" in rec else {}),
+        "source": rec["work"], "sampleId": rec["sampleId"], "start": rec["start"],
+        "quotationStatus": "approved", "finalComplianceStatus": "approved", "releaseQaStatus": "approved",
+    })
+
+records = base_records + new_meta + sup_meta
+assert len({r["exampleId"] for r in records}) == len(records)
 published = {r["exampleId"] for r in records if r["publicEnabled"]}
 count = lambda key: {k: sum(1 for r in records if r[key] == k) for k in sorted({r[key] for r in records})}
 bank["records"] = records
@@ -364,14 +353,42 @@ bank["counts"] = {
         "typeQuizEligible": sum(r["typeQuizEligible"] for r in new_meta),
         "held": sum(not r["publicEnabled"] for r in new_meta),
     },
+    "supplement2026_12": {
+        "total": len(sup_meta), "publicEnabled": sum(r["publicEnabled"] for r in sup_meta),
+        "formQuizEligible": sum(r["formQuizEligible"] for r in sup_meta),
+        "typeQuizEligible": sum(r["typeQuizEligible"] for r in sup_meta),
+        "formDisputed": sum(r.get("formDisputed", False) for r in sup_meta),
+    },
 }
 bank["publicationBoundary"]["collectedApproval"] = {
     "decidedBy": "user", "decidedOn": "2026-12-12", "batch": BATCH,
     "scope": "収集済みの原資料910例のうち代表127例以外の783例。規則で保留にしたもの（holdReasons）は問いの種類ごとに出題しない。",
     "basis": "ユーザー指示（2026-12-12・13）：収集した語彙は承認として扱う。判断が要るもの・難しいものは保留。",
 }
+bank["publicationBoundary"]["supplementApproval"] = {
+    "decidedBy": SUPPLEMENT["decidedBy"], "decidedOn": SUPPLEMENT["decidedOn"], "batch": SUPPLEMENT["batch"],
+    "scope": "用例の少ない活用形を補うために集めた用例。活用形などの判定は AI が本文を読んだもので、辞書・注釈書・人の目では未確認。",
+    "basis": "ユーザー指示（2026-12-25）：判定済みの用例をアプリに入れる。語や品詞に異説があるものは入れない。助動詞は確定していて活用形だけに異説があるもの（formDisputed）は、活用形・終止形の問いから外して載せる。",
+}
+bank["publicationBoundary"]["withdrawn"] = {
+    "decidedBy": "user", "decidedOn": "2026-12-25", "ids": sorted(BANK_WITHDRAWN),
+    "reason": "一語の形容詞「あらまほし」と取るのがふつうの用例を、助動詞「まほし」の問題から取り下げる。",
+}
+assert not set(BANK_WITHDRAWN) & published, set(BANK_WITHDRAWN) & published
 texts["records"] = base_texts + new_texts
 order = {r["exampleId"]: i for i, r in enumerate(records)}
+# 活用形を問う用例に、答え合わせの理由と、出し始めるレベルを付ける（reasons.py）。
+text_of = {t["exampleId"]: t for t in texts["records"]}
+for r in records:
+    for key in ("formReason", "formReasonTag", "formTier", "formLevel"):
+        r.pop(key, None)
+    if not (r["publicEnabled"] and r["formQuizEligible"]):
+        continue
+    t = text_of[r["exampleId"]]
+    shown = t.get("display") or {"excerpt": t["quotationExcerpt"], "target": t["originalTarget"]}
+    body, word = compact(shown["excerpt"]), compact(shown["target"])
+    starts = [m.start() for m in re.finditer(re.escape(word), body)]
+    r.update(fields(r["exampleId"], r["form"], body, word, starts[t.get("targetOccurrence", r.get("targetOccurrence")) or 0], SOLE[r["exampleId"]]))
 texts["records"].sort(key=lambda t: order[t["exampleId"]])
 assert [t["exampleId"] for t in texts["records"]] == [r["exampleId"] for r in records if r["publicEnabled"]]
 
@@ -387,3 +404,5 @@ if args.report:
     pathlib.Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 c = bank["counts"]["collected2026_12"]
 print(f"増補 {c['total']} 例: 出題 {c['publicEnabled']}（活用形 {c['formQuizEligible']}・種類 {c['typeQuizEligible']}）、保留 {c['held']}")
+c = bank["counts"]["supplement2026_12"]
+print(f"追加 {c['total']} 例: 活用形 {c['formQuizEligible']}・種類 {c['typeQuizEligible']}")

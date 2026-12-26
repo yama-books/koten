@@ -170,6 +170,12 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 |---|---|---|
 | `conj/index.html` | 現存 | アプリ本体 |
 | `conj/adjv-runtime-adapter.js` | 現存 | 形容動詞データの読み込み |
+| `conj/conj-controls.css` | 現存 | 操作の文字・押せる範囲・手書きの印の位置（2026-12-24）。自作 |
+| `conj/conj-level.js` | 現存 | 学習のレベルの決まり（2026-12-24）。自作 |
+| `conj/conj-session.js` | 現存 | 10問のまとまりの状態と集計（2026-12-24）。自作 |
+| `conj/conj-session-ui.css` / `conj/conj-session-ui.js` | 現存 | レベルの表示、10問の進み具合と結果（2026-12-24）。自作 |
+| `conj/conj-study-ui.js` | 現存 | 出題設定の画面（2026-12-24）。自作 |
+| `conj/conj-motion.js` | 現存 | 押したときの揺れと画面の切り替わり（2026-12-24）。自作 |
 | `conj/branding.css` / `conj/icon.svg` / `conj/manifest.webmanifest` | 現存 | 実行時に読む。`icon.svg` は PNG を埋め込んだ SVG（外部参照なし） |
 | `conj/img/**` | 現存 | 4 点（はなまる・記録の猫・結果の丸／バツ）。自作 |
 | `conj/data/adjectival-noun-paradigms.json` | 現存 | 活用表。自作 |
@@ -183,8 +189,9 @@ self-host・サブセット化・同梱物の 3 点が確認できるまで移�
 | `conj/data/aux-example-translations.json` | 現存 | 助動詞の用例ごとの現代語訳。用例の本文から書き下ろした自作で、注釈書・全集の訳は転載していない。用例 id・対象語・出現位置を持つが、本文は含まない |
 | `conj/data/word-example-translations.json` | 現存 | 動詞の用例ごと（百人一首の組み込みの用例を含む）の現代語訳。用例の本文から書き下ろした自作で、注釈書・全集の訳は転載していない。用例 id・対象語・出現位置を持つが、本文は含まない |
 | `conj/data/aux-examples.json` | **条件つき（内部扱い）** | 助動詞の用例 145 例（2026-09-28。2026-12 に CHJ の 299 例を増補して 444 例）。**CHJ 本文の引用**（116 例）と **CHJ 由来の書誌データ**（サンプル ID・文字位置）を含む。ほかは従来の組み込み例（百人一首ほか）28 例とやたがらすナビ（CC BY-SA 4.0）1 例。アプリへの掲載は引用として裁定済みの扱い（`conj/PUBLIC_TEXT_SOURCE_POLICY.md`）で、`adjectival-noun-chj-quotations.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと助動詞は活用表だけで出題される |
-| `conj/data/conjugation-quiz-examples.json` | **条件つき（内部扱い）** | 活用判別モードの用例。代表用例 125 例（2026-10-01 ユーザー公開判断）と、収集済みの原資料の残りから規則で選んだ 688 例と、保留の確認で採用した 2 例（2026-12-12・13 ユーザー指示「収集語彙は承認」。判断が要るもの 93 例は保留）。**CHJ 本文の引用**と **CHJ 由来の書誌データ**（サンプル ID・文字位置）。公開の可否は `conjugation-quiz-bank-127.meta.json` のゲートが決める（未確認の aux-289・aux-290 は含めない）。`aux-examples.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと判別モードは活用表由来の問題だけで出題される |
+| `conj/data/conjugation-quiz-examples.json` | **条件つき（内部扱い）** | 活用判別モードの用例。代表用例 125 例（2026-10-01 ユーザー公開判断）と、収集済みの原資料の残りから規則で選んだ 688 例と、保留の確認で採用した 2 例（2026-12-12・13 ユーザー指示「収集語彙は承認」。判断が要るもの 93 例は保留）と、用例の少ない活用形を補う 142 例（2026-12-25 ユーザー指示。活用形の判定は AI、人の目では未確認。うち活用形に異説がある 6 例は活用の種類だけを問う）。**CHJ 本文の引用**と **CHJ 由来の書誌データ**（サンプル ID・文字位置）。公開の可否は `conjugation-quiz-bank-127.meta.json` のゲートが決める（未確認の aux-289・aux-290 は含めない）。`aux-examples.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと判別モードは活用表由来の問題だけで出題される |
 | `conj/data/word-examples.json` | **条件つき（内部扱い）** | 動詞・形容詞の用例 583 例（2026-12）。**CHJ 本文の引用**と **CHJ 由来の書誌データ**（サンプル ID・文字位置）。活用表ドリルで組み込みの用例（百人一首など）に加えて出題のたびに1つ選ぶ。`aux-examples.json` と同じく**§5 のブロックに載せない。GitHub Pages には配信する**（§6.2）。無いと動詞・形容詞は組み込みの用例だけで出題される |
+| `conj/data/drill-quiz-eligibility.json` | 現存 | 活用表用の用例を活用判別でも出してよいかの一覧。用例 id と、出せる問い・保留の理由だけを持ち、本文は含まない。`conj/audit/quiz_bank/drill.py` が作る。用例の本文（`aux-examples.json`・`word-examples.json`）が無い公開ツリーでは働かない |
 | `conj/data/adjectival-noun-chj-quotations.json` | **条件つき** | CHJ 本文の抜粋 56 件。**アプリへの掲載は引用として裁定済み**（`conj/PUBLIC_TEXT_SOURCE_POLICY.md` 2026-09-23）だが、**ソースファイルとしての再配布は未確認。§5 のブロックに載せない。** GitHub Pages には配信する（§6.2） |
 | `conj/kotodama-reward-core.js` / `conj/kotodama-reward-ui.js` / `conj/kotodama-reward-ui.css` / `conj/kotodama-hidden-fx.mjs` | 現存 | 言霊カード（2026-12-15 公開判断）。自作。`?kotodama=0` で外せる。持っているカードは記録の書き出しと QR 同期に含まれる（カード 1 枚 = 1 件、統合は和集合）。全カードの確認表示（`cardPreview=1`）は localhost でだけ開く |
 | `conj/kotodama-release/**` | 現存 | カードの一覧・獲得規則・詳細表示。自作。用例は ID と百人一首の歌番号だけを持ち、CHJ の本文は含まない |

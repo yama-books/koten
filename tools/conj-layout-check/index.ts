@@ -27,6 +27,7 @@ declare let current: any;
 declare let answered: boolean;
 declare let answers: Record<string, string>;
 declare let selected: unknown;
+declare function startSession(options?: object): void;
 declare function updateLevelUI(): void;
 declare function closeEditor(commit?: boolean): void;
 declare function chooseBlankSlots(): void;
@@ -68,6 +69,7 @@ const allViewports: Viewport[] = [
   { name: 'phone360s', width: 360, height: 640, mobile: true },
   { name: 'ipad820', width: 820, height: 1180, mobile: false },
   { name: 'ipad768', width: 768, height: 1024, mobile: false },
+  { name: 'pc1280', width: 1280, height: 800, mobile: false },
   { name: 'pc1440', width: 1440, height: 900, mobile: false },
 ];
 // 手元で画面ごとに分けて並行に回すとき用（例：CONJ_LAYOUT_VIEWPORTS=phone375,pc1440）。CI では指定せず、全画面を見る。
@@ -100,7 +102,7 @@ const emphasisItems = ['beshi_aux', 'mu_aux', 'ramu_aux', 'meri_aux'];
 const stampSweepViewports = new Set(['phoneSE375', 'ipad820']);
 const minimumAdjvItems = 100;
 const minimumTranslations = { aux: 440, verb: 580 };
-// 12 問 × 7 画面。過不足とも検査不全である。
+// 12 問 × 8 画面。過不足とも検査不全である。
 const activeItems = adjvExpected ? checkedItems : checkedItems.filter((item) => !item.id.startsWith('adjv-lemma-'));
 const expectedCases = viewports.length * activeItems.length;
 
@@ -206,6 +208,10 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
       }
       check(before.transform === after.transform, `${tag}: 表の拡大率が答えの前後で変わった ${before.transform} → ${after.transform}`);
 
+      // 手書きのマルは、自分のマスの中に収まる（隣の答えや見出しに重ならない）。
+      check(after.marks > 0, `${tag}: 手書きの印が無い`);
+      check(after.marksOutside === 0, `${tag}: 手書きの印がマスからはみ出す（${after.marksOutside}／${after.marks} 個）`);
+
       // 差分ルビは答えの後に表示する。
       check(before.rt.every((value) => value === 'hidden') && after.rt.every((value) => value === 'visible'), `${tag}: ルビの表示 ${before.rt.join(',') || 'なし'} → ${after.rt.join(',') || 'なし'}`);
       if (item.id === 'adjv-lemma-030') check(after.rt.length > 0, `${tag}: しづかなり に差分ルビが無い（ルビの検査が空になる）`);
@@ -299,7 +305,7 @@ async function checkViewport(browser: any, viewport: Viewport): Promise<void> {
       check(sweep.total >= 200, `${vp}: Enter の走査が ${sweep.total} 件しかない`);
       for (const bad of sweep.bad.slice(0, 20)) failures.push(`${vp} ${bad}`);
       if (sweep.bad.length > 20) failures.push(`${vp}: Enter の走査 ほか ${sweep.bad.length - 20} 件`);
-      notes.push(`${vp}: Enter だけで解く走査 ${sweep.total} 件（全問 × Lv4・Lv7）、不合格 ${sweep.bad.length} 件`);
+      notes.push(`${vp}: Enter だけで解く走査 ${sweep.total} 件（全問 × レベル4・6）、不合格 ${sweep.bad.length} 件`);
     }
     if (pageErrors.length) failures.push(`${vp}: ページのエラー ${pageErrors.join(' | ')}`);
   } finally {
@@ -387,15 +393,16 @@ async function sweepEnterFlow(page: any): Promise<{ total: number; bad: string[]
   const singleAdjv = !adjvExpected && ids.filter((entry) => entry.pos === 'adjv').length === 1;
   for (const { id, pos, adjv } of ids) {
     const sameAllowed = singleAdjv && pos === 'adjv';
-    for (const level of [4, 7]) {
+    for (const level of [4, 6]) {
       total++;
       const setup = await page.evaluate(({ id, pos, level }: { id: string; pos: string; level: number }) => {
         (document.getElementById('pos') as HTMLSelectElement).value = pos;
+        tablePrefs = { version: 2, mode: 'manual', manualLevel: level };
         updateLevelUI();
-        const meter = document.getElementById(pos === 'aux' ? 'auxLevel' : `${pos}Level`) as HTMLInputElement | null;
-        if (meter) { meter.value = String(level); meter.dispatchEvent(new Event('input', { bubbles: true })); }
+        startSession();
         closeEditor(false);
         current = items.find((entry: { id: string }) => entry.id === id);
+        if (levelForPos() !== level) throw new Error(`レベル${level}にならない: ${levelForPos()}`);
         chooseBlankSlots();
         answered = false; answers = {}; selected = null;
         render();
@@ -508,7 +515,7 @@ async function fillAndGrade(): Promise<void> {
 function measure(page: any): Promise<{
   lemmaTop: number; tableTop: number; tableBottom: number; tableRight: number; actionsTop: number; actionsBottom: number; cardHeight: number;
   transform: string; card: Rect; cardPadR: number; gloss: Rect | null; glossHidden: boolean; glossVisibility: string; glossDt: string[]; glossEm: string[]; translation: boolean;
-  rt: string[]; minRow: number; vh: number;
+  rt: string[]; minRow: number; vh: number; marks: number; marksOutside: number;
   stamp: (Rect & { z: string; blend: string; hits: number; placed: boolean; visibility: string }) | null;
 }> {
   return page.evaluate(() => {
@@ -521,7 +528,13 @@ function measure(page: any): Promise<{
     const table = rect(q('.card .katsuyo'));
     const actions = rect(q('.card .actions'));
     const stampStyle = getComputedStyle(stamp);
+    const marks = [...document.querySelectorAll('.katsuyo .cell-result-icon')];
+    const outside = marks.filter((mark) => {
+      const inner = rect(mark), cell = rect(mark.closest('.combo-slot,.multi-form-slot,td')!);
+      return inner.l < cell.l - 0.5 || inner.r > cell.r + 0.5 || inner.t < cell.t - 0.5 || inner.b > cell.b + 0.5;
+    });
     return {
+      marks: marks.length, marksOutside: outside.length,
       lemmaTop: rect(lemma).t, tableTop: table.t, tableBottom: table.b, tableRight: rect(q('#tablePanel')).r,
       actionsTop: actions.t, actionsBottom: actions.b, cardHeight: rect(card).h,
       transform: q('.card .study-layout').style.transform || 'none',

@@ -155,15 +155,20 @@ test('conj: answer reveal is unscored and leaves no redundant feedback sentence'
   assert.doesNotMatch(html, /答えを表示しました。/);
 });
 
-test('conj: auxiliary difficulty rises monotonically from levels 1 through 7', () => {
+test('conj: every table level changes the question, with the same blank ratios for both groups', () => {
   const ratios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*includeZero:(?:true|false),\s*hideKind:(?:true|false),\s*label:/g)]
-    .slice(0, 7)
+    .slice(0, 6)
     .map(match => Number(match[1]));
-  assert.deepEqual(ratios, [.28, .42, .55, .65, .75, .90, 1]);
-  assert.ok(ratios.every((ratio, index) => index === 0 || ratio >= ratios[index - 1]));
-  assert.match(html, /4:\{ratio:\.65, includeZero:true,\s+hideKind:false/);
-  assert.match(html, /5:\{ratio:\.75, includeZero:true,\s+hideKind:true/);
-  assert.match(html, /count=Math\.max\(1,Math\.ceil\(eligible\.length\*p\.ratio\)\)/);
+  const generalRatios = [...html.matchAll(/\d:\{ratio:(\d+(?:\.\d+)?|\.\d+),\s*hideKind:/g)].map(match => Number(match[1]));
+  assert.deepEqual(ratios, [.16, .33, .50, .66, .83, 1]);
+  assert.deepEqual(generalRatios, ratios);
+  // 空欄の数は表のマス全体から決める。〇の多い助動詞でも段ごとに増えることは check:conj-ui の levels で全語を見る。
+  // 6マスの表では 1,2,3,4,5,6。レベル5からは、活用の種類も隠れる。
+  assert.deepEqual(ratios.map(ratio => Math.max(1, Math.ceil(6 * ratio))), [1, 2, 3, 4, 5, 6]);
+  assert.ok(ratios.every((ratio, index) => index === 0 || ratio > ratios[index - 1]));
+  assert.match(html, /4:\{ratio:\.66, includeZero:true,\s+hideKind:false/);
+  assert.match(html, /5:\{ratio:\.83, includeZero:true,\s+hideKind:true/);
+  assert.match(html, /function blankCount\(total,ratio\)\{\s*return Math\.max\(1,Math\.ceil\(total\*ratio\)\);\s*\}[\s\S]*count=blankCount\(all\.length,p\.ratio\)/);
 });
 
 test('conj: record colors keep the palette but map red yellow green navy in POS order', () => {
@@ -594,7 +599,7 @@ test('conj: work4 settings screen hosts the theme picker plus record export/impo
   assert.match(script, /document\.getElementById\("eraseConfirmCancel"\)\.addEventListener\("click",resetEraseRecordArm\);/);
 
   assert.match(script, /const RECORD_STORAGE_KEY="katsuyoProtoV37";/);
-  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*refreshTableLevel\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
+  assert.match(script, /function refreshAfterRecordChange\(\)\{\s*absorbRecords\(\);\s*updateLevelUI\(\);\s*updateScore\(\);\s*if\(!document\.getElementById\("recordScreen"\)\.hidden\) renderRecord\(\);\s*\}/);
 
   // opening the settings dialog resets any leftover erase confirmation state from a previous visit
   assert.match(script, /document\.getElementById\("openSettings"\)\.addEventListener\("click",\(\)=>\{\s*setSettingsRecordStatus\(""\);\s*resetEraseRecordArm\(\);\s*document\.getElementById\("settingsDialog"\)\.showModal\(\);/);
@@ -838,25 +843,22 @@ test('conj: record screen entrance motion follows the final prototype without ch
 });
 
 
-test('conj: settings are tabbed and stage UI is added without replacing the current part-of-speech range', () => {
-  const dialog=html.match(/<dialog class="settings-dialog" id="settingsDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
-  assert.match(dialog, /data-settings-tab="range"[^>]*>範囲<\/button>/);
-  assert.match(dialog, /data-settings-tab="difficulty"[^>]*>難しさ<\/button>/);
-  assert.match(dialog, /data-settings-tab="display"[^>]*>表示<\/button>/);
-  assert.match(dialog, /data-settings-tab="record"[^>]*>データ<\/button>/);
-  assert.match(dialog, /data-settings-panel="range"/);
-  assert.match(dialog, /data-settings-panel="difficulty"/);
-  assert.match(dialog, /data-settings-panel="display"/);
-  assert.match(dialog, /data-settings-panel="record"/);
-  assert.match(dialog, /id="rowMode"[\s\S]*?<option value="auto">習熟度に合わせる<\/option>/);
-  assert.match(dialog, /id="choiceScope"[\s\S]*?<option value="auto">習熟度に合わせる<\/option>/);
-  assert.doesNotMatch(dialog, /id="rowMode"[^<]*(?:<option[^>]*>[^<]*<\/option>)*<option value="input"/,'the row text-input mode is retired');
-  assert.match(dialog, /id="supportLevel"[\s\S]*?<option value="0">ヒントで表示<\/option>/);
+test('conj: practice settings live in one dialog, and the gear keeps only display and record', () => {
+  const settings=html.match(/<dialog class="settings-dialog" id="settingsDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  assert.deepEqual([...settings.matchAll(/data-settings-tab="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(match=>[match[1],match[2]]),[['display','表示'],['record','記録']]);
+  assert.deepEqual([...settings.matchAll(/data-settings-panel="(\w+)"/g)].map(match=>match[1]),['display','record']);
+  const study=html.match(/<dialog class="study-dialog" id="studyDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  assert.match(study, /id="rowMode"[\s\S]*?<option value="auto">おまかせ<\/option>/);
+  assert.match(study, /id="choiceScope"[\s\S]*?<option value="auto">おまかせ<\/option>/);
+  assert.doesNotMatch(study, /id="rowMode"[^<]*(?:<option[^>]*>[^<]*<\/option>)*<option value="input"/,'the row text-input mode is retired');
+  assert.match(study, /id="supportLevel"> 活用表をいつも出す/);
+  for(const id of ['rangePresets','rangeDetails','rangeCodeInput','teacherRangeRelease','showExample','quizMode','levelSlider']) assert.match(study,new RegExp(`id="${id}"`),id);
+  assert.doesNotMatch(html, /習熟度に合わせる|tableLevelMode|tableManualLevel/);
   assert.match(html, /<label class="pos-control" hidden>品詞[\s\S]*?<select id="pos"/,'the old 品詞 select stays hidden as a compatibility bridge');
   assert.match(html, /id="rangeChip"/,'the range chip replaces the visible 品詞 select');
   assert.doesNotMatch(html, /id="quizControls"/,'card-local detailed controls moved into settings');
-  assert.match(html, /id="quizStageBadge" data-stage="1">ステージ 1\/4<\/span>/);
-  assert.match(html, /id="openQuizStageHelp"[^>]*>？<\/button>/);
-  assert.match(html, /id="quizStageDialog"[\s\S]*?学習のステージ/);
+  assert.match(html, /<button class="level-badge" id="levelBadge" type="button"/,'one badge opens the explanation of the current level');
+  assert.match(html, /<dialog [^>]*id="levelDialog"/);
+  assert.doesNotMatch(html, /quizStage|ステージ|\bLv\d/);
   assert.match(html, /function activateSettingsTab\(name\)/);
 });

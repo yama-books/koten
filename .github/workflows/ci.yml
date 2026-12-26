@@ -31,6 +31,9 @@ jobs:
       # 活用判別の段階ヒント・型/行・保存・5テーマ。検査サーバ内だけのsynthetic fixturesを使う。
       - run: npm run check:conj-quiz
       - run: npm run check:conj-quiz -- --webkit
+      # 活用ノートの画面：手書きの印、文字の大きさと押せる範囲、押し心地、空のままの採点。
+      - run: npm run check:conj-ui
+      - run: npm run check:conj-ui -- --webkit
       # 変体仮名の記録画面：全体の習熟度の値、描画前後の一致、横スクロールなし、reduced motion。
       - run: npm run check:vintage-kana-record
       # 変体仮名の変換：濁点・小書き・んの変体仮名化、もう1回の引き直し、くわしい版の一字ずつ設定。

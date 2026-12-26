@@ -1,25 +1,11 @@
 /* Identification mode extends the existing card, table and five theme tokens. */
-.quiz-controls[hidden],#quizAnswerPanel[hidden],#quizEmpty[hidden],#quizPrompt[hidden],#levelMeters[hidden]{display:none!important}
-.mode-control{display:flex;align-items:center;gap:5px;font-size:12px}
-.mode-control select{max-width:100%;min-height:34px}
+.quiz-controls[hidden],#quizAnswerPanel[hidden],#quizEmpty[hidden],#quizPrompt[hidden]{display:none!important}
 .quiz-mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:9px}
 .quiz-mode-tabs button{min-width:0;min-height:38px;padding:5px 4px;border:1px solid var(--line);border-radius:10px;background:var(--toolbar-bg);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .quiz-mode-tabs button[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--good);font-weight:700}
 .quiz-mode-tabs button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .quiz-mode-tabs button:disabled{opacity:.6;cursor:default}
-.quiz-stage-status{display:inline-flex;align-items:center;gap:4px;margin-left:2px}
-.quiz-stage-status[hidden]{display:none!important}
-.quiz-stage-badge{display:inline-flex;align-items:center;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);font-size:11px;font-weight:700;white-space:nowrap}
-.quiz-stage-badge[data-manual="true"]{background:var(--toolbar-bg);color:var(--ink)}
-.quiz-stage-help{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer}
-.quiz-stage-help:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .quiz-mode-shortcut{display:none}
-@media(max-width:700px){
-  /* Keep the new stage control inside the toolbar's pre-existing compact row.
-     Its outer height must not make the short-phone quiz canvas shorter. */
-  .quiz-stage-badge{min-height:24px;padding:1px 7px;font-size:10px}
-  .quiz-stage-help{width:26px;height:26px;font-size:12px}
-}
 @media(max-width:700px) and (max-height:700px){
   .quiz-mode-tabs{display:none}
   .quiz-mode-shortcut:not([hidden]){display:inline-flex;align-items:center;min-height:28px;padding:3px 4px;font-size:9px;white-space:nowrap}
@@ -47,9 +33,7 @@
 .quiz-choice[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-strong)}
 .quiz-choice.is-correct{background:var(--good);border-color:var(--accent-strong)}
 .quiz-choice.is-wrong{background:var(--bad);border-color:var(--danger-ink)}
-.quiz-correct-mark{position:absolute;top:50%;left:50%;width:60px;height:60px;object-fit:contain;transform:translate(-50%,-50%);opacity:.8;pointer-events:none}
-.quiz-choice.is-wrong::after{position:absolute;top:1px;right:3px;font:900 19px/1 system-ui;pointer-events:none}
-.quiz-choice.is-wrong::after{content:"×";color:var(--danger-ink)}
+.quiz-correct-mark,.quiz-wrong-mark{position:absolute;top:50%;left:50%;width:60px;height:60px;object-fit:contain;transform:translate(-50%,-50%);opacity:.8;pointer-events:none}
 .card.is-quiz #exampleText.is-quiz-poem{white-space:normal!important}
 .card.is-quiz #exampleText.is-quiz-poem mark{white-space:nowrap}
 .quiz-target-swatch,.card.is-quiz #exampleText mark{
@@ -63,6 +47,8 @@
 .card.is-quiz #exampleText mark{font-weight:700}
 .card.is-quiz #exampleText mark{white-space:nowrap}
 .quiz-choice:disabled{opacity:1;color:var(--ink);cursor:default}
+/* レベル1で選べない活用形。表の行と位置をそろえるため、消さずに薄くする。 */
+.quiz-choice.is-outside{border-style:dashed;background:transparent;opacity:.38}
 .quiz-choice:focus-visible,.quiz-row-choice:focus-visible{outline:2px solid var(--accent-strong);outline-offset:1px}
 .quiz-row-answer{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:6px;font-size:12px}
 .quiz-row-answer[hidden]{display:none!important}
@@ -138,7 +124,7 @@
 .card.is-quiz.quiz-example-layout .quiz-choices[data-mode="form"] .quiz-choice{
   height:calc(var(--quiz-form-h,var(--mobile-form-row-h,56px)) - 4px);padding:0 5px
 }
-.card.is-quiz.quiz-example-layout .quiz-correct-mark{width:40px;height:40px}
+.card.is-quiz.quiz-example-layout .quiz-correct-mark,.card.is-quiz.quiz-example-layout .quiz-wrong-mark{width:40px;height:40px}
 .card.is-quiz.quiz-example-layout .quiz-row-answer{max-width:150px}
 /* 判別の例文は活用表ドリルより少し大きく（入りきらなければ fitExampleText が縮める）。
    出典は選択肢と接するので括弧で包み、下に揃える。 */
@@ -175,23 +161,17 @@
 /* 範囲の「詳しく選ぶ」：すべて選ぶ／すべて外す */
 .range-bulk{display:flex;gap:6px;margin:6px 0}
 .range-bulk button{min-height:32px;padding:0 10px;font-size:12px}
-#tableManualLevelWrap[hidden]{display:none!important}
-/* ステージ（4段階）とドリルのレベル（7段階）の色。レベルはステージの4色の間に中間色を挟む
-   （Lv1=ステージ1、Lv2=1と2の中間、Lv3=ステージ2 … Lv7=ステージ4）。文字色は全テーマ共通の濃い茶。 */
+/* レベルの色。4色の間に中間色を挟んだ7色から、6段階へ割り当てる
+   （1=1色目、2=1色目と2色目の中間、3=2色目 … 7=4色目。段の数が少ないモードは conj-session-ui.js の levelColor で割り当てる）。文字色は全テーマ共通の濃い茶。 */
 :root{--stage-c1:#f2e2b8;--stage-c2:#d3e7c5;--stage-c3:#c4dcef;--stage-c4:#dccbee;--stage-ink:#3a2f25}
-[data-stage="1"],[data-level="1"]{--stage-bg:var(--stage-c1)}
+[data-level="1"]{--stage-bg:var(--stage-c1)}
 [data-level="2"]{--stage-bg:color-mix(in oklab,var(--stage-c1),var(--stage-c2))}
-[data-stage="2"],[data-level="3"]{--stage-bg:var(--stage-c2)}
+[data-level="3"]{--stage-bg:var(--stage-c2)}
 [data-level="4"]{--stage-bg:color-mix(in oklab,var(--stage-c2),var(--stage-c3))}
-[data-stage="3"],[data-level="5"]{--stage-bg:var(--stage-c3)}
+[data-level="5"]{--stage-bg:var(--stage-c3)}
 [data-level="6"]{--stage-bg:color-mix(in oklab,var(--stage-c3),var(--stage-c4))}
-[data-stage="4"],[data-level="7"]{--stage-bg:var(--stage-c4)}
-.stage-badge,.quiz-stage-badge[data-stage],.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
-.quiz-stage-badge[data-manual="true"]{background:var(--toolbar-bg);color:var(--ink);border-color:var(--line)}
-.stage-badge{display:inline-flex;align-items:center;flex:none;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
-.stage-list{list-style:none;margin:10px 0 0;padding-left:0}
-.stage-list li{display:flex;align-items:center;gap:6px;margin:5px 0}
-.table-level-badge.level-badge{min-height:0;padding:2px 9px;border-radius:999px;font-size:11px}
+[data-level="7"]{--stage-bg:var(--stage-c4)}
+.level-badge[data-level]{background:var(--stage-bg);color:var(--stage-ink);border:1px solid color-mix(in oklab,var(--stage-bg),#000 18%)}
 
 /* Typed terminal-form question: reuse the quiz panel and its five theme colors. */
 .quiz-choices[hidden],.quiz-lemma-answer[hidden]{display:none!important}
@@ -327,7 +307,8 @@
 }
 .card.is-quiz.quiz-lemma-layout #quizLemmaNote{
   display:inline-flex;
-  justify-content:center;
+  justify-content:flex-start;
+  text-align:left;
   box-sizing:border-box;
   max-width:100%;
   padding:4px 12px;
@@ -464,33 +445,65 @@
 /* 終止形モードの採点後、例文に出た活用形だけを白い吹き出しで指す。
    見出しセルの外に重ねるので表の列幅や44px行高を変えない。
    既存のiPad Safari対策に従い、writing-modeは使わず一文字幅で折り返す。 */
-.card.is-quiz.quiz-lemma-graded #formBody tr.quiz-lemma-example-form th.label{
+.card.is-quiz #formBody tr:is(.quiz-lemma-example-form,.quiz-form-reason-row) th.label{
   position:relative;overflow:visible;
 }
-.card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble{
+.card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble{
   position:absolute;top:2px;bottom:2px;left:calc(100% + 4px);
   box-sizing:border-box;width:31px;z-index:4;pointer-events:none;
   transform-origin:left center;
   animation:quiz-example-bubble-pop .46s cubic-bezier(.18,1.18,.32,1) both;
 }
-.card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-body{
-  position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+.card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble-body{
+  position:relative;box-sizing:border-box;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:1px;
   width:100%;height:100%;border:1px solid var(--line-strong);border-radius:8px;
   background:var(--card);color:var(--table-label-ink);
   box-shadow:0 2px 5px rgba(30,30,30,.06);
   animation:quiz-example-bubble-breathe 3.8s ease-in-out .46s infinite;
 }
-.card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-body::before{
+.card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble-body::before{
   content:"";position:absolute;left:-4px;top:50%;width:6px;height:6px;
   transform:translateY(-50%) rotate(45deg);
   border-left:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);
   background:var(--card);
 }
-.card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-text{
+.card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble-text{
   display:block;width:1em;white-space:normal;word-break:break-all;overflow-wrap:anywhere;
   font:700 9px/1.1 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   letter-spacing:0;text-align:center;
 }
+/* 「難」：活用形の説明が分かれる用例や、紛れやすい用例の印。吹き出し・解説・カードで共用する。 */
+.hard-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+  width:20px;height:20px;border-radius:50%;background:#a8452f;color:#fff;
+  font:700 12px/1 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;letter-spacing:0;
+  writing-mode:horizontal-tb;
+}
+.card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble .hard-badge{
+  position:absolute;top:-5px;right:-6px;width:14px;height:14px;font-size:9px;
+}
+.quiz-hard-note{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:start;
+  box-sizing:border-box;max-width:520px;margin:8px auto 0;padding:8px 12px;
+  border:1px solid var(--line-strong);border-radius:10px;background:var(--card);
+  font-size:13px;line-height:1.6;text-align:left;
+}
+.quiz-hard-note[hidden]{display:none}
+.quiz-hard-note.is-beside{position:absolute;top:0;left:calc(100% + 60px);width:200px;margin:0;z-index:3}
+.card.is-quiz #tablePanel:has(.quiz-hard-note.is-beside){position:relative;overflow:visible}
+/* 「難」の用例では、入力の案内と空のヒント行を外して解説を結果のすぐ下に寄せる。 */
+.card.is-quiz.quiz-lemma-graded:has(.quiz-hard-note:not([hidden])) :is(#quizLemmaNote,#quizLemmaHint){display:none}
+@media(min-width:701px){
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble.is-labelled{width:40px}
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble.is-labelled .quiz-example-form-bubble-text{font-size:11px}
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble .hard-badge{width:18px;height:18px;font-size:11px;top:-7px;right:-8px}
+}
+@media(max-width:700px){
+  /* 表の右に出る吹き出しと印が、狭い画面の端で切れないようにする。 */
+  .card.is-quiz.quiz-lemma-graded:has(.quiz-example-form-bubble) :is(.example-panel,#tablePanel){translate:-12px 0}
+}
+.quiz-hard-note strong{font-weight:700}
+.quiz-hard-note p{grid-column:2;margin:0}
 @keyframes quiz-example-bubble-pop{
   0%{opacity:0;transform:translateX(-5px) scale(.72)}
   72%{opacity:1;transform:translateX(0) scale(1.06)}
@@ -501,14 +514,25 @@
   50%{transform:translateY(-1.5px) scale(1.015)}
 }
 @media(max-width:700px){
-  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-text{font-size:7.3px;line-height:1.08}
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble-text{font-size:7.3px;line-height:1.08}
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .is-labelled .quiz-example-form-bubble-text{font-size:8.5px}
 }
 @media(max-width:350px){
-  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble{
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble{
     width:24px;left:calc(100% + 2px);
   }
 }
+/* 活用形の問いの理由。続く相手の語（先頭の列）を目立たせ、正解の行からはみ出す分は上下に伸ばす。 */
+.card.is-quiz.quiz-form-graded #formBody .quiz-example-form-bubble.is-reason{top:50%;bottom:auto;min-height:calc(100% - 4px);translate:0 -50%;display:flex}
+.card.is-quiz.quiz-form-graded #formBody .is-reason .quiz-example-form-bubble-body{height:auto;padding:4px 0;gap:2px}
+.card.is-quiz.quiz-form-graded #formBody .is-reason .quiz-example-form-bubble-text{font-size:11px}
+.card.is-quiz.quiz-form-graded #formBody .is-reason .quiz-example-form-bubble-text:first-child:not(:last-child){color:#a8452f;font-size:14px}
+.quiz-form-reason{display:block;margin-top:2px;line-height:1.5;text-wrap:balance}
+@media(max-width:700px){
+  .card.is-quiz.quiz-form-graded #formBody .is-reason .quiz-example-form-bubble-text{font-size:9px}
+  .card.is-quiz.quiz-form-graded #formBody .is-reason .quiz-example-form-bubble-text:first-child:not(:last-child){font-size:11px}
+}
 @media(prefers-reduced-motion:reduce){
-  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble,
-  .card.is-quiz.quiz-lemma-graded #formBody .quiz-example-form-bubble-body{animation:none}
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble,
+  .card.is-quiz:is(.quiz-lemma-graded,.quiz-form-graded) #formBody .quiz-example-form-bubble-body{animation:none}
 }

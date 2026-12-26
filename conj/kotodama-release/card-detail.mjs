@@ -25,7 +25,7 @@ function cardModel(card,item,{preview=false,owned=false,examples=[],meanings=[],
   const parts=splitPassage(ex);
   if(parts){
    const m=meanings.find(m=>m.id===ex.id&&m.itemId===ex.itemId&&m.target===ex.target&&m.occurrence===ex.occurrence&&m.status==="audited");
-   model.example={parts,form:ex.form,meaning:m?[...(m.exampleMeanings||[]),...(m.altMeanings||[])].join("・"):"",confidence:m?.confidence||"",credit:ex.poem!=null?"百人一首 "+ex.poem+"番":ex.source||ex.work||""};
+   model.example={parts,form:ex.form,meaning:m?[...(m.exampleMeanings||[]),...(m.altMeanings||[])].join("・"):"",confidence:m?.confidence||"",note:ex.hardNote?.card||ex.hardNote?.text||"",credit:ex.poem!=null?"百人一首 "+ex.poem+"番":ex.source||ex.work||""};
   }else if(template==="example")model.unavailable=true;
  }
  return model;
@@ -64,6 +64,11 @@ function renderDetail(model,item,ui,{renderTable,tableTarget,highlightCell=()=>{
   add(copy,"p","kc-example-kind",[ex.form,ex.meaning].filter(Boolean).join("・"));
   const p=add(copy,"p","kc-example");
   p.append(d.createTextNode(ex.parts[0]),node("mark","",ex.parts[1]),d.createTextNode(ex.parts[2]));
+  if(ex.note){
+   const note=add(copy,"p","kc-hard-note");
+   add(note,"span","hard-badge","難");
+   note.append(d.createTextNode(ex.note));
+  }
   if(ex.confidence==="要確認")add(copy,"p","kc-source","用法は要確認");
   if(ex.credit)add(copy,"cite","kc-source",ex.credit);
  }

@@ -100,6 +100,14 @@
     };
   }
 
+  // 1つずつ選んだ結果が「動詞」などと同じ中身になったら、その名前に戻す。
+  function matchPreset(raw,items=[]){
+    const contents=selection=>JSON.stringify([selection.verbFamilies,selection.adjectiveFamilies,selection.auxiliaryItemIds].map(list=>[...list].sort()));
+    const selection=normalize(raw,items);
+    const preset=PRESETS.find(name=>name!=="custom" && contents(normalize({preset:name},items))===contents(selection));
+    return preset ? normalize({preset},items) : selection;
+  }
+
   function load(storage,items=[]){
     try{
       const raw=JSON.parse(storage?.getItem?.(STORAGE_KEY)||"{}");
@@ -171,10 +179,12 @@
 
   // 活用表ドリルの自動Lv（§42-4）。範囲内のマスの履歴だけから算出する。
   const TABLE_PREF_KEY="conjTablePreferences";
-  const LEVEL_THRESHOLDS=[.18,.32,.48,.64,.78,.90];
+  const TABLE_PREF_VERSION=2;
+  const LEVEL_THRESHOLDS=[.18,.32,.48,.64,.82];
   const COVERAGE_CAP=24;
 
-  function autoTableLevel(slotStats,selectableSlotKeys){
+  // 正答率 × 取り組んだマスの割合（0〜1）。
+  function tableMastery(slotStats,selectableSlotKeys){
     const keys=Array.isArray(selectableSlotKeys) ? selectableSlotKeys : [];
     const stats=slotStats && typeof slotStats==="object" ? slotStats : {};
     let tried=0,correct=0,attempts=0;
@@ -184,10 +194,13 @@
       if(c+w<=0) continue;
       tried++; correct+=c; attempts+=c+w;
     }
-    if(!attempts || !keys.length) return 1;
+    if(!attempts || !keys.length) return 0;
     const accuracy=correct/attempts;
     const coverage=Math.min(1,tried/Math.min(keys.length,COVERAGE_CAP));
-    const mastery=accuracy*coverage;
+    return accuracy*coverage;
+  }
+  function autoTableLevel(slotStats,selectableSlotKeys){
+    const mastery=tableMastery(slotStats,selectableSlotKeys);
     let level=1;
     for(const threshold of LEVEL_THRESHOLDS){
       if(mastery>=threshold) level++;
@@ -197,11 +210,13 @@
 
   function normalizeTablePrefs(raw){
     const safe=raw && typeof raw==="object" ? raw : {};
-    const level=Math.round(Number(safe.manualLevel));
+    // 前の版は7段階だった。空欄の数が同じか、いちばん近いレベルに読み替える（5と6が新しい5、7が新しい6）。
+    const saved=Math.round(Number(safe.manualLevel));
+    const level=safe.version===TABLE_PREF_VERSION ? saved : saved>=6 ? saved-1 : saved;
     return {
-      version:1,
+      version:TABLE_PREF_VERSION,
       mode:safe.mode==="manual" ? "manual" : "auto",
-      manualLevel:level>=1 && level<=7 ? level : 4
+      manualLevel:level>=1 && level<=6 ? level : 4
     };
   }
 
@@ -211,7 +226,7 @@
   }
 
   function saveTablePrefs(storage,prefs){
-    const normalized=normalizeTablePrefs(prefs);
+    const normalized=normalizeTablePrefs({...prefs,version:TABLE_PREF_VERSION});
     try{ storage?.setItem?.(TABLE_PREF_KEY,JSON.stringify(normalized)); }catch(_error){}
     return normalized;
   }
@@ -291,6 +306,7 @@
     VERB_FAMILIES:[...VERB_FAMILIES],
     ADJECTIVE_FAMILIES:[...ADJECTIVE_FAMILIES],
     normalize,
+    matchPreset,
     load,
     save,
     verbFamily,
@@ -301,6 +317,8 @@
     legacyPosForSelection,
     diagnostics,
     TABLE_PREF_KEY,
+    LEVEL_THRESHOLDS:[...LEVEL_THRESHOLDS],
+    tableMastery,
     autoTableLevel,
     normalizeTablePrefs,
     loadTablePrefs,

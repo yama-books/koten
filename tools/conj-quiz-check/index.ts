@@ -42,6 +42,7 @@ const server=createServer(async(req,res)=>{
     const url=new URL(req.url||'/','http://localhost');
     if(privatePreview && url.pathname.endsWith('/conjugation-quiz-bank-127.meta.json')){res.setHeader('cache-control','no-store');res.setHeader('content-type','application/json');res.end(JSON.stringify(privatePreviewMetadata));return;}
     if(privatePreview && url.pathname.endsWith('/conjugation-quiz-examples.json')){res.setHeader('cache-control','no-store');res.setHeader('content-type','application/json');res.end(JSON.stringify(privatePreviewQuotations));return;}
+    if((fixtures || privatePreview) && url.pathname.endsWith('/drill-quiz-eligibility.json')){res.setHeader('content-type','application/json');res.end('{"records":[]}');return;}
     if(fixtures && url.pathname.endsWith('/conjugation-quiz-bank-127.meta.json')){res.setHeader('content-type','application/json');res.end(JSON.stringify(metadata));return;}
     if(fixtures && url.pathname.endsWith('/conjugation-quiz-examples.json')){res.setHeader('content-type','application/json');res.end(JSON.stringify(quotations));return;}
     const mount=url.pathname.startsWith('/conj/')?'conj':url.pathname.startsWith('/100/')?'packages/hyakunin/dist':null;
@@ -102,7 +103,11 @@ if(process.argv.includes('--internal-127-qa')){
 }
 const viewports=[{width:360,height:640},{width:375,height:667},{width:375,height:812},{width:390,height:664},{width:768,height:1024},{width:820,height:1180},{width:1180,height:820},{width:1440,height:900}];
 const themes=['coffee','matcha','indigo','sumi','sakura'];
-const selectedViewports=process.argv.includes('--smoke')?viewports.slice(0,1):viewports;
+// --viewports=820x1180,768x1024 で、画面の大きさを絞る（手元で分けて並行に流すため。CI は全部を見る）。
+const onlyViewports=process.argv.find(arg=>arg.startsWith('--viewports='))?.slice('--viewports='.length).split(',');
+const selectedViewports=onlyViewports?viewports.filter(v=>onlyViewports.includes(`${v.width}x${v.height}`))
+  :process.argv.includes('--smoke')?viewports.slice(0,1):viewports;
+if(onlyViewports&&selectedViewports.length!==onlyViewports.length)throw Error('画面の大きさの指定が違います: '+onlyViewports.join(' '));
 const expectedCases=selectedViewports.length*themes.length*2*4;
 const failures:string[]=[];let cases=0,masterCases=0,realCases=0;
 // Windows WebKit's full-page capture can stall; geometry/interaction checks still run.
@@ -111,23 +116,46 @@ const output=process.argv.includes('--webkit')?undefined:process.env.CONJ_QUIZ_A
 async function setPos(page:any,value:string){
   await page.evaluate((v:string)=>{const el=document.getElementById('pos') as HTMLSelectElement;el.value=v;el.dispatchEvent(new Event('change'));},value);
 }
+// 用例の本文が読めない状態。問題バンクの分と、活用表用の用例の分（一覧）の両方を止める。
+async function withholdQuotations(target:any){
+  for(const name of ['conjugation-quiz-examples.json','drill-quiz-eligibility.json'])
+    await target.route('**/'+name,(route:any)=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
+}
+// 出題設定は、閉じたあと（close のとき）に問題を出し直す。待たないと、外された古い選択肢を測ることがある。
+async function redrawn(page:any){
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0))));
+  await page.waitForFunction(()=>!window.ConjRecordSaving);
+  // 低い画面では「この設定で始める」と「ヒントを見る」が同じ位置に来る。0.5秒以内の2回目は二度押しとして
+  // 受け取らない（noteScreenSwap）ので、人が次を押すまでの時間がたったことにする。
+  await page.evaluate('swapPress=null');
+}
 async function chooseMode(page:any,mode:string){
   if(await page.locator('#quizMode').inputValue()===mode)return;
   if(await page.locator('.quiz-mode-tabs').isVisible())await page.locator(`[data-quiz-mode="${mode}"]`).click();
   else{
     await page.locator('#openQuizModes').click();
-    assert.equal(await page.locator('#quizMode').isVisible(),true,'mobile mode shortcut must reveal the mode select');
-    assert.equal(await page.locator('[data-settings-tab="range"]').getAttribute('aria-selected'),'true');
-    await page.selectOption('#quizMode',mode);
+    await page.locator(`#studyDialog label:has(input[name="studyMode"][value="${mode}"])`).click();
+    await page.locator('#startStudy').click();
+    await redrawn(page);
   }
   assert.equal(await page.locator(`[data-quiz-mode="${mode}"]`).getAttribute('aria-pressed'),'true');
   if(await page.locator('#openQuizModes').isVisible())assert.match(await page.locator('#openQuizModes').innerText(),{table:/活用表/,form:/活用形/,type:/活用の種類/,lemma:/終止形/}[mode]);
 }
+async function setExample(page:any,shown:boolean){
+  await page.locator('#rangeChip').click();
+  await page.locator('#showExample').setChecked(shown);
+  await page.locator('#startStudy').click();
+  await redrawn(page);
+}
 async function setAdvanced(page:any,id:string,value:string){
-  await page.locator('#openSettings').click();
-  await page.locator('[data-settings-tab="difficulty"]').click();
-  await page.selectOption('#'+id,value);
-  await page.locator('#closeSettings').click();
+  await page.locator('#rangeChip').click();
+  if(id==='supportLevel')await page.locator('#supportLevel').setChecked(value==='2');
+  else{
+    if(!await page.locator('#typeDetails').evaluate((el:HTMLDetailsElement)=>el.open))await page.locator('#typeDetails > summary').click();
+    await page.selectOption('#'+id,value);
+  }
+  await page.locator('#startStudy').click();
+  await redrawn(page);
 }
 try{
   // Range sharing uses real UI, separate contexts, and the same four quiz modes.
@@ -145,6 +173,7 @@ try{
     assert.match(await teacher.locator('#rangeCount').innerText(),/^1 \/ 41/);
     assert.ok(await teacher.locator('#rangeVerbList label').evaluateAll(labels=>labels.every(el=>el.getBoundingClientRect().height>=44)));
     assert.equal(await teacher.locator('#rangeProgress').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+    await teacher.locator('#teacherRangeDetails > summary').click();
     await teacher.locator('#rangeShareDetails summary').click();
     await teacher.locator('#rangeCodeGenerate').click();
     const code=await teacher.locator('#rangeCodeOutput').innerText();
@@ -158,7 +187,7 @@ try{
     });
     const {default:jsQR}=await import('jsqr');
     assert.equal(jsQR(new Uint8ClampedArray(qr.pixels),qr.width,qr.height)?.data,url,'range QR contains only the share URL');
-    assert.ok(await teacher.locator('#settingsDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'range dialog no horizontal overflow');
+    assert.ok(await teacher.locator('#studyDialog .study-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'range dialog no horizontal overflow');
     const studentContext=await browser.newContext({viewport:{width,height:width===320?568:1180}});
     const student=await studentContext.newPage();
     await student.goto(`http://127.0.0.1:${port}/conj/`);
@@ -178,7 +207,7 @@ try{
     await student.locator('#rangeCodeApply').click();
     assert.equal(await student.locator('#rangeCodeMessage').getAttribute('data-error'),'true');
     assert.equal(await student.evaluate(()=>localStorage.getItem('conjTeacherRangeCode')),code);
-    await student.locator('#closeSettings').click();
+    await student.locator('#closeStudy').click();
     await student.reload();
     await student.waitForFunction("window.ConjRecordReady && !document.getElementById('quizMode').disabled");
     assert.match(await student.locator('#rangeChip').innerText(),/先生指定/);
@@ -193,13 +222,23 @@ try{
     await studentContext.close();await context.close();
     console.log('teacher range: code, URL, QR, restore, four modes, layout and reduced motion '+width+'px PASS');
   }
-  // Every published example (the 125 representative ones and the 2026-12 collected batch): each links to the renderer, highlights its
+  // Every published example (the 124 representative ones and the 2026-12 collected batch): each links to the renderer, highlights its
   // reviewed occurrence, and their CHJ works join the single source list.
   const real=await browser.newPage({viewport:{width:375,height:812}});await real.goto(`http://127.0.0.1:${port}/conj/`);
   await real.waitForFunction("!document.getElementById('quizMode').disabled");
   const published=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-examples.json'),'utf8')).records;
   const publishedBank=JSON.parse(readFileSync(path.join(root,'conj/data/conjugation-quiz-bank-127.meta.json'),'utf8'));
   assert.equal(published.length,publishedBank.counts.publicEnabled);
+  // The drill's own examples join the same pool when their eligibility record allows at least one question.
+  const readData=(name:string)=>JSON.parse(readFileSync(path.join(root,'conj/data',name),'utf8')).records;
+  const drillFlags=new Map<string,any>(readData('drill-quiz-eligibility.json').map((r:any)=>[r.id,r]));
+  const drill=[...readData('aux-examples.json'),...readData('word-examples.json')].map((r:any)=>({...r,flags:drillFlags.get(r.id)})).filter((r:any)=>r.flags.form||r.flags.type);
+  assert.ok(drill.length>900,'the drill examples are read');
+  // 活用表用の用例には百人一首も入っている。『日本語歴史コーパス』から引いたものとして並べない。
+  const creditGroups:string[]=await real.evaluate(()=>[...document.querySelectorAll('li')].filter(li=>li.querySelector('ul')).map(li=>li.textContent||''));
+  const chjGroup=creditGroups.filter(text=>text.includes('日本語歴史コーパス'));
+  assert.equal(chjGroup.length,1,'one CHJ group in the source list');
+  assert.ok(chjGroup[0].includes('源氏物語')&&!chjGroup[0].includes('小倉百人一首'),'the CHJ group must not claim 百人一首');
   const readingAudit=await real.evaluate(()=>{
     const entries=[...quizMasterPractice.lemma,...quizRecords];
     return [...new Map(entries.map(entry=>{
@@ -209,7 +248,7 @@ try{
           expectedLemma:written,historicalKana:kana,kanjiAllowed:!lemmaKanjiOnly(item)}).correct}];
     })).values()];
   });
-  assert.equal(readingAudit.length,487,'audit every distinct master and published lemma');
+  assert.equal(readingAudit.length,491,'audit every distinct master and published lemma');
   for(const row of readingAudit){assert.match(row.kana,/^[ぁ-ゖ]+$/u,row.lemma+' must have historical hiragana');assert.equal(row.correct,true,row.lemma+' kana is accepted');}
   assert.equal(readingAudit.find(row=>row.lemma==='御覧ず')?.kana,'ごらんず');
   assert.equal(readingAudit.find(row=>row.lemma==='神妙')?.kana,'しんめうなり');
@@ -234,7 +273,7 @@ try{
   await real.locator('#quizLemmaInput').fill('ごらんず');await real.locator('#check').click();
   await real.waitForFunction(()=>!window.ConjRecordSaving&&document.getElementById('feedback')?.textContent?.startsWith('正解'));
   assert.match(await real.locator('#feedback').innerText(),/^正解/,'quoted 御覧ず accepts ごらんず through the actual UI');
-  assert.deepEqual(await real.evaluate('quizRecords.map(r=>r.exampleId)'),published.map((r:any)=>r.exampleId),'all published examples resolve at runtime');
+  assert.deepEqual(await real.evaluate('quizRecords.map(r=>r.exampleId)'),[...published.map((r:any)=>r.exampleId),...drill.map((r:any)=>'drill:'+r.id)],'all published and allowed drill examples resolve at runtime');
   assert.equal(await real.evaluate("quizRecords.some(r=>r.exampleId==='aux-289'||r.exampleId==='aux-290')"),false,'未確認 examples stay held');
   await chooseMode(real,'form');
   for(const pos of ['verb','adj','adjv','aux']){
@@ -249,26 +288,48 @@ try{
         :ex.originalTarget;
     });
     assert.equal(await real.locator('#exampleText mark').innerText(),displayedTarget,`marked text is the displayed target for ${pos}`);
-    assert.equal(await real.locator('#exampleFoot').innerText(),await real.evaluate('quizState.example.source'),`work name only under the example for ${pos}`);
+    // 百人一首の歌には番号と作者を添える。ほかの用例は作品名だけ。どちらが出るかは引いた問題で変わる。
+    const foot=await real.evaluate(()=>{
+      const {source,tableItem:{poem}}=quizState.example;
+      return poem?`小倉百人一首 ${kansuji(poem)}番（${poemAuthors[poem]}）`:source;
+    });
+    assert.equal(await real.locator('#exampleFoot').innerText(),foot,`source line under the example for ${pos}`);
   }
+  // 抽選しだいで見落とさないよう、全用例を1件ずつ描いて、印と出典の行を確かめる。
+  const drawn=await real.evaluate(()=>{
+    const wrong:string[]=[];let poems=0;
+    for(const ex of quizRecords){
+      current={...ex.tableItem};answered=false;answers={};blankSlots=new Set();
+      quizState=quizEngine.createQuizState({example:ex,quizMode:'form',choiceScope:'near',supportLevel:0,rowMode:'omitted'});
+      quizState.masteryStage=0;quizChoices=[];render();
+      const marks=document.querySelectorAll('#exampleText mark').length,foot=document.getElementById('exampleFoot')!.textContent;
+      const {poem}=ex.tableItem,line=poem?`小倉百人一首 ${kansuji(poem)}番（${poemAuthors[poem]}）`:ex.source;
+      if(poem)poems++;
+      if(marks!==1||foot!==line||!foot||foot.includes('undefined')||foot.includes('（）'))wrong.push(`${ex.exampleId}: ${marks} ${foot} / ${line}`);
+    }
+    return {wrong,poems,total:quizRecords.length};
+  });
+  assert.deepEqual(drawn.wrong,[],'every example has one marked target and its own source line');
+  assert.ok(drawn.poems>0&&drawn.poems<drawn.total,'both poems and prose are drawn');
+  await chooseMode(real,'form');
   // Repeated targets keep the reviewed occurrence (aux-013 and aux-055 use the second match).
   for(const [id,occurrence] of [['aux-012',0],['aux-013',1],['aux-054',0],['aux-055',1]] as const){
     assert.equal(await real.evaluate(`quizRecords.find(r=>r.exampleId==='${id}').targetOccurrence`),occurrence,id);
   }
   const credits=await real.locator('#sourceCreditsList').innerText();
   assert.match(credits,/日本語歴史コーパス/);
-  for(const work of new Set(published.map((r:any)=>r.source))) assert.ok(credits.includes(`『${work}』`),`source list includes ${work}`);
+  for(const work of new Set([...published.map((r:any)=>r.source),...drill.filter((r:any)=>r.origin==='chj').map((r:any)=>r.work)])) assert.ok(credits.includes(`『${work}』`),`source list includes ${work}`);
   await real.close();
   // With the quotation payload withheld, the public table still supplies usable practice.
   const empty=await browser.newPage({viewport:{width:375,height:812}});
-  await empty.route('**/conjugation-quiz-examples.json',route=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
+  await withholdQuotations(empty);
   await empty.goto(`http://127.0.0.1:${port}/conj/`);
   await empty.waitForFunction("!document.getElementById('quizMode').disabled");
   assert.deepEqual(await empty.evaluate('({form:quizMasterPractice.form.length,type:quizMasterPractice.type.length,lemma:quizMasterPractice.lemma.length})'),
     {form:124,type:180,lemma:180},'the actual runtime must include every cleared source example');
   assert.equal(await empty.locator('.quiz-mode-tabs button').count(),4,'all modes exist in the main card');
   assert.ok(await empty.locator('.quiz-mode-tabs').isVisible() || await empty.locator('#openQuizModes').isVisible(),'mode entry is visible on the main screen');
-  await empty.locator('#showExample').uncheck();
+  await setExample(empty,false);
   await chooseMode(empty,'form');await empty.locator('#quizPrompt').waitFor({state:'visible'});
   assert.equal(await empty.locator('#quizEmpty').isHidden(),true);
   assert.equal(await empty.locator('#quizChoices button').count(),6);
@@ -341,7 +402,7 @@ try{
       assert.ok((await page.locator('#formBody > tr').nth(2).getAttribute('class'))?.includes('quiz-lemma-terminal-answer'));
       const markers=page.locator('#formBody > tr.quiz-lemma-example-form .quiz-example-form-bubble');
       assert.equal(await markers.count(),1,phase+' shows exactly one example-form bubble');
-      assert.equal(await markers.innerText(),'例文はこれ',phase+' shows the requested marker text');
+      assert.equal(await markers.locator('.quiz-example-form-bubble-text').innerText(),'例文はこれ',phase+' shows the requested marker text');
       const actualRow=await page.locator('#formBody > tr.quiz-lemma-example-form').evaluate(tr=>Array.from(tr.parentElement!.children).indexOf(tr));
       const expectedForm=await page.evaluate('quizState.example.form');
       assert.equal(actualRow,['未然形','連用形','終止形','連体形','已然形','命令形'].indexOf(expectedForm),
@@ -452,43 +513,47 @@ try{
   }
   await setPos(empty,'verb');
   await chooseMode(empty,'table');assert.ok(await empty.locator('#formBody > tr').count()===6);
-  await empty.locator('#openSettings').click();await empty.selectOption('#quizMode','type');
-  assert.equal(await empty.locator('[data-quiz-mode="type"]').getAttribute('aria-pressed'),'true','settings mode stays in sync');
+  await empty.locator('#rangeChip').click();await empty.locator('#studyDialog label:has(input[name="studyMode"][value="type"])').click();await empty.locator('#startStudy').click();
+  // 記録の保存を待ってから切り替わることがある。
+  await empty.locator('[data-quiz-mode="type"][aria-pressed="true"]').waitFor({timeout:3000});
+  await redrawn(empty);
   assert.equal(await empty.locator('#quizEmpty').isHidden(),true);
   await chooseMode(empty,'table');
   assert.equal(await empty.locator('#showExample').isChecked(),false,'drill example preference is preserved');
   assert.equal(await empty.locator('#showExample').isEnabled(),true,'drill example control is restored');
-  await empty.locator('#showExample').check();
+  await setExample(empty,true);
   assert.equal(await empty.locator('#examplePanel').isVisible(),true,'drill example control still works');
   await chooseMode(empty,'type');await setPos(empty,'verb');
-  await empty.evaluate(()=>{stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));nextQuestion();});
-  assert.equal(await empty.evaluate('quizState.choiceScope'),'all');
+  await empty.evaluate(()=>{forgetLevels();stats.quiz.events=Array.from({length:20},(_,i)=>({exampleId:'mastery-'+i,quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0}));startSession();});
+  assert.equal(await empty.evaluate('quizState.choiceScope'),'part_of_speech');
   assert.equal(await empty.evaluate('quizState.shortLabels'),true);
-  assert.equal(await empty.evaluate('quizState.rowMode'),'select','stage 4/4 auto difficulty asks the verb row');
-  assert.equal(await empty.locator('#quizStageBadge').innerText(),'ステージ 4/4');
-  await empty.locator('#openQuizStageHelp').click();
-  assert.match(await empty.locator('#quizStageCurrent').innerText(),/ステージ 4\/4/);
-  await empty.locator('#closeQuizStage').click();
+  assert.equal(await empty.evaluate('quizState.rowMode'),'select','level 4 asks the verb row');
+  assert.equal(await empty.locator('#levelBadge').innerText(),'用言 レベル4');
+  await empty.locator('#levelBadge').click();
+  assert.match(await empty.locator('#levelSteps [aria-current]').innerText(),/いまここ\s*4/);
+  await empty.locator('#closeLevelDialog').click();
   assert.equal(await empty.evaluate('document.querySelector("#quizChoices .quiz-choice-label").textContent===quizChoices[0].label'),true);
   await empty.close();
   for(const viewport of selectedViewports){
     // Every published example at this width: one mark on the target, no sideways scroll,
     // the hint button stays on screen and the example does not run under the choices.
     const realContext=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
-    const realPage=await realContext.newPage();const realErrors:string[]=[];realPage.on('pageerror',error=>realErrors.push(error.message));
-    await realPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
-    await realPage.goto(`http://127.0.0.1:${port}/conj/`);
-    await realPage.waitForFunction("!document.getElementById('quizMode').disabled");
-    await realPage.evaluate('document.fonts.ready');
-    for(const mode of ['form','type']){
+    const realErrors:string[]=[];
+    // 用例は1700件ほどあるので、2つのモードを半分ずつ、4ページで同時に見る。
+    await Promise.all([['form',0],['form',1],['type',0],['type',1]].map(async ([mode,part]:any)=>{
+      const realPage=await realContext.newPage();realPage.on('pageerror',error=>realErrors.push(error.message));
+      await realPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
+      await realPage.goto(`http://127.0.0.1:${port}/conj/`);
+      await realPage.waitForFunction("!document.getElementById('quizMode').disabled");
+      await realPage.evaluate('document.fonts.ready');
       await chooseMode(realPage,mode);
-      const problems=await realPage.evaluate(async(mode)=>{
+      const problems=await realPage.evaluate(async({mode,part})=>{
         const out:string[]=[];
         const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const keys:Record<string,string>={'動詞':'verb','形容詞':'adj','形容動詞':'adjv','助動詞':'aux'};
         const all=quizRecords;
         // A record held for one question kind (holdReasons) is only asked in the other.
-        for(const record of all.filter((r:any)=>mode==='form'?r.formQuizEligible===true:r.typeQuizEligible===true)){
+        for(const record of all.filter((r:any)=>mode==='form'?r.formQuizEligible===true:r.typeQuizEligible===true).filter((_:any,i:number)=>i%2===part)){
           // Narrow the pool to one record so the real picker and renderer show it.
           quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=keys[record.partOfSpeech];
           nextQuestion();await frames();
@@ -513,15 +578,89 @@ try{
         }
         quizRecords=all;
         return out;
-      },mode);
+      },{mode,part});
       assert.deepEqual(problems,[],`${viewport.width}x${viewport.height} real ${mode}`);
-      realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length;
-    }
+      if(mode==='form'&&part===0){
+        // 活用形の問いは、採点すると正解の行の横に短い理由、結果の下に理由の文を出す。吹き出しの語と表の幅の組ごとに、本文の長い1件で見る。
+        // 採点は記録を書く。同時に採点する「難」の検査と記録が混ざらないよう、別のコンテキストで開く。
+        const reasonContext=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
+        const reasonPage=await reasonContext.newPage();reasonPage.on('pageerror',error=>realErrors.push(error.message));
+        await reasonPage.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
+        await reasonPage.goto(`http://127.0.0.1:${port}/conj/`);
+        await reasonPage.waitForFunction("!document.getElementById('quizMode').disabled");
+        await chooseMode(reasonPage,'form');
+        const reasons=await reasonPage.evaluate(async()=>{
+          const all=quizRecords,out:string[]=[],names=['未然形','連用形','終止形','連体形','已然形','命令形'],seen=new Set<string>();let shown=0;
+          for(const record of all.filter((r:any)=>r.formQuizEligible).sort((a:any,b:any)=>b.quotationExcerpt.length-a.quotationExcerpt.length)){
+            const kind=record.formReasonTag+(record.tableItem.forms2?'2':'1')+(record.hardNote?'難':'');
+            if(seen.has(kind))continue;seen.add(kind);
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=({'動詞':'verb','形容詞':'adj','形容動詞':'adjv'} as any)[record.partOfSpeech]??'aux';
+            (window as any).startSession();nextQuestion();shown++;
+            if(document.querySelector('.quiz-example-form-bubble,.quiz-form-reason'))out.push(record.exampleId+': reason before grading');
+            (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
+            for(let t=0;t<1500&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));if(!quizState.answered||(window as any).ConjRecordSaving)throw Error(record.exampleId+': not graded and saved within 30 s');
+            for(let i=0;i<4;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+            const bubbles=[...document.querySelectorAll('.quiz-example-form-bubble')],bubble=bubbles[0];
+            if(bubbles.length!==1){out.push(record.exampleId+': '+bubbles.length+' bubbles');continue;}
+            if(names[[...document.querySelectorAll('#formBody > tr')].indexOf(bubble.closest('tr')!)]!==record.form)out.push(record.exampleId+': bubble on another row');
+            if(bubble.textContent!==record.formReasonTag.replace(' ','')+(record.hardNote?'難':''))out.push(record.exampleId+': bubble '+bubble.textContent);
+            const text=document.getElementById('feedback')!.textContent!;
+            if(text.endsWith(record.formReason)===!!record.hardNote||!text.includes('正答：'+record.form))out.push(record.exampleId+': feedback '+text);
+            const b=bubble.getBoundingClientRect();if(b.left<0||b.right>innerWidth+0.5)out.push(record.exampleId+': cut off at the screen edge');
+            if(document.documentElement.scrollWidth>innerWidth+1)out.push(record.exampleId+': horizontal overflow');
+          }
+          quizRecords=all;
+          return {out,shown};
+        });
+        await reasonContext.close();
+        assert.deepEqual(reasons.out,[],`${viewport.width}x${viewport.height} form reasons`);
+        assert.ok(reasons.shown>50,'form reasons shown '+reasons.shown);
+      }
+      if(mode==='type'&&part===0){
+        // 「難」の用例は、答え合わせで印と解説を出す。活用形が1つに決まらないものは、1つに決めて示さず、当てはまりうる2つを書く。
+        const openForms=async(lemma:boolean)=>realPage.evaluate(async(lemma:boolean)=>{
+          const all=quizRecords,out:string[]=[],names=['未然形','連用形','終止形','連体形','已然形','命令形'];let shown=0;
+          for(const record of all.filter((r:any)=>r.hardNote&&!(lemma&&r.formDisputed))){
+            quizRecords=[record];(document.getElementById('pos') as HTMLSelectElement).value=({'動詞':'verb','形容詞':'adj'} as any)[record.partOfSpeech]??'aux';
+            // 10問の区切りで結果画面に替わらないよう、1問ごとに始め直す。
+            (window as any).startSession();nextQuestion();shown++;
+            if(lemma){quizState.selectedAnswer='あ';(window as any).gradeQuiz();}
+            else (document.querySelector('#quizChoices button') as HTMLButtonElement).click();
+            for(let t=0;t<1500&&(!quizState.answered||(window as any).ConjRecordSaving);t++)await new Promise(resolve=>setTimeout(resolve,20));if(!quizState.answered||(window as any).ConjRecordSaving)throw Error(record.exampleId+': not graded and saved within 30 s');
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const id=record.exampleId+(lemma?' lemma':' type'),event=stats.quiz.events.at(-1);
+            if(quizState.example.exampleId!==record.exampleId||event.exampleId!==record.exampleId)out.push(id+': not shown');
+            if(record.formCandidates&&event.form!==null)out.push(id+': form recorded');
+            if(record.formCandidates&&document.querySelector('#formBody .quiz-answer'))out.push(id+': one form is marked');
+            const marked=[...document.querySelectorAll('#formBody > tr')].flatMap((tr,i)=>{const bubble=tr.querySelector('.quiz-example-form-bubble');return bubble?[names[i]+bubble.textContent]:[];});
+            const {labels}=record.hardNote;
+            const expected=lemma?names.filter(f=>(record.formCandidates||[record.form]).includes(f)).map(f=>f+(labels?.[f]?.join('')??(record.formCandidates?'どちらか':'例文はこれ'))+'難'):[];
+            if(marked.join()!==expected.join())out.push(id+': bubble '+marked);
+            const note=document.getElementById('quizHardNote')!;
+            const head=record.formCandidates?record.formCandidates.join('か')+'か、この例文では活用形を特定できない「'+record.originalTarget+'」です':'この例文の「'+record.originalTarget+'」は'+record.form+'です';
+            if(note.textContent!=='難'+head+record.hardNote.text||!note.getClientRects().length)out.push(id+': note '+note.textContent);
+            if(getComputedStyle(note).textAlign!=='left')out.push(id+': note is not left-aligned');
+            for(const e of [note,...document.querySelectorAll('.quiz-example-form-bubble,.quiz-example-form-bubble .hard-badge')]){const b=e.getBoundingClientRect();if(b.left<0||b.right>innerWidth+0.5)out.push(id+': cut off at the screen edge '+e.className);}
+            if(document.documentElement.scrollWidth>innerWidth+1)out.push(id+': horizontal overflow');
+          }
+          quizRecords=all;
+          return {out,shown};
+        },lemma);
+        const openType=await openForms(false);
+        await chooseMode(realPage,'lemma');
+        const openLemma=await openForms(true);
+        const open=published.map((r:any)=>publishedBank.records.find((b:any)=>b.exampleId===r.exampleId)).filter((r:any)=>r.hardNote).length+drill.filter((r:any)=>r.flags.hardNote).length;
+        assert.deepEqual([...openType.out,...openLemma.out],[],'open forms');
+        assert.deepEqual([openType.shown,openLemma.shown],[open,open-publishedBank.counts.supplement2026_12.formDisputed]);
+      }
+      if(part===0)realCases+=published.filter((r:any)=>{const m=publishedBank.records.find((b:any)=>b.exampleId===r.exampleId);return mode==='form'?m.formQuizEligible:m.typeQuizEligible;}).length
+        +drill.filter((r:any)=>mode==='form'?r.flags.form:r.flags.type).length;
+    }));
     assert.deepEqual(realErrors,[],`page errors with published examples ${viewport.width}`);
     await realContext.close();
     const context=await browser.newContext({viewport,isMobile:viewport.width<701,hasTouch:viewport.width<701});
     // The 百人一首・table practice below runs with the quotation payload withheld.
-    await context.route('**/conjugation-quiz-examples.json',route=>route.fulfill({contentType:'application/json',body:'{"records":[]}'}));
+    await withholdQuotations(context);
     const page=await context.newPage();const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(()=>localStorage.setItem('conjInstallNoticeDismissed','true'));
     await page.goto(`http://127.0.0.1:${port}/conj/`);
@@ -555,7 +694,11 @@ try{
         const select=document.getElementById('quizMode') as HTMLSelectElement;
         select.value=mode;select.dispatchEvent(new Event('change'));
         for(let i=0;i<12;i++){
-          w.nextQuestion();await frames();
+          // 記録の保存が済むまでは次へ進めない。10問の区切りで結果画面に替わらないよう、途中で始め直す。
+          for(let t=0;t<1500&&w.ConjRecordSaving;t++)await new Promise(resolve=>setTimeout(resolve,20));
+          if(i%6===0)w.startSession();else w.nextQuestion();
+          await frames();
+          if((0,eval)('quizState').answered)problems.push(mode+' #'+i+': the next question did not appear');
           const text=document.getElementById('exampleText')!;
           const tag=mode+' '+text.textContent!.slice(0,8);
           const range=document.createRange();range.selectNodeContents(text);
@@ -616,7 +759,7 @@ try{
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'hidden',tag);
           assert.equal(await page.locator('#kind').innerText(),'',tag+' answer leak');
           assert.equal(await page.locator('#check').isHidden(),true,tag);
-          assert.equal(await page.locator('#levelMeters').isVisible(),false,tag);
+          assert.equal(await page.locator('#levelBadge').innerText(),(pos==='aux'?'助動詞':'用言')+' レベル1',tag);
           if(output && theme==='coffee' && mode==='form' && pos==='verb' && viewport.width===375 && viewport.height===812){
             await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'quiz-before-hint.png'),fullPage:true,timeout:15000});
           }
@@ -642,7 +785,8 @@ try{
           assert.equal(await page.locator('#quizChoices .is-correct .quiz-correct-mark').getAttribute('src'),'./img/result-ok.png',tag+' existing correct mark image');
           assert.equal(await page.locator('#tablePanel').getAttribute('data-support'),'answered',tag);
           assert.equal(await page.locator('#formBody .quiz-masked').count(),0,tag);
-          assert.equal(await page.locator('#formBody .quiz-answer').count(),1,tag);
+          // 活用形が決まらない用例では、文中の活用形の行を示さない。
+          assert.equal(await page.locator('#formBody .quiz-answer').count(),await page.evaluate('quizState.example.form===null?0:1'),tag);
           assert.equal(await page.evaluate('stats.quiz.events.at(-1).maxHintLevel'),2,tag);
           assert.equal(await page.evaluate('stats.quiz.events.at(-1).hintCount'),2,tag);
           const geometry=await page.evaluate(`(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,
@@ -674,6 +818,7 @@ try{
     assert.equal(await page.evaluate('stats.quiz.events.at(-1).typeCorrect'),true);assert.equal(await page.evaluate('stats.quiz.events.at(-1).rowCorrect'),false);
     // Row first, then type: either order grades once both are chosen (the text-input row mode is retired).
     await page.evaluate('nextQuestion()');
+    await redrawn(page);   // 並びが変わり、いま押した「ガ」と同じ位置に「カ」が来ることがある
     await page.locator('#quizRowAnswer button').filter({hasText:/^カ$/}).click();
     await page.locator('#quizChoices button').evaluateAll((buttons)=>{(buttons.find(b=>(b as HTMLElement).dataset.canonical==='カ行四段活用') as HTMLButtonElement).click();});
     await page.waitForFunction(()=>!window.ConjRecordSaving);
@@ -702,10 +847,11 @@ try{
     const beforeRowLedger=await page.evaluate(()=>localStorage.getItem('katsuyoProtoV37'));
     for(const pos of ['verb','adj','adjv','aux']){
       await setPos(page,pos);
-      for(const stage of [2,3])for(const requested of ['auto','select']){
+      for(const stage of [3,5])for(const requested of ['auto','select']){
         await page.evaluate(({stage,requested})=>{
-          stats.quiz={events:Array.from({length:stage===2?10:20},()=>({quizMode:'type',partOfSpeech:quizState.example.partOfSpeech,correct:true,maxHintLevel:0}))};
-          quizSettings.choiceScope='auto';quizSettings.rowMode=requested;nextQuizQuestion();
+          forgetLevels();
+          stats.quiz={events:Array.from({length:stage===3?18:38},()=>({quizMode:'type',partOfSpeech:quizState.example.partOfSpeech,correct:true,maxHintLevel:0}))};
+          quizSettings.choiceScope='auto';quizSettings.rowMode=requested;raiseLevels();nextQuizQuestion();
         },{stage,requested});
         assert.equal(await page.evaluate('quizState.masteryStage'),stage);
         assert.equal(await page.locator('#quizRowAnswer').isVisible(),pos==='verb',pos+' stage '+stage+' '+requested);
@@ -720,7 +866,7 @@ try{
         }
       }
     }
-    await page.evaluate(({saved,ledger})=>{localStorage.setItem('katsuyoProtoV37',ledger);stats=JSON.parse(saved);nextQuizQuestion();},{saved:beforeRowRegression,ledger:beforeRowLedger});
+    await page.evaluate(({saved,ledger})=>{localStorage.setItem('katsuyoProtoV37',ledger);stats=JSON.parse(saved);forgetLevels();raiseLevels();nextQuizQuestion();},{saved:beforeRowRegression,ledger:beforeRowLedger});
     // Saved old data and new event fields survive importing/exporting the existing envelope.
     const saved=await page.evaluate('JSON.stringify(stats)');
     page.once('dialog',dialog=>dialog.accept());

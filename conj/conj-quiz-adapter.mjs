@@ -1,4 +1,4 @@
-import { FORMS, isPublicQuizEligible, buildTypeCatalog } from './conj-quiz-engine.mjs?v=20261015-lemma-01';
+import { FORMS, isPublicQuizEligible, buildTypeCatalog } from './conj-quiz-engine.mjs?v=20261226-six';
 
 const POS = { verb:'動詞', adj:'形容詞', adjv:'形容動詞', aux:'助動詞' };
 const POS_KEYS = { verb:'verb', adjective:'adj', adjectivalVerb:'adjv', adjectival_noun:'adjv', auxiliary:'aux', ...Object.fromEntries(Object.entries(POS).map(([k,v])=>[v,k])), adj:'adj', adjv:'adjv', aux:'aux' };
@@ -154,10 +154,41 @@ export function resolveQuizRecords(metadata, quotations, items) {
     }
     const occurrence = record.targetOccurrence ?? text.targetOccurrence ?? (positions.length === 1 ? 0 : null);
     if (!Number.isInteger(occurrence) || occurrence < 0 || occurrence >= positions.length) continue;
-    result.push({...normalized, itemId:item.id, partOfSpeech:POS[pos], quotationExcerpt:excerpt, originalTarget:target,
+    // 活用形が1つに決まらない用例は、活用形を持たせない。答え合わせで1つに決めて示さず、学習記録にも残さないため。
+    result.push({...normalized, form:record.formCandidates ? null : record.form,
+      itemId:item.id, partOfSpeech:POS[pos], quotationExcerpt:excerpt, originalTarget:target,
       targetOccurrence:occurrence, source:typeof text.source === 'string' ? text.source : '',
       tableItem:{...item,id:'quiz:'+record.exampleId,lemma:record.lemma,example:excerpt,target,occurrence,poem:text.poem ?? null,source:text.source ?? '',exampleAvailable:true},
     });
+  }
+  return result;
+}
+
+// 活用表用に集めた用例のうち、判別でも出してよいもの（drill-quiz-eligibility.json）だけを、問題バンクと同じ形にする。
+// 一覧に無い用例と、承認の印が欠けた一覧の用例は出さない。
+export function resolveDrillRecords(eligibility, examples, items) {
+  const allowed = new Map((eligibility?.records || []).map(record=>[record.id,record]));
+  const byId = new Map(items.map(item=>[item.id,item]));
+  const result = [];
+  for (const example of examples || []) {
+    const allow = allowed.get(example?.id), item = byId.get(example?.itemId);
+    if (!allow || !item || !POS[item.pos] || !Array.isArray(item.forms) || item.forms.length !== 6) continue;
+    const row = [item.forms[example.formIndex],item.forms2?.[example.formIndex]].flatMap(cell=>Array.isArray(cell)?cell:[]);
+    if (example.form !== FORMS[example.formIndex] || !row.includes(example.normalizedKey)) continue;
+    const {example:excerpt,target,occurrence} = example;
+    if (typeof excerpt !== 'string' || typeof target !== 'string' || !target || /[<>【】]/u.test(excerpt+target)) continue;
+    if (!Number.isInteger(occurrence) || occurrence < 0 || occurrence >= excerpt.split(target).length-1) continue;
+    const exampleId = 'drill:'+example.id, source = example.work ?? '';
+    const record = {...eligibility.gates,exampleId,itemId:item.id,partOfSpeech:POS[item.pos],lemma:item.lemma,
+      conjugationType:item.kind,form:allow.formCandidates ? null : example.form,
+      ...(allow.formCandidates ? {formCandidates:allow.formCandidates} : {}),
+      ...(allow.hardNote ? {hardNote:allow.hardNote} : {}),
+      ...(allow.formReason ? {formReason:allow.formReason,formReasonTag:allow.formReasonTag,formLevel:allow.formLevel} : {}),classification:'standard',bucket:'standard',
+      formQuizEligible:allow.form === true,typeQuizEligible:allow.type === true,
+      quotationExcerpt:excerpt,originalTarget:target,targetOccurrence:occurrence,source,
+      tableItem:{...item,id:'quiz:'+exampleId,example:excerpt,target,occurrence,poem:example.poem ?? null,source,
+        translation:null,exampleMeanings:null,pattern:null,exampleAvailable:true}};
+    if (isPublicQuizEligible(record,'form') || isPublicQuizEligible(record,'type')) result.push(record);
   }
   return result;
 }

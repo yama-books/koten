@@ -83,27 +83,27 @@ test('quiz: formal labels fade only after independent practice within the same d
   const event=(partOfSpeech:string,correct=true,maxHintLevel=0)=>({quizMode:'type',partOfSpeech,correct,maxHintLevel});
   const history={events:Array.from({length:10},()=>event('動詞'))};
   assert.equal(engine.quizMasteryStage(history,'動詞'),2);
-  assert.equal(engine.shouldUseShortTypeLabels(history,'形容詞'),true);
-  assert.equal(engine.shouldUseShortTypeLabels(history,'助動詞'),false);
-  assert.equal(engine.scopeForMasteryStage(engine.quizMasteryStage(history,'動詞')),'cross_pos');
+  assert.equal(engine.quizMasteryStage(history,'形容詞'),2);
+  assert.equal(engine.quizMasteryStage(history,'助動詞'),0);
+  assert.equal(engine.scopeForMasteryStage(engine.quizMasteryStage(history,'動詞')),'part_of_speech');
   assert.equal(engine.quizMasteryStage({events:Array.from({length:20},()=>event('動詞'))},'動詞'),3);
-  assert.equal(engine.scopeForMasteryStage(3),'all');
+  assert.equal(engine.scopeForMasteryStage(5),'all');
   assert.equal(engine.quizMasteryStage({events:[...history.events.slice(0,5),...Array.from({length:5},()=>event('動詞',true,1))]},'動詞'),1);
   assert.equal(engine.formalTypeLabel({partOfSpeech:'動詞',rowRequired:true,family:'上二',canonical:'カ行上二段活用'}),'上二段活用');
 });
-test('quiz: adaptive stage is sticky and auto verb rows start at stage 3/4',()=>{
+test('quiz: adaptive stage is sticky and auto verb rows start at level 4',()=>{
   assert.equal(engine.rowModeForMasteryStage(0,'auto'),'omitted');
   assert.equal(engine.rowModeForMasteryStage(1,'auto'),'omitted');
-  assert.equal(engine.rowModeForMasteryStage(2,'auto'),'select');
+  assert.equal(engine.rowModeForMasteryStage(2,'auto'),'omitted');
   assert.equal(engine.rowModeForMasteryStage(3,'auto'),'select');
   assert.equal(engine.rowModeForMasteryStage(3,'input'),'select','the retired text-input row mode falls back to choosing the row');
   const good=()=>({quizMode:'type',partOfSpeech:'動詞',correct:true,maxHintLevel:0,rowCorrect:true});
   const badRow=()=>({quizMode:'type',partOfSpeech:'動詞',correct:false,maxHintLevel:0,typeCorrect:true,rowCorrect:false});
   const earned={events:Array.from({length:10},good)};
-  assert.equal(engine.quizMasteryStage(earned,'動詞'),2,'ten independent successes earn stage 3/4');
+  assert.equal(engine.quizMasteryStage(earned,'動詞'),2,'ten independent successes earn level 3');
   assert.equal(engine.quizMasteryStage({events:[...earned.events,badRow()]},'動詞'),2,'one row miss does not bounce the stage down');
-  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:4},badRow)]},'動詞'),1,'four wrong answers in the recent eight lower one stage');
-  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:6},badRow)]},'動詞'),0,'six wrong answers in the recent eight can lower two stages');
+  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:4},badRow)]},'動詞'),2,'four wrong answers do not lower an earned stage');
+  assert.equal(engine.quizMasteryStage({events:[...earned.events,...Array.from({length:8},badRow)]},'動詞'),2,'a long bad run does not lower an earned stage either');
 });
 test('quiz: row errors do not turn a correct verb type into a type error; input accepts kana and 行',()=>{
   assert.equal(engine.rowForType('ア行下二段活用'),'ア');
@@ -120,13 +120,14 @@ test('quiz: row errors do not turn a correct verb type into a type error; input 
 test('quiz: all publication gates must be explicit; every published record resolves and 未確認 stays held',async()=>{
   const bank=data('conjugation-quiz-bank-127.meta.json');
   const quotations=data('conjugation-quiz-examples.json');
-  assert.equal(bank.records.length,910);
+  assert.equal(bank.records.length,bank.counts.total);
   const eligibleIn=(mode:string)=>bank.records.filter((record:any)=>engine.isPublicQuizEligible({...record,bucket:record.classification},mode));
   const eligible=bank.records.filter((record:any)=>record.publicEnabled===true);
-  assert.equal(eligibleIn('form').filter((record:any)=>!record.batch).length,125);
+  // 仮定の「おなじくは」「空しからずは」（adj-083・aux-002）は、活用の種類と終止形だけを問う。
+  assert.deepEqual(['form','type'].map(mode=>eligibleIn(mode).filter((record:any)=>!record.batch).length),[122,124]);
   assert.equal(eligible.length,bank.counts.publicEnabled);
   assert.equal(new Set([...eligibleIn('form'),...eligibleIn('type')]).size,eligible.length);
-  for(const id of ['aux-289','aux-290']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);
+  for(const id of ['aux-289','aux-290','aux-288']) assert.ok(!eligible.some((record:any)=>record.exampleId===id),id);
   for(const key of Object.keys(gates)) assert.equal(engine.isPublicQuizEligible({...ex,[key]:undefined},'form'),false,key);
   assert.equal(engine.isPublicQuizEligible({...ex,bucket:'hold'},'type'),false);
   // The runtime merges adjectival-noun items before the quiz loads; タリ活用 examples need them.
@@ -137,6 +138,17 @@ test('quiz: all publication gates must be explicit; every published record resol
   assert.deepEqual(loaded.map((record:any)=>record.exampleId),eligible.map((record:any)=>record.exampleId));
   // Repeated targets resolve to the reviewed occurrence, not the first match.
   const byId=new Map(loaded.map((record:any)=>[record.exampleId,record]));
+  // 活用形に異説がある用例は「活用の種類」だけに出す。
+  const disputed=loaded.filter((record:any)=>record.formDisputed);
+  assert.equal(disputed.length,bank.counts.supplement2026_12.formDisputed);
+  for(const record of disputed as any[]){
+    assert.deepEqual(['form','type','lemma'].map(mode=>engine.isPublicQuizEligible(record,mode)),[false,true,false],record.exampleId);
+  }
+  // 活用形が1つに決まらない用例は、当てはまりうる2つを持ち、1つに決めた活用形を持たない。
+  for(const record of loaded as any[]){
+    assert.notEqual(Boolean(record.form),Boolean(record.formCandidates),record.exampleId);
+    if(record.formCandidates)assert.equal(engine.isPublicQuizEligible(record,'form'),false,record.exampleId);
+  }
   assert.equal(byId.get('aux-012').targetOccurrence,0);
   assert.equal(byId.get('aux-013').targetOccurrence,1);
   assert.equal(byId.get('aux-055').targetOccurrence,1);
@@ -176,7 +188,7 @@ test('quiz: hints preserve the six-row renderer and record only pre-answer suppo
   const masks=engine.FORMS.map(form=>engine.buildHintMask({quizMode:'form',hintLevel:1,example:{...ex,form},tableRows:rows}));
   masks.forEach(mask=>assert.deepEqual(mask,masks[0],'hint mask must not reveal the answer through its row pattern'));
   assert.ok(engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:0}).visibleIndexes.length>
-    engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:2}).visibleIndexes.length);
+    engine.buildHintMask({quizMode:'form',hintLevel:1,example:ex,tableRows:rows,masteryStage:4}).visibleIndexes.length);
   const event=engine.buildLearningEvent({...state,maxHintLevel:0,hintCount:0,evaluation:{correct:true},responseTimeMs:1});
   assert.equal(event.masteryEvidenceWeight,1);assert.equal(event.fullTableViewed,false);
 });
