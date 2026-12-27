@@ -5,6 +5,7 @@ import type { Word } from '../data/schema.ts';
 import { buildEvent, eventIdFor, KANA_APP_VERSION, localDateOf, QUESTIONS_PER_SESSION } from '../domain/practice.ts';
 import { chooseWords, ruleStates, wordStates, type Selection, type WordState } from '../domain/recommend.ts';
 import type { RecordStore } from '../storage/records.ts';
+import { runSync, savedSyncCode } from '../storage/sync.ts';
 import { ReportDialog, type ReportInput } from './components/ReportDialog.tsx';
 import { CATEGORIES, Choose } from './screens/Choose.tsx';
 import { Home } from './screens/Home.tsx';
@@ -43,12 +44,30 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
     try { latest.current = await store.listEvents(); setEvents(latest.current); setLoadFailed(false); return latest.current; }
     catch { setLoadFailed(true); return undefined; }
   }
+  const invite = new URLSearchParams(search).get('join') ?? undefined;
+  /** 接続済みなら、解答だけを同期する。失敗しても練習は止めない。 */
+  function syncInBackground(force = false) {
+    const code = savedSyncCode();
+    if (code) void runSync(store, code, () => { void reload(); }, { force }).catch(() => {});
+  }
   useEffect(() => {
-    void reload().then((loaded) => { const selection = selectionFrom(search); if (loaded && selection) start(selection); });
+    void reload().then((loaded) => {
+      const selection = selectionFrom(search);
+      if (loaded && invite) {
+        show('records');
+        // 招待コードをURLに残さない（参加の確認は記録画面で行う）。
+        try { const url = new URL(location.href); url.searchParams.delete('join'); url.searchParams.delete('r'); history.replaceState(null, '', url.href); } catch { /* 表示だけの問題なので続ける */ }
+      }
+      else if (loaded && selection) start(selection);
+      syncInBackground();
+    });
     // 端末の「戻る」では、アプリを閉じずにホームへ戻す。
     const onPop = () => { leavePractice(); show('home'); };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    // 通信が戻ったら、失敗の間隔を待たずに同期する。
+    const onOnline = () => syncInBackground(true);
+    window.addEventListener('online', onOnline);
+    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('online', onOnline); };
   }, []);
   useEffect(() => {
     if (screen === 'practice') return;
@@ -96,7 +115,9 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
     const event = buildEvent({ ...record, sessionId: runRef.current!.sessionId, eventId: eventIdFor(localDate, latest.current, token()), localDate, dataVersion });
     latest.current = [...latest.current, event];
     setEvents(latest.current);
-    return store.appendEvent(event);
+    const saved = await store.appendEvent(event);
+    if (saved) syncInBackground();
+    return saved;
   }
 
   function saveReport({ word, comment }: ReportInput) {
@@ -117,7 +138,7 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
       troubled={troubled} confirmed={words.filter(({ status }) => status === '照合済み').length} persistent={store.persistent} onStart={() => start({})} onReview={() => start({ troubledOnly: true })} onGo={go} />}
     {screen === 'choose' && <Choose rules={ruleStates(words, events)} onStart={start} onBack={goHome} />}
     {screen === 'words' && <Words states={states} onReport={setReporting} onBack={goHome} />}
-    {screen === 'records' && <Records store={store} today={today()} onChanged={async () => { await reload(); }} onBack={goHome} />}
+    {screen === 'records' && <Records store={store} today={today()} invite={invite} onChanged={async () => { await reload(); }} onBack={goHome} />}
     {screen === 'practice' && run && <Practice key={run.sessionId} queue={run.queue} firstTime={run.firstTime} onAnswer={answer} onFinish={() => { saveRun(true); show('result'); }} onQuit={goHome} onReport={setReporting} />}
     {screen === 'result' && run && <Result rows={rows} points={points.bySession[run.sessionId] ?? 0} troubled={troubled}
       onAgain={() => start(run.selection.troubledOnly ? {} : run.selection)} onReview={() => start({ troubledOnly: true })} onHome={goHome} />}

@@ -12,6 +12,7 @@ const server=http.createServer(async(req,res)=>{
   try{
     let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(name.startsWith('/100/'))name='/packages/hyakunin/dist/'+name.slice(5);
+    if(name.startsWith('/kana/'))name='/packages/kanazukai/dist/'+name.slice(6);
     if(name.endsWith('/'))name+='index.html';
     const target=path.resolve(root,'.'+name);
     if(!target.startsWith(root+path.sep))throw Error();
@@ -77,6 +78,31 @@ async function vintageAnswer(page,suffix){
     for(let i=0;i<2;i++)VintageKanaRecordTransfer.commitImport(localStorage,VintageKanaRecordTransfer.previewImport(localStorage,text));
     window.dispatchEvent(new Event('koten:record-saved'));
   },suffix);
+}
+
+// 仮名遣い（kanazukai）の2端末往復。解答は画面から1件ずつ保存する。
+async function kanaPage(joinCode){
+  const context=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce'});contexts.push(context);
+  await context.route('**/*',r=>{const host=new URL(r.request().url()).hostname;return ['127.0.0.1','localhost'].includes(host)?r.continue():r.abort();});
+  const page=await context.newPage();
+  await page.goto(base+'/kana/'+(joinCode?'?join='+joinCode:''));
+  // 招待で開くと記録画面へ直接進み、参加の確認が出る。
+  if(joinCode)await page.waitForFunction(()=>document.body.textContent.includes('この端末の解答を共有します'),{},{timeout:30000});
+  else await page.getByRole('button',{name:'とりあえず始める',exact:true}).waitFor({timeout:30000});
+  return {page,context};
+}
+async function kanaAnswer(page){
+  await page.getByRole('button',{name:'とりあえず始める',exact:true}).click();
+  await page.locator('#answer').fill('あ');
+  await page.getByRole('button',{name:'答える',exact:true}).click();
+  await page.waitForFunction(()=>document.body.textContent.includes('正解です')||document.querySelector('#answer')?.getAttribute('aria-invalid')==='true',{},{timeout:30000});
+  await page.getByRole('button',{name:'練習をやめてホームへ戻る',exact:true}).click();
+  await page.getByRole('button',{name:'記録',exact:true}).click();
+}
+const kanaWaitText=(page,text)=>page.waitForFunction(t=>document.body.textContent.includes(t),text,{timeout:30000});
+async function kanaSyncNow(page){
+  await page.getByRole('button',{name:'今すぐ同期する',exact:true}).click();
+  await kanaWaitText(page,'端末間同期が有効です');
 }
 try{
   // No group has been created in these screenshots: no invitations are saved.
@@ -171,6 +197,29 @@ try{
     }
     for(const context of contexts.splice(0))await context.close();
   }
+  // 仮名遣い: 1台目で作ったグループへ2台目が招待で参加し、解答が往復する。
+  stage='kanazukai two-device round trip';
+  stage='kanazukai A answer';const kanaA=await kanaPage();
+  await kanaAnswer(kanaA.page);
+  await kanaWaitText(kanaA.page,'解答 1件');
+  stage='kanazukai A create';await kanaA.page.getByRole('button',{name:'新しい同期グループを作る',exact:true}).click();
+  await kanaWaitText(kanaA.page,'端末間同期が有効です');
+  const kanaCode=await selected(kanaA.page,'kanazukai');
+  assert.ok(kanaCode,'kanazukai group selection');checks++;
+  stage='kanazukai B join';const kanaB=await kanaPage(kanaCode);
+  await kanaB.page.getByRole('button',{name:'確認して参加する',exact:true}).click();
+  await kanaWaitText(kanaB.page,'端末間同期が有効です');
+  await kanaWaitText(kanaB.page,'解答 1件');
+  assert.ok(await selected(kanaB.page,'kanazukai')===kanaCode,'kanazukai joined group');checks++;
+  stage='kanazukai B answer';await kanaB.page.getByRole('button',{name:'ホームへ戻る',exact:true}).click();
+  await kanaAnswer(kanaB.page);
+  await kanaSyncNow(kanaB.page);
+  await kanaWaitText(kanaB.page,'解答 2件');
+  stage='kanazukai A receive';await kanaSyncNow(kanaA.page);
+  await kanaWaitText(kanaA.page,'解答 2件');
+  checks++;
+  for(const context of contexts.splice(0))await context.close();
+  console.log('app-sync kanazukai: PASS');
   }
   console.log(`app-sync ${layoutOnly?'layout':'browser'}: PASS ${checks} checks; ${process.argv.includes('--webkit')?'WebKit':'Chromium'}; synthetic, no physical-device claim`);
 }catch(error){

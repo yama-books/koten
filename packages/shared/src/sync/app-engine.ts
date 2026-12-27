@@ -1,6 +1,6 @@
 import { decryptField, encryptField, isCiphertext } from './crypto.ts';
 
-export type AppId = 'vintage-kana' | 'conj';
+export type AppId = 'vintage-kana' | 'conj' | 'kanazukai';
 export type AppRecord = { id: string; type: string; value: unknown };
 export type AppAdapter = {
   read: () => Promise<AppRecord[]>;

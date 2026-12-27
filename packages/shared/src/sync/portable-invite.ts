@@ -1,12 +1,13 @@
 import { normalizeCode } from './crypto.ts';
 import { isPairingCode } from './pairing.ts';
 
-/** Portable QR invitation shared by /100, /vintage-kana and /conj.
+/** Portable QR invitation shared by /100, /vintage-kana, /conj and /kana
+ * (the historical-kana tool; its sync app name is 'kanazukai').
  * Does not join a group: the receiving application MUST confirm before joining.
  */
-export type KotenApp = '100' | 'vintage-kana' | 'conj';
-const APPS: ReadonlySet<string> = new Set(['100', 'vintage-kana', 'conj']);
-const RX = /^(.*\/)(100|vintage-kana|conj)(?:\/|\/index\.html|\/detail\.html)$/;
+export type KotenApp = '100' | 'vintage-kana' | 'conj' | 'kana';
+const APPS: ReadonlySet<string> = new Set(['100', 'vintage-kana', 'conj', 'kana']);
+const RX = /^(.*\/)(100|vintage-kana|conj|kana)(?:\/|\/index\.html|\/detail\.html)$/;
 function appLocation(url: URL): { prefix: string; app: KotenApp } | null {
   const match = RX.exec(url.pathname);
   if (!match || !APPS.has(match[2]!)) return null;

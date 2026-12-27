@@ -4,14 +4,14 @@ import { makePortableInvite, readPortableInvite } from '../../packages/shared/sr
 
 const code = 'abcdefghjkmnpqrs';
 const base = 'https://yama-books.github.io/koten/';
-const paths = ['100/', 'vintage-kana/detail.html', 'conj/'];
-test('same QR code is accepted from all three application paths',()=>{
+const paths = ['100/', 'vintage-kana/detail.html', 'conj/', 'kana/'];
+test('same QR code is accepted from all four application paths',()=>{
   for (const source of paths) {
     const invite = makePortableInvite(code, base + source);
     for (const receiver of paths) {
       const parsed=readPortableInvite(invite, base + receiver);
       assert.equal(parsed?.code, code);
-      assert.equal(parsed?.fromApp, source.startsWith('100')?'100':source.startsWith('conj')?'conj':'vintage-kana');
+      assert.equal(parsed?.fromApp, source.startsWith('100')?'100':source.startsWith('conj')?'conj':source.startsWith('kana')?'kana':'vintage-kana');
     }
   }
 });
