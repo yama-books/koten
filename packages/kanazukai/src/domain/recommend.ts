@@ -4,6 +4,7 @@ import { masteryDisplay } from '@koten/shared/domain/mastery/color';
 import { HIGH_ERROR_MIN_ATTEMPTS, HIGH_ERROR_RATE, RECENT_TROUBLE_DAYS, REVIEW_INTERVAL_DAYS } from '@koten/shared/domain/recommend/rules.v1';
 import type { Word } from '../data/schema.ts';
 import type { KanazukaiRuleId } from './rules.v1.ts';
+import { stageOf } from './stages.ts';
 
 /** 選んだ理由。番号の小さいものから先に出す（設計書 §6.1）。 */
 export type Reason = 'due' | 'weak-rule' | 'recent-trouble' | 'new' | 'not-recalled' | 'refresh';
@@ -61,18 +62,26 @@ export function wordStates(words: readonly Word[], events: readonly Event[], tod
 
 export type Selection = Readonly<{ rule?: KanazukaiRuleId; category?: string; troubledOnly?: boolean }>;
 
+/** 2回目からは、はじめての語をこの数までにし、残りを一度解いた語にする（KZ-17）。 */
+export const NEW_WORDS_PER_SESSION = 5;
+
 /**
  * 1回分の語を選ぶ。優先順に取ったあと、同じ規則が続かないように並べ替える（設計書 §9.5 の交互練習）。
- * はじめての語は、規則が1つだけの語を先に出す。
+ * はじめての語は、やさしい段階から、同じ段階では規則の少ない語から出す。
  */
 export function chooseWords(states: readonly WordState[], selection: Selection, count: number, random: () => number): WordState[] {
   const pool = states.filter(({ word, troubled }) => (!selection.rule || word.rules.includes(selection.rule))
     && (!selection.category || word.category === selection.category) && (!selection.troubledOnly || troubled));
-  const chosen = pool.map((state) => ({ state, tie: random() }))
+  const sorted = pool.map((state) => ({ state, tie: random() }))
     .sort((left, right) => PRIORITY[left.state.reason] - PRIORITY[right.state.reason]
-      || (left.state.reason === 'new' ? Math.min(left.state.word.rules.length, 2) - Math.min(right.state.word.rules.length, 2) : left.state.score - right.state.score)
+      || (left.state.reason === 'new' ? stageOf(left.state.word) - stageOf(right.state.word) || left.state.word.rules.length - right.state.word.rules.length : left.state.score - right.state.score)
       || left.tie - right.tie)
-    .slice(0, count).map(({ state }) => state);
+    .map(({ state }) => state);
+  const limit = pool.some(({ seen }) => seen) ? NEW_WORDS_PER_SESSION : count;
+  const fresh = sorted.filter(({ seen }) => !seen);
+  const held = new Set(fresh.slice(limit));
+  // 一度解いた語だけで埋まらないときは、控えたはじめての語で補う。
+  const chosen = [...sorted.filter((state) => !held.has(state)), ...held].slice(0, count);
   return interleave(shuffle(chosen, random));
 }
 

@@ -15,10 +15,12 @@ export function WordStage({ word, revealed, pointed = [] }: Props) {
     return <p class="stage__word" lang="ja" aria-label={word.historical}>{segments.map((segment) =>
       <span key={segment.start} class={segment.rules.some((ruleId) => pointed.includes(ruleId)) ? 'is-pointed' : undefined}>{segment.historical}</span>)}</p>;
   }
+  // 札が1枚だけの語では、札の幅で字の間が空かないようにする。
+  const single = segments.filter((segment) => labelsOf(word, segment.rules).length > 0).length === 1;
   const spoken = `${word.historical} は、${word.modern}`;
   return <div class="stage__answer">
     <p class="visually-hidden">{spoken}</p>
-    <ol class="tiles" aria-hidden="true">{segments.map((segment) => {
+    <ol class={single ? 'tiles tiles--single' : 'tiles'} aria-hidden="true">{segments.map((segment) => {
       const labels = labelsOf(word, segment.rules);
       const changed = segment.historical !== segment.modern;
       return <li key={segment.start} class={changed ? 'tile is-changed' : 'tile'}>

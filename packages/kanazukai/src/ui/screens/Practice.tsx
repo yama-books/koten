@@ -5,10 +5,11 @@ import { shouldGrade, type GradingAction } from '../../domain/normalization.ts';
 import { hintStepsFor, type HintStep } from '../../domain/practice.ts';
 import { REASON_TEXT, type WordState } from '../../domain/recommend.ts';
 import { WordStage } from '../components/WordStage.tsx';
+import { keepReason } from '../keep-reason.ts';
 import { diagnosisText } from '../messages.ts';
 import { RULE_COPY, ruleLabel } from '../rule-copy.ts';
 
-const maruUrl = new URL('../../../../../assets/feedback/correct-maru.webp', import.meta.url).href;
+const maruUrl = new URL('../../../../../assets/feedback/correct-maru-cutout.webp', import.meta.url).href;
 /** 答えた直後の二度押しで、答えの画面を飛ばさないための待ち時間。 */
 const DOUBLE_TAP_MS = 400;
 
@@ -134,7 +135,7 @@ export function Practice({ queue, firstTime, onAnswer, onFinish, onQuit, onRepor
 
     {done && <section class="explain" aria-label="解説">
       <p class="explain__gloss">{word.kanji && <b>{word.kanji}</b>}{word.gloss}</p>
-      <ul>{word.rules.map((ruleId) => <li key={ruleId}>{RULE_COPY[ruleId]?.text}</li>)}</ul>
+      <ul>{word.rules.map((ruleId) => <li key={ruleId}>{keepReason(word, ruleId) ?? RULE_COPY[ruleId]?.text}</li>)}</ul>
       <button type="button" class="link" onClick={() => onReport(word)}>気になる点を残す</button>
     </section>}
     {saveFailed && <p class="notice" role="alert">この答えを保存できませんでした。「記録」の画面から、これまでの記録を書き出しておくと安心です。</p>}

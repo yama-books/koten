@@ -155,6 +155,7 @@ test('規則を選ぶ: 仮名の札で13の規則が並び、選んだ規則だ�
   await open();
   await click('規則を選ぶ');
   expect(container.querySelectorAll('.rule-list li')).toHaveLength(13);
+  expect([...container.querySelectorAll('.rule-group h2')].map((item) => item.textContent)).toEqual(['まず覚える規則', 'つぎに覚える規則', 'のばす音', 'さいごに覚える規則']);
   expect(text()).not.toMatch(/[āīūēō]/);
   await click('えう→よう');
   expect(current().rules).toContain('L3');

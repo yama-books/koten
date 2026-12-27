@@ -3,7 +3,7 @@ import { masteryDisplay } from '@koten/shared/domain/mastery/color';
 import type { Word } from '../../data/schema.ts';
 import { Cat } from '../components/Cat.tsx';
 
-const hanamaruUrl = new URL('../../../../../assets/feedback/perfect-hanamaru.webp', import.meta.url).href;
+const hanamaruUrl = new URL('../../../../../assets/feedback/perfect-hanamaru-cutout.webp', import.meta.url).href;
 export type ResultRow = Readonly<{ word: Word; score: number; smooth: boolean }>;
 type Props = Readonly<{ rows: readonly ResultRow[]; points: number; troubled: number; onAgain: () => void; onReview: () => void; onHome: () => void }>;
 

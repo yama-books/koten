@@ -7,7 +7,9 @@ import type { Event } from '../../../packages/shared/src/domain/event.ts';
 import type { Word } from '../../../packages/kanazukai/src/data/schema.ts';
 import { diagnose, isCorrect } from '../../../packages/kanazukai/src/domain/diagnose.ts';
 import { buildEvent, eventIdFor, hintStepsFor, localDateOf, type EventInput } from '../../../packages/kanazukai/src/domain/practice.ts';
-import { chooseWords, ruleStates, wordStates } from '../../../packages/kanazukai/src/domain/recommend.ts';
+import { chooseWords, NEW_WORDS_PER_SESSION, ruleStates, wordStates } from '../../../packages/kanazukai/src/domain/recommend.ts';
+import { RULE_STAGES, stageOf } from '../../../packages/kanazukai/src/domain/stages.ts';
+import { keepReason } from '../../../packages/kanazukai/src/ui/keep-reason.ts';
 
 const words = JSON.parse(readFileSync('packages/kanazukai/src/data/generated/words.json', 'utf8')) as Word[];
 const word = (historical: string): Word => words.find((item) => item.historical === historical)!;
@@ -98,6 +100,37 @@ test('出題: はじめての回は単独の語だけを選び、同じ語を重
   assert.ok(chosen.every(({ word: item, reason }) => item.rules.length === 1 && reason === 'new'));
   const repeats = chosen.slice(1).filter(({ word: item }, index) => item.rules.some((ruleId) => chosen[index]!.word.rules.includes(ruleId))).length;
   assert.ok(repeats <= 1);
+});
+
+test('出題: はじめての語は、やさしい段階から出し、例外の規則は最後に回す', () => {
+  assert.equal(new Set(RULE_STAGES.flat()).size, 13);
+  const events: Event[] = [];
+  const stages: number[][] = [];
+  for (let session = 0; words.some(({ id }) => !events.some(({ itemKey }) => itemKey === id)); session += 1) {
+    assert.ok(session < 20, '20回のうちに全語が出る');
+    const chosen = chooseWords(wordStates(words, events, '2026-12-26'), {}, 10, sequence());
+    const fresh = chosen.filter(({ seen }) => !seen);
+    assert.equal(chosen.length, 10);
+    assert.equal(fresh.length, session === 0 ? 10 : Math.min(NEW_WORDS_PER_SESSION, words.length - new Set(events.map(({ itemKey }) => itemKey)).size));
+    stages.push(fresh.map(({ word: item }) => stageOf(item)));
+    for (const { word: item } of chosen) events.push({ ...buildEvent({ ...base(item, events.length + 1), result: 'correct' }), sessionId: `n${session}` });
+  }
+  assert.ok(stages[0]!.every((stage) => stage === 0));
+  for (let index = 1; index < stages.length; index += 1) assert.ok(Math.min(...stages[index]!) >= Math.max(...stages[index - 1]!));
+});
+
+test('出題: 解いた語が少ないときも、控えたはじめての語で補って10問にする', () => {
+  const one = buildEvent({ ...base(word('まへ'), 1), result: 'correct' });
+  assert.equal(chooseWords(wordStates(words, [one], '2026-12-26'), {}, 10, sequence()).length, 10);
+});
+
+test('解説: 直さずに残す字は、その語の切れ目で理由を示す', () => {
+  assert.equal(keepReason(word('つれづれ'), 'D1-a'), '「つれ」と「つれ」が合わさって濁った語です。「づ」は残します。');
+  assert.equal(keepReason(word('みかづき'), 'D1-a'), '「みか」と「つき」が合わさって濁った語です。「づ」は残します。');
+  assert.equal(keepReason(word('つづく'), 'D1-a'), '「つ」のすぐ後に「づ」が続く語です。「づ」は残します。');
+  assert.equal(keepReason(word('あさひ'), 'H1-b'), '「あさ」と「ひ」が合わさった語です。後ろの語の頭の「ひ」は残します。');
+  assert.equal(keepReason(word('まへ'), 'H1'), undefined);
+  for (const item of words) for (const ruleId of item.rules) if (ruleId === 'H1-b' || ruleId === 'D1-a') assert.ok(keepReason(item, ruleId), item.historical);
 });
 
 test('出題: 期限の来た語、まちがえた語、はじめての語の順に選ぶ', () => {
