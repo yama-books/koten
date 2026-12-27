@@ -222,3 +222,25 @@ test('記録: 接続中に別のグループの招待を開くと確認を出し
   expect(text()).not.toContain('今と異なる同期先です');
   localStorage.clear();
 });
+
+test('記録: 別のタブで同期先が変わったら同期を止めて知らせ、開き直すと新しい同期先を使う', async () => {
+  localStorage.clear();
+  localStorage.setItem('koten:sync-app:kanazukai:v1', 'abcdefghjkmnpqrs');
+  await open();
+  await click('記録');
+  expect(text()).toContain('接続しています。共有コードの末尾は pqrs です。');
+  // 別のタブで切り替えた状態を作り、storage イベントを送る。
+  localStorage.setItem('koten:sync-app:kanazukai:v1', 'tuvwxyz23456789a');
+  await act(async () => {
+    window.dispatchEvent(new StorageEvent('storage', { key: 'koten:sync-app:kanazukai:v1' }));
+    await tick();
+  });
+  expect(text()).toContain('別の画面で同期先が変わりました。誤送信を避けるため同期を止めました。画面を開き直して確認してください。');
+  expect(text()).not.toContain('端末間同期が有効です。');
+  expect(button('今すぐ同期する')).toBeFalsy();
+  // 開き直すと、新しい同期先で接続している表示になる。
+  await backHome('ホームへ戻る');
+  await click('記録');
+  expect(text()).toContain('接続しています。共有コードの末尾は 789a です。');
+  localStorage.clear();
+});

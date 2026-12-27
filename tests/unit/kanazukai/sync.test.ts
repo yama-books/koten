@@ -4,7 +4,7 @@ import test from 'node:test';
 import type { Word } from '../../../packages/kanazukai/src/data/schema.ts';
 import { buildEvent } from '../../../packages/kanazukai/src/domain/practice.ts';
 import { createMemoryStore, type RecordStore } from '../../../packages/kanazukai/src/storage/records.ts';
-import { createSyncRunner, type SyncClient } from '../../../packages/kanazukai/src/storage/sync.ts';
+import { adoptSyncCode, createSyncRunner, SYNC_SELECTION_KEY, watchSyncSelectionChange, type SyncClient } from '../../../packages/kanazukai/src/storage/sync.ts';
 
 const words = JSON.parse(readFileSync('packages/kanazukai/src/data/generated/words.json', 'utf8')) as Word[];
 const event = (order: number) => buildEvent({ word: words[0]!, sessionId: 's1', eventId: `2026-12-27-${String(order).padStart(5, '0')}-x`, localDate: '2026-12-27', dataVersion: 1, hintsUsed: 0, repeat: false, result: 'correct' });
@@ -160,4 +160,45 @@ test('同期: 予約した再試行が、間隔のあとに送る', async () => 
   fake.setFailPuts(false);
   scheduled.at(-1)!.run();
   await until(() => fake.clouds.get(CODE_A)?.size === 1);
+});
+
+test('同期: 別のタブで同期先が変わったら storage イベントで検知して知らせる', () => {
+  const values = new Map<string, string>([[SYNC_SELECTION_KEY, 'abcdefghjkmnpqrs']]);
+  let handler: ((event: { key: string | null }) => void) | undefined;
+  const globals = globalThis as Record<string, unknown>;
+  const savedLocalStorage = globals.localStorage;
+  const savedWindow = globals.window;
+  globals.localStorage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+  globals.window = {
+    addEventListener: (_type: string, listener: typeof handler) => { handler = listener; },
+    removeEventListener: () => { handler = undefined; },
+  };
+  try {
+    adoptSyncCode('abcdefghjkmnpqrs');
+    const changed: (string | null)[] = [];
+    const unwatch = watchSyncSelectionChange((code) => { changed.push(code); });
+    assert.ok(handler, 'storage イベントを監視する');
+    // 関係ないキーの変更では知らせない。
+    values.set('other', 'x');
+    handler({ key: 'other' });
+    assert.deepEqual(changed, []);
+    // 別のタブで切り替えたら知らせる。同じ値の再通知はしない。
+    values.set(SYNC_SELECTION_KEY, 'tuvwxyz23456789a');
+    handler({ key: SYNC_SELECTION_KEY });
+    handler({ key: SYNC_SELECTION_KEY });
+    assert.deepEqual(changed, ['tuvwxyz23456789a']);
+    // 別のタブで止めたら null で知らせる。
+    values.delete(SYNC_SELECTION_KEY);
+    handler({ key: SYNC_SELECTION_KEY });
+    assert.deepEqual(changed, ['tuvwxyz23456789a', null]);
+    unwatch();
+    assert.equal(handler, undefined, '監視をやめたら外す');
+  } finally {
+    globals.localStorage = savedLocalStorage;
+    globals.window = savedWindow;
+  }
 });

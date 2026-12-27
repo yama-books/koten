@@ -30,17 +30,61 @@ export function discoveredSyncCode(): string | null {
   try { return savedGroup(store); } catch { return null; }
 }
 
+/** この画面が同期先として把握している合言葉。undefined はまだ把握していない。 */
+let currentCode: string | null | undefined;
+
 function persistSyncCode(code: string): void {
   const store = storage();
   if (!store) throw new Error('この端末に設定を保存できませんでした。');
   saveGroup(store, code, discoveredSyncCode());
   store.setItem(SYNC_SELECTION_KEY, normalizeCode(code));
-  runner.select(normalizeCode(code));
+  currentCode = normalizeCode(code);
+  runner.select(currentCode);
 }
 
 export function clearSyncCode(): void {
   storage()?.removeItem(SYNC_SELECTION_KEY);
+  currentCode = null;
   runner.select(null);
+}
+
+/** 画面を開き直したときに、保存済みの同期先を改めて使う。 */
+export function adoptSyncCode(code: string): void {
+  currentCode = normalizeCode(code);
+  runner.select(currentCode);
+}
+
+export const SYNC_CHANGED_MESSAGE = '別の画面で同期先が変わりました。誤送信を避けるため同期を止めました。画面を開き直して確認してください。';
+
+const selectionSubscribers = new Set<(code: string | null) => void>();
+let selectionHandler: ((event: StorageEvent) => void) | null = null;
+
+/**
+ * 別のタブで同期先を切り替えた・止めたことを storage イベントで検知する
+ * （static-sync.js と同じ考え方）。検知したら同期を止め、知らせる。
+ * 新しい同期先へは自動で切り替えず、画面を開き直したときに使う。
+ */
+export function watchSyncSelectionChange(onChanged: (code: string | null) => void): () => void {
+  if (currentCode === undefined) currentCode = savedSyncCode();
+  selectionSubscribers.add(onChanged);
+  if (!selectionHandler) {
+    selectionHandler = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== SYNC_SELECTION_KEY) return;
+      const next = savedSyncCode();
+      if (next === currentCode) return;
+      currentCode = next;
+      runner.select(null);
+      for (const subscriber of selectionSubscribers) subscriber(next);
+    };
+    try { window.addEventListener('storage', selectionHandler); } catch { /* 検知できない環境では何もしない */ }
+  }
+  return () => {
+    selectionSubscribers.delete(onChanged);
+    if (selectionSubscribers.size === 0 && selectionHandler) {
+      try { window.removeEventListener('storage', selectionHandler); } catch { /* 同上 */ }
+      selectionHandler = null;
+    }
+  };
 }
 
 export function newSyncCode(): string {
