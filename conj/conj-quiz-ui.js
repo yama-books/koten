@@ -395,7 +395,7 @@ function initQuizLemmaInput(){
     document.getElementById('check').disabled=!input.value.trim();
   });
   input.addEventListener('keydown',event=>{
-    if(event.key!=='Enter'||event.isComposing||event.keyCode===229)return;
+    if(event.key!=='Enter'||isImeKey(event))return;
     event.preventDefault();
     // The document-wide Enter shortcut would otherwise see answered=true and
     // advance immediately, erasing the freshly rendered grading feedback.
@@ -474,7 +474,7 @@ function renderQuizRowAnswer(){
     input.setAttribute('aria-label','動詞の行');input.placeholder='カ';input.value=quizState.selectedRow||'';input.disabled=quizState.answered;
     head.htmlFor=input.id;
     input.addEventListener('input',()=>{quizState.selectedRow=input.value;});
-    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();tryGrade();}});
+    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!isImeKey(event)){event.preventDefault();tryGrade();}});
     input.addEventListener('change',tryGrade);
     box.append(input);return;
   }

@@ -4259,8 +4259,15 @@ function drawEditable(td,row,i){
   wrap.appendChild(makeBlankFrame(answers[key(row,i)]||""));
   td.appendChild(wrap);
 }
+// 変換を確定した Enter を、答えの決定と取り違えないための判定。
+// Safari は確定の Enter を compositionend のあとに送るので、isComposing だけでは見分けられない。
+// keyCode が 229 でない場合にも備えて、変換が終わった直後の Enter も確定とみなす。
+const IME_CONFIRM_MS=100;
+let compositionEndedAt=-Infinity;
+document.addEventListener("compositionend",event=>{compositionEndedAt=event.timeStamp;},true);
 function isImeKey(event){
-  return event.isComposing || event.keyCode===229 || selected?.composing;
+  return event.isComposing || event.keyCode===229 || selected?.composing
+    || (event.key==="Enter" && event.timeStamp-compositionEndedAt<IME_CONFIRM_MS);
 }
 function openEditor(td,row,i){
   if(answered || selected?.td===td)return;
@@ -4866,6 +4873,7 @@ function syncStudyHeightsAtCurrentZoom(){
   // 拡大中は getBoundingClientRect が拡大後の値を返すため、
   // 既知の高さを一度与えて実測した比率で style の px へ換算する。
   body.style.height="100px";
+  body.style.minWidth=text.style.minWidth="";
   const scale=(body.getBoundingClientRect().height/100)||1;
   const tableRect=table.getBoundingClientRect();
   const panelRect=tablePanel.getBoundingClientRect();
@@ -4891,6 +4899,13 @@ function syncStudyHeightsAtCurrentZoom(){
     const maxHeight=window.innerWidth<=700?310:350;
     text.style.height=Math.min(maxHeight,Math.ceil(naturalHeight)+2)+"px";
     text.style.setProperty("--lemma-example-height",text.style.height);
+    // Safari は高さを変えても縦書きの枠の幅を測り直さず、1列分のまま残す。
+    // 2列目からが枠の外へ出て出典に重なるので、折り返したあとの幅を渡す。
+    // 上限の max-width:100% も古い幅から決まるので、width ではなく min-width で渡す。
+    if(text.scrollWidth>text.clientWidth) text.style.minWidth=text.scrollWidth+"px";
+    const foot=document.getElementById("exampleFoot");
+    const needed=text.offsetWidth+foot.offsetWidth+(parseFloat(getComputedStyle(body).columnGap)||0);
+    if(needed>body.clientWidth) body.style.minWidth=needed+"px";
     return;
   }
   if(quizHidden){
@@ -6569,7 +6584,7 @@ document.getElementById("rangeCodeApply").onclick=()=>{
   }catch(error){rangeCodeMessage(error.message,true);}
 };
 document.getElementById("rangeCodeInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.isComposing){event.preventDefault();event.stopPropagation();document.getElementById("rangeCodeApply").click();}
+  if(event.key==="Enter"&&!isImeKey(event)){event.preventDefault();event.stopPropagation();document.getElementById("rangeCodeApply").click();}
 });
 document.getElementById("teacherRangeRelease").onclick=()=>{
   if(window.ConjRecordSaving){rangeCodeMessage("記録の保存中です。保存が終わってから解除してください。",true);return;}

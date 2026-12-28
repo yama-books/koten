@@ -3250,3 +3250,10 @@ UI・自動Lvが残っており、ここからが利用者に見える実装の�
 - iPhone の Chrome、iPhone・iPad のほかのブラウザ、Android で手順が変わる。パソコンと、ブラウザが追加のボタンを出せるときは出さない（`installPlatform`・`renderInstallSteps`）。
 - conj では答えたあとの Enter を「次の問題」に使うので、案内と拡大した画像の中の Enter は問題に使わないようにした。
 - 検査は `check:conj-ui` の組 `install`（Chromium・WebKit）。拡大した画像は、開くときの動きが終わってから測る。実機では未確認。
+
+## 73. iPhone で見つかった2件の修正（2026-12-28・Claude Code）
+
+- **終止形の問題で、出典が本文に重なる**：Safari（WebKit）だけで起きる。例文の高さをあとから決めても、縦書きの枠の幅が1列分のまま残り、2列目からが枠の外へ出ていた。直す前は、幅390pxで142用例のうち141用例が重なった。`syncStudyHeightsAtCurrentZoom` で、折り返したあとの幅を `min-width` で渡す。
+- **活用表で、合っている答えが誤答になるという報告**：日本語の変換を確定した Enter を答えの決定と取り違えないよう、`compositionend` から 100ms 以内の Enter も確定とみなす（`isImeKey`）。活用表・終止形・行の入力・範囲コードで同じ判定を使う。
+- 報告された「たゆ」の命令形「えよ」は、手元では正答になる。全245語の答えのデータにも誤りはなかった。iPhone の実機で何が送られているかは確かめておらず、原因は推定。
+- 検査は `check:conj-ui` の組 `answer`（Chromium・WebKit）。変換の確定は Safari の順番をまねたもので、実機の代わりにはならない。

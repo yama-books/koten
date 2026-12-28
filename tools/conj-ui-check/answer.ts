@@ -1,0 +1,99 @@
+// 書いて答える欄と、判別の例文。変換を確定した Enter を答えの決定と取り違えないこと、出典が本文に重ならないこと。
+import assert from 'node:assert/strict';
+import { saved, settle, showTable, type Context } from './harness.ts';
+
+const mode = async (page: any, name: string) => {
+  await page.evaluate((value: string) => (document.querySelector(`[data-quiz-mode="${value}"]`) as HTMLElement).click(), name);
+  await settle(page);
+};
+
+/**
+ * Safari の順番で変換を終える：compositionend のあとに、確定の Enter が届く。
+ * keyCode が 229 でない場合を試すため、13 で送る。
+ */
+const confirmByEnter = (page: any, selector: string, text: string) => page.evaluate(([target, value]: string[]) => {
+  const input = document.querySelector(target) as HTMLInputElement;
+  input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+  input.value = value;
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+  input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: value }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true } as KeyboardEventInit));
+}, [selector, text]);
+
+async function imeEnter(context: Context): Promise<void> {
+  const page = await context.open({ width: 390, height: 664 });
+  await showTable(page, 'tayu');
+  await page.evaluate("blankSlots=new Set([key('main',5)]);render();closeEditor(false)");
+  await page.locator('.katsuyo .editable-answer').click();
+  await confirmByEnter(page, '.editor input', 'え');
+  assert.equal(await page.evaluate('answered'), false, '活用表: 変換を確定した Enter で採点された');
+  assert.equal(await page.locator('.editor input').inputValue(), 'え', '活用表: 確定したあとに続きを書けない');
+  await confirmByEnter(page, '.editor input', 'えよ');
+  await page.waitForTimeout(150);
+  await page.locator('.editor input').press('Enter');
+  await page.waitForFunction('answered');
+  await saved(page);
+  assert.match(await page.locator('.katsuyo .editable-answer').getAttribute('class'), /\bcorrect\b/, '活用表: 正しい答えが誤答になる');
+
+  await mode(page, 'lemma');
+  await confirmByEnter(page, '#quizLemmaInput', 'あ');
+  assert.equal(await page.evaluate('quizState.answered'), false, '終止形: 変換を確定した Enter で採点された');
+  await page.waitForTimeout(150);
+  await page.locator('#quizLemmaInput').press('Enter');
+  await page.waitForFunction('quizState.answered');
+  await saved(page);
+  await page.context().close();
+}
+
+/** いまの例文の配置。重なりは、本文の文字と出典の枠で見る。 */
+const placement = (page: any) => page.evaluate(() => {
+  const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('exampleText')!);
+  const ink = [...range.getClientRects()].filter((rect) => rect.width && rect.height);
+  const foot = box('exampleFoot'), panel = box('examplePanel'), table = box('tablePanel');
+  const hits = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+  return {
+    overlap: ink.some((rect) => hits(rect, foot)),
+    spill: ink.some((rect) => rect.right > panel.right + 2) || foot.left < panel.left - 2,
+    table: table.width > 0 && [...ink, foot].some((rect) => hits(rect, table)),
+    sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+  };
+});
+const clear = { overlap: false, spill: false, table: false, sideways: false };
+
+async function sourcePlace(context: Context, size: { width: number; height: number }): Promise<void> {
+  const page = await context.open(size);
+  await mode(page, 'lemma');
+  // 折り返しの多い順に、長さの違う例文を見る。
+  const ids: string[] = await page.evaluate(`(()=>{
+    const pool=quizRecords.filter(entry=>quizEngine.isPublicQuizEligible(entry,'lemma')&&entry.quotationExcerpt)
+      .sort((a,b)=>b.quotationExcerpt.length-a.quotationExcerpt.length);
+    return Array.from({length:12},(_,index)=>pool[Math.floor(index*(pool.length-1)/11)].exampleId);
+  })()`);
+  for (const id of ids) {
+    await page.evaluate(`(()=>{
+      const example=quizRecords.find(entry=>entry.exampleId===${JSON.stringify(id)});
+      current={...example.tableItem};answers={};selected=null;answered=false;blankSlots=new Set();
+      quizState=quizEngine.createQuizState({example,quizMode:'lemma',choiceScope:'near',supportLevel:0,rowMode:'omitted'});
+      quizState.masteryStage=0;quizChoices=[];render();
+    })()`);
+    await settle(page);
+    const tag = `${size.width}×${size.height} ${id}`;
+    assert.deepEqual(await placement(page), clear, `${tag}: 出題のとき`);
+    await page.evaluate('quizState=quizEngine.requestNextHint(quizState);renderQuizUI()');
+    await settle(page);
+    assert.deepEqual(await placement(page), clear, `${tag}: ヒントを見たとき`);
+    await page.locator('#quizLemmaInput').fill('あ');
+    await page.evaluate('gradeQuiz()');
+    await saved(page);
+    await settle(page);
+    assert.deepEqual(await placement(page), clear, `${tag}: 答え合わせのあと`);
+  }
+  await page.context().close();
+}
+
+export async function answer(context: Context): Promise<void> {
+  await imeEnter(context);
+  for (const size of [{ width: 390, height: 664 }, { width: 375, height: 667 }, { width: 1280, height: 800 }]) await sourcePlace(context, size);
+}
