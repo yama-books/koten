@@ -1,4 +1,5 @@
 import type { KanazukaiRuleId } from '../domain/rules.v1.ts';
+import { RULE_STAGES } from '../domain/stages.ts';
 
 /**
  * 画面に出す規則の札と説明。
@@ -22,8 +23,9 @@ export const RULE_COPY: Readonly<Partial<Record<KanazukaiRuleId, RuleCopy>>> = {
   S1: { label: '小さく書く', text: '「しや」「きつ」のように大きく書かれた字を、「しゃ」「きっ」と小さく書きます。', example: ['しやしん', 'しゃしん'] },
 };
 
-/** 練習で選べる規則。やさしい順に並べる。 */
-export const RULE_ORDER = ['H1', 'H1-a', 'H1-b', 'W1', 'W2', 'D1', 'D1-a', 'K1', 'N1', 'S1', 'L1', 'L2', 'L3'] as const satisfies readonly KanazukaiRuleId[];
+/** 練習で選べる規則。やさしい順に並べ、出題の段階と同じ区切りで見せる。 */
+export const RULE_GROUPS = (['まず覚える規則', 'つぎに覚える規則', 'のばす音', 'さいごに覚える規則'] as const).map((title, stage) => ({ title, rules: RULE_STAGES[stage]! }));
+export const RULE_ORDER = RULE_STAGES.flat();
 
 export const ruleLabel = (ruleId: KanazukaiRuleId): string => RULE_COPY[ruleId]?.label ?? '';
 
