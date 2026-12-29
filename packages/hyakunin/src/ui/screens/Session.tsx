@@ -950,7 +950,7 @@ export function Session({
                   key="answer-field"
                   class={`answer-field${displayFlow.phase === "revealed" ? (displayFlow.judgement === "correct" ? " answer-retained" : " answer-retained answer-retained--attention") : ""}`}
                 >
-                  <span class="answer-retained__label">自分の答え</span>
+                  <span class="answer-retained__label">{displayFlow.phase === "revealed" ? "自分の答え" : "答えを入力"}</span>
                   {displayFlow.phase === "revealed" && (displayFlow.judgement === "correct"
                     ? <FeedbackMark kind="correct" label="正解" visualOnly silent />
                     : displayFlow.judgement === "incorrect"
