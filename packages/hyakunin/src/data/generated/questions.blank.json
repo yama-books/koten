@@ -15765,7 +15765,7 @@
     ],
     "answer": "庵の",
     "answerHistorical": "いほの",
-    "answerModern": "いほの",
+    "answerModern": "いおの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -15777,7 +15777,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": "「かりほ」は「刈穂」と「仮庵」の掛詞です。現代仮名遣いは「かりほ」「かりお」どちらでもかまいません。",
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いおの"
+    ],
     "poemId": "p001",
     "prompt": "秋の田のかりほの＿＿苫をあらみわが衣手は露にぬれつつ",
     "proposedBy": "human",
@@ -15795,7 +15797,7 @@
     ],
     "answer": "庵",
     "answerHistorical": "いほ",
-    "answerModern": "いほ",
+    "answerModern": "いお",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -15807,7 +15809,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": "「かりほ」は「刈穂」と「仮庵」の掛詞です。現代仮名遣いは「かりほ」「かりお」どちらでもかまいません。",
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いお"
+    ],
     "poemId": "p001",
     "prompt": "秋の田のかりほの＿の苫をあらみわが衣手は露にぬれつつ",
     "proposedBy": "human",
@@ -16005,7 +16009,7 @@
     ],
     "answer": "白妙の",
     "answerHistorical": "しろたへの",
-    "answerModern": "しろたへの",
+    "answerModern": "しろたえの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16017,7 +16021,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しろたえの"
+    ],
     "poemId": "p002",
     "prompt": "春すぎて夏来にけらし＿＿＿衣ほすてふ天の香具山",
     "proposedBy": "human",
@@ -16035,7 +16041,7 @@
     ],
     "answer": "白妙",
     "answerHistorical": "しろたへ",
-    "answerModern": "しろたへ",
+    "answerModern": "しろたえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16047,7 +16053,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しろたえ"
+    ],
     "poemId": "p002",
     "prompt": "春すぎて夏来にけらし＿＿の衣ほすてふ天の香具山",
     "proposedBy": "human",
@@ -16245,7 +16253,7 @@
     ],
     "answer": "尾の",
     "answerHistorical": "をの",
-    "answerModern": "をの",
+    "answerModern": "おの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -16257,7 +16265,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おの"
+    ],
     "poemId": "p003",
     "prompt": "あしびきの山鳥の＿＿しだり尾のながながし夜をひとりかも寝む",
     "proposedBy": "human",
@@ -16275,7 +16285,7 @@
     ],
     "answer": "尾",
     "answerHistorical": "を",
-    "answerModern": "を",
+    "answerModern": "お",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -16287,7 +16297,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "お"
+    ],
     "poemId": "p003",
     "prompt": "あしびきの山鳥の＿のしだり尾のながながし夜をひとりかも寝む",
     "proposedBy": "human",
@@ -16305,7 +16317,7 @@
     ],
     "answer": "しだり尾の",
     "answerHistorical": "しだりをの",
-    "answerModern": "しだりをの",
+    "answerModern": "しだりおの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16317,7 +16329,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しだりおの"
+    ],
     "poemId": "p003",
     "prompt": "あしびきの山鳥の尾の＿＿＿＿＿ながながし夜をひとりかも寝む",
     "proposedBy": "human",
@@ -16335,7 +16349,7 @@
     ],
     "answer": "尾",
     "answerHistorical": "を",
-    "answerModern": "を",
+    "answerModern": "お",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16347,7 +16361,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "お"
+    ],
     "poemId": "p003",
     "prompt": "あしびきの山鳥の尾のしだり＿のながながし夜をひとりかも寝む",
     "proposedBy": "human",
@@ -16545,7 +16561,7 @@
     ],
     "answer": "白妙の",
     "answerHistorical": "しろたへの",
-    "answerModern": "しろたへの",
+    "answerModern": "しろたえの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16557,7 +16573,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しろたえの"
+    ],
     "poemId": "p004",
     "prompt": "田子の浦にうちいでて見れば＿＿＿富士の高嶺に雪はふりつつ",
     "proposedBy": "human",
@@ -16575,7 +16593,7 @@
     ],
     "answer": "白妙",
     "answerHistorical": "しろたへ",
-    "answerModern": "しろたへ",
+    "answerModern": "しろたえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -16587,7 +16605,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しろたえ"
+    ],
     "poemId": "p004",
     "prompt": "田子の浦にうちいでて見れば＿＿の富士の高嶺に雪はふりつつ",
     "proposedBy": "human",
@@ -16844,7 +16864,7 @@
     ],
     "answer": "もみぢ",
     "answerHistorical": "もみぢ",
-    "answerModern": "もみぢ",
+    "answerModern": "もみじ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -16856,7 +16876,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もみじ"
+    ],
     "poemId": "p005",
     "prompt": "奥山に＿＿＿ふみわけなく鹿の声聞くときぞ秋はかなしき",
     "proposedBy": "human",
@@ -16934,7 +16956,7 @@
     ],
     "answer": "声",
     "answerHistorical": "こゑ",
-    "answerModern": "こゑ",
+    "answerModern": "こえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -16946,7 +16968,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こえ"
+    ],
     "poemId": "p005",
     "prompt": "奥山にもみぢふみわけなく鹿の＿聞くときぞ秋はかなしき",
     "proposedBy": "human",
@@ -17593,7 +17617,7 @@
     ],
     "answer": "庵は",
     "answerHistorical": "いほは",
-    "answerModern": "いほは",
+    "answerModern": "いおは",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -17605,7 +17629,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いおは"
+    ],
     "poemId": "p008",
     "prompt": "わが＿＿都のたつみしかぞすむ世をうぢ山と人はいふなり",
     "proposedBy": "human",
@@ -17623,7 +17649,7 @@
     ],
     "answer": "庵",
     "answerHistorical": "いほ",
-    "answerModern": "いほ",
+    "answerModern": "いお",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -17635,7 +17661,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いお"
+    ],
     "poemId": "p008",
     "prompt": "わが＿は都のたつみしかぞすむ世をうぢ山と人はいふなり",
     "proposedBy": "human",
@@ -17802,7 +17830,7 @@
     ],
     "answer": "うぢ山と",
     "answerHistorical": "うぢやまと",
-    "answerModern": "うぢやまと",
+    "answerModern": "うじやまと",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -17814,7 +17842,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "うじやまと"
+    ],
     "poemId": "p008",
     "prompt": "わが庵は都のたつみしかぞすむ世を＿＿＿＿人はいふなり",
     "proposedBy": "human",
@@ -18161,7 +18191,7 @@
     ],
     "answer": "あふ坂の",
     "answerHistorical": "あふさかの",
-    "answerModern": "あふさかの",
+    "answerModern": "おうさかの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -18173,7 +18203,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おうさかの"
+    ],
     "poemId": "p010",
     "prompt": "これやこの行くも帰るもわかれては知るも知らぬも＿＿＿＿関",
     "proposedBy": "human",
@@ -18550,7 +18582,7 @@
     ],
     "answer": "かよひ路",
     "answerHistorical": "かよひぢ",
-    "answerModern": "かよひぢ",
+    "answerModern": "かよいじ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -18562,7 +18594,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かよいじ"
+    ],
     "poemId": "p012",
     "prompt": "天つ風雲の＿＿＿＿吹きとぢよをとめの姿しばしとどめむ",
     "proposedBy": "human",
@@ -18580,7 +18614,7 @@
     ],
     "answer": "路",
     "answerHistorical": "ぢ",
-    "answerModern": "ぢ",
+    "answerModern": "じ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -18592,7 +18626,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "じ"
+    ],
     "poemId": "p012",
     "prompt": "天つ風雲のかよひ＿吹きとぢよをとめの姿しばしとどめむ",
     "proposedBy": "human",
@@ -18609,7 +18645,7 @@
     ],
     "answer": "をとめの",
     "answerHistorical": "をとめの",
-    "answerModern": "をとめの",
+    "answerModern": "おとめの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -18621,7 +18657,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おとめの"
+    ],
     "poemId": "p012",
     "prompt": "天つ風雲のかよひ路吹きとぢよ＿＿＿＿姿しばしとどめむ",
     "proposedBy": "human",
@@ -18758,7 +18796,7 @@
     ],
     "answer": "みなの川",
     "answerHistorical": "みなのがは",
-    "answerModern": "みなのがは",
+    "answerModern": "みなのがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -18770,7 +18808,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "みなのがわ"
+    ],
     "poemId": "p013",
     "prompt": "つくばねの峰よりおつる＿＿＿＿こひぞつもりて淵となりぬる",
     "proposedBy": "human",
@@ -18788,7 +18828,7 @@
     ],
     "answer": "川",
     "answerHistorical": "がは",
-    "answerModern": "がは",
+    "answerModern": "がわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -18800,7 +18840,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "がわ"
+    ],
     "poemId": "p013",
     "prompt": "つくばねの峰よりおつるみなの＿こひぞつもりて淵となりぬる",
     "proposedBy": "human",
@@ -18817,7 +18859,7 @@
     ],
     "answer": "こひぞ",
     "answerHistorical": "こひぞ",
-    "answerModern": "こひぞ",
+    "answerModern": "こいぞ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -18829,7 +18871,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいぞ"
+    ],
     "poemId": "p013",
     "prompt": "つくばねの峰よりおつるみなの川＿＿＿つもりて淵となりぬる",
     "proposedBy": "human",
@@ -18935,7 +18979,7 @@
     ],
     "answer": "しのぶもぢずり",
     "answerHistorical": "しのぶもぢずり",
-    "answerModern": "しのぶもぢずり",
+    "answerModern": "しのぶもじずり",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -18947,7 +18991,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しのぶもじずり"
+    ],
     "poemId": "p014",
     "prompt": "みちのくの＿＿＿＿＿＿＿誰ゆゑに乱れそめにしわれならなくに",
     "proposedBy": "human",
@@ -19561,7 +19607,7 @@
     ],
     "answer": "竜田川",
     "answerHistorical": "たつたがは",
-    "answerModern": "たつたがは",
+    "answerModern": "たつたがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -19573,7 +19619,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "たつたがわ"
+    ],
     "poemId": "p017",
     "prompt": "ちはやぶる神代もきかず＿＿＿からくれなゐに水くくるとは",
     "proposedBy": "human",
@@ -19591,7 +19639,7 @@
     ],
     "answer": "水",
     "answerHistorical": "みづ",
-    "answerModern": "みづ",
+    "answerModern": "みず",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -19603,7 +19651,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "みず"
+    ],
     "poemId": "p017",
     "prompt": "ちはやぶる神代もきかず竜田川からくれなゐに＿くくるとは",
     "proposedBy": "human",
@@ -19831,7 +19881,7 @@
     ],
     "answer": "かよひ路",
     "answerHistorical": "かよひぢ",
-    "answerModern": "かよひぢ",
+    "answerModern": "かよいじ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -19843,7 +19893,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かよいじ"
+    ],
     "poemId": "p018",
     "prompt": "すみの江の岸による波よるさへや夢の＿＿＿＿人めよくらむ",
     "proposedBy": "human",
@@ -19861,7 +19913,7 @@
     ],
     "answer": "路",
     "answerHistorical": "ぢ",
-    "answerModern": "ぢ",
+    "answerModern": "じ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -19873,7 +19925,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "じ"
+    ],
     "poemId": "p018",
     "prompt": "すみの江の岸による波よるさへや夢のかよひ＿人めよくらむ",
     "proposedBy": "human",
@@ -19951,7 +20005,7 @@
     ],
     "answer": "難波潟",
     "answerHistorical": "なにはがた",
-    "answerModern": "なにはがた",
+    "answerModern": "なにわがた",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -19963,7 +20017,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "なにわがた"
+    ],
     "poemId": "p019",
     "prompt": "＿＿＿みじかき芦のふしのまもあはでこの世をすぐしてよとや",
     "proposedBy": "human",
@@ -20188,7 +20244,7 @@
     ],
     "answer": "難波なる",
     "answerHistorical": "なにはなる",
-    "answerModern": "なにはなる",
+    "answerModern": "なにわなる",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -20200,7 +20256,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "なにわなる"
+    ],
     "poemId": "p020",
     "prompt": "わびぬればいまはたおなじ＿＿＿＿みをつくしてもあはむとぞ思ふ",
     "proposedBy": "human",
@@ -20218,7 +20276,7 @@
     ],
     "answer": "難波",
     "answerHistorical": "なには",
-    "answerModern": "なには",
+    "answerModern": "なにわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -20230,7 +20288,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "なにわ"
+    ],
     "poemId": "p020",
     "prompt": "わびぬればいまはたおなじ＿＿なるみをつくしてもあはむとぞ思ふ",
     "proposedBy": "human",
@@ -20902,7 +20962,7 @@
     ],
     "answer": "もみぢの",
     "answerHistorical": "もみぢの",
-    "answerModern": "もみぢの",
+    "answerModern": "もみじの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -20914,7 +20974,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もみじの"
+    ],
     "poemId": "p024",
     "prompt": "このたびはぬさもとりあへず手向山＿＿＿＿にしき神のまにまに",
     "proposedBy": "human",
@@ -21081,7 +21143,7 @@
     ],
     "answer": "逢坂山の",
     "answerHistorical": "あふさかやまの",
-    "answerModern": "あふさかやまの",
+    "answerModern": "おうさかやまの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -21093,7 +21155,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おうさかやまの"
+    ],
     "poemId": "p025",
     "prompt": "名にしおはば＿＿＿＿さねかづら人にしられで来るよしもがな",
     "proposedBy": "human",
@@ -21111,7 +21175,7 @@
     ],
     "answer": "逢坂山",
     "answerHistorical": "あふさかやま",
-    "answerModern": "あふさかやま",
+    "answerModern": "おうさかやま",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -21123,7 +21187,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おうさかやま"
+    ],
     "poemId": "p025",
     "prompt": "名にしおはば＿＿＿のさねかづら人にしられで来るよしもがな",
     "proposedBy": "human",
@@ -21140,7 +21206,7 @@
     ],
     "answer": "さねかづら",
     "answerHistorical": "さねかづら",
-    "answerModern": "さねかづら",
+    "answerModern": "さねかずら",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -21152,7 +21218,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "さねかずら"
+    ],
     "poemId": "p025",
     "prompt": "名にしおはば逢坂山の＿＿＿＿＿人にしられで来るよしもがな",
     "proposedBy": "human",
@@ -21230,7 +21298,7 @@
     ],
     "answer": "小倉山",
     "answerHistorical": "をぐらやま",
-    "answerModern": "をぐらやま",
+    "answerModern": "おぐらやま",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -21242,7 +21310,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おぐらやま"
+    ],
     "poemId": "p026",
     "prompt": "＿＿＿峰のもみぢ葉心あらばいまひとたびのみゆき待たなむ",
     "proposedBy": "human",
@@ -21320,7 +21390,7 @@
     ],
     "answer": "もみぢ葉",
     "answerHistorical": "もみぢば",
-    "answerModern": "もみぢば",
+    "answerModern": "もみじば",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -21332,7 +21402,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もみじば"
+    ],
     "poemId": "p026",
     "prompt": "小倉山峰の＿＿＿＿心あらばいまひとたびのみゆき待たなむ",
     "proposedBy": "human",
@@ -21498,7 +21570,7 @@
     ],
     "answer": "いづみ川",
     "answerHistorical": "いづみがは",
-    "answerModern": "いづみがは",
+    "answerModern": "いずみがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -21510,7 +21582,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いずみがわ"
+    ],
     "poemId": "p027",
     "prompt": "みかの原わきて流るる＿＿＿＿いつ見きとてか恋しかるらむ",
     "proposedBy": "human",
@@ -21528,7 +21602,7 @@
     ],
     "answer": "川",
     "answerHistorical": "がは",
-    "answerModern": "がは",
+    "answerModern": "がわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -21540,7 +21614,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "がわ"
+    ],
     "poemId": "p027",
     "prompt": "みかの原わきて流るるいづみ＿いつ見きとてか恋しかるらむ",
     "proposedBy": "human",
@@ -22484,7 +22560,7 @@
     ],
     "answer": "山川に",
     "answerHistorical": "やまがはに",
-    "answerModern": "やまがはに",
+    "answerModern": "やまがわに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -22496,7 +22572,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "やまがわに"
+    ],
     "poemId": "p032",
     "prompt": "＿＿＿風のかけたるしがらみはながれもあへぬもみぢなりけり",
     "proposedBy": "human",
@@ -22514,7 +22592,7 @@
     ],
     "answer": "山川",
     "answerHistorical": "やまがは",
-    "answerModern": "やまがは",
+    "answerModern": "やまがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -22526,7 +22604,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "やまがわ"
+    ],
     "poemId": "p032",
     "prompt": "＿＿に風のかけたるしがらみはながれもあへぬもみぢなりけり",
     "proposedBy": "human",
@@ -22632,7 +22712,7 @@
     ],
     "answer": "もみぢなりけり",
     "answerHistorical": "もみぢなりけり",
-    "answerModern": "もみぢなりけり",
+    "answerModern": "もみじなりけり",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -22644,7 +22724,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もみじなりけり"
+    ],
     "poemId": "p032",
     "prompt": "山川に風のかけたるしがらみはながれもあへぬ＿＿＿＿＿＿＿",
     "proposedBy": "human",
@@ -22812,7 +22894,7 @@
     ],
     "answer": "しづ心",
     "answerHistorical": "しづごころ",
-    "answerModern": "しづごころ",
+    "answerModern": "しずごころ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -22824,7 +22906,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しずごころ"
+    ],
     "poemId": "p033",
     "prompt": "ひさかたの光のどけき春の日に＿＿＿なく花のちるらむ",
     "proposedBy": "human",
@@ -23741,7 +23825,7 @@
     ],
     "answer": "宵ながら",
     "answerHistorical": "よひながら",
-    "answerModern": "よひながら",
+    "answerModern": "よいながら",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -23753,7 +23837,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よいながら"
+    ],
     "poemId": "p036",
     "prompt": "夏の夜はまだ＿＿＿＿あけぬるを雲のいづこに月やどるらむ",
     "proposedBy": "human",
@@ -23771,7 +23857,7 @@
     ],
     "answer": "宵",
     "answerHistorical": "よひ",
-    "answerModern": "よひ",
+    "answerModern": "よい",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -23783,7 +23869,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よい"
+    ],
     "poemId": "p036",
     "prompt": "夏の夜はまだ＿ながらあけぬるを雲のいづこに月やどるらむ",
     "proposedBy": "human",
@@ -24340,7 +24428,7 @@
     ],
     "answer": "浅茅生の",
     "answerHistorical": "あさぢふの",
-    "answerModern": "あさぢふの",
+    "answerModern": "あさじうの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -24352,7 +24440,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "あさじうの"
+    ],
     "poemId": "p039",
     "prompt": "＿＿＿＿小野の篠原しのぶれどあまりてなどか人の恋しき",
     "proposedBy": "human",
@@ -24370,7 +24460,7 @@
     ],
     "answer": "浅茅生",
     "answerHistorical": "あさぢふ",
-    "answerModern": "あさぢふ",
+    "answerModern": "あさじう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -24382,7 +24472,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "あさじう"
+    ],
     "poemId": "p039",
     "prompt": "＿＿＿の小野の篠原しのぶれどあまりてなどか人の恋しき",
     "proposedBy": "human",
@@ -24400,7 +24492,7 @@
     ],
     "answer": "小野の",
     "answerHistorical": "をのの",
-    "answerModern": "をのの",
+    "answerModern": "おのの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -24412,7 +24504,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おのの"
+    ],
     "poemId": "p039",
     "prompt": "浅茅生の＿＿＿篠原しのぶれどあまりてなどか人の恋しき",
     "proposedBy": "human",
@@ -24430,7 +24524,7 @@
     ],
     "answer": "小野",
     "answerHistorical": "をの",
-    "answerModern": "をの",
+    "answerModern": "おの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -24442,7 +24536,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おの"
+    ],
     "poemId": "p039",
     "prompt": "浅茅生の＿＿の篠原しのぶれどあまりてなどか人の恋しき",
     "proposedBy": "human",
@@ -24610,7 +24706,7 @@
     ],
     "answer": "恋は",
     "answerHistorical": "こひは",
-    "answerModern": "こひは",
+    "answerModern": "こいは",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -24622,7 +24718,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいは"
+    ],
     "poemId": "p040",
     "prompt": "しのぶれど色にいでにけりわが＿＿物や思ふと人のとふまで",
     "proposedBy": "human",
@@ -24640,7 +24738,7 @@
     ],
     "answer": "恋",
     "answerHistorical": "こひ",
-    "answerModern": "こひ",
+    "answerModern": "こい",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -24652,7 +24750,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こい"
+    ],
     "poemId": "p040",
     "prompt": "しのぶれど色にいでにけりわが＿は物や思ふと人のとふまで",
     "proposedBy": "human",
@@ -24730,7 +24830,7 @@
     ],
     "answer": "恋すてふ",
     "answerHistorical": "こひすてふ",
-    "answerModern": "こひすてふ",
+    "answerModern": "こいすちょう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -24742,7 +24842,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいすちょう"
+    ],
     "poemId": "p041",
     "prompt": "＿＿＿＿わが名はまだき立ちにけり人しれずこそ思ひそめしか",
     "proposedBy": "human",
@@ -24760,7 +24862,7 @@
     ],
     "answer": "恋",
     "answerHistorical": "こひ",
-    "answerModern": "こひ",
+    "answerModern": "こい",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -24772,7 +24874,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こい"
+    ],
     "poemId": "p041",
     "prompt": "＿すてふわが名はまだき立ちにけり人しれずこそ思ひそめしか",
     "proposedBy": "human",
@@ -24970,7 +25074,7 @@
     ],
     "answer": "末の",
     "answerHistorical": "すゑの",
-    "answerModern": "すゑの",
+    "answerModern": "すえの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -24982,7 +25086,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "すえの"
+    ],
     "poemId": "p042",
     "prompt": "ちぎりきなかたみに袖をしぼりつつ＿＿松山波こさじとは",
     "proposedBy": "human",
@@ -25000,7 +25106,7 @@
     ],
     "answer": "末",
     "answerHistorical": "すゑ",
-    "answerModern": "すゑ",
+    "answerModern": "すえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -25012,7 +25118,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "すえ"
+    ],
     "poemId": "p042",
     "prompt": "ちぎりきなかたみに袖をしぼりつつ＿の松山波こさじとは",
     "proposedBy": "human",
@@ -25626,7 +25734,7 @@
     ],
     "answer": "かぢを",
     "answerHistorical": "かぢを",
-    "answerModern": "かぢを",
+    "answerModern": "かじを",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -25638,7 +25746,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かじを"
+    ],
     "poemId": "p046",
     "prompt": "由良のとをわたる舟人＿＿＿たえゆくへも知らぬ恋の道かな",
     "proposedBy": "human",
@@ -25655,7 +25765,7 @@
     ],
     "answer": "ゆくへも",
     "answerHistorical": "ゆくへも",
-    "answerModern": "ゆくへも",
+    "answerModern": "ゆくえも",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -25667,7 +25777,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆくえも"
+    ],
     "poemId": "p046",
     "prompt": "由良のとをわたる舟人かぢをたえ＿＿＿＿知らぬ恋の道かな",
     "proposedBy": "human",
@@ -25685,7 +25797,7 @@
     ],
     "answer": "恋の",
     "answerHistorical": "こひの",
-    "answerModern": "こひの",
+    "answerModern": "こいの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -25697,7 +25809,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいの"
+    ],
     "poemId": "p046",
     "prompt": "由良のとをわたる舟人かぢをたえゆくへも知らぬ＿＿道かな",
     "proposedBy": "human",
@@ -25715,7 +25829,7 @@
     ],
     "answer": "恋",
     "answerHistorical": "こひ",
-    "answerModern": "こひ",
+    "answerModern": "こい",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -25727,7 +25841,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こい"
+    ],
     "poemId": "p046",
     "prompt": "由良のとをわたる舟人かぢをたえゆくへも知らぬ＿の道かな",
     "proposedBy": "human",
@@ -25805,7 +25921,7 @@
     ],
     "answer": "八重むぐら",
     "answerHistorical": "やへむぐら",
-    "answerModern": "やへむぐら",
+    "answerModern": "やえむぐら",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -25817,7 +25933,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "やえむぐら"
+    ],
     "poemId": "p047",
     "prompt": "＿＿＿＿＿しげれる宿のさびしきに人こそ見えね秋は来にけり",
     "proposedBy": "human",
@@ -25835,7 +25953,7 @@
     ],
     "answer": "八重",
     "answerHistorical": "やへ",
-    "answerModern": "やへ",
+    "answerModern": "やえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -25847,7 +25965,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "やえ"
+    ],
     "poemId": "p047",
     "prompt": "＿＿むぐらしげれる宿のさびしきに人こそ見えね秋は来にけり",
     "proposedBy": "human",
@@ -26105,7 +26225,7 @@
     ],
     "answer": "岩",
     "answerHistorical": "いは",
-    "answerModern": "いは",
+    "answerModern": "いわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -26117,7 +26237,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いわ"
+    ],
     "poemId": "p048",
     "prompt": "風をいたみ＿うつ波のおのれのみくだけて物を思ふころかな",
     "proposedBy": "human",
@@ -26313,7 +26435,7 @@
     ],
     "answer": "衛士の",
     "answerHistorical": "ゑじの",
-    "answerModern": "ゑじの",
+    "answerModern": "えじの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -26325,7 +26447,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "えじの"
+    ],
     "poemId": "p049",
     "prompt": "みかきもり＿＿＿たく火の夜はもえ昼は消えつつ物をこそ思へ",
     "proposedBy": "human",
@@ -26343,7 +26467,7 @@
     ],
     "answer": "衛士",
     "answerHistorical": "ゑじ",
-    "answerModern": "ゑじ",
+    "answerModern": "えじ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -26355,7 +26479,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "えじ"
+    ],
     "poemId": "p049",
     "prompt": "みかきもり＿＿のたく火の夜はもえ昼は消えつつ物をこそ思へ",
     "proposedBy": "human",
@@ -26612,7 +26738,7 @@
     ],
     "answer": "いのちさへ",
     "answerHistorical": "いのちさへ",
-    "answerModern": "いのちさへ",
+    "answerModern": "いのちさえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -26624,7 +26750,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いのちさえ"
+    ],
     "poemId": "p050",
     "prompt": "君がため惜しからざりし＿＿＿＿＿長くもがなと思ひけるかな",
     "proposedBy": "human",
@@ -26731,7 +26859,7 @@
     ],
     "answer": "思ひを",
     "answerHistorical": "おもひを",
-    "answerModern": "おもひを",
+    "answerModern": "おもいを",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -26743,7 +26871,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おもいを"
+    ],
     "poemId": "p051",
     "prompt": "かくとだにえやはいぶきのさしも草さしも知らじなもゆる＿＿＿",
     "proposedBy": "human",
@@ -26968,7 +27098,7 @@
     ],
     "answer": "ゆくすゑまでは",
     "answerHistorical": "ゆくすゑまでは",
-    "answerModern": "ゆくすゑまでは",
+    "answerModern": "ゆくすえまでは",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -26980,7 +27110,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆくすえまでは"
+    ],
     "poemId": "p054",
     "prompt": "忘れじの＿＿＿＿＿＿＿かたければ今日をかぎりのいのちともがな",
     "proposedBy": "human",
@@ -26998,7 +27130,7 @@
     ],
     "answer": "今日を",
     "answerHistorical": "けふを",
-    "answerModern": "けふを",
+    "answerModern": "きょうを",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -27010,7 +27142,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "きょうを"
+    ],
     "poemId": "p054",
     "prompt": "忘れじのゆくすゑまではかたければ＿＿＿かぎりのいのちともがな",
     "proposedBy": "human",
@@ -27028,7 +27162,7 @@
     ],
     "answer": "今日",
     "answerHistorical": "けふ",
-    "answerModern": "けふ",
+    "answerModern": "きょう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -27040,7 +27174,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "きょう"
+    ],
     "poemId": "p054",
     "prompt": "忘れじのゆくすゑまではかたければ＿＿をかぎりのいのちともがな",
     "proposedBy": "human",
@@ -27356,7 +27492,7 @@
     ],
     "answer": "思ひ出に",
     "answerHistorical": "おもひでに",
-    "answerModern": "おもひでに",
+    "answerModern": "おもいでに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -27368,7 +27504,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おもいでに"
+    ],
     "poemId": "p056",
     "prompt": "あらざらむこの世のほかの＿＿＿＿いまひとたびのあふこともがな",
     "proposedBy": "human",
@@ -27415,7 +27553,7 @@
     ],
     "answer": "夜半の",
     "answerHistorical": "よはの",
-    "answerModern": "よはの",
+    "answerModern": "よわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -27427,7 +27565,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よわの"
+    ],
     "poemId": "p057",
     "prompt": "めぐりあひて見しやそれともわかぬまに雲がくれにし＿＿＿月かな",
     "proposedBy": "human",
@@ -27445,7 +27585,7 @@
     ],
     "answer": "夜半",
     "answerHistorical": "よは",
-    "answerModern": "よは",
+    "answerModern": "よわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -27457,7 +27597,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よわ"
+    ],
     "poemId": "p057",
     "prompt": "めぐりあひて見しやそれともわかぬまに雲がくれにし＿＿の月かな",
     "proposedBy": "human",
@@ -27594,7 +27736,7 @@
     ],
     "answer": "ゐなの",
     "answerHistorical": "ゐなの",
-    "answerModern": "ゐなの",
+    "answerModern": "いなの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -27606,7 +27748,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いなの"
+    ],
     "poemId": "p058",
     "prompt": "ありま山＿＿＿笹原風吹けばいでそよ人を忘れやはする",
     "proposedBy": "human",
@@ -27834,7 +27978,7 @@
     ],
     "answer": "大江山",
     "answerHistorical": "おほえやま",
-    "answerModern": "おほえやま",
+    "answerModern": "おおえやま",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -27846,7 +27990,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おおえやま"
+    ],
     "poemId": "p060",
     "prompt": "＿＿＿いく野の道の遠ければまだふみも見ず天の橋立",
     "proposedBy": "human",
@@ -28194,7 +28340,7 @@
     ],
     "answer": "八重桜",
     "answerHistorical": "やへざくら",
-    "answerModern": "やへざくら",
+    "answerModern": "やえざくら",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -28206,7 +28352,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "やえざくら"
+    ],
     "poemId": "p061",
     "prompt": "いにしへの奈良の都の＿＿＿けふ九重ににほひぬるかな",
     "proposedBy": "human",
@@ -28223,7 +28371,7 @@
     ],
     "answer": "けふ",
     "answerHistorical": "けふ",
-    "answerModern": "けふ",
+    "answerModern": "きょう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -28235,7 +28383,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "きょう"
+    ],
     "poemId": "p061",
     "prompt": "いにしへの奈良の都の八重桜＿＿九重ににほひぬるかな",
     "proposedBy": "human",
@@ -28253,7 +28403,7 @@
     ],
     "answer": "九重に",
     "answerHistorical": "ここのへに",
-    "answerModern": "ここのへに",
+    "answerModern": "ここのえに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -28265,7 +28415,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ここのえに"
+    ],
     "poemId": "p061",
     "prompt": "いにしへの奈良の都の八重桜けふ＿＿＿にほひぬるかな",
     "proposedBy": "human",
@@ -28283,7 +28435,7 @@
     ],
     "answer": "九重",
     "answerHistorical": "ここのへ",
-    "answerModern": "ここのへ",
+    "answerModern": "ここのえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -28295,7 +28447,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ここのえ"
+    ],
     "poemId": "p061",
     "prompt": "いにしへの奈良の都の八重桜けふ＿＿ににほひぬるかな",
     "proposedBy": "human",
@@ -28491,7 +28645,7 @@
     ],
     "answer": "逢坂の",
     "answerHistorical": "あふさかの",
-    "answerModern": "あふさかの",
+    "answerModern": "おうさかの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -28503,7 +28657,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おうさかの"
+    ],
     "poemId": "p062",
     "prompt": "夜をこめて鳥のそらねははかるともよに＿＿＿関はゆるさじ",
     "proposedBy": "human",
@@ -28521,7 +28677,7 @@
     ],
     "answer": "逢坂",
     "answerHistorical": "あふさか",
-    "answerModern": "あふさか",
+    "answerModern": "おうさか",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -28533,7 +28689,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おうさか"
+    ],
     "poemId": "p062",
     "prompt": "夜をこめて鳥のそらねははかるともよに＿＿の関はゆるさじ",
     "proposedBy": "human",
@@ -28760,7 +28918,7 @@
     ],
     "answer": "宇治の",
     "answerHistorical": "うぢの",
-    "answerModern": "うぢの",
+    "answerModern": "うじの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -28772,7 +28930,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "うじの"
+    ],
     "poemId": "p064",
     "prompt": "朝ぼらけ＿＿＿川霧たえだえにあらはれわたる瀬々の網代木",
     "proposedBy": "human",
@@ -28790,7 +28950,7 @@
     ],
     "answer": "宇治",
     "answerHistorical": "うぢ",
-    "answerModern": "うぢ",
+    "answerModern": "うじ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -28802,7 +28962,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "うじ"
+    ],
     "poemId": "p064",
     "prompt": "朝ぼらけ＿＿の川霧たえだえにあらはれわたる瀬々の網代木",
     "proposedBy": "human",
@@ -28820,7 +28982,7 @@
     ],
     "answer": "川霧",
     "answerHistorical": "かはぎり",
-    "answerModern": "かはぎり",
+    "answerModern": "かわぎり",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -28832,7 +28994,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かわぎり"
+    ],
     "poemId": "p064",
     "prompt": "朝ぼらけ宇治の＿＿たえだえにあらはれわたる瀬々の網代木",
     "proposedBy": "human",
@@ -29000,7 +29164,7 @@
     ],
     "answer": "恋に",
     "answerHistorical": "こひに",
-    "answerModern": "こひに",
+    "answerModern": "こいに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -29012,7 +29176,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいに"
+    ],
     "poemId": "p065",
     "prompt": "うらみわびほさぬ袖だにあるものを＿＿くちなむ名こそをしけれ",
     "proposedBy": "human",
@@ -29030,7 +29196,7 @@
     ],
     "answer": "恋",
     "answerHistorical": "こひ",
-    "answerModern": "こひ",
+    "answerModern": "こい",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -29042,7 +29208,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こい"
+    ],
     "poemId": "p065",
     "prompt": "うらみわびほさぬ袖だにあるものを＿にくちなむ名こそをしけれ",
     "proposedBy": "human",
@@ -29659,7 +29827,7 @@
     ],
     "answer": "夜半の",
     "answerHistorical": "よはの",
-    "answerModern": "よはの",
+    "answerModern": "よわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -29671,7 +29839,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よわの"
+    ],
     "poemId": "p068",
     "prompt": "心にもあらでうき世にながらへば恋しかるべき＿＿＿月かな",
     "proposedBy": "human",
@@ -29689,7 +29859,7 @@
     ],
     "answer": "夜半",
     "answerHistorical": "よは",
-    "answerModern": "よは",
+    "answerModern": "よわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -29701,7 +29871,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "よわ"
+    ],
     "poemId": "p068",
     "prompt": "心にもあらでうき世にながらへば恋しかるべき＿＿の月かな",
     "proposedBy": "human",
@@ -29899,7 +30071,7 @@
     ],
     "answer": "もみぢ葉は",
     "answerHistorical": "もみぢばは",
-    "answerModern": "もみぢばは",
+    "answerModern": "もみじばは",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -29911,7 +30083,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もみじばは"
+    ],
     "poemId": "p069",
     "prompt": "あらしふくみ室の山の＿＿＿＿＿竜田の川の錦なりけり",
     "proposedBy": "human",
@@ -30019,7 +30193,7 @@
     ],
     "answer": "川の",
     "answerHistorical": "かはの",
-    "answerModern": "かはの",
+    "answerModern": "かわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -30031,7 +30205,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かわの"
+    ],
     "poemId": "p069",
     "prompt": "あらしふくみ室の山のもみぢ葉は竜田の＿＿錦なりけり",
     "proposedBy": "human",
@@ -30049,7 +30225,7 @@
     ],
     "answer": "川",
     "answerHistorical": "かは",
-    "answerModern": "かは",
+    "answerModern": "かわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -30061,7 +30237,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かわ"
+    ],
     "poemId": "p069",
     "prompt": "あらしふくみ室の山のもみぢ葉は竜田の＿の錦なりけり",
     "proposedBy": "human",
@@ -30259,7 +30437,7 @@
     ],
     "answer": "夕ぐれ",
     "answerHistorical": "ゆふぐれ",
-    "answerModern": "ゆふぐれ",
+    "answerModern": "ゆうぐれ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -30271,7 +30449,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆうぐれ"
+    ],
     "poemId": "p070",
     "prompt": "さびしさに宿をたちいでてながむればいづこもおなじ秋の＿＿＿",
     "proposedBy": "human",
@@ -30289,7 +30469,7 @@
     ],
     "answer": "夕",
     "answerHistorical": "ゆふ",
-    "answerModern": "ゆふ",
+    "answerModern": "ゆう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -30301,7 +30481,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆう"
+    ],
     "poemId": "p070",
     "prompt": "さびしさに宿をたちいでてながむればいづこもおなじ秋の＿ぐれ",
     "proposedBy": "human",
@@ -30319,7 +30501,7 @@
     ],
     "answer": "夕されば",
     "answerHistorical": "ゆふされば",
-    "answerModern": "ゆふされば",
+    "answerModern": "ゆうされば",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -30331,7 +30513,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆうされば"
+    ],
     "poemId": "p071",
     "prompt": "＿＿＿＿門田の稲葉おとづれて芦のまろやに秋風ぞ吹く",
     "proposedBy": "human",
@@ -30349,7 +30533,7 @@
     ],
     "answer": "夕",
     "answerHistorical": "ゆふ",
-    "answerModern": "ゆふ",
+    "answerModern": "ゆう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -30361,7 +30545,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆう"
+    ],
     "poemId": "p071",
     "prompt": "＿されば門田の稲葉おとづれて芦のまろやに秋風ぞ吹く",
     "proposedBy": "human",
@@ -30946,7 +31132,7 @@
     ],
     "answer": "をのへの",
     "answerHistorical": "をのへの",
-    "answerModern": "をのへの",
+    "answerModern": "おのえの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -30958,7 +31144,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おのえの"
+    ],
     "poemId": "p073",
     "prompt": "高砂の＿＿＿＿桜咲きにけり外山のかすみたたずもあらなむ",
     "proposedBy": "human",
@@ -31514,7 +31702,7 @@
     ],
     "answer": "雲ゐに",
     "answerHistorical": "くもゐに",
-    "answerModern": "くもゐに",
+    "answerModern": "くもいに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -31526,7 +31714,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "くもいに"
+    ],
     "poemId": "p076",
     "prompt": "わたの原こぎいでてみれば久方の＿＿＿まがふ沖つ白波",
     "proposedBy": "human",
@@ -31724,7 +31914,7 @@
     ],
     "answer": "岩に",
     "answerHistorical": "いはに",
-    "answerModern": "いはに",
+    "answerModern": "いわに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -31736,7 +31926,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いわに"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ＿＿せかるる滝川のわれても末にあはむとぞ思ふ",
     "proposedBy": "human",
@@ -31754,7 +31946,7 @@
     ],
     "answer": "岩",
     "answerHistorical": "いは",
-    "answerModern": "いは",
+    "answerModern": "いわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -31766,7 +31958,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "いわ"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ＿にせかるる滝川のわれても末にあはむとぞ思ふ",
     "proposedBy": "human",
@@ -31784,7 +31978,7 @@
     ],
     "answer": "滝川の",
     "answerHistorical": "たきがはの",
-    "answerModern": "たきがはの",
+    "answerModern": "たきがわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -31796,7 +31990,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "たきがわの"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ岩にせかるる＿＿＿われても末にあはむとぞ思ふ",
     "proposedBy": "human",
@@ -31814,7 +32010,7 @@
     ],
     "answer": "滝川",
     "answerHistorical": "たきがは",
-    "answerModern": "たきがは",
+    "answerModern": "たきがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -31826,7 +32022,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "たきがわ"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ岩にせかるる＿＿のわれても末にあはむとぞ思ふ",
     "proposedBy": "human",
@@ -31844,7 +32042,7 @@
     ],
     "answer": "末に",
     "answerHistorical": "すゑに",
-    "answerModern": "すゑに",
+    "answerModern": "すえに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -31856,7 +32054,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "すえに"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ岩にせかるる滝川のわれても＿＿あはむとぞ思ふ",
     "proposedBy": "human",
@@ -31874,7 +32074,7 @@
     ],
     "answer": "末",
     "answerHistorical": "すゑ",
-    "answerModern": "すゑ",
+    "answerModern": "すえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -31886,7 +32086,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "すえ"
+    ],
     "poemId": "p077",
     "prompt": "瀬をはやみ岩にせかるる滝川のわれても＿にあはむとぞ思ふ",
     "proposedBy": "human",
@@ -31904,7 +32106,7 @@
     ],
     "answer": "淡路島",
     "answerHistorical": "あはぢしま",
-    "answerModern": "あはぢしま",
+    "answerModern": "あわじしま",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -31916,7 +32118,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "あわじしま"
+    ],
     "poemId": "p078",
     "prompt": "＿＿＿かよふ千鳥のなく声に幾夜ねざめぬ須磨の関守",
     "proposedBy": "human",
@@ -31994,7 +32198,7 @@
     ],
     "answer": "声に",
     "answerHistorical": "こゑに",
-    "answerModern": "こゑに",
+    "answerModern": "こえに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -32006,7 +32210,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こえに"
+    ],
     "poemId": "p078",
     "prompt": "淡路島かよふ千鳥のなく＿＿幾夜ねざめぬ須磨の関守",
     "proposedBy": "human",
@@ -32024,7 +32230,7 @@
     ],
     "answer": "声",
     "answerHistorical": "こゑ",
-    "answerModern": "こゑ",
+    "answerModern": "こえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -32036,7 +32242,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こえ"
+    ],
     "poemId": "p078",
     "prompt": "淡路島かよふ千鳥のなく＿に幾夜ねざめぬ須磨の関守",
     "proposedBy": "human",
@@ -33485,7 +33693,7 @@
     ],
     "answer": "ひまさへ",
     "answerHistorical": "ひまさへ",
-    "answerModern": "ひまさへ",
+    "answerModern": "ひまさえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -33497,7 +33705,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ひまさえ"
+    ],
     "poemId": "p085",
     "prompt": "夜もすがら物思ふころは明けやらで閨の＿＿＿＿つれなかりけり",
     "proposedBy": "human",
@@ -33635,7 +33845,7 @@
     ],
     "answer": "かこち顔なる",
     "answerHistorical": "かこちがほなる",
-    "answerModern": "かこちがほなる",
+    "answerModern": "かこちがおなる",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -33647,7 +33857,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "かこちがおなる"
+    ],
     "poemId": "p086",
     "prompt": "なげけとて月やは物を思はする＿＿＿＿＿＿わが涙かな",
     "proposedBy": "human",
@@ -33665,7 +33877,7 @@
     ],
     "answer": "顔",
     "answerHistorical": "がほ",
-    "answerModern": "がほ",
+    "answerModern": "がお",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -33677,7 +33889,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "がお"
+    ],
     "poemId": "p086",
     "prompt": "なげけとて月やは物を思はするかこち＿なるわが涙かな",
     "proposedBy": "human",
@@ -34054,7 +34268,7 @@
     ],
     "answer": "夕ぐれ",
     "answerHistorical": "ゆふぐれ",
-    "answerModern": "ゆふぐれ",
+    "answerModern": "ゆうぐれ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -34066,7 +34280,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆうぐれ"
+    ],
     "poemId": "p087",
     "prompt": "村雨の露もまだひぬまきの葉に霧たちのぼる秋の＿＿＿",
     "proposedBy": "human",
@@ -34084,7 +34300,7 @@
     ],
     "answer": "夕",
     "answerHistorical": "ゆふ",
-    "answerModern": "ゆふ",
+    "answerModern": "ゆう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -34096,7 +34312,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆう"
+    ],
     "poemId": "p087",
     "prompt": "村雨の露もまだひぬまきの葉に霧たちのぼる秋の＿ぐれ",
     "proposedBy": "human",
@@ -34114,7 +34332,7 @@
     ],
     "answer": "難波江の",
     "answerHistorical": "なにはえの",
-    "answerModern": "なにはえの",
+    "answerModern": "なにわえの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -34126,7 +34344,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "なにわえの"
+    ],
     "poemId": "p088",
     "prompt": "＿＿＿＿芦のかりねのひとよゆゑみをつくしてや恋ひわたるべき",
     "proposedBy": "human",
@@ -34144,7 +34364,7 @@
     ],
     "answer": "難波江",
     "answerHistorical": "なにはえ",
-    "answerModern": "なにはえ",
+    "answerModern": "なにわえ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -34156,7 +34376,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "なにわえ"
+    ],
     "poemId": "p088",
     "prompt": "＿＿＿の芦のかりねのひとよゆゑみをつくしてや恋ひわたるべき",
     "proposedBy": "human",
@@ -34292,7 +34514,7 @@
     ],
     "answer": "恋ひわたるべき",
     "answerHistorical": "こひわたるべき",
-    "answerModern": "こひわたるべき",
+    "answerModern": "こいわたるべき",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       5
@@ -34304,7 +34526,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "こいわたるべき"
+    ],
     "poemId": "p088",
     "prompt": "難波江の芦のかりねのひとよゆゑみをつくしてや＿＿＿＿＿＿＿",
     "proposedBy": "human",
@@ -34411,7 +34635,7 @@
     ],
     "answer": "をよ",
     "answerHistorical": "をよ",
-    "answerModern": "をよ",
+    "answerModern": "およ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       1
@@ -34423,7 +34647,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "およ"
+    ],
     "poemId": "p089",
     "prompt": "玉の＿＿たえなばたえねながらへば忍ぶることの弱りもぞする",
     "proposedBy": "human",
@@ -34470,7 +34696,7 @@
     ],
     "answer": "雄島の",
     "answerHistorical": "をじまの",
-    "answerModern": "をじまの",
+    "answerModern": "おじまの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -34482,7 +34708,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おじまの"
+    ],
     "poemId": "p090",
     "prompt": "見せばやな＿＿＿あまの袖だにもぬれにぞぬれし色はかはらず",
     "proposedBy": "human",
@@ -34500,7 +34728,7 @@
     ],
     "answer": "雄島",
     "answerHistorical": "をじま",
-    "answerModern": "をじま",
+    "answerModern": "おじま",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -34512,7 +34740,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おじま"
+    ],
     "poemId": "p090",
     "prompt": "見せばやな＿＿のあまの袖だにもぬれにぞぬれし色はかはらず",
     "proposedBy": "human",
@@ -34887,7 +35117,7 @@
     ],
     "answer": "潮干に",
     "answerHistorical": "しほひに",
-    "answerModern": "しほひに",
+    "answerModern": "しおひに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -34899,7 +35129,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しおひに"
+    ],
     "poemId": "p092",
     "prompt": "わが袖は＿＿＿みえぬ沖の石の人こそしらねかわくまもなし",
     "proposedBy": "human",
@@ -34917,7 +35149,7 @@
     ],
     "answer": "潮干",
     "answerHistorical": "しほひ",
-    "answerModern": "しほひ",
+    "answerModern": "しおひ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -34929,7 +35161,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "しおひ"
+    ],
     "poemId": "p092",
     "prompt": "わが袖は＿＿にみえぬ沖の石の人こそしらねかわくまもなし",
     "proposedBy": "human",
@@ -35244,7 +35478,7 @@
     ],
     "answer": "小舟の",
     "answerHistorical": "をぶねの",
-    "answerModern": "をぶねの",
+    "answerModern": "おぶねの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -35256,7 +35490,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おぶねの"
+    ],
     "poemId": "p093",
     "prompt": "世の中はつねにもがもななぎさこぐあまの＿＿＿つなでかなしも",
     "proposedBy": "human",
@@ -35274,7 +35510,7 @@
     ],
     "answer": "小舟",
     "answerHistorical": "をぶね",
-    "answerModern": "をぶね",
+    "answerModern": "おぶね",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -35286,7 +35522,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おぶね"
+    ],
     "poemId": "p093",
     "prompt": "世の中はつねにもがもななぎさこぐあまの＿＿のつなでかなしも",
     "proposedBy": "human",
@@ -35902,7 +36140,7 @@
     ],
     "answer": "庭の",
     "answerHistorical": "にはの",
-    "answerModern": "にはの",
+    "answerModern": "にわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -35914,7 +36152,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "にわの"
+    ],
     "poemId": "p096",
     "prompt": "花さそふ嵐の＿＿雪ならでふりゆくものはわが身なりけり",
     "proposedBy": "human",
@@ -35932,7 +36172,7 @@
     ],
     "answer": "庭",
     "answerHistorical": "には",
-    "answerModern": "には",
+    "answerModern": "にわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -35944,7 +36184,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "にわ"
+    ],
     "poemId": "p096",
     "prompt": "花さそふ嵐の＿の雪ならでふりゆくものはわが身なりけり",
     "proposedBy": "human",
@@ -36231,7 +36473,7 @@
     ],
     "answer": "夕なぎに",
     "answerHistorical": "ゆふなぎに",
-    "answerModern": "ゆふなぎに",
+    "answerModern": "ゆうなぎに",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -36243,7 +36485,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆうなぎに"
+    ],
     "poemId": "p097",
     "prompt": "こぬ人をまつほの浦の＿＿＿＿焼くやもしほの身もこがれつつ",
     "proposedBy": "human",
@@ -36261,7 +36505,7 @@
     ],
     "answer": "夕",
     "answerHistorical": "ゆふ",
-    "answerModern": "ゆふ",
+    "answerModern": "ゆう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -36273,7 +36517,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆう"
+    ],
     "poemId": "p097",
     "prompt": "こぬ人をまつほの浦の＿なぎに焼くやもしほの身もこがれつつ",
     "proposedBy": "human",
@@ -36290,7 +36536,7 @@
     ],
     "answer": "もしほの",
     "answerHistorical": "もしほの",
-    "answerModern": "もしほの",
+    "answerModern": "もしおの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       4
@@ -36302,7 +36548,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "もしおの"
+    ],
     "poemId": "p097",
     "prompt": "こぬ人をまつほの浦の夕なぎに焼くや＿＿＿＿身もこがれつつ",
     "proposedBy": "human",
@@ -36439,7 +36687,7 @@
     ],
     "answer": "小川の",
     "answerHistorical": "をがはの",
-    "answerModern": "をがはの",
+    "answerModern": "おがわの",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -36451,7 +36699,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おがわの"
+    ],
     "poemId": "p098",
     "prompt": "風そよぐならの＿＿＿夕ぐれはみそぎぞ夏のしるしなりける",
     "proposedBy": "human",
@@ -36469,7 +36719,7 @@
     ],
     "answer": "小川",
     "answerHistorical": "をがは",
-    "answerModern": "をがは",
+    "answerModern": "おがわ",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       2
@@ -36481,7 +36731,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "おがわ"
+    ],
     "poemId": "p098",
     "prompt": "風そよぐならの＿＿の夕ぐれはみそぎぞ夏のしるしなりける",
     "proposedBy": "human",
@@ -36499,7 +36751,7 @@
     ],
     "answer": "夕ぐれは",
     "answerHistorical": "ゆふぐれは",
-    "answerModern": "ゆふぐれは",
+    "answerModern": "ゆうぐれは",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -36511,7 +36763,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆうぐれは"
+    ],
     "poemId": "p098",
     "prompt": "風そよぐならの小川の＿＿＿＿みそぎぞ夏のしるしなりける",
     "proposedBy": "human",
@@ -36529,7 +36783,7 @@
     ],
     "answer": "夕",
     "answerHistorical": "ゆふ",
-    "answerModern": "ゆふ",
+    "answerModern": "ゆう",
     "batchEvidenceRef": "docs/H04_BATCH_EVIDENCE.md",
     "blankedKu": [
       3
@@ -36541,7 +36795,9 @@
     "confirmedOn": "2026-09-04",
     "normalization": "kana",
     "note": null,
-    "partialAnswers": [],
+    "partialAnswers": [
+      "ゆう"
+    ],
     "poemId": "p098",
     "prompt": "風そよぐならの小川の＿ぐれはみそぎぞ夏のしるしなりける",
     "proposedBy": "human",

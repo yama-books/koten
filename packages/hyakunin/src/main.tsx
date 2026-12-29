@@ -624,8 +624,26 @@ export async function flushStats(port: ApplicationPort): Promise<void> {
   }
 }
 
-applyTheme(savedTheme());
-const mount = document.getElementById('app');
-if (mount) { installPressPuyo(); render(<ErrorBoundary><App /></ErrorBoundary>, mount); }
-// index.html の起動画面（ネコと読み込みバー）は、最初の画面を描いたら外す。
-document.getElementById('boot')?.remove();
+/** index.html の起動画面が用意する。開発中は CSS を別に読まないので ready がない。 */
+const boot = (window as { hyakuninBoot?: { ready: Promise<unknown> | null; fail: () => void } }).hyakuninBoot;
+
+function start() {
+  applyTheme(savedTheme());
+  const mount = document.getElementById('app');
+  if (mount) { installPressPuyo(); render(<ErrorBoundary><App /></ErrorBoundary>, mount); }
+  // index.html の起動画面（ネコと読み込みバー）は、最初の画面を描いたら外す。
+  document.getElementById('boot')?.remove();
+  if (import.meta.env.PROD && import.meta.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1') keepForNextTime();
+}
+
+/** 2 回目からは端末に残した画面で開く（sw-template.js）。最初の表示の通信を邪魔しないよう、読み込みが済んでから始める。 */
+function keepForNextTime() {
+  if (!('serviceWorker' in navigator)) return;
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const register = () => { void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
+
+if (boot?.ready) void boot.ready.then(start, () => {});
+else start();
