@@ -5,7 +5,7 @@ import type { Word } from '../data/schema.ts';
 import { buildEvent, eventIdFor, KANA_APP_VERSION, localDateOf, QUESTIONS_PER_SESSION } from '../domain/practice.ts';
 import { chooseWords, ruleStates, wordStates, type Selection, type WordState } from '../domain/recommend.ts';
 import type { RecordStore } from '../storage/records.ts';
-import { runSync, savedSyncCode } from '../storage/sync.ts';
+import { runSync, savedSyncCode, watchSyncSelectionChange } from '../storage/sync.ts';
 import { ReportDialog, type ReportInput } from './components/ReportDialog.tsx';
 import { CATEGORIES, Choose } from './screens/Choose.tsx';
 import { Home } from './screens/Home.tsx';
@@ -67,7 +67,9 @@ export function App({ store, words, dataVersion, search = '', random = Math.rand
     // 通信が戻ったら、失敗の間隔を待たずに同期する。
     const onOnline = () => syncInBackground(true);
     window.addEventListener('online', onOnline);
-    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('online', onOnline); };
+    // 別のタブで同期先が変わったら、誤送信を避けるため同期を止める。
+    const unwatchSync = watchSyncSelectionChange(() => {});
+    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('online', onOnline); unwatchSync(); };
   }, []);
   useEffect(() => {
     if (screen === 'practice') return;
