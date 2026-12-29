@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { execFileSync } from 'node:child_process';
-import { cpSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,8 +45,49 @@ const copyPublicAssets: Plugin = {
   },
 };
 
+/**
+ * 最初の表示を通信の遅い所でも早く出す（2026-12-29 利用者指示）。
+ *
+ * 1. CSS を head から外す。head の CSS は届くまで何も描かせず、HTML に入れた起動画面まで真っ白にしていた。
+ * 2. CSS の 8 割を占めるフォントの定義を別のファイルに分け、画面を出すのに待たないようにする。
+ * 3. 歌のデータを、アプリ本体と並行して読み始める。
+ * 4. 2 回目からの起動に使う常駐処理（sw.js）へ、この版のファイル一覧を書き込む。
+ */
+const firstPaint: Plugin = {
+  name: 'hyakunin-first-paint',
+  apply: 'build',
+  enforce: 'post',
+  writeBundle({ dir }) {
+    if (!dir) throw new Error('Hyakunin requires a build output directory.');
+    const read = (file: string) => readFileSync(join(dir, file), 'utf8');
+    const page = read('index.html');
+    const links = [...page.matchAll(/\s*<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)];
+    const entry = page.match(/<script type="module"[^>]*src="([^"]+)"/)?.[1];
+    const assets = readdirSync(join(dir, 'assets'));
+    const poems = assets.find((name) => /^poems-.*\.json$/.test(name));
+    if (links.length !== 1 || !entry || !poems) throw new Error('first-paint: index.html の形が想定と違います。');
+    const [tag, appHref] = links[0]!;
+    const base = appHref.slice(0, appHref.lastIndexOf('/') + 1);
+    const appFile = `assets/${appHref.slice(base.length)}`;
+    const faces: string[] = [];
+    const appCss = read(appFile).replace(/@font-face\s*\{[^}]*\}/g, (face) => { faces.push(face); return ''; });
+    if (faces.length === 0) throw new Error('first-paint: フォントの定義が見つかりません。');
+    const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 10);
+    const fontsName = `fonts-${hash(faces.join(''))}.css`;
+    writeFileSync(join(dir, appFile), appCss);
+    writeFileSync(join(dir, 'assets', fontsName), faces.join(''));
+    const styles = JSON.stringify({ app: appHref, fonts: base + fontsName });
+    const html = page.replace(tag, `<link rel="preload" as="fetch" crossorigin href="${base}${poems}"><script>window.hyakuninStyles=${styles}</script>`);
+    writeFileSync(join(dir, 'index.html'), html);
+    const files = readdirSync(join(dir, 'assets')).filter((name) => /\.(js|css|json)$/.test(name)).sort().map((name) => `assets/${name}`);
+    const worker = readFileSync(fileURLToPath(new URL('./sw-template.js', import.meta.url)), 'utf8');
+    const version = hash(worker + html + files.map((file) => file + hash(read(file))).join());
+    writeFileSync(join(dir, 'sw.js'), worker.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files)).replace('__ENTRY__', entry));
+  },
+};
+
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/100/',
   build: { copyPublicDir: false },
-  plugins: [preact(), cardAssetCheck, copyPublicAssets],
+  plugins: [preact(), cardAssetCheck, copyPublicAssets, firstPaint],
 });

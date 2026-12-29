@@ -1,6 +1,6 @@
 const imageUrls = {
-  correct: new URL('../../../../../assets/feedback/correct-maru.webp', import.meta.url).href,
-  incorrect: new URL('../../../../../assets/feedback/needs-review-check.webp', import.meta.url).href,
+  correct: new URL('../../../../../assets/feedback/correct-maru-bold.svg', import.meta.url).href,
+  incorrect: new URL('../../../../../assets/feedback/needs-review-check-bold.svg', import.meta.url).href,
   perfect: new URL('../../../../../assets/feedback/perfect-hanamaru.webp', import.meta.url).href,
 } as const;
 

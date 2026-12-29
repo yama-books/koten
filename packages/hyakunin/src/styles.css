@@ -1492,3 +1492,43 @@ button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; backgro
 .mission-launch__ring g[data-ring="2"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 55%, #c08a2b); }
 .mission-launch__ring g[data-ring="3"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 45%, #3d6b8c); }
 .mission-launch__head button.mission-launch__ring { flex: none; inline-size: 62px; block-size: 62px; min-inline-size: 0; max-inline-size: 62px; margin: 0 0 0 auto; padding: 0; }
+
+/*
+ * 答え合わせの見せ方（2026-12-29 利用者指示）。印がぴょこっと出てから、下に吹き出しがふわっと浮かぶ。
+ * 丸は書き順どおりに回して描き、✓ は左から払って描く。吹き出しの丸いしっぽは印の列を指す。
+ */
+@property --hy-maru-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.session #answer-help { text-align: center; }
+.session .answer-feedback {
+  position: relative; box-sizing: border-box; margin-block: 1.35rem var(--space-md); border: 0; border-radius: 1.4rem;
+  padding: var(--space-sm) var(--space-md); background: #fff; text-align: center;
+  box-shadow: inset 0 -4px 0 rgb(37 33 43 / .05), 0 2px 0 rgb(37 33 43 / .04), 0 8px 20px rgb(37 33 43 / .12);
+}
+.session .answer-feedback::before, .session .answer-feedback::after { content: ''; position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 -1px 3px rgb(37 33 43 / .1); }
+.session .answer-feedback::before { inset-block-start: -.5rem; inset-inline-start: 1.5rem; inline-size: .8rem; block-size: .8rem; }
+.session .answer-feedback::after { inset-block-start: -1rem; inset-inline-start: 1.05rem; inline-size: .45rem; block-size: .45rem; }
+.session .answer-feedback p { margin-block: 0; }
+.session .answer-feedback p + p { margin-block-start: var(--space-3xs); }
+.session .answer-feedback .answer-feedback__label { font-weight: 700; font-size: var(--text-sm); }
+/* 正解のときは ○ と「正解：」が並ぶので、見出しは読み上げにだけ残す。 */
+.session .answer-feedback[data-mark='maru'] .answer-feedback__label { position: absolute; clip-path: inset(50%); }
+.session .answer-word { font-family: var(--font-poem); font-size: var(--text-xl); line-height: 1.4; }
+.session .answer-word[data-long] { font-size: var(--text-md); }
+@media (prefers-reduced-motion: no-preference) {
+  .feedback-mark--correct img { animation: hy-maru-draw 460ms cubic-bezier(.45, .05, .35, 1) both; mask-image: conic-gradient(from 218deg at 60% 61%, #000 var(--hy-maru-sweep), transparent 0); }
+  .feedback-mark--incorrect img { animation: hy-check-hop 440ms ease-out both; }
+  .session .answer-feedback { animation: hy-feedback-float 380ms cubic-bezier(.34, 1.4, .64, 1) 240ms both; transform-origin: 1.6rem 0; }
+}
+@keyframes hy-maru-draw {
+  from { --hy-maru-sweep: 0deg; transform: scale(1); }
+  72% { --hy-maru-sweep: 360deg; transform: scale(1); }
+  86% { --hy-maru-sweep: 360deg; transform: scale(1.18); }
+  to { --hy-maru-sweep: 360deg; transform: scale(1); }
+}
+@keyframes hy-check-hop {
+  from { opacity: 0; transform: translateY(8px) scale(.4); clip-path: inset(-20% 100% -20% -20%); }
+  45% { opacity: 1; transform: translateY(-7px) scale(1.2); clip-path: inset(-20%); }
+  72% { transform: translateY(1px) scale(.94); }
+  to { opacity: 1; transform: none; clip-path: inset(-20%); }
+}
+@keyframes hy-feedback-float { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
