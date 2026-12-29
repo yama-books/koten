@@ -22,7 +22,7 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
   const [reports, setReports] = useState<readonly Report[]>([]);
   const [status, setStatus] = useState('');
   const [syncCode, setSyncCode] = useState<string | null>(() => savedSyncCode());
-  const [discovered] = useState<string | null>(() => discoveredSyncCode());
+  const [discovered, setDiscovered] = useState<string | null>(() => discoveredSyncCode());
   const [syncStatus, setSyncStatus] = useState('');
   const [syncBusy, setSyncBusy] = useState(false);
   const [joinInput, setJoinInput] = useState('');
@@ -40,7 +40,9 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
     const saved = savedSyncCode();
     if (saved) adoptSyncCode(saved);
     return watchSyncSelectionChange(() => {
+      // 「見つかった同期グループを使う」が古い同期先のまま残らないよう読み直す。
       setSyncCode(null); setShowShare(false); setProposed(undefined);
+      setDiscovered(discoveredSyncCode()); setConfirmCreate(false);
       setSyncStatus(SYNC_CHANGED_MESSAGE);
     });
   }, []);
