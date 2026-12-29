@@ -291,7 +291,7 @@ try {
         if (await restorePage.locator('.onboarding').count()) {
           await restorePage.getByRole('button', { name: 'OK', exact: true }).click();
         }
-        await restorePage.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(restorePage);
         await restorePage.getByRole('button', { name: /^歌本文/ }).click();
         await restorePage.waitForSelector('.range-picker');
         await restorePage.getByRole('button', { name: 'この範囲で始める' }).click();
@@ -352,7 +352,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
         await page.evaluate(size => { document.documentElement.style.fontSize = size; }, `${16 * zoom}px`);
@@ -393,7 +393,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^歌本文/ }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -465,7 +465,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -541,7 +541,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -587,7 +587,7 @@ try {
         // 1番だけに絞る。掛詞の一言を持つのは 1 番の句 2 で、この範囲なら 5 句すべてが出る。
         // 種によってどの句が先に来るかは変わるので、一言が出るまで進める。出なければ下で違反にする。
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^歌本文/ }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -692,7 +692,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=10`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: /^本番/ }).click();
         await page.waitForSelector('.range-picker');
         await page.getByRole('button', { name: '紙に書く' }).click();
@@ -735,7 +735,7 @@ try {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: '作者', exact: true }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -806,7 +806,7 @@ try {
           database.close();
         });
         await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+        await openLearningMethods(page);
         await page.getByRole('button', { name: '作者', exact: true }).click();
         await page.waitForSelector('.range-picker');
         await startRange();
@@ -869,7 +869,7 @@ try {
         for (const skill of ['歌本文', '作者'] as const) {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-          await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+          await openLearningMethods(page);
           await page.getByRole('button', { name: skill, exact: true }).click();
           await page.waitForSelector('.range-picker');
           await startRange();
@@ -930,7 +930,7 @@ try {
         for (const pick of [0, 1]) {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(`${baseUrl}?from=1&to=1`, { waitUntil: 'domcontentloaded' });
-          await page.getByRole('button', { name: '学習方法を選ぶ' }).click();
+          await openLearningMethods(page);
           await page.getByRole('button', { name: '作者', exact: true }).click();
           await page.waitForSelector('.range-picker');
           await startRange();
@@ -1151,6 +1151,35 @@ async function waitForServer(url: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error('vite preview が30秒以内に応答しませんでした');
+}
+
+/**
+ * 「学習方法を選ぶ」を開き、選択肢の位置が止まるまで待つ。
+ * 開く途中は選択肢が動く。押した位置と離した位置が別のボタンになると、クリックは親の要素へ届き、
+ * どの学習方法も始まらないまま `.range-picker` を待ち続ける（CI で時々起きた停止の原因）。
+ */
+async function openLearningMethods(target: any): Promise<void> {
+  await target.getByRole('button', { name: '学習方法を選ぶ' }).click();
+  await target.waitForSelector('#home-learning-method-panel[data-open="true"]');
+  await target.evaluate(async () => {
+    const panel = document.getElementById('home-learning-method-panel')!;
+    const started = performance.now();
+    let previous = '';
+    let quiet = 0;
+    // 動きが終わったあとにページの位置を直すことがあるので、位置も続けて同じになるまで見る。
+    while (quiet < 5) {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const moving = panel.getAnimations({ subtree: true }).some(animation =>
+        animation.effect?.getComputedTiming().iterations !== Infinity && (animation.playState === 'running' || animation.pending));
+      const position = [...panel.querySelectorAll('button')].map(button => {
+        const rect = button.getBoundingClientRect();
+        return `${rect.top},${rect.left},${rect.height}`;
+      }).join('/');
+      quiet = !moving && position === previous ? quiet + 1 : 0;
+      previous = position;
+      if (performance.now() - started > 5000) throw new Error('「学習方法を選ぶ」の開く動きが5秒以内に収まりません');
+    }
+  });
 }
 
 async function assertPortFree(candidate: number): Promise<void> {
