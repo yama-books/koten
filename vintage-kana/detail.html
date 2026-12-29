@@ -14,8 +14,17 @@
 <link rel="manifest" href="./site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script>
+// 書体の一覧は、待機画面を先に描けるように、描画を止めない形で読む。字形を待つ処理は VkmFonts を待ってから始める。
+window.VkmFonts=Promise.all([
+ "https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap",
+ "https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+].map(href=>new Promise(resolve=>{
+ const link=document.createElement("link");
+ link.rel="stylesheet";link.href=href;link.onload=link.onerror=resolve;
+ document.head.append(link);
+})));
+</script>
 <style>
 :root{
   --bg:#fbf7f5;--paper:#fffdfb;--paper2:#fdf6f4;--ink:#2f3138;--muted:#77737a;
@@ -144,7 +153,8 @@ details.moreInfo summary{cursor:pointer;font-weight:700;font-size:12px}
 .choices.glyphChoices .choice{font-family:"Noto Serif Hentaigana","Klee One","Yu Mincho",serif;font-size:48px}
 .quizFreeAnswer{display:flex;gap:8px;max-width:470px;margin:12px auto 0}
 .quizFreeAnswer[hidden]{display:none}
-.quizFreeAnswer input{min-width:0;flex:1;border:1px solid var(--line);border-radius:15px;background:#fff;padding:12px 14px;font-family:var(--font-poem);font-size:19px;outline:none}
+.quizFreeAnswer__field{position:relative;flex:1;min-width:0;display:grid}
+.quizFreeAnswer input{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:15px;background:#fff;padding:12px 14px;font-family:var(--font-poem);font-size:19px;outline:none}
 .quizFreeAnswer input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(53,107,158,.12)}
 .quizFreeAnswer input.correct{background:#e8f0e5;border-color:#93a78d}
 .quizFreeAnswer input.wrong{background:#fff0e8;border-color:#d2a083}
@@ -152,6 +162,27 @@ details.moreInfo summary{cursor:pointer;font-weight:700;font-size:12px}
 .choice:active{transform:scale(.985)}
 .choice.correct{border-color:var(--ok);background:#edf5ed;color:#32432e}
 .choice.wrong{border-color:var(--danger);background:#fff0e8;color:#6f3a26}
+/* 採点の印（百人一首と同じ形と動き。2026-12-29 利用者指示）。丸は書き順どおりに回して描き、✓ は左から払って描く。 */
+@property --vkm-maru-sweep{syntax:"<angle>";inherits:false;initial-value:360deg}
+.answerMark{display:block;pointer-events:none}
+.choice{position:relative}
+.choice>.answerMark{position:absolute;left:8px;top:50%;width:34px;height:34px;margin-top:-17px}
+.quizFreeAnswer__field>.answerMark{position:absolute;right:8px;top:50%;width:32px;height:32px;margin-top:-16px}
+.quizFreeAnswer__field:has(>.answerMark)>input{padding-right:46px}
+.decipherResultRow em{display:inline-flex;align-items:center;gap:6px}
+.decipherResultRow .answerMark{width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){
+ .answerMark[src$="mark-maru.svg"]{-webkit-mask-image:conic-gradient(from 218deg at 60% 61%,#000 var(--vkm-maru-sweep),transparent 0);mask-image:conic-gradient(from 218deg at 60% 61%,#000 var(--vkm-maru-sweep),transparent 0);animation:vkm-maru-draw 340ms cubic-bezier(.45,.05,.35,1) var(--mark-delay,0ms) backwards,vkm-maru-hop 460ms ease-out var(--mark-delay,0ms) backwards}
+ .answerMark[src$="mark-check.svg"]{animation:vkm-check-hop 440ms ease-out var(--mark-delay,0ms) backwards}
+}
+@keyframes vkm-maru-draw{from{--vkm-maru-sweep:0deg}to{--vkm-maru-sweep:360deg}}
+@keyframes vkm-maru-hop{from,72%{scale:1}86%{scale:1.18}to{scale:1}}
+@keyframes vkm-check-hop{
+ from{opacity:0;scale:.4;translate:0 8px;clip-path:inset(-20% 100% -20% -20%)}
+ 45%{scale:1.2;translate:0 -7px;clip-path:inset(-20%)}
+ 72%{scale:.94;translate:0 1px}
+ to{scale:1;translate:0 0;clip-path:inset(-20%)}
+}
 .feedback{min-height:34px;margin-top:12px;font-size:13px;line-height:1.6;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Serif Hentaigana",sans-serif}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
 .btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#fff;color:var(--ink);font-weight:700}
@@ -174,9 +205,9 @@ details.moreInfo summary{cursor:pointer;font-weight:700;font-size:12px}
 .setResultGlyphs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 8px}
 .setResultGlyph{position:relative;aspect-ratio:1/1.12;min-width:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:2px;font:inherit;color:var(--ink);cursor:pointer}
 .setResultGlyph__char{font-family:"Noto Serif Hentaigana","Klee One","Yu Mincho",serif;font-size:30px;line-height:1}
-.setResultGlyph__mark{position:absolute;top:3px;right:4px;font-size:11px;line-height:1;color:var(--ok)}
+/* 字の形を隠さないよう、枠の角に掛ける。 */
+.setResultGlyph__mark{position:absolute;top:-8px;right:-6px;width:20px;height:20px}
 .setResultGlyph.isWrong{background:#fff0e8;border-color:var(--danger)}
-.setResultGlyph.isWrong .setResultGlyph__mark{color:var(--danger);font-weight:700}
 @media(max-width:340px){.setResultGlyph__char{font-size:25px}}
 .recordScreen{text-align:left}
 .recordSummary{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:3px 0 12px;margin-bottom:14px}
@@ -610,7 +641,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.8;padding:5px 3px}
         <div id="choices" class="choices"></div>
         <form id="quizFreeAnswer" class="quizFreeAnswer" hidden>
           
-          <input id="quizFreeInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="quizFreeAnswer__field"><input id="quizFreeInput" autocomplete="off" autocapitalize="off" spellcheck="false"></span>
           <button class="btn primary" type="submit">答える</button>
         </form>
         <div id="feedback" class="feedback"></div>
@@ -1405,8 +1436,8 @@ function renderQuizResultGlyphs(){
    const questions=quizSet.decipherResults||[];
    const glyphs=VintageKanaDecipher.collectSetGlyphs(questions);
    root.innerHTML=
-     '<div class="decipherResultSummary__phrases">'+questions.map(r=>
-       '<div class="decipherResultRow"><strong>'+escapeHtml(r.reading)+'</strong><em>'+(r.correct?"正解":"要復習")+'</em></div>'
+     '<div class="decipherResultSummary__phrases">'+questions.map((r,i)=>
+       '<div class="decipherResultRow"><strong>'+escapeHtml(r.reading)+'</strong><em>'+answerMarkHtml(r.correct,"",i)+(r.correct?"正解":"要復習")+'</em></div>'
      ).join("")+'</div>'+
      '<div class="decipherResultSummary__header">今回出会った字形 <span>'+glyphs.length+'字</span></div>'+
      '<div class="decipherSummaryFilters" role="group" aria-label="今回出会った字形の絞り込み">'+
@@ -1424,14 +1455,14 @@ function renderQuizResultGlyphs(){
    return;
  }
  const results=quizSet.results||[];
- root.innerHTML=results.map(r=>{
+ root.innerHTML=results.map((r,i)=>{
    const state=r.correct?"正解":"間違えた字";
    return '<button type="button" class="setResultGlyph'+(r.correct?"":" isWrong")+'"'+
      ' data-glyph-info data-character="'+escapeHtml(r.character)+'"'+
      ' data-kana="'+escapeHtml(r.kana)+'" data-jibo="'+escapeHtml(r.jibo||"")+'"'+
      ' aria-label="'+escapeHtml(r.character+" "+state+"。読みと字母を見る")+'">'+
      '<span class="setResultGlyph__char">'+escapeHtml(r.character)+'</span>'+
-     '<span class="setResultGlyph__mark" aria-hidden="true">'+(r.correct?"◎":"✓")+'</span>'+
+     answerMarkHtml(r.correct,"setResultGlyph__mark",i)+
      '</button>';
  }).join("");
  bindGlyphInfoCards(root);
@@ -1808,6 +1839,14 @@ function renderDecipherBreakdown(tokens,correct){
  bindGlyphInfoCards(root);
 }
 // 解読は語句単位で採点。正解時のみ、表示した字形をそれぞれ学習イベント化する。
+/** 採点の印。正誤は隣の文でも伝えるので、読み上げからは外す。結果の一覧では1つずつ順に出す。 */
+const MARU_IMAGE='<img src="./mark-maru.svg" alt="" aria-hidden="true"';
+const CHECK_IMAGE='<img src="./mark-check.svg" alt="" aria-hidden="true"';
+function answerMarkHtml(correct,className="",order=0){
+ return (correct?MARU_IMAGE:CHECK_IMAGE)+' class="answerMark'+(className?" "+className:"")+'" style="--mark-delay:'+order*80+'ms">';
+}
+function showAnswerMark(parent,correct){parent?.insertAdjacentHTML("beforeend",answerMarkHtml(correct));}
+function clearAnswerMark(input){input.parentElement?.querySelector(".answerMark")?.remove();}
 function newDecipherQuiz(){
  if(quizSet.answered>=QUIZ_SET_SIZE){showQuizResult();return}
  answered=false;
@@ -1833,6 +1872,7 @@ function newDecipherQuiz(){
  input.value="";input.readOnly=false;input.placeholder="ひらがなで入力";
  input.setAttribute("aria-label",input.placeholder);
  input.classList.remove("correct","wrong");
+ clearAnswerMark(input);
  if(!decipherPhrases.length){
    glyph.textContent="…";
    question.textContent="出題データを読み込めませんでした。";
@@ -1859,6 +1899,7 @@ function newDecipherQuiz(){
    const correct=VintageKanaDecipher.isCorrectAnswer(raw,phrase.reading);
    input.classList.toggle("correct",correct);
    input.classList.toggle("wrong",!correct);
+   showAnswerMark(input.parentElement,correct);
    feedback.textContent=correct?"正解です。":"正解は「"+phrase.reading+"」です。";
    VintageKanaQuizMotion.answer(glyph,correct);
    const now=new Date();
@@ -1934,6 +1975,7 @@ function newQuiz(){
  input.value="";
  input.readOnly=false;
  input.classList.remove("correct","wrong");
+ clearAnswerMark(input);
  if(jiboAnswerReading){jiboAnswerReading.hidden=true;jiboAnswerReading.textContent="";}
  if(jiboPromptSource)jiboPromptSource.textContent="？";
 
@@ -1989,9 +2031,9 @@ function newQuiz(){
        answered=true;
        [...root.children].forEach(x=>{
          x.disabled=true;
-         if(x.textContent===answer)x.classList.add("correct");
+         if(x.textContent===answer){x.classList.add("correct");showAnswerMark(x,true);}
        });
-       if(value!==answer)b.classList.add("wrong");
+       if(value!==answer){b.classList.add("wrong");showAnswerMark(b,false);}
        const correct=value===answer;
        const feedback=currentQuestionType==="reading-negative"
          ? negativeFeedbackText(correct)
@@ -2063,6 +2105,7 @@ function newQuiz(){
    const correct=normalized===expected;
    input.classList.toggle("correct",correct);
    input.classList.toggle("wrong",!correct);
+   showAnswerMark(input.parentElement,correct);
    const feedback=quizMode==="reading"
      ? readingFeedbackText(correct)
      : (correct?"正解です。":"字母は「"+quizEntry.jibo+"」です。");
@@ -2552,7 +2595,7 @@ function closeBootLoader(){
  if(overlay)overlay.hidden=true;
 }
 const fontReady=Promise.race([
- document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")?.catch(()=>{})||Promise.resolve(),
+ window.VkmFonts.then(()=>document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")).catch(()=>{}),
  new Promise(resolve=>setTimeout(resolve,5000))
 ]);
 const dataReady=loadData();

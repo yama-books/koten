@@ -14,8 +14,17 @@
 <link rel="manifest" href="./site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script>
+// 書体の一覧は、待機画面を先に描けるように、描画を止めない形で読む。字形を待つ処理は VkmFonts を待ってから始める。
+window.VkmFonts=Promise.all([
+ "https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap",
+ "https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+].map(href=>new Promise(resolve=>{
+ const link=document.createElement("link");
+ link.rel="stylesheet";link.href=href;link.onload=link.onerror=resolve;
+ document.head.append(link);
+})));
+</script>
 <style>
   :root{
     --paper:#f5f0e8;
@@ -3200,7 +3209,7 @@ async function loadMasteryShortcut(){
  refreshMasteryShortcut();
 }
 const initialFont=Promise.race([
- document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")?.catch(()=>{})||Promise.resolve(),
+ window.VkmFonts.then(()=>document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")).catch(()=>{}),
  new Promise(resolve=>setTimeout(resolve,4800))
 ]);
 const shortcutLoad=loadMasteryShortcut();
