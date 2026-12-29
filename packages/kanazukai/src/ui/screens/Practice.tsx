@@ -4,10 +4,10 @@ import { diagnose, isCorrect, type Diagnosis } from '../../domain/diagnose.ts';
 import { shouldGrade, type GradingAction } from '../../domain/normalization.ts';
 import { hintStepsFor, type HintStep } from '../../domain/practice.ts';
 import { REASON_TEXT, type WordState } from '../../domain/recommend.ts';
+import { KeepNote } from '../components/KeepNote.tsx';
 import { WordStage } from '../components/WordStage.tsx';
-import { keepReason } from '../keep-reason.ts';
 import { diagnosisText } from '../messages.ts';
-import { RULE_COPY, ruleLabel } from '../rule-copy.ts';
+import { KEEP_RULES, RULE_COPY, ruleLabel } from '../rule-copy.ts';
 
 const maruUrl = new URL('../../../../../assets/feedback/correct-maru-cutout.webp', import.meta.url).href;
 /** 答えた直後の二度押しで、答えの画面を飛ばさないための待ち時間。 */
@@ -39,6 +39,8 @@ export function Practice({ queue, firstTime, onAnswer, onFinish, onQuit, onRepor
   const { word, reason } = queue[index]!;
   const hints = hintStepsFor(word);
   const done = phase.kind === 'done';
+  // 直さずに残す規則は、一般的な説明ではなく、その語の理由（KeepNote）で示す。
+  const changing = word.rules.filter((ruleId) => !KEEP_RULES.includes(ruleId));
 
   useEffect(() => {
     const field = input.current!;
@@ -135,7 +137,8 @@ export function Practice({ queue, firstTime, onAnswer, onFinish, onQuit, onRepor
 
     {done && <section class="explain" aria-label="解説">
       <p class="explain__gloss">{word.kanji && <b>{word.kanji}</b>}{word.gloss}</p>
-      <ul>{word.rules.map((ruleId) => <li key={ruleId}>{keepReason(word, ruleId) ?? RULE_COPY[ruleId]?.text}</li>)}</ul>
+      {changing.length > 0 && <ul>{changing.map((ruleId) => <li key={ruleId}>{RULE_COPY[ruleId]?.text}</li>)}</ul>}
+      <KeepNote word={word} />
       <button type="button" class="link" onClick={() => onReport(word)}>気になる点を残す</button>
     </section>}
     {saveFailed && <p class="notice" role="alert">この答えを保存できませんでした。「記録」の画面から、これまでの記録を書き出しておくと安心です。</p>}

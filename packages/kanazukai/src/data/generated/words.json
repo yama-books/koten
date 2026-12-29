@@ -7,11 +7,12 @@
     "historical": "まへ",
     "id": "k0001",
     "kanji": "前",
+    "keepNote": null,
     "modern": "まえ",
     "rules": [
       "H1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -21,11 +22,12 @@
     "historical": "にほひ",
     "id": "k0002",
     "kanji": "匂ひ",
+    "keepNote": null,
     "modern": "におい",
     "rules": [
       "H1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -35,11 +37,12 @@
     "historical": "あはれ",
     "id": "k0003",
     "kanji": "哀れ",
+    "keepNote": null,
     "modern": "あわれ",
     "rules": [
       "H1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -53,11 +56,12 @@
     "historical": "はな",
     "id": "k0004",
     "kanji": "花",
+    "keepNote": "「は」は語の頭にあります。「わ」に変わったのは語の途中や終わりの「は」だけなので、「は」のまま書きます。",
     "modern": "はな",
     "rules": [
       "H1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -71,11 +75,12 @@
     "historical": "ふゆ",
     "id": "k0005",
     "kanji": "冬",
+    "keepNote": "「ふ」は語の頭にあります。「う」に変わったのは語の途中や終わりの「ふ」だけなので、「ふ」のまま書きます。",
     "modern": "ふゆ",
     "rules": [
       "H1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -89,11 +94,12 @@
     "historical": "ほし",
     "id": "k0006",
     "kanji": "星",
+    "keepNote": "「ほ」は語の頭にあります。「お」に変わったのは語の途中や終わりの「ほ」だけなので、「ほ」のまま書きます。",
     "modern": "ほし",
     "rules": [
       "H1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -107,11 +113,12 @@
     "historical": "あさひ",
     "id": "k0007",
     "kanji": "朝日",
+    "keepNote": "「あさ（朝）」と「ひ（日）」が合わさった語です。「ひ」は後ろの語の頭にあるので、「い」に直しません。",
     "modern": "あさひ",
     "rules": [
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -125,11 +132,12 @@
     "historical": "つきひ",
     "id": "k0008",
     "kanji": "月日",
+    "keepNote": "「つき（月）」と「ひ（日）」が合わさった語です。「ひ」は後ろの語の頭にあるので、「い」に直しません。",
     "modern": "つきひ",
     "rules": [
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -143,11 +151,12 @@
     "historical": "よふけ",
     "id": "k0009",
     "kanji": "夜更け",
+    "keepNote": "「よ（夜）」と「ふけ（更け）」が合わさった語です。「ふ」は後ろの語の頭にあるので、「う」に直しません。",
     "modern": "よふけ",
     "rules": [
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -157,11 +166,12 @@
     "historical": "こゑ",
     "id": "k0010",
     "kanji": "声",
+    "keepNote": null,
     "modern": "こえ",
     "rules": [
       "W1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -171,11 +181,12 @@
     "historical": "すゑ",
     "id": "k0011",
     "kanji": "末",
+    "keepNote": null,
     "modern": "すえ",
     "rules": [
       "W1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -185,11 +196,12 @@
     "historical": "ゐなか",
     "id": "k0012",
     "kanji": "田舎",
+    "keepNote": null,
     "modern": "いなか",
     "rules": [
       "W1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -199,11 +211,12 @@
     "historical": "をとこ",
     "id": "k0013",
     "kanji": "男",
+    "keepNote": null,
     "modern": "おとこ",
     "rules": [
       "W2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -213,11 +226,12 @@
     "historical": "あを",
     "id": "k0014",
     "kanji": "青",
+    "keepNote": null,
     "modern": "あお",
     "rules": [
       "W2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -227,11 +241,12 @@
     "historical": "をかし",
     "id": "k0015",
     "kanji": null,
+    "keepNote": null,
     "modern": "おかし",
     "rules": [
       "W2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -241,11 +256,12 @@
     "historical": "みづ",
     "id": "k0016",
     "kanji": "水",
+    "keepNote": null,
     "modern": "みず",
     "rules": [
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -255,11 +271,12 @@
     "historical": "もみぢ",
     "id": "k0017",
     "kanji": "紅葉",
+    "keepNote": null,
     "modern": "もみじ",
     "rules": [
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -269,11 +286,12 @@
     "historical": "めづらし",
     "id": "k0018",
     "kanji": "珍し",
+    "keepNote": null,
     "modern": "めずらし",
     "rules": [
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -290,11 +308,12 @@
     "historical": "つづく",
     "id": "k0019",
     "kanji": "続く",
+    "keepNote": "「つ」のすぐ後に同じ音が続き、濁って「づ」になった語です。このような「づ」は、「ず」に直しません。",
     "modern": "つづく",
     "rules": [
       "D1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -311,11 +330,12 @@
     "historical": "みかづき",
     "id": "k0020",
     "kanji": "三日月",
+    "keepNote": "「みか（三日）」と「つき（月）」が合わさり、後ろの「つ」が濁って「づ」になった語です。もとが「つ」なので、「ず」に直しません。",
     "modern": "みかづき",
     "rules": [
       "D1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -332,11 +352,12 @@
     "historical": "つれづれ",
     "id": "k0021",
     "kanji": "徒然",
+    "keepNote": "「つれ」を重ねて、後ろの「つ」が濁って「づ」になった語です。もとが「つ」なので、「ず」に直しません。",
     "modern": "つれづれ",
     "rules": [
       "D1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -353,11 +374,12 @@
     "historical": "くわじ",
     "id": "k0022",
     "kanji": "火事",
+    "keepNote": null,
     "modern": "かじ",
     "rules": [
       "K1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -377,11 +399,12 @@
     "historical": "ぐわんじつ",
     "id": "k0023",
     "kanji": "元日",
+    "keepNote": "「じつ（日）」の「つ」は、つまる音ではなく「つ」と読みます。小さい「っ」には直しません。",
     "modern": "がんじつ",
     "rules": [
       "K1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -398,11 +421,12 @@
     "historical": "くわんげん",
     "id": "k0024",
     "kanji": "管絃",
+    "keepNote": null,
     "modern": "かんげん",
     "rules": [
       "K1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -416,11 +440,12 @@
     "historical": "らむ",
     "id": "k0025",
     "kanji": null,
+    "keepNote": null,
     "modern": "らん",
     "rules": [
       "N1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -434,11 +459,12 @@
     "historical": "けむ",
     "id": "k0026",
     "kanji": null,
+    "keepNote": null,
     "modern": "けん",
     "rules": [
       "N1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -452,11 +478,12 @@
     "historical": "ゆかむ",
     "id": "k0027",
     "kanji": "行かむ",
+    "keepNote": null,
     "modern": "ゆかん",
     "rules": [
       "N1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -466,11 +493,12 @@
     "historical": "まうす",
     "id": "k0028",
     "kanji": "申す",
+    "keepNote": null,
     "modern": "もうす",
     "rules": [
       "L1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -480,11 +508,12 @@
     "historical": "やうす",
     "id": "k0029",
     "kanji": "様子",
+    "keepNote": null,
     "modern": "ようす",
     "rules": [
       "L1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -494,11 +523,12 @@
     "historical": "さうざうし",
     "id": "k0030",
     "kanji": null,
+    "keepNote": null,
     "modern": "そうぞうし",
     "rules": [
       "L1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -508,11 +538,12 @@
     "historical": "きうり",
     "id": "k0031",
     "kanji": "胡瓜",
+    "keepNote": null,
     "modern": "きゅうり",
     "rules": [
       "L2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -522,11 +553,12 @@
     "historical": "いうげん",
     "id": "k0032",
     "kanji": "幽玄",
+    "keepNote": null,
     "modern": "ゆうげん",
     "rules": [
       "L2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -536,11 +568,12 @@
     "historical": "うつくしう",
     "id": "k0033",
     "kanji": "美しう",
+    "keepNote": null,
     "modern": "うつくしゅう",
     "rules": [
       "L2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -550,11 +583,12 @@
     "historical": "れうり",
     "id": "k0034",
     "kanji": "料理",
+    "keepNote": null,
     "modern": "りょうり",
     "rules": [
       "L3"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -564,11 +598,12 @@
     "historical": "せうと",
     "id": "k0035",
     "kanji": "兄人",
+    "keepNote": null,
     "modern": "しょうと",
     "rules": [
       "L3"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -578,11 +613,12 @@
     "historical": "てうど",
     "id": "k0036",
     "kanji": "調度",
+    "keepNote": null,
     "modern": "ちょうど",
     "rules": [
       "L3"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -592,11 +628,12 @@
     "historical": "しやしん",
     "id": "k0037",
     "kanji": "写真",
+    "keepNote": null,
     "modern": "しゃしん",
     "rules": [
       "S1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -606,11 +643,12 @@
     "historical": "きつと",
     "id": "k0038",
     "kanji": null,
+    "keepNote": null,
     "modern": "きっと",
     "rules": [
       "S1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -624,11 +662,12 @@
     "historical": "まつたく",
     "id": "k0039",
     "kanji": "全く",
+    "keepNote": null,
     "modern": "まったく",
     "rules": [
       "S1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -642,12 +681,13 @@
     "historical": "ひとごゑ",
     "id": "k0040",
     "kanji": "人声",
+    "keepNote": "「ひ」は語の頭にあります。「い」に変わったのは語の途中や終わりの「ひ」だけなので、「ひ」のまま書きます。",
     "modern": "ひとごえ",
     "rules": [
       "H1-a",
       "W1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -657,12 +697,13 @@
     "historical": "かはづ",
     "id": "k0041",
     "kanji": "蛙",
+    "keepNote": null,
     "modern": "かわず",
     "rules": [
       "H1",
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -676,12 +717,13 @@
     "historical": "をりふし",
     "id": "k0042",
     "kanji": "折節",
+    "keepNote": "「をり（折）」と「ふし（節）」が合わさった語です。「ふ」は後ろの語の頭にあるので、「う」に直しません。",
     "modern": "おりふし",
     "rules": [
       "W2",
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -691,12 +733,13 @@
     "historical": "たふとし",
     "id": "k0043",
     "kanji": "尊し",
+    "keepNote": null,
     "modern": "とうとし",
     "rules": [
       "H1",
       "L1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -706,12 +749,13 @@
     "historical": "いへぢ",
     "id": "k0044",
     "kanji": "家路",
+    "keepNote": null,
     "modern": "いえじ",
     "rules": [
       "H1",
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -721,12 +765,13 @@
     "historical": "てうづ",
     "id": "k0045",
     "kanji": "手水",
+    "keepNote": null,
     "modern": "ちょうず",
     "rules": [
       "L3",
       "D1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -743,12 +788,13 @@
     "historical": "はつはな",
     "id": "k0046",
     "kanji": "初花",
+    "keepNote": "「はつ（初）」と「はな（花）」が合わさった語です。1字目の「は」は語の頭に、3字目の「は」は後ろの語の頭にあるので、どちらも「わ」に直しません。",
     "modern": "はつはな",
     "rules": [
       "H1-a",
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -762,12 +808,13 @@
     "historical": "ひたひ",
     "id": "k0047",
     "kanji": "額",
+    "keepNote": "1字目の「ひ」は語の頭にあります。「い」に変わったのは語の途中や終わりの「ひ」だけなので、直すのは3字目の「ひ」だけです。",
     "modern": "ひたい",
     "rules": [
       "H1-a",
       "H1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -781,12 +828,13 @@
     "historical": "ゆふひ",
     "id": "k0048",
     "kanji": "夕日",
+    "keepNote": "「ゆふ（夕）」と「ひ（日）」が合わさった語です。「ひ」は後ろの語の頭にあるので、「い」に直しません。",
     "modern": "ゆうひ",
     "rules": [
       "H1",
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -800,12 +848,13 @@
     "historical": "すゑひろ",
     "id": "k0049",
     "kanji": "末広",
+    "keepNote": "「すゑ（末）」と「ひろ（広）」が合わさった語です。「ひ」は後ろの語の頭にあるので、「い」に直しません。",
     "modern": "すえひろ",
     "rules": [
       "W1",
       "H1-b"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -815,12 +864,13 @@
     "historical": "あぢさゐ",
     "id": "k0050",
     "kanji": "紫陽花",
+    "keepNote": null,
     "modern": "あじさい",
     "rules": [
       "D1",
       "W1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -837,12 +887,13 @@
     "historical": "こづかひ",
     "id": "k0051",
     "kanji": "小遣ひ",
+    "keepNote": "「こ（小）」と「つかひ（遣ひ）」が合わさり、後ろの「つ」が濁って「づ」になった語です。もとが「つ」なので、「ず」に直しません。",
     "modern": "こづかい",
     "rules": [
       "D1-a",
       "H1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -859,12 +910,13 @@
     "historical": "あひづち",
     "id": "k0052",
     "kanji": "相槌",
+    "keepNote": "「あひ（相）」と「つち（槌）」が合わさり、後ろの「つ」が濁って「づ」になった語です。もとが「つ」なので、「ず」に直しません。",
     "modern": "あいづち",
     "rules": [
       "H1",
       "D1-a"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -881,13 +933,14 @@
     "historical": "しやうぐわつ",
     "id": "k0053",
     "kanji": "正月",
+    "keepNote": null,
     "modern": "しょうがつ",
     "rules": [
       "K1",
       "L1",
       "S1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -904,12 +957,13 @@
     "historical": "くわうてい",
     "id": "k0054",
     "kanji": "皇帝",
+    "keepNote": null,
     "modern": "こうてい",
     "rules": [
       "K1",
       "L1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -923,12 +977,13 @@
     "historical": "いはむ",
     "id": "k0055",
     "kanji": "言はむ",
+    "keepNote": null,
     "modern": "いわん",
     "rules": [
       "H1",
       "N1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -942,12 +997,13 @@
     "historical": "をらむ",
     "id": "k0056",
     "kanji": "折らむ",
+    "keepNote": null,
     "modern": "おらん",
     "rules": [
       "W2",
       "N1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -957,12 +1013,13 @@
     "historical": "じふごや",
     "id": "k0057",
     "kanji": "十五夜",
+    "keepNote": null,
     "modern": "じゅうごや",
     "rules": [
       "H1",
       "L2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -972,12 +1029,13 @@
     "historical": "くちをしう",
     "id": "k0058",
     "kanji": "口惜しう",
+    "keepNote": null,
     "modern": "くちおしゅう",
     "rules": [
       "W2",
       "L2"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -987,12 +1045,13 @@
     "historical": "けふ",
     "id": "k0059",
     "kanji": "今日",
+    "keepNote": null,
     "modern": "きょう",
     "rules": [
       "H1",
       "L3"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   },
   {
     "accepted": [],
@@ -1002,11 +1061,12 @@
     "historical": "しやうじ",
     "id": "k0060",
     "kanji": "障子",
+    "keepNote": null,
     "modern": "しょうじ",
     "rules": [
       "L1",
       "S1"
     ],
-    "status": "未確認"
+    "status": "照合済み"
   }
 ]

@@ -98,6 +98,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .hints dd { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .explain { display: grid; gap: var(--space-xs); }
 .explain ul { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); }
+.keep-note { width: 100%; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--kana-accent-soft); font-size: var(--text-sm); }
+.keep-note b { display: block; }
 .explain__gloss { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); }
 
 /* 結果 */

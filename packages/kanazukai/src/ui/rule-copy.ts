@@ -30,5 +30,5 @@ export const RULE_ORDER = RULE_STAGES.flat();
 export const ruleLabel = (ruleId: KanazukaiRuleId): string => RULE_COPY[ruleId]?.label ?? '';
 
 /** 直さずに残す規則。答えの字の下では、どの規則かではなく「そのまま」とだけ示す。 */
-const KEEP_RULES: readonly KanazukaiRuleId[] = ['H1-a', 'H1-b', 'D1-a'];
+export const KEEP_RULES: readonly KanazukaiRuleId[] = ['H1-a', 'H1-b', 'D1-a'];
 export const tileLabel = (ruleId: KanazukaiRuleId): string => KEEP_RULES.includes(ruleId) ? 'そのまま' : ruleLabel(ruleId);

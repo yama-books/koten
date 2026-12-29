@@ -3,7 +3,7 @@ import type { ProtectedRange, RuleContext } from '../../../packages/kanazukai/sr
 import { KANAZUKAI_RULES, type KanazukaiRuleId } from '../../../packages/kanazukai/src/domain/rules.v1.ts';
 import type { RuleRecord, Word, WordCategory, WordStatus } from '../../../packages/kanazukai/src/data/schema.ts';
 
-const WORD_COLUMNS = ['id', '歴史的仮名遣い', '現代仮名遣い', '許容正解', '漢字', '語義', '適用規則', '難度', '分類', '混同注意', '変換の指定', '確認状態', '典拠'] as const;
+const WORD_COLUMNS = ['id', '歴史的仮名遣い', '現代仮名遣い', '許容正解', '漢字', '語義', '適用規則', '難度', '分類', '混同注意', '変換の指定', '読み替えない理由', '確認状態', '典拠'] as const;
 const CATEGORIES: readonly string[] = ['日常語', '入試重要古語', '百人一首由来'];
 const STATUSES: readonly string[] = ['未確認', '照合済み', '要再確認'];
 const RULE_IDS = new Set<string>(KANAZUKAI_RULES.map(({ ruleId }) => ruleId));
@@ -59,6 +59,13 @@ export function contextFor(historical: string, rules: readonly KanazukaiRuleId[]
   };
 }
 
+/** 直しそうに見えるのに、そのまま残す字。この字がある語には、理由の注記が必ず要る。 */
+export function keptLetters(historical: string, context: RuleContext): string[] {
+  const kept = convertHistoricalKana(historical, context).segments
+    .flatMap((segment) => (segment.historical === segment.modern ? [...segment.historical].filter((letter) => 'はひふへほぢづゐゑをむ'.includes(letter)) : []));
+  return [...new Set([...kept, ...(context.s1ExcludedPositions ?? []).map((position) => historical[position]!)])];
+}
+
 /** 変換器が実際に使った規則。L2・L3 に伴う小書きは長音の規則に含め、S1 には数えない。 */
 export function rulesInUse(historical: string, context: RuleContext): KanazukaiRuleId[] {
   const applied = convertHistoricalKana(historical, context).appliedRules;
@@ -88,9 +95,13 @@ export function compileWords(rows: readonly Row[]): Word[] {
     if (output !== modern) fail(`変換器の出力「${output}」が現代仮名遣い「${modern}」と違います。`);
     const used = rulesInUse(historical, context);
     if ([...used].sort().join() !== [...rules].sort().join()) fail(`適用規則が変換器と違います（変換器: ${used.join(', ')}）。`);
+    const kept = keptLetters(historical, context);
+    const keepNote = row.読み替えない理由;
+    for (const letter of kept) if (!keepNote.includes(`「${letter}」`)) fail(`「${letter}」を直さない理由が要ります（読み替えない理由）。`);
+    if (keepNote && kept.length === 0) fail('直さない字がないのに、読み替えない理由があります。');
     if (status === '要再確認') return [];
     return [{
-      id, historical, modern, accepted: row.許容正解 ? row.許容正解.split('、') : [], kanji: row.漢字 || null, gloss: row.語義,
+      id, historical, modern, accepted: row.許容正解 ? row.許容正解.split('、') : [], kanji: row.漢字 || null, gloss: row.語義, keepNote: keepNote || null,
       rules, category: row.分類 as WordCategory, status: status as WordStatus, context,
     }];
   });
