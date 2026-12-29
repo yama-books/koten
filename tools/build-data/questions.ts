@@ -8,6 +8,30 @@ function unique(values: string[]) {
   return [...new Set(values)];
 }
 
+/** 現代仮名遣いで字数が変わる綴り。百首の本文に出るものだけを挙げる。 */
+const LENGTHENED: ReadonlyArray<readonly [string, string]> = [['けふ', 'きょう'], ['てふ', 'ちょう']];
+
+/**
+ * 句の一部（歴史的仮名遣いの start 字目から length 字）に当たる現代仮名遣いを、**正本の句の現代読みから切り出す**。
+ * 仮名遣いを規則で変換しない。句どうしを頭から突き合わせ、切り出せないときはデータの生成を止める。
+ */
+export function modernPart(historical: string, modern: string, start: number, length: number): string {
+  const at = new Map<number, number>();
+  let h = 0; let m = 0;
+  while (h < historical.length) {
+    at.set(h, m);
+    const longer = LENGTHENED.find(([from, to]) => historical.startsWith(from, h) && modern.startsWith(to, m));
+    h += longer ? longer[0].length : 1;
+    m += longer ? longer[1].length : 1;
+  }
+  at.set(h, m);
+  const from = at.get(start); const to = at.get(start + length);
+  if (h !== historical.length || m !== modern.length || from === undefined || to === undefined) {
+    throw new Error(`現代仮名遣いを切り出せません: ${historical} / ${modern}（${start} 字目から ${length} 字）`);
+  }
+  return modern.slice(from, to);
+}
+
 function answerSet(answer: string, historical: string, modern: string, aliases: string[] = [], alsoPartial: string[] = []) {
   const acceptedAnswers = unique([answer, ...aliases, historical]);
   return { acceptedAnswers, partialAnswers: unique([modern, ...alsoPartial]).filter((value) => !acceptedAnswers.includes(value)) };
@@ -239,7 +263,15 @@ export function generateQuestions(poems: Poem[], review: Review, allocations: Al
       if (!entry.candidate[index]) return [];
       const reading = entry.readings[index]!;
       const made: Record<string, unknown>[] = [];
-      const build = (rung: number, suffix: string, answer: string, answerReading: string) => {
+      const historicalKu: string = poem.reading.historical.ku[kuIndex];
+      const chunkStart = entry.readings.slice(0, index).join('').length;
+      const build = (rung: number, suffix: string, answer: string, answerReading: string, offset = 0) => {
+        const start = chunkStart + offset;
+        // 現代仮名遣いで答えたら △（D-26）。句を丸ごと隠す段3 と同じ扱いにする。
+        // 台帳の読みが句の読みと合わないときは、当て推量で △ を作らない。実データで合うことは rung12-guards が全問で確かめる。
+        const answerModern = historicalKu.startsWith(answerReading, start)
+          ? modernPart(historicalKu, poem.reading.modern.ku[kuIndex], start, answerReading.length)
+          : answerReading;
         const blank = '＿'.repeat(Math.max(1, [...answer].length));
         const inKu = entry.text.replace(answer, blank);
         const accepted = unique([answer, answerReading]);
@@ -248,8 +280,8 @@ export function generateQuestions(poems: Poem[], review: Review, allocations: Al
           skill: 'text', type: 'blank', blankUnit: rung === 1 ? 'word' : 'bunsetsu',
           blankedKu: [entry.ku], rung,
           prompt: poem.ku.map((value: string, i: number) => i === kuIndex ? inKu : value).join(''),
-          answer, answerHistorical: answerReading, answerModern: answerReading,
-          acceptedAnswers: accepted, partialAnswers: [],
+          answer, answerHistorical: answerReading, answerModern,
+          acceptedAnswers: accepted, partialAnswers: accepted.includes(answerModern) ? [] : [answerModern],
           // **注記は句についての説明なので、その句の一部を隠す問でも出す**（掛詞など）。
           candidates: [], normalization: 'kana', sourceRef: poem.sourceRef, note: learnerNote(ledger), ...metadata(ledger),
         });
@@ -259,7 +291,7 @@ export function generateQuestions(poems: Poem[], review: Review, allocations: Al
       if (runs.length === 1 && runs[0]!.text !== chunk) {
         const found = alignments(chunk, reading);
         // **一意に決まるときだけ作る。** 迷ったら作らない——誤った読みを ○ にしない。
-        if (found.length === 1) build(1, `k${index + 1}`, runs[0]!.text, found[0]![0]!);
+        if (found.length === 1) build(1, `k${index + 1}`, runs[0]!.text, found[0]![0]!, chunk.indexOf(runs[0]!.text));
       }
       return made;
     });

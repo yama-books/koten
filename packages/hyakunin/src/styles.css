@@ -1515,16 +1515,15 @@ button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; backgro
 .session .answer-word { font-family: var(--font-poem); font-size: var(--text-xl); line-height: 1.4; }
 .session .answer-word[data-long] { font-size: var(--text-md); }
 @media (prefers-reduced-motion: no-preference) {
-  .feedback-mark--correct img { animation: hy-maru-draw 460ms cubic-bezier(.45, .05, .35, 1) both; mask-image: conic-gradient(from 218deg at 60% 61%, #000 var(--hy-maru-sweep), transparent 0); }
-  .feedback-mark--incorrect img { animation: hy-check-hop 440ms ease-out both; }
+  /* 跳ねるのは印の枠ごと。中の画像だけを拡大すると、枠からはみ出す。○を描く動きは画像に付ける。 */
+  .feedback-mark img { animation: none; }
+  .feedback-mark--correct { animation: hy-maru-hop 460ms ease-out backwards; }
+  .feedback-mark--correct img { animation: hy-maru-draw 340ms cubic-bezier(.45, .05, .35, 1) both; mask-image: conic-gradient(from 218deg at 60% 61%, #000 var(--hy-maru-sweep), transparent 0); }
+  .feedback-mark--incorrect { animation: hy-check-hop 440ms ease-out backwards; }
   .session .answer-feedback { animation: hy-feedback-float 380ms cubic-bezier(.34, 1.4, .64, 1) 240ms both; transform-origin: 1.6rem 0; }
 }
-@keyframes hy-maru-draw {
-  from { --hy-maru-sweep: 0deg; transform: scale(1); }
-  72% { --hy-maru-sweep: 360deg; transform: scale(1); }
-  86% { --hy-maru-sweep: 360deg; transform: scale(1.18); }
-  to { --hy-maru-sweep: 360deg; transform: scale(1); }
-}
+@keyframes hy-maru-draw { from { --hy-maru-sweep: 0deg; } to { --hy-maru-sweep: 360deg; } }
+@keyframes hy-maru-hop { from, 72% { transform: none; } 86% { transform: scale(1.18); } to { transform: none; } }
 @keyframes hy-check-hop {
   from { opacity: 0; transform: translateY(8px) scale(.4); clip-path: inset(-20% 100% -20% -20%); }
   45% { opacity: 1; transform: translateY(-7px) scale(1.2); clip-path: inset(-20%); }
