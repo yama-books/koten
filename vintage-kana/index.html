@@ -21,7 +21,9 @@ window.VkmFonts=Promise.all([
  "https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
 ].map(href=>new Promise(resolve=>{
  const link=document.createElement("link");
- link.rel="stylesheet";link.href=href;link.onload=link.onerror=resolve;
+ // Safari はスクリプトで足した CSS でも描画を止める。print 用として読み、届いたら有効にする。
+ link.rel="stylesheet";link.media="print";link.href=href;
+ link.onload=()=>{link.media="all";resolve();};link.onerror=resolve;
  document.head.append(link);
 })));
 </script>
