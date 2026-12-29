@@ -3250,3 +3250,11 @@ UI・自動Lvが残っており、ここからが利用者に見える実装の�
 - iPhone の Chrome、iPhone・iPad のほかのブラウザ、Android で手順が変わる。パソコンと、ブラウザが追加のボタンを出せるときは出さない（`installPlatform`・`renderInstallSteps`）。
 - conj では答えたあとの Enter を「次の問題」に使うので、案内と拡大した画像の中の Enter は問題に使わないようにした。
 - 検査は `check:conj-ui` の組 `install`（Chromium・WebKit）。拡大した画像は、開くときの動きが終わってから測る。実機では未確認。
+
+## 73. ネコの起動画面と、採点の印の動き（2026-12-29・Claude Code）
+
+- `index.html` の本文の先頭に起動画面 `#conjBoot` を置いた。外部の CSS 4本は `media="print"` で読み、そろってから `bootConj()` を呼ぶ（`window.ConjBoot`）。CSS を足すときは `data-boot-style` を付ける。
+- 45秒たっても開かないときと、CSS を読めないときは、再読み込みのボタンを出す。
+- 採点の○と✓は百人一首と同じ動きで描く（画像は元のまま）。活用表のマスの中では、はみ出さないように大きさを変えない。
+- フォントは `/100/` の HTML の stylesheet から借りている（`adjv-runtime-adapter.js`）。百人一首の HTML から link が消えると、書体が代わりのものになる。
+- 実機では未確認。

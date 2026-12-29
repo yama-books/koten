@@ -2949,8 +2949,8 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261226-six">
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note">
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261226-six" media="print" data-boot-style>
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note" media="print" data-boot-style>
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -3000,10 +3000,40 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
   text-align: start;
 }
 </style>
-<link rel="stylesheet" href="./conj-session-ui.css?v=20261226-six">
-<link rel="stylesheet" href="./conj-controls.css?v=20261224-ui3">
+<link rel="stylesheet" href="./conj-session-ui.css?v=20261226-six" media="print" data-boot-style>
+<link rel="stylesheet" href="./conj-controls.css?v=20261229-marks" media="print" data-boot-style>
+<style>
+/* 起動画面。CSS と活用表を待つ間、先に描く。 */
+#conjBoot{position:fixed;inset:0;z-index:3000;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+#conjBoot[hidden]{display:none}
+#conjBoot img{width:72px;height:72px;animation:conj-boot-float 2.4s ease-in-out infinite}
+#conjBoot p{margin:0;padding-inline:24px;text-align:center}
+.conj-boot-bar{width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.conj-boot-bar span{display:block;width:40%;height:100%;border-radius:3px;background:var(--accent-strong);animation:conj-boot-slide 1.4s ease-in-out infinite}
+@keyframes conj-boot-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes conj-boot-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#conjBoot img,.conj-boot-bar span{animation:none}.conj-boot-bar span{width:100%;opacity:.5}}
+</style>
 </head>
 <body>
+<div id="conjBoot" role="status" aria-live="polite"><img alt="" width="72" height="72" src="data:image/webp;base64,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"><div class="conj-boot-bar" aria-hidden="true"><span></span></div><p id="conjBootText">画面の部品を読み込み中</p><button id="conjBootRetry" type="button" hidden onclick="location.reload()">再読み込み</button></div>
+<script>
+// CSS は描画を止めない形で読み、4つそろってから画面を組み立てる（下の bootConj の前で待つ）。
+(function(){
+  const box=document.getElementById("conjBoot"),text=document.getElementById("conjBootText"),retry=document.getElementById("conjBootRetry");
+  const say=(message,failed)=>{text.textContent=message;retry.hidden=!failed;};
+  const styles=Promise.all([...document.querySelectorAll("link[data-boot-style]")].map(link=>new Promise((resolve,reject)=>{
+    const ready=()=>{link.media="all";resolve();};
+    if(link.sheet)ready();else{link.onload=ready;link.onerror=reject;}
+  })));
+  // 400kbps ほどの回線では、正常でも20秒を超える。早く勧めると、読み直しでかえって遅くなる。
+  const slow=setTimeout(()=>say("時間がかかっています。通信状態を確かめて、再読み込みしてください。",true),45000);
+  const close=()=>{clearTimeout(slow);box.hidden=true;};
+  styles.then(()=>say("活用表を読み込み中"),()=>{clearTimeout(slow);say("読み込めませんでした。通信状態を確かめて、再読み込みしてください。",true);});
+  window.addEventListener("koten:conj-ready",close,{once:true});
+  window.ConjBoot={styles,close};
+})();
+</script>
 <div class="wrap">
   <header>
     <div>
@@ -7128,7 +7158,8 @@ window.addEventListener('storage',event=>{
     try{await import("./kotodama-reward-ui.js?v=20261226-note")}
     catch(error){console.warn("Cards unavailable",error)}
   }
-  await bootConj();
+  try{await ConjBoot.styles}catch{return} // 起動画面に再読み込みのボタンが出ている
+  try{await bootConj()}finally{ConjBoot.close()}
 })();
 </script>
 </body>
