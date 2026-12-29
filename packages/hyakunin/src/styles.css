@@ -1423,7 +1423,10 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 /* 本番は表記の切り替えが無いので、縦横の切り替えを画面の幅の中央に置く（円は右に重ねる）。 */
 .session .session-controls--solo > .session-row { grid-column: 1 / -1; }
 /* 回答欄は印の列と同じ幅を右にも取り、入力欄を画面の中央にそろえる。 */
-.session .answer-field { grid-template-columns: 2rem minmax(0, 1fr) 2rem; }
+.session .answer-field { grid-template-columns: 2rem minmax(0, 1fr) 2rem; row-gap: 0; }
+/* 見出しは読み上げにだけ残す（2026-12-29 利用者指示）。画面では欄の中の「答えを入力」と重なるため。
+   出題と採点のどちらでも消すので、答え合わせで入力欄の位置は動かない。 */
+.session .answer-field .answer-retained__label { position: absolute; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 /* 区切りの線を手書き風に（2026-12-03 利用者指示）。線の太さは変えず、6px の画像を枠の上に重ねる。
    線の色は配色で変わらない（--color-rule・--color-ink-muted）ので画像に焼き込む。配色の値を変えたらここも直す。 */
 .nav-edge, .question-text, .answer-mode, .rung-adjust { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4 C60 2.3 130 4 200 2.3 S330 4 399 3' fill='none' stroke='%23d6cfc4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 6 0 / 0 0 6px 0 / 0 0 3px 0 stretch; }
@@ -1489,3 +1492,42 @@ button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; backgro
 .mission-launch__ring g[data-ring="2"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 55%, #c08a2b); }
 .mission-launch__ring g[data-ring="3"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 45%, #3d6b8c); }
 .mission-launch__head button.mission-launch__ring { flex: none; inline-size: 62px; block-size: 62px; min-inline-size: 0; max-inline-size: 62px; margin: 0 0 0 auto; padding: 0; }
+
+/*
+ * 答え合わせの見せ方（2026-12-29 利用者指示）。印がぴょこっと出てから、下に吹き出しがふわっと浮かぶ。
+ * 丸は書き順どおりに回して描き、✓ は左から払って描く。吹き出しの丸いしっぽは印の列を指す。
+ */
+@property --hy-maru-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.session #answer-help { text-align: center; }
+.session .answer-feedback {
+  position: relative; box-sizing: border-box; margin-block: 1.35rem var(--space-md); border: 0; border-radius: 1.4rem;
+  padding: var(--space-sm) var(--space-md); background: #fff; text-align: center;
+  box-shadow: inset 0 -4px 0 rgb(37 33 43 / .05), 0 2px 0 rgb(37 33 43 / .04), 0 8px 20px rgb(37 33 43 / .12);
+}
+.session .answer-feedback::before, .session .answer-feedback::after { content: ''; position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 -1px 3px rgb(37 33 43 / .1); }
+.session .answer-feedback::before { inset-block-start: -.5rem; inset-inline-start: 1.5rem; inline-size: .8rem; block-size: .8rem; }
+.session .answer-feedback::after { inset-block-start: -1rem; inset-inline-start: 1.05rem; inline-size: .45rem; block-size: .45rem; }
+.session .answer-feedback p { margin-block: 0; }
+.session .answer-feedback p + p { margin-block-start: var(--space-3xs); }
+.session .answer-feedback .answer-feedback__label { font-weight: 700; font-size: var(--text-sm); }
+/* 正解のときは ○ と「正解：」が並ぶので、見出しは読み上げにだけ残す。 */
+.session .answer-feedback[data-mark='maru'] .answer-feedback__label { position: absolute; clip-path: inset(50%); }
+.session .answer-word { font-family: var(--font-poem); font-size: var(--text-xl); line-height: 1.4; }
+.session .answer-word[data-long] { font-size: var(--text-md); }
+@media (prefers-reduced-motion: no-preference) {
+  /* 跳ねるのは印の枠ごと。中の画像だけを拡大すると、枠からはみ出す。○を描く動きは画像に付ける。 */
+  .feedback-mark img { animation: none; }
+  .feedback-mark--correct { animation: hy-maru-hop 460ms ease-out backwards; }
+  .feedback-mark--correct img { animation: hy-maru-draw 340ms cubic-bezier(.45, .05, .35, 1) both; mask-image: conic-gradient(from 218deg at 60% 61%, #000 var(--hy-maru-sweep), transparent 0); }
+  .feedback-mark--incorrect { animation: hy-check-hop 440ms ease-out backwards; }
+  .session .answer-feedback { animation: hy-feedback-float 380ms cubic-bezier(.34, 1.4, .64, 1) 240ms both; transform-origin: 1.6rem 0; }
+}
+@keyframes hy-maru-draw { from { --hy-maru-sweep: 0deg; } to { --hy-maru-sweep: 360deg; } }
+@keyframes hy-maru-hop { from, 72% { transform: none; } 86% { transform: scale(1.18); } to { transform: none; } }
+@keyframes hy-check-hop {
+  from { opacity: 0; transform: translateY(8px) scale(.4); clip-path: inset(-20% 100% -20% -20%); }
+  45% { opacity: 1; transform: translateY(-7px) scale(1.2); clip-path: inset(-20%); }
+  72% { transform: translateY(1px) scale(.94); }
+  to { opacity: 1; transform: none; clip-path: inset(-20%); }
+}
+@keyframes hy-feedback-float { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }

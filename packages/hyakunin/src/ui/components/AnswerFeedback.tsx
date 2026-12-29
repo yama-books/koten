@@ -4,6 +4,11 @@ export const PARTIAL_MARK = '△';
 export const PARTIAL_NOTE = '仮名遣い確認';
 export const PARTIAL_LABEL = `${PARTIAL_MARK} ${PARTIAL_NOTE}`;
 
+/** 正解の語。長い句や一首では字を小さくして、折り返しても枠に収める（styles.css）。 */
+function AnswerWord({ children }: { children: string }) {
+  return <span class="answer-word" data-long={children.length > 9 ? '' : undefined}>{children}</span>;
+}
+
 /**
  * 正解の表示。**漢字の横に歴史的仮名遣いを括弧で添える**（依頼者指示・2026-09-06）。
  *
@@ -14,15 +19,16 @@ export const PARTIAL_LABEL = `${PARTIAL_MARK} ${PARTIAL_NOTE}`;
  * 同じ文字列を二度並べない。現代仮名遣いの行も、歴史的仮名遣いと同じなら出さない——
  * 対照するものが無い行は、読み手に差があると誤解させる。
  */
-export function AnswerLines({ answer, historical, modern, showModern, isAuthor = false }: {
+export function AnswerLines({ answer: text, historical, modern, showModern, isAuthor = false }: {
   answer: string; historical: string; modern: string; showModern: boolean; isAuthor?: boolean;
 }) {
+  const answer = <AnswerWord>{text}</AnswerWord>;
   if (isAuthor) return <>
     <p class="kana-supplement">正解：{answer}{modern ? <>{'　'}{modern}</> : ''}</p>
     {historical && historical !== modern && <p class="kana-supplement">（歴史的仮名遣い：{historical}）</p>}
   </>;
   return <>
-    <p class="kana-supplement">正解：{answer}{historical && historical !== answer ? `（${historical}）` : ''}</p>
+    <p class="kana-supplement">正解：{answer}{historical && historical !== text ? `（${historical}）` : ''}</p>
     {showModern && modern && modern !== historical && (
       <p class="kana-supplement">{PARTIAL_MARK}{modern}（現代仮名遣い）</p>
     )}
@@ -49,7 +55,7 @@ export function AnswerFeedback({ feedback, forms = null, note = null, isAuthor =
   isAuthor?: boolean;
 }) {
   const label = feedback.mark === 'maru' ? '正解' : feedback.mark === 'check' ? '要確認！' : PARTIAL_LABEL;
-  return <section class="answer-feedback" aria-live="polite"><p>{label}</p>
+  return <section class="answer-feedback" data-mark={feedback.mark} aria-live="polite"><p class="answer-feedback__label">{label}</p>
     {forms && <AnswerLines answer={forms.answer} historical={forms.historical} modern={forms.modern} showModern={feedback.mark === 'none'} isAuthor={isAuthor} />}
     <QuestionNote note={note} />
   </section>;
