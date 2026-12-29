@@ -37,8 +37,13 @@ async function solve(page: Page, plan: string): Promise<void> {
   await settle(page);
 }
 const finish = async (page: Page) => { assert.equal(await page.locator('#next').innerText(), '結果を見る'); await page.locator('#next').click(); await settle(page); assert.equal(await result(page).isVisible(), true); await later(page); };
-/** 「4 / 10」が、ほかのものに隠れず、重ならずに見えているか。 */
+/**
+ * 「4 / 10」を画面の中央へ動かし、ほかのものに隠れず、重ならずに見えているかを測る。
+ * 答えた後は、次へ進むボタンが見える位置まで画面がなめらかに動く（revealQuizActions）。動かすのと測るのを
+ * 別の命令に分けると、その間に画面が動いて、数字が画面の外にあるときに測ることがある。必ず一度に行う。
+ */
 const countHidden = (page: Page) => page.evaluate(() => {
+  document.querySelector('.meta')!.scrollIntoView({ block: 'center' });
   const count = document.getElementById('sessionCount')!, box = count.getBoundingClientRect();
   count.style.pointerEvents = 'auto';
   const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
@@ -47,7 +52,7 @@ const countHidden = (page: Page) => page.evaluate(() => {
     const other = one.getBoundingClientRect();
     return other.width && other.left < box.right - 1 && other.right > box.left + 1 && other.top < box.bottom - 1 && other.bottom > box.top + 1;
   }).map((one) => one.id || one.className || one.textContent);
-  return { small: parseFloat(getComputedStyle(count).fontSize) < 11, covered: !count.contains(top) && top !== count, hits };
+  return { small: parseFloat(getComputedStyle(count).fontSize) < 11, covered: count.contains(top) ? false : top ? `${top.tagName}#${top.id}.${top.getAttribute('class') ?? ''}` : '画面の外', hits };
 });
 const pick = (page: Page, name: string, value: string) => page.locator(`#studyDialog label:has(input[name="${name}"][value="${value}"])`).click();
 
@@ -98,11 +103,9 @@ async function visible(context: Context): Promise<void> {
     const page = await context.open(size, { storage: verb });
     for (const name of ['table', 'form', 'type', 'lemma']) {
       if (name !== 'table') await mode(page, name);
-      await page.evaluate("document.querySelector('.meta').scrollIntoView({block:'center'})");
       assert.deepEqual(await countHidden(page), { small: false, covered: false, hits: [] }, `${size.width} ${name}: 答える前`);
       await answer(page);
       await settle(page);
-      await page.evaluate("document.querySelector('.meta').scrollIntoView({block:'center'})");
       assert.deepEqual(await countHidden(page), { small: false, covered: false, hits: [] }, `${size.width} ${name}: 答えた後`);
     }
     await page.context().close();
