@@ -17,6 +17,5 @@ if(!css)return;
 say("画面の部品を読み込み中");
 boot.ready=load(css.app);
 boot.ready.then(function(){say("アプリ本体を読み込み中")},boot.fail);
-load(css.fonts).catch(function(){});
 })()
 </script><script>setTimeout(function(){var t=document.getElementById("boot-text"),r=document.getElementById("boot-retry");if(t&&r){t.textContent="時間がかかっています。通信状態を確かめて、再読み込みしてください。";r.hidden=false}},20000)</script><div id="app"></div><script type="module" src="/src/main.tsx"></script></body></html>

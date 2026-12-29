@@ -76,8 +76,11 @@ const firstPaint: Plugin = {
     const fontsName = `fonts-${hash(faces.join(''))}.css`;
     writeFileSync(join(dir, appFile), appCss);
     writeFileSync(join(dir, 'assets', fontsName), faces.join(''));
-    const styles = JSON.stringify({ app: appHref, fonts: base + fontsName });
-    const html = page.replace(tag, `<link rel="preload" as="fetch" crossorigin href="${base}${poems}"><script>window.hyakuninStyles=${styles}</script>`);
+    const styles = JSON.stringify({ app: appHref });
+    // print 用として置き、届いたら有効にする（描画を止めない）。
+    // **活用ノート（conj/adjv-runtime-adapter.js）は、この HTML の stylesheet からフォントの定義を借りている。** link の形を残すこと。
+    const fontsLink = `<link rel="stylesheet" href="${base}${fontsName}" media="print" onload="this.media='all'">`;
+    const html = page.replace(tag, `${fontsLink}<link rel="preload" as="fetch" crossorigin href="${base}${poems}"><script>window.hyakuninStyles=${styles}</script>`);
     writeFileSync(join(dir, 'index.html'), html);
     const files = readdirSync(join(dir, 'assets')).filter((name) => /\.(js|css|json)$/.test(name)).sort().map((name) => `assets/${name}`);
     const worker = readFileSync(fileURLToPath(new URL('./sw-template.js', import.meta.url)), 'utf8');
