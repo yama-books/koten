@@ -49,7 +49,7 @@ export function BattleRecords({ battles, rooms = [] }: { battles: readonly Battl
     <h3>これまで</h3>
     <ProfileCat cat={mine} />
     <p class="karuta-records__tally"><span><b>{overall.win}</b>勝</span><span><b>{overall.lose}</b>敗</span>{overall.draw > 0 && <span><b>{overall.draw}</b>分け</span>}</p>
-    <p class="karuta-records__split">{overall.people ? `CPU ${overall.cpu}戦・人 ${overall.people}戦` : `${overall.cpu}戦`}</p>
+    <p class="karuta-records__split">{overall.people ? `CPU ${overall.cpu}戦・人間 ${overall.people}戦` : `${overall.cpu}戦`}</p>
     {overall.recent.length > 0 && <p class="karuta-records__stars"><span class="sr-only">{`新しい順に、${overall.recent.map((game) => outcomeLabel[game.outcome]).join('、')}`}</span>
       {[...overall.recent].reverse().map((game) => <ResultStamp key={game.id} result={game.outcome} />)}</p>}
     <p class="karuta-records__cards">取った札<b>{overall.cards}</b>枚</p>

@@ -37,7 +37,7 @@ it('shows the totals first, and games with people alone without the CPU parts', 
   const total = root.querySelector('.karuta-records__total')!;
   expect(total.querySelector('h3')!.textContent).toBe('これまで');
   expect(total.textContent).toContain('2勝1敗1分け');
-  expect(total.textContent).toContain('CPU 2戦・人 3戦');
+  expect(total.textContent).toContain('CPU 2戦・人間 3戦');
   expect(total.textContent).toContain('取った札21枚');
   expect(total.querySelectorAll('.karuta-records__stars > :not(.sr-only)')).toHaveLength(4);
   expect(root.querySelector('.karuta-records__levels')).not.toBeNull();

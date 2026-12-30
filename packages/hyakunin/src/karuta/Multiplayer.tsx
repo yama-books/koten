@@ -448,7 +448,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
         </MotionDisclosure>}
         </div>
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
-          format={(value) => value === 'cpu' ? 'CPU と対戦' : '人と対戦'} onChange={(value) => configure('opponent', value)} />
+          format={(value) => value === 'cpu' ? 'CPU と対戦' : '人間と対戦'} onChange={(value) => configure('opponent', value)} />
         {settings.opponent === 'cpu' ? <div class="karuta-battle-panel" key="cpu">
           <SeatPicker seats={cpuSeats} kinds={['cpu', 'empty']} valid={(seats) => seatCounts(seats).cpus > 0}
             onChange={(seats) => { setCpuSeats(seats); configure('cpuCount', seatCounts(seats).cpus); }} />
@@ -568,7 +568,7 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
       <strong class="karuta-battle-code-display">{battle.host.code.slice(0, 3)} {battle.host.code.slice(3)}</strong>
       <ol class="karuta-invite__steps">
         <li><Phrases>相手にこの数字を伝えます。</Phrases></li>
-        <li><Phrases>相手は「かるた対戦」で「人と対戦」の「部屋に入る」を選びます。</Phrases></li>
+        <li><Phrases>相手は「かるた対戦」で「人間と対戦」の「部屋に入る」を選びます。</Phrases></li>
         <li><Phrases>相手は合言葉を入れて「参加する」を押します。</Phrases></li>
       </ol>
       <p><Phrases>合言葉は15分間使えます。</Phrases></p>

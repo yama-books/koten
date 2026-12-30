@@ -154,7 +154,7 @@ export function Banzuke({ endpoint, onMatch, onJoined, loadTitles }: { endpoint:
         <RankingSettings joined={joined} busy={busy} failed={failed} onChoose={(on) => void choose(on)} />
       </MotionDisclosure>
       <p class="karuta-level-note"><Phrases>{!own?.record ? '対戦するとランキングに載ります。'
-        : '強い相手に勝つほど、上の位に進みます。大臣になれるのは、人に勝った人だけです。'}</Phrases></p>
+        : '強い相手に勝つほど、上の位に進みます。大臣になれるのは、人間に勝った人だけです。'}</Phrases></p>
       {view?.last.open && <Choices label="どの週" value={week} values={['now', 'last'] as const} oneLine format={(value) => value === 'now' ? '今週' : '先週'} onChange={setWeek} />}
       {view && <Table table={view[view.last.open ? week : 'now']} />}
       {onMatch && <button type="button" class="karuta-banzuke__match" onClick={onMatch}><Phrases>相手を探す</Phrases></button>}
