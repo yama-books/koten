@@ -22,15 +22,15 @@ test('073-3: フィードバックは白い箱を出さず答え欄の左端に�
   expect(styles()).toContain('.feedback-mark img, .perfect-mark img { mix-blend-mode: darken; }');
   expect(styles()).toContain('.answer-retained .feedback-mark { grid-column: 1;');
 });
-// 学年は3日目のアンケートへ移した（2026-12-24 利用者指示）。初回は統計の説明と OK だけになり、学年ごとの初期範囲もなくなった。
-test('073-4a: 初回設定のDOM順は統計説明、OK。学年はアンケートで聞く', () => {
+// 学年は3日目のアンケートへ移した（2026-12-24 利用者指示）。統計の説明も、初回ではなくこのアンケートで出す（2026-12-30 利用者指示）。
+test('073-4a: アンケートのDOM順は統計説明、学年、答える。統計説明はほかの場所に出さない', () => {
   const value = home();
   const notice = value.indexOf('<StatsNotice');
-  const confirm = value.indexOf('>OK</button>');
   const grade = value.indexOf('<GradePicker value={pendingGrade}');
   expect(notice).toBeGreaterThanOrEqual(0);
-  expect(notice).toBeLessThan(confirm);
-  expect(confirm).toBeLessThan(grade);
+  expect(value.indexOf('class="onboarding grade-survey"')).toBeLessThan(notice);
+  expect(value.lastIndexOf('<StatsNotice')).toBe(notice);
+  expect(notice).toBeLessThan(grade);
   expect(value.indexOf('>答える</button>')).toBeGreaterThan(grade);
 });
 test('073-5: standaloneの表示判定はJSだけにある', () => {
