@@ -18,6 +18,8 @@ export async function marks(context: Context): Promise<void> {
       await saved(page);
       await settle(page);
       await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].every((icon) => icon.complete));
+      // 印は透明や小さい形から動いて現れる。画面の混み具合で動き出す前に当たらないよう、動きが終わった形を測る。
+      await page.evaluate(() => Promise.all([...document.querySelectorAll('.katsuyo .cell-result-icon')].flatMap((icon) => icon.getAnimations()).map((animation) => animation.finished)));
       const found = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].map((icon) => {
         const box = (element: Element) => { const { left, top, right, bottom, width, height } = element.getBoundingClientRect(); return { left, top, right, bottom, width, height }; };
         const wrap = icon.closest('.cell-answer-wrap') as HTMLElement;
@@ -27,14 +29,15 @@ export async function marks(context: Context): Promise<void> {
           rect: box(icon), cell: box(slot), frame: box(frame), src: icon.getAttribute('src'), natural: icon.naturalWidth,
           single: slot.matches('td.single'), zIndex: getComputedStyle(icon).zIndex, isolation: getComputedStyle(wrap).isolation, frameColor: getComputedStyle(frame).backgroundColor,
           // 表は transform で拡大されることがある。見た目ではなく、指定した大きさを見る。
-          width: icon.offsetWidth, height: icon.offsetHeight, visible: getComputedStyle(icon).display !== 'none' && getComputedStyle(icon).opacity !== '0',
+          width: icon.offsetWidth, height: icon.offsetHeight, display: getComputedStyle(icon).display, opacity: getComputedStyle(icon).opacity,
         };
       }));
       assert.ok(found.length >= 5, `${tag}: 印が ${found.length} 個しかない`);
       assert.equal(found.filter((mark: any) => mark.src === './img/result-ng.png').length, 1, `${tag}: チェックは1つ`);
       for (const mark of found) {
         const { rect, cell, frame } = mark;
-        assert.ok(mark.natural > 0 && mark.visible, `${tag}: 印の画像が出ていない`);
+        assert.ok(mark.natural > 0, `${tag}: 印の画像を読めていない ${mark.src}`);
+        assert.ok(mark.display !== 'none' && mark.opacity === '1', `${tag}: 印が見えない ${mark.src} ${mark.display}/${mark.opacity}`);
         assert.ok(rect.left >= cell.left - 0.5 && rect.right <= cell.right + 0.5 && rect.top >= cell.top - 0.5 && rect.bottom <= cell.bottom + 0.5, `${tag}: 印がマスからはみ出す ${JSON.stringify({ rect, cell })}`);
         assert.ok(Math.abs((rect.top + rect.bottom) - (frame.top + frame.bottom)) < 3 && Math.abs((rect.left + rect.right) - (frame.left + frame.right)) < 3, `${tag}: 印が答えの中央にない`);
         assert.ok(mark.zIndex === '-1' && mark.isolation === 'isolate' && mark.frameColor === 'rgba(0, 0, 0, 0)', `${tag}: 答えの文字が印の後ろになる ${mark.zIndex}/${mark.isolation}/${mark.frameColor}`);
