@@ -1,4 +1,5 @@
-// 書いて答える欄と、判別の例文。変換を確定した Enter を答えの決定と取り違えないこと、出典が本文に重ならないこと。
+// 書いて答える欄と、判別の例文。変換を確定した Enter を答えの決定と取り違えないこと、出典が本文に重ならないこと、
+// 採点の印が回答欄の左側に出ること。
 import assert from 'node:assert/strict';
 import { saved, settle, showTable, type Context } from './harness.ts';
 
@@ -60,6 +61,17 @@ const placement = (page: any) => page.evaluate(() => {
     sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
 });
+/** 採点の印は、入力する手で隠れない左側に、答えの文字と重ならずに出す。答えの文字は欄の中央にある。 */
+const markPlace = (page: any) => page.evaluate(() => {
+  const icon = document.getElementById('quizLemmaResultIcon')!, input = document.getElementById('quizLemmaInput') as HTMLInputElement;
+  const mark = icon.getBoundingClientRect(), field = input.getBoundingClientRect();
+  return {
+    shown: mark.width > 0 && mark.left >= field.left && mark.top >= field.top - 2 && mark.bottom <= field.bottom + 2,
+    left: mark.right <= field.left + parseFloat(getComputedStyle(input).paddingLeft),
+  };
+});
+/** 利用者の iPhone で重なっていた例文（2026-12-30）。1列、3列、3列のあとにもう一度1列を、続けて出す。 */
+const reported = ['drill:word-fuku-007', 'drill:word-saku-005', 'drill:word-kiku-001', 'drill:word-fuku-007'];
 const clear = { overlap: false, spill: false, table: false, sideways: false };
 
 async function sourcePlace(context: Context, size: { width: number; height: number }): Promise<void> {
@@ -71,7 +83,7 @@ async function sourcePlace(context: Context, size: { width: number; height: numb
       .sort((a,b)=>b.quotationExcerpt.length-a.quotationExcerpt.length);
     return Array.from({length:12},(_,index)=>pool[Math.floor(index*(pool.length-1)/11)].exampleId);
   })()`);
-  for (const id of ids) {
+  for (const id of [...reported, ...ids]) {
     await page.evaluate(`(()=>{
       const example=quizRecords.find(entry=>entry.exampleId===${JSON.stringify(id)});
       current={...example.tableItem};answers={};selected=null;answered=false;blankSlots=new Set();
@@ -89,6 +101,8 @@ async function sourcePlace(context: Context, size: { width: number; height: numb
     await saved(page);
     await settle(page);
     assert.deepEqual(await placement(page), clear, `${tag}: 答え合わせのあと`);
+    await page.waitForTimeout(500);
+    assert.deepEqual(await markPlace(page), { shown: true, left: true }, `${tag}: 採点の印の場所`);
   }
   await page.context().close();
 }

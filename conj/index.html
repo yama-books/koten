@@ -2949,7 +2949,7 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261226-six" media="print" data-boot-style>
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261230-mark" media="print" data-boot-style>
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note" media="print" data-boot-style>
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
@@ -4929,8 +4929,8 @@ function syncStudyHeightsAtCurrentZoom(){
     const maxHeight=window.innerWidth<=700?310:350;
     text.style.height=Math.min(maxHeight,Math.ceil(naturalHeight)+2)+"px";
     text.style.setProperty("--lemma-example-height",text.style.height);
-    // Safari は高さを変えても縦書きの枠の幅を測り直さず、1列分のまま残す。
-    // 2列目からが枠の外へ出て出典に重なるので、折り返したあとの幅を渡す。
+    // Safari は高さを変えても縦書きの枠の幅を測り直さず、1列に足りない幅のまま残す。
+    // 本文が枠の外へ出て、1列の例文でも出典に重なるので、いまの列の数に合う幅を渡す。
     // 上限の max-width:100% も古い幅から決まるので、width ではなく min-width で渡す。
     if(text.scrollWidth>text.clientWidth) text.style.minWidth=text.scrollWidth+"px";
     const foot=document.getElementById("exampleFoot");
