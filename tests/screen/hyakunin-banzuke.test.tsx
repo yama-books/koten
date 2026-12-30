@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { Banzuke } from '../../packages/hyakunin/src/karuta/Banzuke.tsx';
-import { addBout, addCpuBout, banzukeToken, joinBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, joinBanzuke, knownRank, leaveBanzuke, readBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
 import { myNameCode, playerName } from '../../packages/hyakunin/src/karuta/player-name.ts';
 import { myCat } from '../../packages/hyakunin/src/karuta/player-cat.ts';
 import { MyProfile } from '../../packages/hyakunin/src/karuta/ProfileCat.tsx';
@@ -164,6 +164,39 @@ it('says playing puts the name on, and a tap on 公卿 or 殿上人 tells what t
   expect(root.querySelector('.karuta-banzuke__about')!.textContent).toContain('清涼殿');
   await act(async () => { heading('殿上人').click(); });
   expect(root.querySelector('.karuta-banzuke__about')).toBeNull();
+});
+
+it('closes the bubble of a heading on a tap elsewhere or Escape, and shows one at a time (2026-12-30)', async () => {
+  answer({ week: 1, now: closed, last: closed });
+  await show();
+  const [court, hall] = [...root.querySelectorAll<HTMLButtonElement>('.karuta-banzuke__group')];
+  const tap = (item: HTMLElement) => act(async () => { item.dispatchEvent(new Event('pointerdown', { bubbles: true })); item.click(); });
+  const about = () => [...root.querySelectorAll('.karuta-banzuke__about')].map((item) => item.textContent);
+  await tap(court!);
+  expect(document.getElementById(court!.getAttribute('aria-controls')!)!.textContent).toContain('大納言');
+  await tap(hall!);
+  expect(about()).toHaveLength(1);
+  expect(about()[0]).toContain('清涼殿');
+  await tap(root.querySelector('.karuta-week')!);
+  expect(about()).toEqual([]);
+  await tap(court!);
+  await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+  expect(about()).toEqual([]);
+});
+
+it('keeps the own office as last read for this week only, and forgets it on leaving (2026-12-30)', async () => {
+  joinBanzuke();
+  expect(knownRank()).toBeNull();
+  answer({ week: 1, now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: closed });
+  await readBanzuke('https://battle.invalid');
+  expect(knownRank()).toBe('大納言');
+  expect(knownRank(Date.now() + WEEK_MS)).toBeNull();
+  answer({}, false);
+  await expect(readBanzuke('https://battle.invalid')).rejects.toThrow();
+  expect(knownRank()).toBe('大納言');
+  answer({});
+  await leaveBanzuke('https://battle.invalid');
+  expect(knownRank()).toBeNull();
 });
 
 it('keeps the note on climbing once the player is on it', async () => {

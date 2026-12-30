@@ -8,6 +8,7 @@ export type BanzukeView = { week: number; now: Standing; last: Standing };
 const WEEK_KEY = 'hyakunin.karuta.week-bouts.v1';
 const TOKEN_KEY = 'hyakunin.karuta.banzuke.v1';
 const UNSENT_KEY = 'hyakunin.karuta.banzuke-unsent.v1';
+const RANK_KEY = 'hyakunin.karuta.banzuke-rank.v1';
 
 const read = (key: string) => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, unknown> | null; } catch { return null; } };
 const write = (key: string, value: object) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
@@ -85,11 +86,20 @@ export async function addCpuBout(endpoint: string, result: Bout, level: number):
   await sendCpuBouts(endpoint);
 }
 
+/** The own office this week as last read, to show before the ranking is opened (2026-12-30 利用者指示). */
+export function knownRank(now = Date.now()): string | null {
+  const stored = read(RANK_KEY);
+  return stored?.v === 1 && stored.week === weekOf(now) && typeof stored.rank === 'string' ? stored.rank : null;
+}
+
 /** This week's and last week's banzuke. A device on it sends its learning titles along, when they could be read. */
 export async function readBanzuke(endpoint: string, titles?: readonly ShownTitle[]): Promise<BanzukeView> {
   await sendCpuBouts(endpoint);
   const token = banzukeToken();
-  return post<BanzukeView>(endpoint, 'banzuke', token ? { token, ...(titles && { titles }) } : {});
+  const view = await post<BanzukeView>(endpoint, 'banzuke', token ? { token, ...(titles && { titles }) } : {});
+  // Someone who left while this was read keeps no office.
+  if (token && token === banzukeToken()) write(RANK_KEY, { v: 1, week: weekOf(Date.now()), rank: view.now.me?.rank ?? null });
+  return view;
 }
 
 /** The service erases its record first; the token is replaced by the choice to stay out only after that, so a failure can be tried again. */
@@ -98,5 +108,5 @@ export async function leaveBanzuke(endpoint: string): Promise<void> {
   if (!token) return;
   await post(endpoint, 'banzuke/leave', { token });
   write(TOKEN_KEY, { v: 1, left: true });
-  try { localStorage.removeItem(UNSENT_KEY); } catch { /* Without a token it is never sent. */ }
+  try { localStorage.removeItem(UNSENT_KEY); localStorage.removeItem(RANK_KEY); } catch { /* Without a token it is never sent. */ }
 }

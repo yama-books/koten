@@ -21,6 +21,7 @@ vi.mock('../../packages/hyakunin/src/karuta/records.ts', async (importOriginal) 
   writeRecord: fake.write,
   readRecords: () => Promise.resolve({ battle: [], practice: [] }),
 }));
+const { addBout } = await import('../../packages/hyakunin/src/karuta/banzuke-store.ts');
 const { Multiplayer } = await import('../../packages/hyakunin/src/karuta/Multiplayer.tsx');
 
 let root: HTMLDivElement;
@@ -86,6 +87,25 @@ describe('the records and the ranking', () => {
     expect(root.querySelector('#karuta-records')!.textContent).toContain('ここに戦績が残ります');
     await click(radio('人間と対戦'));
     expect(root.querySelector('#karuta-banzuke-trigger')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+  it('shows the own office on the ranking button once this week has a match (2026-12-30)', async () => {
+    const ask = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ week: 1, now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: { open: false, rows: [], me: null } }) }));
+    vi.stubGlobal('fetch', ask);
+    const label = () => root.querySelector('#karuta-banzuke-trigger small')!.textContent;
+    setBattle({});
+    await show();
+    expect(label()).toBe('参加中');
+    act(() => render(null, root));
+    addBout('a', 'W');
+    await show();
+    expect(label()).toBe('大納言');
+    expect(ask).toHaveBeenCalledTimes(1);
+    // Offline, the office read before stays.
+    act(() => render(null, root));
+    ask.mockImplementation(() => Promise.reject(new Error('offline')));
+    await show();
+    expect(label()).toBe('大納言');
     vi.unstubAllGlobals();
   });
 });

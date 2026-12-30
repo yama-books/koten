@@ -27,7 +27,7 @@ import { characterById, chooseCharacter } from './cpu/character.ts';
 import { playerName } from './player-name.ts';
 import { MyProfile, ProfileCat } from './ProfileCat.tsx';
 import { Banzuke, WeekStars } from './Banzuke.tsx';
-import { addBout, addCpuBout, banzukeToken, weekBouts, type Bout } from './banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, knownRank, readBanzuke, weekBouts, type Bout } from './banzuke-store.ts';
 import { MIN_CARDS_READ, type ShownTitle } from '../../../../services/karuta-battle/banzuke.mjs';
 import { BattleResult } from './BattleResult.tsx';
 import { catFor, cpuCats, myCat } from './player-cat.ts';
@@ -341,6 +341,15 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const layout = view?.payload.layout;
   const angleOf = (id: string) => layout?.angles[id] ?? 0;
   const inRoom = !!battle.seat;
+  // The own office on the ranking's button. Only someone who played this week has one, so nobody else asks for it.
+  const [ownRank, setOwnRank] = useState(() => knownRank());
+  const atSetup = !inRoom && !cpuPlaying;
+  useEffect(() => {
+    if (!fullDeck || !ranked || !atSetup || !weekBouts().length) return;
+    let live = true;
+    readBanzuke(endpoint).then(() => { if (live) setOwnRank(knownRank()); }, () => { /* What was read before stays. */ });
+    return () => { live = false; };
+  }, [endpoint, fullDeck, ranked, atSetup]);
   // In a random match the cards stay hidden until the opponent sits down, so nobody memorizes longer.
   const alone = random && (view?.payload.players.length ?? 0) < 2;
   const searching = alone && phase === 'LOBBY' && connected;
@@ -438,13 +447,13 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
           {fullDeck && <button id="karuta-banzuke-trigger" type="button" aria-expanded={shelf === 'banzuke'} aria-controls="karuta-banzuke"
             onClick={() => setShelf((open) => open === 'banzuke' ? null : 'banzuke')}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18M12 3l.9 1.7 1.9.3-1.4 1.3.3 1.9-1.7-.9-1.7.9.3-1.9L9.2 5l1.9-.3z" /></svg>
-            <b><Phrases>ランキング</Phrases></b><small><Phrases>{ranked ? '参加中' : '今週の顔ぶれ'}</Phrases></small></button>}
+            <b><Phrases>ランキング</Phrases></b><small><Phrases>{ranked ? ownRank ?? '参加中' : '今週の顔ぶれ'}</Phrases></small></button>}
         </div>
         <MotionDisclosure open={shelf === 'records'} id="karuta-records" triggerId="karuta-records-trigger" lazy unmountOnClose>
           <section class="karuta-battle-step" aria-label="戦績"><BattleRecords battles={history.battle} rooms={history.room} /></section>
         </MotionDisclosure>
         {fullDeck && <MotionDisclosure open={shelf === 'banzuke'} id="karuta-banzuke" triggerId="karuta-banzuke-trigger" lazy unmountOnClose>
-          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} loadTitles={loadTitles} onJoined={() => setRanked(!!banzukeToken())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
+          <section class="karuta-battle-step" aria-label="ランキング"><Banzuke endpoint={endpoint} loadTitles={loadTitles} onJoined={() => { setRanked(!!banzukeToken()); setOwnRank(knownRank()); }} onRead={() => setOwnRank(knownRank())} onMatch={() => { setShelf(null); configure('opponent', 'friend'); setFriendMode('match'); }} /></section>
         </MotionDisclosure>}
         </div>
         <Choices label="だれと対戦しますか" value={settings.opponent} values={['cpu', 'friend'] as const} oneLine
