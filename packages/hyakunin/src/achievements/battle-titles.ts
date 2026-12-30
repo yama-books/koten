@@ -19,7 +19,7 @@ const rules: readonly (Omit<BattleTitle, 'value' | 'step'> & { count: (battle: r
     count: (battle) => battle.filter(wonGame).length },
   { id: 'battle.met', mark: '縁', name: '出会った CPU', unit: '人', steps: [5, 50, 200],
     count: (battle) => new Set(battle.flatMap((game) => [game.cpu.id, ...(game.others ?? []).map(({ id }) => id)])).size },
-  { id: 'battle.people', mark: '友', name: '人との対戦', unit: '回', steps: [1, 10, 30],
+  { id: 'battle.people', mark: '友', name: '人間との対戦', unit: '回', steps: [1, 10, 30],
     count: (_, room) => room.filter((game) => game.people >= 2).length },
 ];
 
