@@ -30,9 +30,9 @@ function mount(view: ComponentChildren) {
   return root;
 }
 
-async function mountHome(noticeConfirmed = false) {
+async function mountHome(noticeConfirmed = false, grade?: string) {
   const port = createMemoryPort();
-  await port.saveSettings({ ...settings, noticeConfirmed });
+  await port.saveSettings({ ...settings, noticeConfirmed, ...(grade !== undefined && { grade }) });
   root = document.createElement('div');
   document.body.append(root);
   await act(async () => {
@@ -157,14 +157,28 @@ describe('the grade survey on the third day of use', () => {
     expect(await mounted.port.loadSettings()).toMatchObject({ noticeConfirmed: true, grade: '高一' });
   });
 
-  test('N-10b: 答えないと、確認済みだけを保存し、学年は保存しない', async () => {
+  test('N-10b: 「答えない」は確認済みと一緒に保存し、人数を数えられるようにする', async () => {
     visited('2000-01-01', '2000-01-02');
     const mounted = await mountHome();
     await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
     const saved = await mounted.port.loadSettings();
-    expect(saved?.noticeConfirmed).toBe(true);
-    expect(saved?.grade).toBeUndefined();
+    expect(saved).toMatchObject({ noticeConfirmed: true, grade: '答えない' });
+    expect(canSendStats(saved)).toBe(true);
     expect(survey()).toBeNull();
+  });
+
+  test('N-10d: 別の端末の「答えない」が同期で届いても、選んでいない学年で「答える」を押せない', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome(false, '答えない');
+    const answer = Array.from(mounted.root.querySelectorAll('button')).find((button) => button.textContent === '答える')!;
+    expect(answer.disabled).toBe(true);
+  });
+
+  test('N-10e: 別の端末で答えた学年は、「答えない」で消えない', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome(false, '中二');
+    await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
+    expect(await mounted.port.loadSettings()).toMatchObject({ noticeConfirmed: true, grade: '中二' });
   });
 
   test('N-10c: アンケート中は追加案内と同期の案内を重ねず、終わったあとに出す', async () => {
@@ -203,7 +217,7 @@ describe('the grade survey on the third day of use', () => {
     let mounted = await mountHome(true);
     await act(() => { clickButton(mounted.root, '答えない'); });
     expect(survey()).toBeNull();
-    expect((await mounted.port.loadSettings())?.grade).toBeUndefined();
+    expect((await mounted.port.loadSettings())?.grade).toBe('答えない');
     render(null, mounted.root); mounted.root.remove(); root = undefined;
     mounted = await mountHome(true);
     expect(survey()).toBeNull();

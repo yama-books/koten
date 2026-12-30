@@ -7,7 +7,7 @@ import { appConfig } from "@koten/shared/app-config";
 import { NavigationHeaderV03, ResumeOfferV03 } from "../components/NavigationV03.tsx";
 import type { Session, UserSettings } from "@koten/shared/domain/event";
 import { loadJson } from "@koten/shared/data/load";
-import { GradePicker } from "@koten/shared/grade-picker";
+import { DECLINED_GRADE, GradePicker } from "@koten/shared/grade-picker";
 import { StatsNotice } from "@koten/shared/stats-notice";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lazy, Suspense } from "preact/compat";
@@ -269,7 +269,8 @@ export function Home({
   const [survey, setSurvey] = useState<"pending" | "thanks" | "done">(() => gradeSurveyWasDone() ? "done" : "pending");
   function finishSurvey(grade: string | undefined) {
     try { window.localStorage.setItem(gradeSurveyKey, "true"); } catch { /* 保存できなくても、この表示中は閉じる。 */ }
-    void persist({ ...settings, ...(grade !== undefined && { grade }), noticeConfirmed: true });
+    // 別の端末で答えた学年が同期で届いているときは、それを消さない。
+    void persist({ ...settings, grade: grade ?? settings.grade ?? DECLINED_GRADE, noticeConfirmed: true });
     if (grade === undefined) { setSurvey("done"); return; }
     setSurvey("thanks");
   }
@@ -338,7 +339,7 @@ export function Home({
     document.title = appConfig.products.hyakunin.displayName;
     void loadUserSettings(activePort).then((loaded) => {
       setSettings(loaded);
-      setPendingGrade(loaded.grade);
+      setPendingGrade(loaded.grade === DECLINED_GRADE ? undefined : loaded.grade);
       setSettingsLoaded(true);
       onSettingsRef.current?.(loaded);
     });

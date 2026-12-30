@@ -254,6 +254,10 @@ try {
           // いちばん丈が伸びる状態（第二段の学年まで開いて選んだところ）で測る。
           await onboardingPage.getByRole('button', { name: 'その他', exact: true }).click();
           await onboardingPage.getByRole('button', { name: '高一', exact: true }).click();
+          // 押したボタンは弾む動きで一瞬だけ枠より大きくなる。動きが終わった形を測る（許容幅は変えない）。
+          await onboardingPage.evaluate(() => Promise.all((document.querySelector('.onboarding__dialog')?.getAnimations({ subtree: true }) ?? [])
+            .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+            .map((animation) => animation.finished.catch(() => undefined))).then(() => undefined));
           const measured = await onboardingPage.evaluate((rootFontSize) => {
             document.documentElement.style.fontSize = rootFontSize;
             document.documentElement.getBoundingClientRect();
