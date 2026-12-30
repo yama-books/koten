@@ -19,7 +19,8 @@ export async function marks(context: Context): Promise<void> {
       await settle(page);
       await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].every((icon) => icon.complete));
       // 印は透明や小さい形から動いて現れる。画面の混み具合で動き出す前に当たらないよう、動きが終わった形を測る。
-      await page.evaluate(() => Promise.all([...document.querySelectorAll('.katsuyo .cell-result-icon')].flatMap((icon) => icon.getAnimations()).map((animation) => animation.finished)));
+      // 動きが終わらないときは、ここの時間切れで落ちる。
+      await page.waitForFunction(() => [...document.querySelectorAll('.katsuyo .cell-result-icon')].every((icon) => icon.getAnimations().length === 0));
       const found = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.katsuyo .cell-result-icon')].map((icon) => {
         const box = (element: Element) => { const { left, top, right, bottom, width, height } = element.getBoundingClientRect(); return { left, top, right, bottom, width, height }; };
         const wrap = icon.closest('.cell-answer-wrap') as HTMLElement;
