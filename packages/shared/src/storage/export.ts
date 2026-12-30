@@ -1,4 +1,4 @@
-import type { Event, Report, Session, UserSettings } from '../domain/event.ts';
+import { DECLINED_GRADE, type Event, type Report, type Session, type UserSettings } from '../domain/event.ts';
 import type { StorageResult } from './db.ts';
 import { listEvents } from './repo/events.ts';
 import { listReports } from './repo/reports.ts';
@@ -11,7 +11,8 @@ export type ExportSummary = { counts: { sessions: number; events: number; report
 
 export function makeExportDocument(input: Omit<ExportDocument, 'schemaVersion'>): ExportDocument {
   const { reading, writing, order, soundEnabled, grade } = input.settings;
-  return { schemaVersion: 1, ...input, settings: { reading, writing, order, soundEnabled, ...(grade === undefined ? {} : { grade }) } };
+  // 「答えない」は載せない。読み込んだ端末で答えた学年を上書きしてしまうため（同期と同じ扱い）。
+  return { schemaVersion: 1, ...input, settings: { reading, writing, order, soundEnabled, ...(grade === undefined || grade === DECLINED_GRADE ? {} : { grade }) } };
 }
 
 export function serializeExport(document: ExportDocument): string { return JSON.stringify(document, null, 2); }
