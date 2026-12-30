@@ -1,4 +1,5 @@
 import { ThemePicker } from '../components/ThemePicker.tsx';
+import { SisterApps } from '../components/SisterApps.tsx';
 import { useLoadFallback } from '../../domain/load-fallback.ts';
 import { createLocalId } from '../../domain/local-id.ts';
 import { capturePagePosition, type PagePosition } from '../motion/page-position.ts';
@@ -737,6 +738,7 @@ export function Home({
         これまでの記録
       </button>
       <ThemePicker />
+      <SisterApps />
       <footer class="foot-line">
         {/* 文面とボタンは conj・vintage-kana の案内とそろえる。<wbr> で文節の切れ目だけを折り返し位置にする。 */}
         {!showGradeSurvey && settings.syncEnabled && settings.syncCode && <SyncInstallGuide code={settings.syncCode} />}
