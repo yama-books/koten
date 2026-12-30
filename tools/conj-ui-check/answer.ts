@@ -22,7 +22,7 @@ const confirmByEnter = (page: any, selector: string, text: string) => page.evalu
 }, [selector, text]);
 
 async function imeEnter(context: Context): Promise<void> {
-  const page = await context.open({ width: 390, height: 664 });
+  const page = await context.open({ width: 390, height: 664 }, { storage: { conjRangePreferences: JSON.stringify({ version: 1, preset: 'verb' }) } });
   await showTable(page, 'tayu');
   await page.evaluate("blankSlots=new Set([key('main',5)]);render();closeEditor(false)");
   await page.locator('.katsuyo .editable-answer').click();
@@ -43,10 +43,29 @@ async function imeEnter(context: Context): Promise<void> {
   await page.locator('#quizLemmaInput').press('Enter');
   await page.waitForFunction('quizState.answered');
   await saved(page);
+
+  await mode(page, 'type');
+  await page.evaluate(`(()=>{
+    quizState.rowMode='input';quizState.selectedAnswer=quizChoices.find(choice=>choice.rowRequired).canonical;renderQuizUI();
+  })()`);
+  await confirmByEnter(page, '#quizRowInput', 'カ');
+  assert.equal(await page.evaluate('quizState.answered'), false, '行の入力: 変換を確定した Enter で採点された');
+  await page.waitForTimeout(150);
+  await page.locator('#quizRowInput').press('Enter');
+  await page.waitForFunction('quizState.answered');
+  await saved(page);
+
+  // 範囲コードは、適用すると読めないコードの知らせが出る。その有無で、適用されたかを見る。
+  const applied = () => page.evaluate("document.getElementById('rangeCodeMessage').dataset.error==='true'");
+  await confirmByEnter(page, '#rangeCodeInput', 'wrong');
+  assert.equal(await applied(), false, '範囲コード: 変換を確定した Enter で適用された');
+  await page.waitForTimeout(150);
+  await page.evaluate("document.getElementById('rangeCodeInput').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))");
+  assert.equal(await applied(), true, '範囲コード: Enter で適用できない');
   await page.context().close();
 }
 
-/** いまの例文の配置。重なりは、本文の文字と出典の枠で見る。 */
+/** いまの例文の配置。重なりは、本文の文字と出典の枠で見る。1列の例文は重なりが1px ほどのこともあるので、間が2px より狭ければ重なりとみなす。 */
 const placement = (page: any) => page.evaluate(() => {
   const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
   const range = document.createRange();
@@ -55,8 +74,8 @@ const placement = (page: any) => page.evaluate(() => {
   const foot = box('exampleFoot'), panel = box('examplePanel'), table = box('tablePanel');
   const hits = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
   return {
-    overlap: ink.some((rect) => hits(rect, foot)),
-    spill: ink.some((rect) => rect.right > panel.right + 2) || foot.left < panel.left - 2,
+    overlap: ink.some((rect) => rect.left < foot.right + 2),
+    spill: ink.some((rect) => rect.right > panel.right + 1) || foot.left < panel.left - 1,
     table: table.width > 0 && [...ink, foot].some((rect) => hits(rect, table)),
     sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
@@ -109,5 +128,6 @@ async function sourcePlace(context: Context, size: { width: number; height: numb
 
 export async function answer(context: Context): Promise<void> {
   await imeEnter(context);
-  for (const size of [{ width: 390, height: 664 }, { width: 375, height: 667 }, { width: 1280, height: 800 }]) await sourcePlace(context, size);
+  // 幅320pxは、表を出すと例文に使える幅がいちばん狭い。
+  for (const size of [{ width: 390, height: 664 }, { width: 375, height: 667 }, { width: 320, height: 640 }, { width: 1280, height: 800 }]) await sourcePlace(context, size);
 }
