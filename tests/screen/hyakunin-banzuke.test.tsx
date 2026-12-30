@@ -170,7 +170,7 @@ it('keeps the note on climbing once the player is on it', async () => {
   joinBanzuke();
   answer({ week: 1, now: { open: true, rows: [{ rank: '侍従', name: drawNameCode(), cat: 4 }], me: { rank: '侍従', record: 'L' } }, last: closed });
   await show();
-  expect(root.querySelector('.karuta-banzuke .karuta-level-note')!.textContent).toContain('大臣になれるのは、人に勝った人だけです。');
+  expect(root.querySelector('.karuta-banzuke .karuta-level-note')!.textContent).toContain('大臣になれるのは、人間に勝った人だけです。');
 });
 
 it('sends the own learning titles and opens a person on a tap with the week and the titles, never a count (2026-12-26)', async () => {
