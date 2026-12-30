@@ -1,4 +1,4 @@
-import type { UserSettings } from '@koten/shared/domain/event';
+import { DECLINED_GRADE, type UserSettings } from '@koten/shared/domain/event';
 import { openDatabase } from '@koten/shared/storage/db';
 import { houseIdFor, decryptField, encryptField, isCiphertext } from '@koten/shared/sync/crypto';
 import { seedSyncOutbox } from '@koten/shared/sync/seed';
@@ -17,7 +17,8 @@ function sharedPreferences(settings: UserSettings): SharedPreferences {
   return {
     reading: settings.reading, writing: settings.writing, order: settings.order,
     soundEnabled: settings.soundEnabled,
-    ...(settings.grade === undefined ? {} : { grade: settings.grade }),
+    // 「答えない」は載せない。ほかの端末で答えた学年を上書きしてしまうため。
+    ...(settings.grade === undefined || settings.grade === DECLINED_GRADE ? {} : { grade: settings.grade }),
     // **同期グループの属性として扱う。** 作った端末の呼び名で、参加する側の確認に使う。
     // どちらの端末が送っても同じ値になるよう、受け取った側も自分の設定へ写す。
     ...(settings.syncDeviceName === undefined ? {} : { syncDeviceName: settings.syncDeviceName }),
@@ -140,7 +141,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       settingsObserved = true;
       if (JSON.stringify(sharedPreferences(local)) === lastShared) { preferencesApplied = true; void completeInitial(); return; }
       const next = { ...local, ...sharedPreferences(remote as UserSettings), key: 'user' as const };
-      if (!('grade' in remote)) delete next.grade;
+      if (!('grade' in remote) && next.grade !== DECLINED_GRADE) delete next.grade;
       applyingRemote = true;
       const saved = await port.saveSettings(next);
       applyingRemote = false;

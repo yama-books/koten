@@ -68,6 +68,19 @@ export function canSendStats(settings: UserSettings | null): boolean {
   return settings.noticeConfirmed === true && settings.statsOptOut !== true;
 }
 
+/** 集計で使う今日の日付。**世界標準時で数えるので、日本では朝9時に日が替わる。** */
+export function statsDay(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * その日の集計を送ってよいか。お知らせに答えた日には、お知らせを見る前に使った分が混じる。
+ * **答えた日までの分は送らず、翌日の分から送る。**
+ */
+export function canSendDay(settings: UserSettings | null, localDate: string): boolean {
+  return canSendStats(settings) && (settings?.noticeConfirmedOn === undefined || localDate > settings.noticeConfirmedOn);
+}
+
 /**
  * 統計の収集を有効にするか。**ここが唯一の出どころである。**
  * 059 F-3 で「送るようになるまで案内を出さない」と決めたため、送信を実装するまで偽だった。
