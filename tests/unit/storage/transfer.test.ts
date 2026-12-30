@@ -119,3 +119,9 @@ test('AA-22 transfer: preview の件数は各配列に対応する', () => {
   assert.equal(result.ok, true);
   if (result.ok) assert.deepEqual(result.value.preview.counts, { sessions: 1, events: 2, reports: 3 });
 });
+
+test('transfer: 学年の「答えない」は書き出さない', () => {
+  const declined = makeExportDocument({ ...document, settings: { ...document.settings, grade: '答えない' } });
+  assert.deepEqual(declined.settings, { reading: 'modern', writing: 'horizontal', order: 'random', soundEnabled: true });
+  assert.equal(document.settings.grade, '2');
+});
