@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Event, Report, Session } from '../../packages/shared/src/domain/event.ts';
-import { canSendStats, finishedDay, STATS_COLLECTION_ENABLED, summarizeDailyStats } from '../../packages/hyakunin/src/domain/stats.ts';
+import { canSendDay, canSendStats, statsDay, finishedDay, STATS_COLLECTION_ENABLED, summarizeDailyStats } from '../../packages/hyakunin/src/domain/stats.ts';
 import { expiresAtFrom, STATS_RETENTION_DAYS } from '../../packages/shared/src/telemetry/aggregate.ts';
 
 const TODAY = '2026-09-06';
@@ -113,6 +113,24 @@ test('送信の門: 案内を確認し、止めていないときだけ送る', 
   assert.equal(canSendStats(settings({ statsOptOut: true })), false);
   assert.equal(canSendStats(settings({ noticeConfirmed: false })), false);
   assert.equal(canSendStats(settings({ noticeConfirmed: false, statsOptOut: true })), false);
+});
+
+test('送信の門: お知らせに答えた日までの分は送らず、翌日の分から送る', () => {
+  // 日本では朝9時までが前日に数えられる。3日目の朝7時半に答えると、集計の日付は前の晩と同じになる。
+  const answeredAt = new Date('2026-12-30T07:30:00+09:00');
+  const nightBefore = new Date('2026-12-29T20:00:00+09:00');
+  const confirmed = settings({ noticeConfirmedOn: statsDay(answeredAt) });
+  assert.equal(canSendDay(confirmed, statsDay(nightBefore)), false);
+  assert.equal(canSendDay(confirmed, '2026-12-28'), false);
+  assert.equal(canSendDay(confirmed, '2026-12-30'), true);
+  // お知らせが初回に出ていたころの人は、答えた日を持たない。今までどおり送る。
+  assert.equal(canSendDay(settings(), '2026-12-28'), true);
+  assert.equal(canSendDay(settings({ noticeConfirmed: false }), '2026-12-30'), false);
+});
+
+test('送信の門: 終わった日の分を組み立てる前に、その日を送ってよいかを確かめる', () => {
+  const source = readFileSync(join(process.cwd(), 'packages/hyakunin/src/main.tsx'), 'utf8');
+  assert.match(source, /if \(finished && canSendDay\(consent, finished\.localDate\)/);
 });
 
 test('送信の門: 設定を読めなければ送らない', () => {

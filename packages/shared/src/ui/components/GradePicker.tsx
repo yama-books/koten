@@ -6,8 +6,6 @@ type Props = { value?: string; onChange: (grade: string | undefined) => void };
 export const PRIMARY_GRADES: readonly string[] = ['中一', '中二', '中三', 'その他'];
 export const SECONDARY_GRADES: readonly string[] = ['小学生', '高一', '高二', '高三', '大人'];
 export const OTHER_GRADE: string = 'その他';
-/** アンケートで学年を答えなかった人。選択肢には出さず、人数を数えるために学年の欄へ入れる（2026-12-30 利用者指示）。 */
-export const DECLINED_GRADE: string = '答えない';
 
 export function GradePicker({ value, onChange }: Props): JSX.Element {
   const [showSecondary, setShowSecondary] = useState(value === OTHER_GRADE || SECONDARY_GRADES.includes(value ?? ''));

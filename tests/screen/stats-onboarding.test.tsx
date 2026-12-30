@@ -162,7 +162,7 @@ describe('the grade survey on the third day of use', () => {
     const mounted = await mountHome();
     await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
     const saved = await mounted.port.loadSettings();
-    expect(saved).toMatchObject({ noticeConfirmed: true, grade: '答えない' });
+    expect(saved).toMatchObject({ noticeConfirmed: true, grade: '答えない', noticeConfirmedOn: new Date().toISOString().slice(0, 10) });
     expect(canSendStats(saved)).toBe(true);
     expect(survey()).toBeNull();
   });
@@ -188,6 +188,7 @@ describe('the grade survey on the third day of use', () => {
     expect(mounted.root.querySelector('.sync-intro')).toBeNull();
     await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
     expect(mounted.root.querySelector('.install-guide--first')).not.toBeNull();
+    expect(mounted.root.querySelector('.sync-intro')).not.toBeNull();
   });
 
   test('N-9: 前からの利用者（確認済み）には、お知らせを繰り返さない', async () => {

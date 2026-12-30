@@ -7,7 +7,8 @@ import { appConfig } from "@koten/shared/app-config";
 import { NavigationHeaderV03, ResumeOfferV03 } from "../components/NavigationV03.tsx";
 import type { Session, UserSettings } from "@koten/shared/domain/event";
 import { loadJson } from "@koten/shared/data/load";
-import { DECLINED_GRADE, GradePicker } from "@koten/shared/grade-picker";
+import { GradePicker } from "@koten/shared/grade-picker";
+import { DECLINED_GRADE } from '@koten/shared/domain/event';
 import { StatsNotice } from "@koten/shared/stats-notice";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lazy, Suspense } from "preact/compat";
@@ -27,7 +28,7 @@ import {
   type EntryId,
 } from "../../domain/entry.ts";
 import { buildViewEvent } from "../../domain/record.ts";
-import { STATS_COLLECTION_ENABLED } from "../../domain/stats.ts";
+import { STATS_COLLECTION_ENABLED, statsDay } from "../../domain/stats.ts";
 import { progressFrom, type RungProgress } from "../../domain/entry.ts";
 import { normalizeRange, parseRange, splitIntoChunks } from "../../domain/range.ts";
 import { planResume, type ResumePlan } from "../../domain/resume.ts";
@@ -270,7 +271,8 @@ export function Home({
   function finishSurvey(grade: string | undefined) {
     try { window.localStorage.setItem(gradeSurveyKey, "true"); } catch { /* 保存できなくても、この表示中は閉じる。 */ }
     // 別の端末で答えた学年が同期で届いているときは、それを消さない。
-    void persist({ ...settings, grade: grade ?? settings.grade ?? DECLINED_GRADE, noticeConfirmed: true });
+    void persist({ ...settings, grade: grade ?? settings.grade ?? DECLINED_GRADE, noticeConfirmed: true,
+      ...(!settings.noticeConfirmed && { noticeConfirmedOn: statsDay() }) });
     if (grade === undefined) { setSurvey("done"); return; }
     setSurvey("thanks");
   }

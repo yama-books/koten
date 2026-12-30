@@ -222,8 +222,11 @@ try {
     for (const width of widths) {
       for (const zoom of zoomLevels) {
         await page.setViewportSize({ width, height: 800 });
+        // 同期の案内は2日目から出る。案内も含めて測るため、前に1日使ったことにする。
+        await page.evaluate(() => localStorage.setItem('hyakunin:visit-days', JSON.stringify(['2000-01-01'])));
         await page.goto(`${baseUrl}?from=1&to=100`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('main button.primary');
+        await page.waitForSelector('.sync-intro');
         const measured = await page.evaluate((rootFontSize) => {
           document.documentElement.style.fontSize = rootFontSize;
           document.documentElement.getBoundingClientRect();

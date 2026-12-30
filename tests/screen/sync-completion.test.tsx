@@ -35,8 +35,8 @@ beforeEach(() => {
 });
 afterEach(() => { stop?.(); });
 
-async function begin(joining = true) {
-  let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house', ...(joining ? { syncJoinRequest: 'receipt-1' } : {}) };
+async function begin(joining = true, grade?: string) {
+  let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house', ...(joining ? { syncJoinRequest: 'receipt-1' } : {}), ...(grade === undefined ? {} : { grade }) };
   const status = vi.fn();
   const port = { ...createMemoryPort(), loadSettings: async () => local, saveSettings: async (next: UserSettings) => { local = next; return { eventId: 'settings' }; }, saveLocalReport: async () => true };
   stop = startSync(local, port, (next) => { local = next; }, status);
@@ -95,4 +95,16 @@ test('同期元は既存の受領票で通知せず、新しい完了受領票�
     await vi.waitFor(() => expect(local().syncPairingReceipt).toBe('new-receipt'));
     expect(notify).toHaveBeenCalledTimes(1);
   } finally { window.removeEventListener('koten:pairing-complete', notify); }
+});
+
+test('「答えない」は同期に載せず、ほかの端末で答えた学年を上書きしない', async () => {
+  const { local } = await begin(true, '答えない');
+  // ほかの端末の設定に学年が無くても、この端末の「答えない」は消えない。
+  expect(local().grade).toBe('答えない');
+  for (const kind of ['events', 'sessions', 'reports']) mock.records[kind]([], true);
+  await vi.waitFor(() => expect(mock.put).toHaveBeenCalled());
+  for (const call of mock.put.mock.calls as unknown as [string, { enc: string }][]) expect(JSON.parse(call[1].enc)).not.toHaveProperty('grade');
+  // ほかの端末で学年を答えていれば、そちらに合わせる。
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, syncPairingReceipt: 'receipt-1', grade: '中二' }) });
+  await vi.waitFor(() => expect(local().grade).toBe('中二'));
 });
