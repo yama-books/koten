@@ -27,7 +27,7 @@ import { characterById, chooseCharacter } from './cpu/character.ts';
 import { playerName } from './player-name.ts';
 import { MyProfile, ProfileCat } from './ProfileCat.tsx';
 import { Banzuke, WeekStars } from './Banzuke.tsx';
-import { addBout, addCpuBout, banzukeToken, knownRank, readBanzuke, weekBouts, type Bout } from './banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, knownRank, rankIsDue, readBanzuke, weekBouts, type Bout } from './banzuke-store.ts';
 import { MIN_CARDS_READ, type ShownTitle } from '../../../../services/karuta-battle/banzuke.mjs';
 import { BattleResult } from './BattleResult.tsx';
 import { catFor, cpuCats, myCat } from './player-cat.ts';
@@ -345,7 +345,9 @@ export function Multiplayer({ endpoint, poems, initialInvite, onBack, onPractice
   const [ownRank, setOwnRank] = useState(() => knownRank());
   const atSetup = !inRoom && !cpuPlaying;
   useEffect(() => {
-    if (!fullDeck || !ranked || !atSetup || !weekBouts().length) return;
+    if (!fullDeck || !ranked || !atSetup) return;
+    setOwnRank(knownRank());
+    if (!rankIsDue()) return;
     let live = true;
     readBanzuke(endpoint).then(() => { if (live) setOwnRank(knownRank()); }, () => { /* What was read before stays. */ });
     return () => { live = false; };

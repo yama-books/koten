@@ -2,12 +2,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { Banzuke } from '../../packages/hyakunin/src/karuta/Banzuke.tsx';
-import { addBout, addCpuBout, banzukeToken, joinBanzuke, knownRank, leaveBanzuke, readBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
+import { addBout, addCpuBout, banzukeToken, joinBanzuke, knownRank, leaveBanzuke, rankIsDue, readBanzuke, weekBouts } from '../../packages/hyakunin/src/karuta/banzuke-store.ts';
 import { myNameCode, playerName } from '../../packages/hyakunin/src/karuta/player-name.ts';
 import { myCat } from '../../packages/hyakunin/src/karuta/player-cat.ts';
 import { MyProfile } from '../../packages/hyakunin/src/karuta/ProfileCat.tsx';
 import { drawNameCode } from '../../services/karuta-battle/player-names.mjs';
-import { TITLE_IDS, WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
+import { TITLE_IDS, weekOf, WEEK_MS } from '../../services/karuta-battle/banzuke.mjs';
 
 // The own week and the banzuke (2026-12-23 利用者指示).
 let root: HTMLDivElement;
@@ -187,10 +187,17 @@ it('closes the bubble of a heading on a tap elsewhere or Escape, and shows one a
 it('keeps the own office as last read for this week only, and forgets it on leaving (2026-12-30)', async () => {
   joinBanzuke();
   expect(knownRank()).toBeNull();
-  answer({ week: 1, now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: closed });
+  expect(rankIsDue()).toBe(false);
+  addBout('a', 'W');
+  expect(rankIsDue()).toBe(true);
+  answer({ week: weekOf(Date.now()), now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: closed });
   await readBanzuke('https://battle.invalid');
   expect(knownRank()).toBe('大納言');
   expect(knownRank(Date.now() + WEEK_MS)).toBeNull();
+  // Not asked again until a new match or five minutes later.
+  expect(rankIsDue()).toBe(false);
+  addBout('b', 'L');
+  expect(rankIsDue()).toBe(true);
   answer({}, false);
   await expect(readBanzuke('https://battle.invalid')).rejects.toThrow();
   expect(knownRank()).toBe('大納言');

@@ -92,13 +92,22 @@ export function knownRank(now = Date.now()): string | null {
   return stored?.v === 1 && stored.week === weekOf(now) && typeof stored.rank === 'string' ? stored.rank : null;
 }
 
+const RANK_FRESH_MS = 5 * 60_000;
+/** Whether the office is worth reading: there is a match this week, and a new one or five minutes since the last look. A class shares one connection, and the service limits it. */
+export function rankIsDue(now = Date.now()): boolean {
+  const played = weekBouts(now).length, stored = read(RANK_KEY);
+  if (!played) return false;
+  return !(stored?.v === 1 && stored.week === weekOf(now) && stored.played === played && now - Number(stored.at) < RANK_FRESH_MS);
+}
+
 /** This week's and last week's banzuke. A device on it sends its learning titles along, when they could be read. */
 export async function readBanzuke(endpoint: string, titles?: readonly ShownTitle[]): Promise<BanzukeView> {
   await sendCpuBouts(endpoint);
   const token = banzukeToken();
+  const played = weekBouts().length;
   const view = await post<BanzukeView>(endpoint, 'banzuke', token ? { token, ...(titles && { titles }) } : {});
   // Someone who left while this was read keeps no office.
-  if (token && token === banzukeToken()) write(RANK_KEY, { v: 1, week: weekOf(Date.now()), rank: view.now.me?.rank ?? null });
+  if (token && token === banzukeToken()) write(RANK_KEY, { v: 1, week: view.week, rank: view.now.me?.rank ?? null, played, at: Date.now() });
   return view;
 }
 

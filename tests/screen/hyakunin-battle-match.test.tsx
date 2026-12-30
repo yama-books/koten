@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import poems from '../../packages/hyakunin/src/data/generated/poems.json';
 import type { Poem } from '../../packages/hyakunin/src/data/schema.ts';
+import { weekOf } from '../../services/karuta-battle/banzuke.mjs';
 import { decodePool, HYAKUNIN_POEM_IDS, HYAKUNIN_VERSION } from '../../services/karuta-battle/hyakunin-deck.mjs';
 
 // Random matches with strangers, and the range of poems for both kinds of battle (2026-12-22 利用者指示).
@@ -90,7 +91,7 @@ describe('the records and the ranking', () => {
     vi.unstubAllGlobals();
   });
   it('shows the own office on the ranking button once this week has a match (2026-12-30)', async () => {
-    const ask = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ week: 1, now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: { open: false, rows: [], me: null } }) }));
+    const ask = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ week: weekOf(Date.now()), now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: { open: false, rows: [], me: null } }) }));
     vi.stubGlobal('fetch', ask);
     const label = () => root.querySelector('#karuta-banzuke-trigger small')!.textContent;
     setBattle({});
@@ -101,8 +102,13 @@ describe('the records and the ranking', () => {
     await show();
     expect(label()).toBe('大納言');
     expect(ask).toHaveBeenCalledTimes(1);
-    // Offline, the office read before stays.
+    // Soon after and without a new match it is not asked again; offline, the office read before stays.
     act(() => render(null, root));
+    await show();
+    expect(label()).toBe('大納言');
+    expect(ask).toHaveBeenCalledTimes(1);
+    act(() => render(null, root));
+    addBout('b', 'L');
     ask.mockImplementation(() => Promise.reject(new Error('offline')));
     await show();
     expect(label()).toBe('大納言');
