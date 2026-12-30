@@ -2949,7 +2949,7 @@ body.review-modal-open{overflow:hidden}
 @keyframes example-translation-pop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
-<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261226-six" media="print" data-boot-style>
+<link rel="stylesheet" href="./conj-quiz-ui.css?v=20261230-mark" media="print" data-boot-style>
 <link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note" media="print" data-boot-style>
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
@@ -3453,7 +3453,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./conj-level.js?v=20261226-six"></script>
 <script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261226-six"></script>
+<script src="./conj-quiz-ui.js?v=20261229-ime"></script>
 <script src="./conj-session.js?v=20261224-ui4"></script>
 <script src="./conj-session-ui.js?v=20261226-six"></script>
 <script src="./conj-study-ui.js?v=20261224-ui5"></script>
@@ -4289,8 +4289,15 @@ function drawEditable(td,row,i){
   wrap.appendChild(makeBlankFrame(answers[key(row,i)]||""));
   td.appendChild(wrap);
 }
+// 変換を確定した Enter を、答えの決定と取り違えないための判定。
+// Safari は確定の Enter を compositionend のあとに送るので、isComposing だけでは見分けられない。
+// keyCode が 229 でない場合にも備えて、変換が終わった直後の Enter も確定とみなす。
+const IME_CONFIRM_MS=100;
+let compositionEndedAt=-Infinity;
+document.addEventListener("compositionend",event=>{compositionEndedAt=event.timeStamp;},true);
 function isImeKey(event){
-  return event.isComposing || event.keyCode===229 || selected?.composing;
+  return event.isComposing || event.keyCode===229 || selected?.composing
+    || (event.key==="Enter" && event.timeStamp-compositionEndedAt<IME_CONFIRM_MS);
 }
 function openEditor(td,row,i){
   if(answered || selected?.td===td)return;
@@ -4896,6 +4903,7 @@ function syncStudyHeightsAtCurrentZoom(){
   // 拡大中は getBoundingClientRect が拡大後の値を返すため、
   // 既知の高さを一度与えて実測した比率で style の px へ換算する。
   body.style.height="100px";
+  body.style.minWidth=text.style.minWidth="";
   const scale=(body.getBoundingClientRect().height/100)||1;
   const tableRect=table.getBoundingClientRect();
   const panelRect=tablePanel.getBoundingClientRect();
@@ -4912,15 +4920,32 @@ function syncStudyHeightsAtCurrentZoom(){
     // 網掛け語はCSSのnowrapで分割せず、長文で入力欄を遠ざけない。
     examplePanel.style.paddingTop="0px";
     body.style.height="auto";
-    text.style.height="max-content";
-    text.style.fontSize="";
-    text.style.setProperty("--lemma-example-height","max-content");
-    text.style.setProperty("white-space","nowrap","important");
-    const naturalHeight=text.getBoundingClientRect().height;
-    text.style.removeProperty("white-space");
     const maxHeight=window.innerWidth<=700?310:350;
-    text.style.height=Math.min(maxHeight,Math.ceil(naturalHeight)+2)+"px";
-    text.style.setProperty("--lemma-example-height",text.style.height);
+    const foot=document.getElementById("exampleFoot");
+    // 例文の枠に使える幅。枠は中身の幅に縮むので、いっぱいに広げて測ってから戻す。
+    examplePanel.style.setProperty("width","100%","important");
+    const panelStyle=getComputedStyle(examplePanel);
+    const room=examplePanel.clientWidth-parseFloat(panelStyle.paddingLeft)-parseFloat(panelStyle.paddingRight);
+    examplePanel.style.removeProperty("width");
+    // 幅320pxで表を出すと、長い例文は入りきらずに表の下へ隠れる。そのときだけ文字を小さくして組み直す。
+    for(const fontSize of ["","17px","16px","15px","14px","13px"]){
+      body.style.minWidth=text.style.minWidth="";
+      text.style.fontSize=fontSize;
+      text.style.height="max-content";
+      text.style.setProperty("--lemma-example-height","max-content");
+      text.style.setProperty("white-space","nowrap","important");
+      const naturalHeight=text.getBoundingClientRect().height;
+      text.style.removeProperty("white-space");
+      text.style.height=Math.min(maxHeight,Math.ceil(naturalHeight)+2)+"px";
+      text.style.setProperty("--lemma-example-height",text.style.height);
+      // Safari は高さを変えても縦書きの枠の幅を測り直さず、1列に足りない幅のまま残す。
+      // 本文が枠の外へ出て、1列の例文でも出典に重なるので、いまの列の数に合う幅を渡す。
+      // 上限の max-width:100% も古い幅から決まるので、width ではなく min-width で渡す。
+      if(text.scrollWidth>text.clientWidth) text.style.minWidth=text.scrollWidth+"px";
+      const needed=text.offsetWidth+foot.offsetWidth+(parseFloat(getComputedStyle(body).columnGap)||0);
+      if(needed>body.clientWidth) body.style.minWidth=needed+"px";
+      if(needed<=room) break;
+    }
     return;
   }
   if(quizHidden){
@@ -6599,7 +6624,7 @@ document.getElementById("rangeCodeApply").onclick=()=>{
   }catch(error){rangeCodeMessage(error.message,true);}
 };
 document.getElementById("rangeCodeInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.isComposing){event.preventDefault();event.stopPropagation();document.getElementById("rangeCodeApply").click();}
+  if(event.key==="Enter"&&!isImeKey(event)){event.preventDefault();event.stopPropagation();document.getElementById("rangeCodeApply").click();}
 });
 document.getElementById("teacherRangeRelease").onclick=()=>{
   if(window.ConjRecordSaving){rangeCodeMessage("記録の保存中です。保存が終わってから解除してください。",true);return;}
