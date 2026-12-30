@@ -43,7 +43,9 @@ const originalFetch = globalThis.fetch;
 let root: HTMLDivElement | undefined;
 
 async function mount(port: ReturnType<typeof createMemoryPort>) {
-  window.history.replaceState(null, '', '/?from=10&to=10');
+  // 3日目に、番号の付かない URL で開く。お知らせを兼ねたアンケートはこのときだけ出る（2026-12-30）。
+  window.history.replaceState(null, '', '/');
+  window.localStorage.setItem('hyakunin:visit-days', JSON.stringify(['2000-01-01', '2000-01-02']));
   (globalThis as unknown as { fetch: typeof fetch }).fetch = async (url) => {
     const name = String(url).split('/').pop()!;
     const bodies: Record<string, string> = { 'poems.json': poemsJson, 'questions.blank.json': JSON.stringify(blanks), 'questions.author.json': '[]' };
@@ -60,6 +62,8 @@ afterEach(() => {
   if (root) { render(null, root); root.remove(); root = undefined; }
   (globalThis as unknown as { fetch: typeof fetch }).fetch = originalFetch;
   window.history.replaceState(null, '', '/');
+  window.localStorage.removeItem('hyakunin:visit-days');
+  window.localStorage.removeItem('hyakunin:grade-survey-done');
 });
 
 const button = (label: string) => Array.from(root!.querySelectorAll('button')).find((node) => node.textContent === label || node.getAttribute('aria-label') === label);
@@ -74,8 +78,8 @@ async function click(label: string) {
 }
 
 /**
- * 学年はアンケートで答え済みとして保存領域に置き、「はじめに」の OK を押す。ここが依頼者の経路の出発点である。
- * 学年は3日目のアンケートで聞くようにした（2026-12-24）。消えてはならないことは変わらない。
+ * 学年を保存領域に置き、3日目のアンケートで「答える」を押す。ここが依頼者の経路の出発点である。
+ * お知らせは初回ではなくこのアンケートで出すようにした（2026-12-30）。学年と確認済みが消えてはならないことは変わらない。
  */
 async function seeded(grade = '中一') {
   const port = createMemoryPort();
@@ -83,7 +87,8 @@ async function seeded(grade = '中一') {
   return port;
 }
 async function confirmNotice() {
-  expect(root!.querySelector('.onboarding__dialog'), '初回設定が出ていない状態では、この経路を測れない').not.toBeNull();
+  expect(root!.querySelector('.onboarding__dialog'), 'アンケートが出ていない状態では、この経路を測れない').not.toBeNull();
+  await click('答える');
   await click('OK');
   expect(root!.querySelector('.onboarding__dialog')).toBeNull();
 }

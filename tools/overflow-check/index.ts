@@ -18,7 +18,7 @@ const zoomLevels = [1, 2];
 const reflowFindings: ReflowFinding[] = [];
 const expectedReflowCases = widths.length * zoomLevels.length;
 let reflowCases = 0;
-// 発注068: 初回設定のダイアログはホーム本体と別の優先表示であり、開いた状態を名指しで測る。
+// 発注068: お知らせを兼ねた3日目のアンケート（2026-12-30 までは初回設定）はホーム本体と別の優先表示であり、開いた状態を名指しで測る。
 type OnboardingReflowFinding = { width: number; zoom: number; key: string; observed: unknown };
 const onboardingReflowFindings: OnboardingReflowFinding[] = [];
 const expectedOnboardingReflowCases = widths.length * zoomLevels.length;
@@ -167,12 +167,6 @@ try {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`${baseUrl}?from=${cardNo}&to=${cardNo}`, { waitUntil: 'domcontentloaded' });
-        // 初回設定は公開画面で意図して出る。走査はその後の閲覧画面を測るので、
-        // 新しいブラウザ文脈では最初の一度だけ OK を押して先へ進める（学年は3日目のアンケートで聞く）。
-        await page.waitForTimeout(100);
-        if (await page.locator('.onboarding').count()) {
-          await page.getByRole('button', { name: 'OK', exact: true }).click();
-        }
         await page.waitForSelector('button.primary');
         await page.evaluate(() => window.localStorage.setItem('hyakunin:orientation', 'vertical'));
         // 閲覧画面（`.poem-sheet`）へ入るのは `choose('view')` だけである。
@@ -247,15 +241,19 @@ try {
         if (measured.clipped.length) reflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
       }
     }
-    // 発注068: ダイアログが実際に出ている初回状態を別コンテキストで測る。
+    // 発注068: ダイアログが実際に出ている状態（3日目、番号の付かない URL）を別コンテキストで測る。
     for (const width of widths) {
       for (const zoom of zoomLevels) {
         const onboardingContext = await browser.newContext();
+        await onboardingContext.addInitScript(() => window.localStorage.setItem('hyakunin:visit-days', JSON.stringify(['2000-01-01', '2000-01-02'])));
         const onboardingPage = await onboardingContext.newPage();
         try {
           await onboardingPage.setViewportSize({ width, height: 800 });
-          await onboardingPage.goto(`${baseUrl}?from=1&to=100`, { waitUntil: 'domcontentloaded' });
-          await onboardingPage.waitForSelector('.onboarding__dialog');
+          await onboardingPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+          await onboardingPage.waitForSelector('.onboarding__dialog .stats-notice');
+          // いちばん丈が伸びる状態（第二段の学年まで開いて選んだところ）で測る。
+          await onboardingPage.getByRole('button', { name: 'その他', exact: true }).click();
+          await onboardingPage.getByRole('button', { name: '高一', exact: true }).click();
           const measured = await onboardingPage.evaluate((rootFontSize) => {
             document.documentElement.style.fontSize = rootFontSize;
             document.documentElement.getBoundingClientRect();
@@ -270,7 +268,7 @@ try {
           }, `${16 * zoom}px`);
           onboardingReflowCases += 1;
           if (!measured.dialog) onboardingReflowFindings.push({ width, zoom, key: 'dialogPresent', observed: false });
-          // 学年は3日目のアンケートで聞く（2026-12-24）。初回の OK は最初から押せる。
+          // 学年を選んだので「答える」が押せる。
           if (measured.confirmDisabled !== false) onboardingReflowFindings.push({ width, zoom, key: 'confirmEnabled', observed: measured.confirmDisabled });
           if (measured.overflow > 1) onboardingReflowFindings.push({ width, zoom, key: 'noPageOverflow', observed: measured.overflow });
           if (measured.clipped.length) onboardingReflowFindings.push({ width, zoom, key: 'noClipping', observed: measured.clipped.slice(0, 4) });
@@ -287,10 +285,6 @@ try {
       const restorePage = await restoreContext.newPage();
       try {
         await restorePage.goto(`${baseUrl}?from=1&to=${rangeEnd}`, { waitUntil: 'domcontentloaded' });
-        await restorePage.waitForTimeout(100);
-        if (await restorePage.locator('.onboarding').count()) {
-          await restorePage.getByRole('button', { name: 'OK', exact: true }).click();
-        }
         await openLearningMethods(restorePage);
         await restorePage.getByRole('button', { name: /^歌本文/ }).click();
         await restorePage.waitForSelector('.range-picker');

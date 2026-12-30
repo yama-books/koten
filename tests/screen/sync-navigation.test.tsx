@@ -13,6 +13,7 @@ afterEach(() => {
   try {
     window.sessionStorage.removeItem('hyakunin:sync-intro-session-dismissed');
     window.localStorage.removeItem('hyakunin:sync-intro-forever-dismissed');
+    window.localStorage.removeItem('hyakunin:visit-days');
   } catch { /* 保存領域が使えない試験環境でも画面状態は検証する。 */ }
 });
 
@@ -27,7 +28,16 @@ function button(label: string) {
   return Array.from(root!.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent === label);
 }
 
+test('同期の案内は、初めて開いた日には出さない', async () => {
+  window.localStorage.removeItem('hyakunin:visit-days');
+  const port = { ...createMemoryPort(), loadSettings: async () => ({ ...initialSettings, noticeConfirmed: true, grade: '中一' }) };
+  const view = mount(<Home port={port} poems={[]} questions={[]} />);
+  await vi.waitFor(() => expect(view.querySelector('main.home')?.hasAttribute('data-settling')).toBe(false));
+  expect(view.querySelector('.sync-intro')).toBeNull();
+});
+
 test('ホームの短い案内から同期設定へ進み、OK で案内を閉じる', async () => {
+  window.localStorage.setItem('hyakunin:visit-days', JSON.stringify(['2000-01-01']));
   let opened = 0;
   const port = { ...createMemoryPort(), loadSettings: async () => ({ ...initialSettings, noticeConfirmed: true, grade: '中一' }) };
   const view = mount(<Home port={port} poems={[]} questions={[]} onOpenSync={() => { opened += 1; }} />);

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { GradePicker, PRIMARY_GRADES, SECONDARY_GRADES } from '../../packages/shared/src/ui/components/GradePicker.tsx';
 import { StatsNotice, STATS_NOTICE_TEXT } from '../../packages/shared/src/ui/components/StatsNotice.tsx';
 import { createMemoryPort } from '../../packages/hyakunin/src/domain/ports.ts';
+import { canSendStats } from '../../packages/hyakunin/src/domain/stats.ts';
 import { Home } from '../../packages/hyakunin/src/ui/screens/Home.tsx';
 
 let root: HTMLDivElement | undefined;
@@ -101,64 +102,24 @@ test('N-5: 第二段はその他で現れ中一では現れない', async () => 
   expect(view.textContent).toContain('小学生');
 });
 
-// 2026-09-06: 送信を配線したため、案内を出す側へ戻した（発注061 裁定2）。
-test('N-6: 未確認なら初回設定を表示する', async () => {
+// 2026-12-30: お知らせは初めての画面に出さず、3日目のアンケートの中で初めて出す（利用者指示）。
+test('N-6: 初めて開いた人には、集計のお知らせもアンケートも出さない', async () => {
+  localStorage.clear();
   const mounted = await mountHome();
-  expect(mounted.root.querySelector('[aria-label="初回設定"]')).not.toBeNull();
+  expect(mounted.root.querySelector('.onboarding')).toBeNull();
+  expect(mounted.root.textContent).not.toContain(STATS_NOTICE_TEXT);
 });
 
-test('N-7: 非表示の初回設定は未確認の保存データを書き換えない', async () => {
+test('N-7: お知らせを出していない間は、確認済みにしない（＝何も送らない）', async () => {
   const mounted = await mountHome();
-  expect((await mounted.port.loadSettings())?.noticeConfirmed).toBe(false);
+  const saved = await mounted.port.loadSettings();
+  expect(saved?.noticeConfirmed).toBe(false);
+  expect(canSendStats(saved)).toBe(false);
 });
 
 test('N-8: タイトルが起動直後の最初の見出しになる', async () => {
   const mounted = await mountHome();
   expect(mounted.root.querySelector('h1')?.textContent).toBe('百人一首練習帳');
-});
-
-test('N-9: 確認済みなら初回設定を出さない', async () => {
-  let mounted = await mountHome(true);
-  expect(mounted.root.querySelector('[aria-label="初回設定"]')).toBeNull();
-  render(null, mounted.root);
-  mounted.root.remove();
-  root = undefined;
-  mounted = await mountHome(false);
-  // 未確認のときだけ出る。両方向で見る。
-  expect(mounted.root.querySelector('[aria-label="初回設定"]')).not.toBeNull();
-});
-
-test('N-10: 初回設定はタイトルより後ろに出る', async () => {
-  // 実機確認（2026-09-05）で「タイトルより上に出る」と指摘された点。059 R2。
-  const mounted = await mountHome();
-  const title = mounted.root.querySelector('h1.wordmark')!;
-  const onboarding = mounted.root.querySelector('[aria-label="初回設定"]')!;
-  expect(title.compareDocumentPosition(onboarding) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-});
-
-test('N-10a: 初回は統計の説明とOKだけで、学年は聞かない', async () => {
-  const mounted = await mountHome();
-  const dialog = mounted.root.querySelector('.onboarding__dialog')!;
-  expect(dialog.querySelector('.grade-picker')).toBeNull();
-  expect(dialog.textContent).toContain(STATS_NOTICE_TEXT);
-  const confirm = Array.from(dialog.querySelectorAll('button')).find((button) => button.textContent === 'OK')!;
-  expect(confirm.disabled).toBe(false);
-});
-
-test('N-10b: OKを押すと確認済みを保存し、学年は保存しない', async () => {
-  const mounted = await mountHome();
-  await act(async () => { clickButton(mounted.root, 'OK'); await Promise.resolve(); });
-  const saved = await mounted.port.loadSettings();
-  expect(saved).toMatchObject({ noticeConfirmed: true });
-  expect(saved?.grade).toBeUndefined();
-  expect(mounted.root.querySelector('[aria-label="初回設定"]')).toBeNull();
-});
-
-test('N-10c: 初回設定中は追加案内を出さず、確認後に出す', async () => {
-  const mounted = await mountHome();
-  expect(mounted.root.querySelector('.install-guide')).toBeNull();
-  await act(async () => { clickButton(mounted.root, 'OK'); await Promise.resolve(); });
-  expect(mounted.root.querySelector('.install-guide--first')).not.toBeNull();
 });
 
 describe('the grade survey on the third day of use', () => {
@@ -167,11 +128,59 @@ describe('the grade survey on the third day of use', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  test('does not ask on the first or second day', async () => {
+  test.each([true, false])('does not ask on the first or second day (notice confirmed: %s)', async (confirmed) => {
     visited('2000-01-01');
-    await mountHome(true);
+    await mountHome(confirmed);
     expect(survey()).toBeNull();
     expect(JSON.parse(localStorage.getItem('hyakunin:visit-days')!)).toHaveLength(2);
+  });
+
+  test('N-10: お知らせはアンケートの中で初めて出し、タイトルより後ろ、ボタンより前に置く', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome();
+    const notice = survey()!.querySelector('.stats-notice')!;
+    expect(notice.textContent).toBe(STATS_NOTICE_TEXT);
+    expect(survey()!.textContent).toContain('学年を答えない場合も、集計は行います。');
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(mounted.root.querySelector('h1.wordmark')!.compareDocumentPosition(notice) & after).toBeTruthy();
+    expect(notice.compareDocumentPosition(survey()!.querySelector('.grade-survey__actions')!) & after).toBeTruthy();
+    // 見せただけでは確認済みにしない。
+    expect(canSendStats(await mounted.port.loadSettings())).toBe(false);
+  });
+
+  test('N-10a: 答えると、学年と確認済みを一緒に保存する', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome();
+    await act(() => { clickButton(mounted.root, 'その他'); });
+    await act(() => { clickButton(mounted.root, '高一'); });
+    await act(async () => { clickButton(mounted.root, '答える'); await Promise.resolve(); });
+    expect(await mounted.port.loadSettings()).toMatchObject({ noticeConfirmed: true, grade: '高一' });
+  });
+
+  test('N-10b: 答えないと、確認済みだけを保存し、学年は保存しない', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome();
+    await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
+    const saved = await mounted.port.loadSettings();
+    expect(saved?.noticeConfirmed).toBe(true);
+    expect(saved?.grade).toBeUndefined();
+    expect(survey()).toBeNull();
+  });
+
+  test('N-10c: アンケート中は追加案内と同期の案内を重ねず、終わったあとに出す', async () => {
+    visited('2000-01-01', '2000-01-02');
+    const mounted = await mountHome();
+    expect(mounted.root.querySelector('.install-guide')).toBeNull();
+    expect(mounted.root.querySelector('.sync-intro')).toBeNull();
+    await act(async () => { clickButton(mounted.root, '答えない'); await Promise.resolve(); });
+    expect(mounted.root.querySelector('.install-guide--first')).not.toBeNull();
+  });
+
+  test('N-9: 前からの利用者（確認済み）には、お知らせを繰り返さない', async () => {
+    visited('2000-01-01', '2000-01-02');
+    await mountHome(true);
+    expect(survey()).not.toBeNull();
+    expect(survey()!.querySelector('.stats-notice')).toBeNull();
   });
 
   test('asks once on the third day, saves the grade and thanks', async () => {
