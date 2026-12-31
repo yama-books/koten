@@ -30,10 +30,10 @@ beforeEach(() => {
 afterEach(() => { render(null, container); container.remove(); vi.restoreAllMocks(); });
 const Event_ = window.Event;
 
-async function open(store: RecordStore = createMemoryStore(), search = '') {
+async function open(store: RecordStore = createMemoryStore(), search = '', items: readonly Word[] = WORDS) {
   container = document.createElement('div');
   document.body.append(container);
-  await act(async () => { render(<App store={store} words={WORDS} dataVersion={1} search={search} random={() => 0.5} today={() => '2026-12-26'} />, container); await tick(); });
+  await act(async () => { render(<App store={store} words={items} dataVersion={1} search={search} random={() => 0.5} today={() => '2026-12-26'} />, container); await tick(); });
   await act(tick);
   return store;
 }
@@ -57,13 +57,44 @@ const enter = async (init: KeyboardEventInit & { keyCode?: number } = {}) => {
 const current = () => WORDS.find(({ historical }) => historical === container.querySelector('.stage__word')?.getAttribute('aria-label'))!;
 const next = async () => { now += 1000; await act(async () => { container.querySelector<HTMLButtonElement>('.answer__buttons .button--primary')!.click(); }); };
 
-test('ホーム: 最初の操作は練習の開始で、試験版であることと照合前であることを示す', async () => {
+test('ホーム: 最初の操作は練習の開始で、照合前の語があるときだけ、そのことを示す', async () => {
   await open();
   const primary = [...container.querySelectorAll('.button--primary')];
   expect(primary.map((item) => item.textContent)).toEqual(['とりあえず始める']);
-  expect(text()).toContain('照合がまだ終わっていない');
+  expect(text()).toContain('試験版');
+  expect(text()).not.toContain('照合がまだ終わっていない');
   const cat = container.querySelector('.cat')!;
   expect([cat.getAttribute('alt'), cat.getAttribute('aria-hidden')]).toEqual(['', 'true']);
+  render(null, container); container.remove();
+  await open(createMemoryStore(), '', WORDS.map((word, index) => (index === 0 ? { ...word, status: '未確認' } : word)));
+  expect(text()).toContain('照合がまだ終わっていない');
+});
+
+const notesOf = (word: (typeof WORDS)[number]) => [word.sokuonNote && `小さい「っ」に直す理由${word.sokuonNote}`, word.keepNote && `直さない理由${word.keepNote}`].filter(Boolean);
+const shownNotes = () => [...container.querySelectorAll('.keep-note')].map(({ textContent }) => textContent);
+
+test('解説: 読み替えない字か小さい「っ」に直す字がある語では、答えの画面と語の一覧に、その語の理由を必ず出す', async () => {
+  const kept = WORDS.filter(({ keepNote }) => keepNote);
+  expect(kept).toHaveLength(19);
+  const sokuon = WORDS.filter(({ sokuonNote }) => sokuonNote);
+  expect(sokuon).toHaveLength(2);
+  for (const word of [...kept, ...sokuon, WORDS.find(({ historical }) => historical === 'まへ')!]) {
+    for (const viewed of [false, true]) {
+      await open(createMemoryStore(), '', [word]);
+      await click('とりあえず始める');
+      expect(container.querySelector('.keep-note')).toBeNull();
+      if (viewed) { while (button('ヒント')) await click('ヒント'); await click('答えを見る'); } else { await type(word.modern); await click('答える'); }
+      expect(shownNotes(), word.historical).toEqual(notesOf(word));
+      render(null, container); container.remove();
+    }
+  }
+  await open();
+  await click('語の一覧');
+  for (const tile of [...container.querySelectorAll<HTMLButtonElement>('.word-tile')]) {
+    await act(async () => { tile.click(); });
+    const word = WORDS.find(({ historical }) => historical === tile.querySelector('.word-tile__word')!.textContent)!;
+    expect(shownNotes(), word.historical).toEqual(notesOf(word));
+  }
 });
 
 test('通し練習: 10問を解くと結果が出て、記録・ポイント・ホームの数がそろう', async () => {

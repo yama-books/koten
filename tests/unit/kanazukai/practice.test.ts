@@ -9,7 +9,6 @@ import { diagnose, isCorrect } from '../../../packages/kanazukai/src/domain/diag
 import { buildEvent, eventIdFor, hintStepsFor, localDateOf, type EventInput } from '../../../packages/kanazukai/src/domain/practice.ts';
 import { chooseWords, NEW_WORDS_PER_SESSION, ruleStates, wordStates } from '../../../packages/kanazukai/src/domain/recommend.ts';
 import { RULE_STAGES, stageOf } from '../../../packages/kanazukai/src/domain/stages.ts';
-import { keepReason } from '../../../packages/kanazukai/src/ui/keep-reason.ts';
 
 const words = JSON.parse(readFileSync('packages/kanazukai/src/data/generated/words.json', 'utf8')) as Word[];
 const word = (historical: string): Word => words.find((item) => item.historical === historical)!;
@@ -122,15 +121,6 @@ test('出題: はじめての語は、やさしい段階から出し、例外の
 test('出題: 解いた語が少ないときも、控えたはじめての語で補って10問にする', () => {
   const one = buildEvent({ ...base(word('まへ'), 1), result: 'correct' });
   assert.equal(chooseWords(wordStates(words, [one], '2026-12-26'), {}, 10, sequence()).length, 10);
-});
-
-test('解説: 直さずに残す字は、その語の切れ目で理由を示す', () => {
-  assert.equal(keepReason(word('つれづれ'), 'D1-a'), '「つれ」と「つれ」が合わさって濁った語です。「づ」は残します。');
-  assert.equal(keepReason(word('みかづき'), 'D1-a'), '「みか」と「つき」が合わさって濁った語です。「づ」は残します。');
-  assert.equal(keepReason(word('つづく'), 'D1-a'), '「つ」のすぐ後に「づ」が続く語です。「づ」は残します。');
-  assert.equal(keepReason(word('あさひ'), 'H1-b'), '「あさ」と「ひ」が合わさった語です。後ろの語の頭の「ひ」は残します。');
-  assert.equal(keepReason(word('まへ'), 'H1'), undefined);
-  for (const item of words) for (const ruleId of item.rules) if (ruleId === 'H1-b' || ruleId === 'D1-a') assert.ok(keepReason(item, ruleId), item.historical);
 });
 
 test('出題: 期限の来た語、まちがえた語、はじめての語の順に選ぶ', () => {

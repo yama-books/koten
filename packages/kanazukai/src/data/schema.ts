@@ -12,6 +12,10 @@ export type Word = Readonly<{
   accepted: readonly string[];
   kanji: string | null;
   gloss: string;
+  /** 直しそうに見えるのに直さない字がある語の、理由の注記。該当する語には必ずある（生成処理が確かめる）。 */
+  keepNote: string | null;
+  /** 大きい「つ」を小さい「っ」に直す語の、その理由。 */
+  sokuonNote: string | null;
   rules: readonly KanazukaiRuleId[];
   category: WordCategory;
   status: WordStatus;

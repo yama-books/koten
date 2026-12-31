@@ -3,6 +3,7 @@ import { masteryDisplay } from '@koten/shared/domain/mastery/color';
 import type { Word } from '../../data/schema.ts';
 import type { WordState } from '../../domain/recommend.ts';
 import { Header } from '../components/Header.tsx';
+import { KeepNote } from '../components/KeepNote.tsx';
 import { WordStage } from '../components/WordStage.tsx';
 
 type Props = Readonly<{ states: readonly WordState[]; onReport: (word: Word) => void; onBack: () => void }>;
@@ -22,6 +23,7 @@ export function Words({ states, onReport, onBack }: Props) {
           <span class="word-tile__bar" aria-hidden="true"><span style={{ width: `${display.percent}%` }} /></span>
         </button>
         {open && <div class="word-detail"><WordStage word={word} revealed /><p>{word.kanji && <b>{word.kanji}</b>} {word.gloss}</p>
+          <KeepNote word={word} />
           <button type="button" class="link" onClick={() => onReport(word)}>気になる点を残す</button></div>}
       </li>;
     })}</ul>
