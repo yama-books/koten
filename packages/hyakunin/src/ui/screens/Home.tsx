@@ -612,7 +612,7 @@ export function Home({
       {appConfig.features.sync && settingsLoaded && visitDays >= SYNC_INTRO_DAY && !showGradeSurvey && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
         <span class="sync-intro__sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5Z" fill="currentColor" /></svg></span>
         <h2 id="sync-intro-title">端末同士をつなごう</h2>
-        <p>QRコードでスマホやタブレットの学習記録を同期できます。</p>
+        <p>QRコードでスマホやタブレットの学習記録を同期できます。同期もファイルへの書き出しもしないと、記録が消えることがあります。</p>
         <div class="sync-intro__actions"><button class="sync-intro__try" type="button" onClick={onOpenSync}>試してみる</button><button type="button" onClick={() => dismissSyncIntro(false)}>OK</button><button type="button" onClick={() => dismissSyncIntro(true)}>今後は表示しない</button></div>
       </section>}
       {resumeOfferV03 && <ResumeOfferV03 {...resumeOfferV03} />}

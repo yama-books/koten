@@ -10,7 +10,9 @@ import type { ApplicationPort } from '../ui/adapters/indexeddb-port.ts';
 import { withRecordLock } from '../domain/record-lock.ts';
 
 export type SyncStatus = 'connecting' | 'connected' | 'offline' | 'error';
-type SharedPreferences = Pick<UserSettings, 'reading' | 'writing' | 'order' | 'soundEnabled' | 'grade' | 'syncDeviceName' | 'syncPairingReceipt'>;
+type SharedPreferences = Pick<UserSettings, 'reading' | 'writing' | 'order' | 'soundEnabled' | 'grade' | 'syncDeviceName' | 'syncPairingReceipt'> & {
+  /** 対戦とランキングの名前の番号。この端末の設定には写さず、名前の置き場（player-name.ts）だけが持つ。 */
+  battleName?: string };
 const kinds: SyncKind[] = ['events', 'sessions', 'reports'];
 
 function sharedPreferences(settings: UserSettings): SharedPreferences {
@@ -35,7 +37,8 @@ export function validPreferences(value: unknown): value is SharedPreferences {
     && typeof item.soundEnabled === 'boolean'
     && (item.grade === undefined || typeof item.grade === 'string')
     && (item.syncDeviceName === undefined || typeof item.syncDeviceName === 'string')
-    && (item.syncPairingReceipt === undefined || typeof item.syncPairingReceipt === 'string');
+    && (item.syncPairingReceipt === undefined || typeof item.syncPairingReceipt === 'string')
+    && (item.battleName === undefined || typeof item.battleName === 'string');
 }
 
 /** 画面の存続とは独立に、端末の同期設定が有効な間だけ稼働する。 */
@@ -55,6 +58,13 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
   let applyingRemote = false;
   let subscriptionFailed = false;
   let lastShared = '';
+  let names: typeof import('../karuta/player-name.ts') | null = null;
+  /** 同期グループの名前。**一度分かれば、この端末の名前より必ず優先する**——名前を変えないため（2026-12-31 利用者指示）。 */
+  let groupName: string | undefined;
+  const shared = (value: UserSettings): SharedPreferences => {
+    const battleName = groupName ?? names?.keptNameCode();
+    return { ...sharedPreferences(value), ...(battleName === undefined ? {} : { battleName }) };
+  };
   let lastObserved = JSON.stringify(sharedPreferences(settings));
   const ready = new Set<SyncKind>();
   let sentInitial = false;
@@ -73,7 +83,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       if (stopped || currentGeneration !== generation || !local?.syncEnabled || local.syncCode !== code) return;
       if (local.syncJoinRequest) {
         const next = { ...local, syncPairingReceipt: local.syncJoinRequest, syncJoinRequest: undefined };
-        const enc = await encryptField('settings', code!, sharedPreferences(next));
+        const enc = await encryptField('settings', code!, shared(next));
         if (stopped || currentGeneration !== generation) return;
         if (await putSettings(houseId, { enc }) !== 'ok') { fail(); return; }
         if (stopped || currentGeneration !== generation) return;
@@ -81,8 +91,8 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
         const saved = await port.saveSettings(next);
         applyingRemote = false;
         if ('reason' in saved) { fail(); return; }
-        lastShared = JSON.stringify(sharedPreferences(next));
-        lastObserved = lastShared;
+        lastShared = JSON.stringify(shared(next));
+        lastObserved = JSON.stringify(sharedPreferences(next));
         onSettings(next);
       }
       if (!stopped && currentGeneration === generation) onStatus('connected');
@@ -107,7 +117,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
     if (stopped || !settingsReady || !navigator.onLine) return;
     const local = await port.loadSettings();
     if (!local?.syncEnabled || local.syncCode !== code) return;
-    const value = sharedPreferences(local);
+    const value = shared(local);
     const serialized = JSON.stringify(value);
     if (serialized === lastShared) { preferencesApplied = true; return; }
     try {
@@ -132,24 +142,33 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
     try {
       const remote = await decryptField('settings', code!, enc);
       if (!validPreferences(remote) || stopped) { fail(); return; }
-      lastShared = JSON.stringify(sharedPreferences(remote as UserSettings));
+      const remotePreferences = sharedPreferences(remote as UserSettings);
+      lastShared = JSON.stringify({ ...remotePreferences, ...(remote.battleName === undefined ? {} : { battleName: remote.battleName }) });
+      if (names && remote.battleName !== undefined) { groupName = remote.battleName; names.adoptNameCode(groupName); }
       settingsReady = true;
       if (settingsDirty) { await publishSettings(); void completeInitial(); return; }
       const local = await port.loadSettings();
       if (!local || !local.syncEnabled || local.syncCode !== code) return;
       const notify = settingsObserved && remote.syncPairingReceipt && remote.syncPairingReceipt !== local.syncPairingReceipt && remote.syncPairingReceipt !== local.syncJoinRequest;
       settingsObserved = true;
-      if (JSON.stringify(sharedPreferences(local)) === lastShared) { preferencesApplied = true; void completeInitial(); return; }
-      const next = { ...local, ...sharedPreferences(remote as UserSettings), key: 'user' as const };
+      if (JSON.stringify(sharedPreferences(local)) === JSON.stringify(remotePreferences)) {
+        preferencesApplied = true;
+        // 名前をまだ持たないグループ（前の版だけで使ってきたグループを含む）には、この端末の名前を載せる。
+        await publishSettings();
+        void completeInitial();
+        return;
+      }
+      const next = { ...local, ...remotePreferences, key: 'user' as const };
       if (!('grade' in remote) && next.grade !== DECLINED_GRADE) delete next.grade;
       applyingRemote = true;
       const saved = await port.saveSettings(next);
       applyingRemote = false;
       if ('reason' in saved) { fail(); return; }
       preferencesApplied = true;
-      lastObserved = lastShared;
+      lastObserved = JSON.stringify(remotePreferences);
       if (!stopped) onSettings(next);
       if (!stopped && notify) window.dispatchEvent(new Event('koten:pairing-complete'));
+      await publishSettings();
       void completeInitial();
     } catch { applyingRemote = false; fail(); }
   }
@@ -230,6 +249,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
           if (!stopped) onSettings(next);
         }
       }
+      if (options.karuta) names = await import('../karuta/player-name.ts');
       if (stopped) return;
       subscribe();
       if (options.karuta) {

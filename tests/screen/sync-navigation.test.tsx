@@ -42,6 +42,7 @@ test('ホームの短い案内から同期設定へ進み、OK で案内を閉�
   const port = { ...createMemoryPort(), loadSettings: async () => ({ ...initialSettings, noticeConfirmed: true, grade: '中一' }) };
   const view = mount(<Home port={port} poems={[]} questions={[]} onOpenSync={() => { opened += 1; }} />);
   await vi.waitFor(() => expect(view.textContent).toContain('QRコードでスマホやタブレットの学習記録を同期できます。'));
+  expect(view.textContent).toContain('同期もファイルへの書き出しもしないと、記録が消えることがあります。');
   act(() => { button('試してみる')!.click(); });
   expect(opened).toBe(1);
   act(() => { view.querySelector<HTMLButtonElement>('.sync-intro__actions button:nth-child(2)')!.click(); });
