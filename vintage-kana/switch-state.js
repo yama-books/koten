@@ -9,6 +9,7 @@ const field=simple||document.getElementById("sourceText");
 const mark=(selector,on)=>document.querySelectorAll(selector).forEach(b=>b.classList.toggle("active",on(b)));
 // シンプル版に入りきらない長い文は受け取らない。そのときは、打ち直すまで詳しい版の文を上書きしない。
 let declined=false;
+let first=true;
 function save(){
  if(!field.value)return;
  if(simple){
@@ -27,7 +28,12 @@ function restore(){
   if(text&&!declined){simple.value=text;initialPhraseEdited=true;}
   return;
  }
- if(state.text){field.value=state.text;field.dataset.userEdited="true";}
+ if(state.text){
+  // 画面の準備が先に済んでいると、最初の例文の字体がもう選ばれている。引き継ぐ前に一度だけ消す。
+  if(first)for(const ch of Object.keys(selected))delete selected[ch];
+  field.value=state.text;field.dataset.userEdited="true";
+ }
+ first=false;
  const d=state.detail;
  if(d){
   composeMode=d.composeMode;smallKanaEnabled=d.smallKanaEnabled;verticalWriting=d.verticalWriting;perCharEnabled=d.perCharEnabled;
