@@ -51,13 +51,24 @@ async function layout(context: Context, size: Size): Promise<void> {
   await page.locator('#closeStudy').click();
   assert.equal(await dialog.isVisible(), false);
 
-  // 歯車には「表示」と「記録」だけ。
+  // 歯車には「表示」「記録」「姉妹アプリ」だけ。
   await page.locator('#openSettings').click();
-  assert.deepEqual(await page.locator('#settingsDialog [role=tab]').allTextContents(), ['表示', '記録']);
+  assert.deepEqual(await page.locator('#settingsDialog [role=tab]').allTextContents(), ['表示', '記録', '姉妹アプリ']);
   assert.equal(await page.locator('[data-settings-tab="display"]').getAttribute('aria-selected'), 'true');
   assert.equal(await page.locator('#themePicker').isVisible(), true);
   const sizes = await page.locator('#settingsDialog :is([role=tab],#closeSettings)').evaluateAll((list: HTMLElement[]) => list.map((one) => [one.getBoundingClientRect().height, parseFloat(getComputedStyle(one).fontSize)]));
   assert.ok(sizes.every(([height, font]: number[]) => height >= 43.5 && font >= 14), `${tag}: 設定のタブか「閉じる」が小さい ${JSON.stringify(sizes)}`);
+  // 姉妹アプリは、アイコンが読み込めて、公開先へ別の画面で開き、横にはみ出さない。
+  await page.locator('[data-settings-tab="sister"]').click();
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.sister-apps img')].every((one) => one.complete));
+  const sister = await page.evaluate(() => ({
+    over: document.querySelector('#settingsDialog')!.scrollWidth - document.querySelector('#settingsDialog')!.clientWidth,
+    links: [...document.querySelectorAll<HTMLAnchorElement>('.sister-apps a')].map((one) => [one.querySelector('.sister-apps__name')!.textContent, one.href, one.target, one.querySelector('img')!.naturalWidth > 0, one.getBoundingClientRect().height >= 44]),
+  }));
+  assert.deepEqual(sister, { over: 0, links: [
+    ['百人一首練習帳', 'https://yama-books.github.io/koten/100/', '_blank', true, true],
+    ['変体仮名メーカー', 'https://yama-books.github.io/koten/vintage-kana/', '_blank', true, true],
+  ] }, `${tag}: 姉妹アプリ`);
   await page.context().close();
 }
 
