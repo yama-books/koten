@@ -1,4 +1,5 @@
 // 活用ノートの画面試験（conj/HANDOFF.md §60・§61）。組ごとに別の画面を開くので、並行に走らせる。
+// ただし同時に走らせる組は GROUPS_AT_ONCE まで。全部を同時に走らせると取り合いで遅くなる（4組ずつのほうが速い）。
 // 使い方: npm run check:conj-ui -- [--webkit] [--only=marks,controls]
 import { chromium, webkit } from 'playwright';
 import { createContext, startServer, type Group } from './harness.ts';
@@ -27,9 +28,13 @@ const names = only ?? Object.keys(groups);
 const started = Date.now();
 const { server, origin } = await startServer();
 const browser = await (process.argv.includes('--webkit') ? webkit : chromium).launch({ headless: true });
+const GROUPS_AT_ONCE = 4;
+const queue = [...names];
 let failed = 0;
 try {
-  await Promise.all(names.map(async (name) => {
+  const next = async (): Promise<void> => {
+    const name = queue.shift();
+    if (!name) return;
     const context = createContext(browser, origin);
     try {
       await groups[name](context);
@@ -39,7 +44,9 @@ try {
       failed += 1;
       console.log(`check:conj-ui: ${name} 不合格\n${error instanceof Error ? error.stack : String(error)}`);
     }
-  }));
+    return next();
+  };
+  await Promise.all(Array.from({ length: GROUPS_AT_ONCE }, next));
 } finally {
   await browser.close();
   await new Promise<void>((resolve) => server.close(() => resolve()));

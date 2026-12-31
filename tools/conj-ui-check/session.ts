@@ -32,7 +32,7 @@ async function answer(page: Page, correct = true): Promise<void> {
 async function solve(page: Page, plan: string): Promise<void> {
   for (const [index, one] of [...plan].entries()) {
     if (index) await page.evaluate('nextQuestion()');
-    if (one === '-') { await page.evaluate('grade(true)'); await saved(page); } else await answer(page, one === 'o');
+    if (one === '-') { await page.evaluate('grade(true)'); await saved(page); await later(page); } else await answer(page, one === 'o');
   }
   await settle(page);
 }

@@ -66,7 +66,8 @@ export function createContext(browser: any, origin: string): Context {
       }, options.storage ?? {});
       await withLoadLimit(async () => {
         await page.goto(`${origin}/conj/${options.path ?? ''}`);
-        await page.waitForFunction("!document.getElementById('quizMode').disabled && window.ConjRecordReady===true && window.__conjAdjvRuntimeStatus!==undefined && window.__conjAuxExampleStatus!==undefined && window.__conjWordExampleStatus!==undefined", undefined, { timeout: 60_000 });
+        // rAF で見張ると、WebKit で rAF が途切れたときに、用意ができていても気づけない。タイマーで見張る。
+        await page.waitForFunction("!document.getElementById('quizMode').disabled && window.ConjRecordReady===true && window.__conjAdjvRuntimeStatus!==undefined && window.__conjAuxExampleStatus!==undefined && window.__conjWordExampleStatus!==undefined", undefined, { timeout: 60_000, polling: 200 });
       });
       await settle(page);
       return page;
