@@ -96,6 +96,20 @@ const cases={
   await page.fill('#sourceText',long);await toSimple(page);await page.fill('#input','');await toDetail(page);assert.equal(await page.inputValue('#sourceText'),long);
   await page.context().close();
  },
+ 'ホーム画面のアプリでは、自前の動きで送り出して送り込む':async()=>{
+  if(still)return;
+  const page=await open();
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{value:true});window.__slide=[];document.addEventListener('animationstart',e=>{if(/^vk-/.test(e.animationName)){window.__slide.push(e.animationName);sessionStorage.setItem('t',(sessionStorage.getItem('t')||'')+e.animationName+' ');}});});
+  await page.goto(base);await ready(page);assert.equal(await page.evaluate(()=>document.documentElement.dataset.vkSlide),undefined);
+  await page.fill('#input','はるのかぜ');await toDetail(page);
+  await page.waitForFunction(()=>window.__slide.length&&!document.documentElement.dataset.vkSlide);
+  assert.equal(await page.inputValue('#sourceText'),'はるのかぜ');await toSimple(page);
+  await page.waitForFunction(()=>window.__slide.length&&!document.documentElement.dataset.vkSlide);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('t').trim()),'vk-out-left vk-in-right vk-out-right vk-in-left');
+  assert.deepEqual(await page.evaluate(()=>window.__switch),[],'ブラウザの動きと重ならない');
+  await toDetail(page);await toSimple(page,true);assert.equal(await page.evaluate(()=>getComputedStyle(document.body).transform),'none');
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
