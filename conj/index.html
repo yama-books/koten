@@ -451,11 +451,18 @@ img.install-steps__shot{cursor:auto}
 .settings-dialog{width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink,inherit);font-size:12px;line-height:1.6}
 .settings-dialog::backdrop{background:var(--source-backdrop)}
 .settings-dialog h2{margin:0 0 12px;font-size:15px}
-.settings-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 14px}
+.settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 14px}
 .settings-tab{min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:9px;background:var(--toolbar-bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .settings-tab[aria-selected="true"]{border-color:var(--accent-strong);background:var(--accent-soft);font-weight:700}
 .settings-tab:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .settings-panel[hidden]{display:none}
+.sister-apps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sister-apps a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+.sister-apps a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.sister-apps img{flex:none;width:52px;height:52px;border-radius:22.5%;box-shadow:0 0 0 1px var(--line)}
+.sister-apps__text{display:grid;gap:2px;min-width:0}
+.sister-apps__name{font-size:15px;font-weight:700}
+.sister-apps__hint{color:var(--muted);font-size:12px}
 .settings-section{margin:0 0 16px}
 .settings-section h3{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .settings-note{margin:6px 0 0;color:var(--muted);font-size:11px}
@@ -3187,6 +3194,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
     <div class="settings-tabs" role="tablist" aria-label="設定の項目">
       <button class="settings-tab" type="button" role="tab" id="settingsTabDisplay" data-settings-tab="display" aria-controls="settingsPanelDisplay" aria-selected="true">表示</button>
       <button class="settings-tab" type="button" role="tab" id="settingsTabRecord" data-settings-tab="record" aria-controls="settingsPanelRecord" aria-selected="false">記録</button>
+      <button class="settings-tab" type="button" role="tab" id="settingsTabSister" data-settings-tab="sister" aria-controls="settingsPanelSister" aria-selected="false">姉妹アプリ</button>
     </div>
     <section class="settings-panel" id="settingsPanelDisplay" role="tabpanel" aria-labelledby="settingsTabDisplay" data-settings-panel="display">
       <div class="settings-section">
@@ -3219,6 +3227,20 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
           <button class="ghost" id="eraseConfirmCancel" type="button">キャンセル</button>
         </div>
         <p class="settings-record-status" id="settingsRecordStatus" role="status"></p>
+      </div>
+    </section>
+    <section class="settings-panel" id="settingsPanelSister" role="tabpanel" aria-labelledby="settingsTabSister" data-settings-panel="sister" hidden>
+      <div class="settings-section">
+        <ul class="sister-apps">
+          <li><a href="https://yama-books.github.io/koten/100/" target="_blank" rel="noreferrer">
+            <img src="./img/sister/hyakunin.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+            <span class="sister-apps__text"><span class="sister-apps__name">百人一首練習帳</span><span class="sister-apps__hint">暗記もかるた対戦もできます</span></span>
+          </a></li>
+          <li><a href="https://yama-books.github.io/koten/vintage-kana/" target="_blank" rel="noreferrer">
+            <img src="./img/sister/vintage-kana.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+            <span class="sister-apps__text"><span class="sister-apps__name">変体仮名メーカー</span><span class="sister-apps__hint">今は失われたひらがなで遊べます</span></span>
+          </a></li>
+        </ul>
       </div>
     </section>
     <button class="ghost" id="closeSettings" type="button">閉じる</button>
