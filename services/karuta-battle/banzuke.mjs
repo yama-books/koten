@@ -58,7 +58,7 @@ const REST = '歌人';
  * Strength on one scale for people and CPUs; a gap of 1 is odds of e to 1. The CPU steps come from simulated games
  * (tools/karuta-battle/rating-anchors.ts), not from real players.
  */
-export const CPU_RATING = Object.freeze([0, 0.6, 2.1, 5.1, 6, 7.1, 7.9, 8.7, 9.3, 10.6]);
+export const CPU_RATING = Object.freeze([0, 0.3, 1.4, 4.5, 5.5, 7.1, 7.9, 8.7, 9.3, 10.6]);
 /** Before any match everyone stands about at the third step, and a few matches move them less than many. */
 const START = 2;
 const START_SPREAD = 3;
