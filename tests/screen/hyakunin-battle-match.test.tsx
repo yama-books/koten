@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import poems from '../../packages/hyakunin/src/data/generated/poems.json';
 import type { Poem } from '../../packages/hyakunin/src/data/schema.ts';
+import { weekOf } from '../../services/karuta-battle/banzuke.mjs';
 import { decodePool, HYAKUNIN_POEM_IDS, HYAKUNIN_VERSION } from '../../services/karuta-battle/hyakunin-deck.mjs';
 
 // Random matches with strangers, and the range of poems for both kinds of battle (2026-12-22 利用者指示).
@@ -21,6 +22,7 @@ vi.mock('../../packages/hyakunin/src/karuta/records.ts', async (importOriginal) 
   writeRecord: fake.write,
   readRecords: () => Promise.resolve({ battle: [], practice: [] }),
 }));
+const { addBout } = await import('../../packages/hyakunin/src/karuta/banzuke-store.ts');
 const { Multiplayer } = await import('../../packages/hyakunin/src/karuta/Multiplayer.tsx');
 
 let root: HTMLDivElement;
@@ -84,8 +86,32 @@ describe('the records and the ranking', () => {
     await open('#karuta-records-trigger');
     expect(root.querySelector('#karuta-banzuke-trigger')!.getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('#karuta-records')!.textContent).toContain('ここに戦績が残ります');
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     expect(root.querySelector('#karuta-banzuke-trigger')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+  it('shows the own office on the ranking button once this week has a match (2026-12-30)', async () => {
+    const ask = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ week: weekOf(Date.now()), now: { open: true, rows: [], me: { rank: '大納言', record: 'W' } }, last: { open: false, rows: [], me: null } }) }));
+    vi.stubGlobal('fetch', ask);
+    const label = () => root.querySelector('#karuta-banzuke-trigger small')!.textContent;
+    setBattle({});
+    await show();
+    expect(label()).toBe('参加中');
+    act(() => render(null, root));
+    addBout('a', 'W');
+    await show();
+    expect(label()).toBe('大納言');
+    expect(ask).toHaveBeenCalledTimes(1);
+    // Soon after and without a new match it is not asked again; offline, the office read before stays.
+    act(() => render(null, root));
+    await show();
+    expect(label()).toBe('大納言');
+    expect(ask).toHaveBeenCalledTimes(1);
+    act(() => render(null, root));
+    addBout('b', 'L');
+    ask.mockImplementation(() => Promise.reject(new Error('offline')));
+    await show();
+    expect(label()).toBe('大納言');
     vi.unstubAllGlobals();
   });
 });
@@ -103,7 +129,7 @@ describe('the CPU settings', () => {
     setBattle({});
     await show();
     expect(text()).not.toContain('猫と名前は対戦相手に表示されます');
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     expect(text()).toContain('猫と名前は対戦相手に表示されます');
     expect(root.querySelector('.karuta-profile__row')!.textContent).not.toContain('表示されます');
   });
@@ -136,7 +162,7 @@ describe('the range of poems', () => {
   it('sends the narrowed range with a friend room, and nothing for all hundred', async () => {
     setBattle({});
     await show();
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     await click(mode('部屋を作る'));
     await click(button('部屋を作る'));
     expect(create.mock.calls[0][3]).toBeUndefined();
@@ -154,13 +180,13 @@ describe('the names players see', () => {
   it('shows the name this device was given and keeps it', async () => {
     setBattle({});
     await show();
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     const mine = root.querySelector('.karuta-my-name b')!.textContent;
     expect(mine).toMatch(/^.+の.+$/);
     expect(root.querySelector('.karuta-my-name input')).toBeNull();
     act(() => render(null, root));
     await show();
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     expect(root.querySelector('.karuta-my-name b')!.textContent).toBe(mine);
   });
   it('shows the opponent by name, and as 相手 when their app sends none or an unknown code', async () => {
@@ -185,7 +211,7 @@ describe('a random match', () => {
   it('starts from its own choice beside the friend room', async () => {
     setBattle({});
     await show();
-    await click(radio('人と対戦'));
+    await click(radio('人間と対戦'));
     await click(mode('相手を探す'));
     await click(button('相手を探し始める'));
     expect(match).toHaveBeenCalledTimes(1);

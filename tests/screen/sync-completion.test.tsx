@@ -4,6 +4,10 @@ import { initialSettings } from '../../packages/hyakunin/src/ui/settings.ts';
 import { createMemoryPort } from '../../packages/hyakunin/src/domain/ports.ts';
 import type { SyncKind } from '../../packages/shared/src/sync/codec.ts';
 import type { UserSettings } from '../../packages/shared/src/domain/event.ts';
+import { myNameCode } from '../../packages/hyakunin/src/karuta/player-name.ts';
+import { drawNameCode } from '../../services/karuta-battle/player-names.mjs';
+
+const NAME_KEY = 'hyakunin.karuta.player-name.v1';
 
 const mock = vi.hoisted(() => ({
   records: {} as Record<string, (records: [], fromServer: boolean) => void>,
@@ -33,10 +37,10 @@ beforeEach(() => {
   mock.apply.mockResolvedValue({ added: 0, duplicates: 0 });
   mock.put.mockResolvedValue('ok');
 });
-afterEach(() => { stop?.(); });
+afterEach(() => { stop?.(); localStorage.removeItem(NAME_KEY); });
 
-async function begin(joining = true) {
-  let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house', ...(joining ? { syncJoinRequest: 'receipt-1' } : {}) };
+async function begin(joining = true, grade?: string) {
+  let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house', ...(joining ? { syncJoinRequest: 'receipt-1' } : {}), ...(grade === undefined ? {} : { grade }) };
   const status = vi.fn();
   const port = { ...createMemoryPort(), loadSettings: async () => local, saveSettings: async (next: UserSettings) => { local = next; return { eventId: 'settings' }; }, saveLocalReport: async () => true };
   stop = startSync(local, port, (next) => { local = next; }, status);
@@ -95,4 +99,72 @@ test('同期元は既存の受領票で通知せず、新しい完了受領票�
     await vi.waitFor(() => expect(local().syncPairingReceipt).toBe('new-receipt'));
     expect(notify).toHaveBeenCalledTimes(1);
   } finally { window.removeEventListener('koten:pairing-complete', notify); }
+});
+
+test('「答えない」は同期に載せず、ほかの端末で答えた学年を上書きしない', async () => {
+  const { local } = await begin(true, '答えない');
+  // ほかの端末の設定に学年が無くても、この端末の「答えない」は消えない。
+  expect(local().grade).toBe('答えない');
+  for (const kind of ['events', 'sessions', 'reports']) mock.records[kind]([], true);
+  await vi.waitFor(() => expect(mock.put).toHaveBeenCalled());
+  for (const call of mock.put.mock.calls as unknown as [string, { enc: string }][]) expect(JSON.parse(call[1].enc)).not.toHaveProperty('grade');
+  // ほかの端末で学年を答えていれば、そちらに合わせる。
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, syncPairingReceipt: 'receipt-1', grade: '中二' }) });
+  await vi.waitFor(() => expect(local().grade).toBe('中二'));
+});
+
+/** かるたも載せる同期を始め、同期先の設定を1度受け取る。 */
+async function beginWithNames(remote: object) {
+  let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house' };
+  const port = { ...createMemoryPort(), loadSettings: async () => local, saveSettings: async (next: UserSettings) => { local = next; window.dispatchEvent(new Event('koten:settings-saved')); return { eventId: 'settings' }; }, saveLocalReport: async () => true };
+  stop = startSync(local, port, (next) => { local = next; }, vi.fn(), { karuta: true });
+  await vi.waitFor(() => expect(mock.settings).toBeTruthy());
+  mock.settings!({ enc: JSON.stringify(remote) });
+  return { port, local: () => local };
+}
+const sentNames = () => (mock.put.mock.calls as unknown as [string, { enc: string }][]).map((call) => JSON.parse(call[1].enc).battleName);
+const twoNames = () => { const first = drawNameCode(); let second = drawNameCode(); while (second === first) second = drawNameCode(); return [first, second] as const; };
+
+test('対戦の名前: 同期グループに名前があれば、保存が消えた端末も同じ名前に戻り、自分の名前では上書きしない', async () => {
+  const [group, other] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: other }));
+  const { port, local } = await beginWithNames({ ...initialSettings, battleName: group });
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  expect(mock.put).not.toHaveBeenCalled();
+  // 設定を変えて送るときも、グループの名前のまま。
+  await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
+  await vi.waitFor(() => expect(mock.put).toHaveBeenCalled());
+  expect(new Set(sentNames())).toEqual(new Set([group]));
+  expect(local()).not.toHaveProperty('battleName');
+  // 名前を知らない前の版が設定を書き換えても、名前は変わらず、載せ直す。
+  mock.put.mockClear();
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, writing: 'horizontal' }) });
+  await vi.waitFor(() => expect(sentNames()).toEqual([group]));
+  expect(local().writing).toBe('horizontal');
+  expect(myNameCode()).toBe(group);
+});
+
+test('対戦の名前: 名前のないグループにはこの端末の名前を1度だけ載せ、名前のない端末は何も引かない', async () => {
+  const [mine] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  await beginWithNames(initialSettings);
+  await vi.waitFor(() => expect(sentNames()).toEqual([mine]));
+  mock.settings!({ enc: (mock.put.mock.calls as unknown as [string, { enc: string }][])[0][1].enc });
+  await new Promise((done) => setTimeout(done, 30));
+  expect(mock.put).toHaveBeenCalledTimes(1);
+  stop?.(); mock.put.mockClear(); mock.settings = null; localStorage.removeItem(NAME_KEY);
+  await beginWithNames(initialSettings);
+  await new Promise((done) => setTimeout(done, 30));
+  expect(mock.put).not.toHaveBeenCalled();
+  expect(localStorage.getItem(NAME_KEY)).toBeNull();
+});
+
+test('対戦の名前: この版が知らない名前は使わず、グループの値も書き換えない', async () => {
+  const [mine] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  const { port, local } = await beginWithNames({ ...initialSettings, battleName: 'kfb1:new-999:new-999' });
+  await new Promise((done) => setTimeout(done, 30));
+  expect(myNameCode()).toBe(mine);
+  await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
+  await vi.waitFor(() => expect(sentNames()).toEqual(['kfb1:new-999:new-999']));
 });

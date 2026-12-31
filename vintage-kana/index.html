@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" translate="no">
 <head>
+<meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>変体仮名メーカー</title>
@@ -12,10 +13,23 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
 <link rel="manifest" href="./site.webmanifest">
+<link rel="stylesheet" href="./switch-motion.css?v=1">
+<script src="./switch-motion.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script>
+// 書体の一覧は、待機画面を先に描けるように、描画を止めない形で読む。字形を待つ処理は VkmFonts を待ってから始める。
+window.VkmFonts=Promise.all([
+ "https://fonts.googleapis.com/css?family=Noto+Serif+Hentaigana:400,600&display=swap",
+ "https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+].map(href=>new Promise(resolve=>{
+ const link=document.createElement("link");
+ // Safari はスクリプトで足した CSS でも描画を止める。print 用として読み、届いたら有効にする。
+ link.rel="stylesheet";link.media="print";link.href=href;
+ link.onload=()=>{link.media="all";resolve();};link.onerror=resolve;
+ document.head.append(link);
+})));
+</script>
 <style>
   :root{
     --paper:#f5f0e8;
@@ -3200,7 +3214,7 @@ async function loadMasteryShortcut(){
  refreshMasteryShortcut();
 }
 const initialFont=Promise.race([
- document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")?.catch(()=>{})||Promise.resolve(),
+ window.VkmFonts.then(()=>document.fonts?.load?.('400 32px "Noto Serif Hentaigana"',"𛁷")).catch(()=>{}),
  new Promise(resolve=>setTimeout(resolve,4800))
 ]);
 const shortcutLoad=loadMasteryShortcut();
@@ -3227,7 +3241,9 @@ skip.addEventListener("click",()=>{
 });
 </script>
 <script src="./record-transfer.js?v=app007-1"></script>
-<script src="./settings.js?v=app007-ui1"></script>
+<script src="./settings.js?v=sister-apps1"></script>
 <script src="./sync.bundle.js?v=app007-7"></script>
+<script src="./switch-state.js?v=1"></script>
+<div id="vkSwitchReady" hidden></div>
 </body>
 </html>

@@ -1,0 +1,18 @@
+/* シンプル版と詳しい版を、横に押し流して切り替える。詳しい版は右隣にある。
+ * ページをまたぐ動きに対応していないブラウザは読み飛ばし、今までどおり切り替わる。 */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+
+/* 動いている間は待機の輪を出さない。動き終わっても読み込み中なら、そこで出る。 */
+html[data-vk-switch] :is(.vkm-boot,.vkm-startup){opacity:0}
+html[data-vk-switch]::view-transition{background:#e4d9cc}
+html[data-vk-switch]::view-transition-group(root){animation:none}
+html[data-vk-switch]::view-transition-old(root),
+html[data-vk-switch]::view-transition-new(root){mix-blend-mode:normal;opacity:1;animation:480ms cubic-bezier(.32,.72,0,1) both}
+html[data-vk-switch=detail]::view-transition-old(root){animation-name:vk-out-left}
+html[data-vk-switch=detail]::view-transition-new(root){animation-name:vk-in-right}
+html[data-vk-switch=simple]::view-transition-old(root){animation-name:vk-out-right}
+html[data-vk-switch=simple]::view-transition-new(root){animation-name:vk-in-left}
+@keyframes vk-out-left{to{transform:translateX(-100%)}}
+@keyframes vk-in-right{from{transform:translateX(100%)}}
+@keyframes vk-out-right{to{transform:translateX(100%)}}
+@keyframes vk-in-left{from{transform:translateX(-100%)}}

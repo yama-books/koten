@@ -1002,6 +1002,8 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .stats-notice__confirm { justify-self: start; background: var(--color-ink); color: var(--color-paper); font-weight: 700; }
 .stats-notice__help { color: var(--color-ink-muted); font-size: var(--text-sm); }
 .grade-survey__lead, .grade-survey__thanks { margin: 0; font-weight: 700; }
+.grade-survey__notice { display: grid; gap: var(--space-xs); }
+.grade-survey__notice p { margin: 0; }
 .grade-survey .grade-picker { padding-block-end: 0; }
 .grade-survey__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 /* 枠の上の線は引かない。初回設定の中の区切りは余白で足りる（依頼者指示・2026-09-07）。 */
@@ -1351,6 +1353,19 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 @keyframes hy-puyo-b { 0%, 100% { transform: none; } 25% { transform: scale(1.12, .86); } 50% { transform: scale(.94, 1.08); } 75% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .reading-hint, .reading-toggle[data-puyo] .chip-toggle__state, .writing-toggle[data-puyo] { animation: none; } }
 /* 表示の設定（2026-12-03 配色の裁定）。ホームのいちばん下。 */
+.sister-apps { margin-block-start: var(--space-md); }
+.sister-apps > summary { display: flex; align-items: center; justify-content: space-between; min-block-size: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+.sister-apps > summary::-webkit-details-marker { display: none; }
+.sister-apps > summary::after { content: ""; inline-size: .5rem; block-size: .5rem; margin-inline-end: .25rem; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; rotate: 45deg; }
+.sister-apps[data-expanded="true"] > summary::after { rotate: 225deg; }
+.sister-apps ul { display: grid; gap: var(--space-xs); margin: 0; padding: var(--space-2xs) 0 0; list-style: none; }
+.sister-apps a { display: flex; align-items: center; gap: var(--space-md); min-block-size: 44px; box-sizing: border-box; padding: var(--space-sm) var(--space-md); border: var(--rule-thin) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
+.heading-with-icon { display: inline-flex; align-items: center; gap: .5rem; }
+.heading-icon { flex: none; inline-size: 1.35em; block-size: 1.35em; color: var(--color-focus); }
+.sister-apps__icon { flex: none; inline-size: 52px; block-size: 52px; border-radius: 22.5%; box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 12%, transparent); }
+.sister-apps__text { display: grid; gap: var(--space-3xs); min-inline-size: 0; }
+.sister-apps__name { font-weight: 700; }
+.sister-apps__hint { color: var(--color-ink-muted); font-size: var(--text-sm); }
 .hy-theme-picker { display: grid; gap: var(--space-xs); margin-block-start: var(--space-md); padding-block-start: var(--space-md); border-block-start: var(--rule-thin) solid var(--color-rule); }
 .hy-theme-picker h2 { margin: 0; font-size: var(--text-md); }
 .hy-theme-picker fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
@@ -1423,7 +1438,10 @@ a[href]:active, [data-hy-motion-press]:not(:disabled, [aria-disabled='true']):ac
 /* 本番は表記の切り替えが無いので、縦横の切り替えを画面の幅の中央に置く（円は右に重ねる）。 */
 .session .session-controls--solo > .session-row { grid-column: 1 / -1; }
 /* 回答欄は印の列と同じ幅を右にも取り、入力欄を画面の中央にそろえる。 */
-.session .answer-field { grid-template-columns: 2rem minmax(0, 1fr) 2rem; }
+.session .answer-field { grid-template-columns: 2rem minmax(0, 1fr) 2rem; row-gap: 0; }
+/* 見出しは読み上げにだけ残す（2026-12-29 利用者指示）。画面では欄の中の「答えを入力」と重なるため。
+   出題と採点のどちらでも消すので、答え合わせで入力欄の位置は動かない。 */
+.session .answer-field .answer-retained__label { position: absolute; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 /* 区切りの線を手書き風に（2026-12-03 利用者指示）。線の太さは変えず、6px の画像を枠の上に重ねる。
    線の色は配色で変わらない（--color-rule・--color-ink-muted）ので画像に焼き込む。配色の値を変えたらここも直す。 */
 .nav-edge, .question-text, .answer-mode, .rung-adjust { border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4 C60 2.3 130 4 200 2.3 S330 4 399 3' fill='none' stroke='%23d6cfc4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 6 0 / 0 0 6px 0 / 0 0 3px 0 stretch; }
@@ -1489,3 +1507,42 @@ button.mission-launch__ring { padding: 0; border: 0; border-radius: 50%; backgro
 .mission-launch__ring g[data-ring="2"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 55%, #c08a2b); }
 .mission-launch__ring g[data-ring="3"] .mission-launch__ring-fill { stroke: color-mix(in oklab, var(--color-focus) 45%, #3d6b8c); }
 .mission-launch__head button.mission-launch__ring { flex: none; inline-size: 62px; block-size: 62px; min-inline-size: 0; max-inline-size: 62px; margin: 0 0 0 auto; padding: 0; }
+
+/*
+ * 答え合わせの見せ方（2026-12-29 利用者指示）。印がぴょこっと出てから、下に吹き出しがふわっと浮かぶ。
+ * 丸は書き順どおりに回して描き、✓ は左から払って描く。吹き出しの丸いしっぽは印の列を指す。
+ */
+@property --hy-maru-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.session #answer-help { text-align: center; }
+.session .answer-feedback {
+  position: relative; box-sizing: border-box; margin-block: 1.35rem var(--space-md); border: 0; border-radius: 1.4rem;
+  padding: var(--space-sm) var(--space-md); background: #fff; text-align: center;
+  box-shadow: inset 0 -4px 0 rgb(37 33 43 / .05), 0 2px 0 rgb(37 33 43 / .04), 0 8px 20px rgb(37 33 43 / .12);
+}
+.session .answer-feedback::before, .session .answer-feedback::after { content: ''; position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 -1px 3px rgb(37 33 43 / .1); }
+.session .answer-feedback::before { inset-block-start: -.5rem; inset-inline-start: 1.5rem; inline-size: .8rem; block-size: .8rem; }
+.session .answer-feedback::after { inset-block-start: -1rem; inset-inline-start: 1.05rem; inline-size: .45rem; block-size: .45rem; }
+.session .answer-feedback p { margin-block: 0; }
+.session .answer-feedback p + p { margin-block-start: var(--space-3xs); }
+.session .answer-feedback .answer-feedback__label { font-weight: 700; font-size: var(--text-sm); }
+/* 正解のときは ○ と「正解：」が並ぶので、見出しは読み上げにだけ残す。 */
+.session .answer-feedback[data-mark='maru'] .answer-feedback__label { position: absolute; clip-path: inset(50%); }
+.session .answer-word { font-family: var(--font-poem); font-size: var(--text-xl); line-height: 1.4; }
+.session .answer-word[data-long] { font-size: var(--text-md); }
+@media (prefers-reduced-motion: no-preference) {
+  /* 跳ねるのは印の枠ごと。中の画像だけを拡大すると、枠からはみ出す。○を描く動きは画像に付ける。 */
+  .feedback-mark img { animation: none; }
+  .feedback-mark--correct { animation: hy-maru-hop 460ms ease-out backwards; }
+  .feedback-mark--correct img { animation: hy-maru-draw 340ms cubic-bezier(.45, .05, .35, 1) both; mask-image: conic-gradient(from 218deg at 60% 61%, #000 var(--hy-maru-sweep), transparent 0); }
+  .feedback-mark--incorrect { animation: hy-check-hop 440ms ease-out backwards; }
+  .session .answer-feedback { animation: hy-feedback-float 380ms cubic-bezier(.34, 1.4, .64, 1) 240ms both; transform-origin: 1.6rem 0; }
+}
+@keyframes hy-maru-draw { from { --hy-maru-sweep: 0deg; } to { --hy-maru-sweep: 360deg; } }
+@keyframes hy-maru-hop { from, 72% { transform: none; } 86% { transform: scale(1.18); } to { transform: none; } }
+@keyframes hy-check-hop {
+  from { opacity: 0; transform: translateY(8px) scale(.4); clip-path: inset(-20% 100% -20% -20%); }
+  45% { opacity: 1; transform: translateY(-7px) scale(1.2); clip-path: inset(-20%); }
+  72% { transform: translateY(1px) scale(.94); }
+  to { opacity: 1; transform: none; clip-path: inset(-20%); }
+}
+@keyframes hy-feedback-float { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }

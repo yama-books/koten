@@ -9,6 +9,7 @@ on:
       - 'tools/vintage-kana-mastery-ring-check/**'
       - 'tools/vintage-kana-record-check/**'
       - 'tools/vintage-kana-compose-check/**'
+      - 'tools/vintage-kana-switch-check/**'
       - 'tests/unit/vintage-kana*.test.ts'
       - '.github/workflows/vintage-kana-masteryring.yml'
   pull_request:
@@ -17,6 +18,7 @@ on:
       - 'tools/vintage-kana-mastery-ring-check/**'
       - 'tools/vintage-kana-record-check/**'
       - 'tools/vintage-kana-compose-check/**'
+      - 'tools/vintage-kana-switch-check/**'
       - 'tests/unit/vintage-kana*.test.ts'
       - '.github/workflows/vintage-kana-masteryring.yml'
 
@@ -42,5 +44,8 @@ jobs:
       - run: npm run check:vintage-kana-record -- --webkit
       - run: npm run check:vintage-kana-compose
       - run: npm run check:vintage-kana-compose -- --webkit
+      - run: npm run check:vintage-kana-switch
+      # WebKit は、動きを切って文字と設定の引き継ぎだけを見る（試験用 WebKit は、ページをまたぐ動きの標準の形でも落ちることがある）。
+      - run: npm run check:vintage-kana-switch -- --webkit --still
       - run: node tools/vintage-kana-mastery-ring-check/index.mjs
       - run: node tools/vintage-kana-mastery-ring-check/index.mjs --webkit

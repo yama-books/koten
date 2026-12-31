@@ -85,6 +85,9 @@ export type Report = {
   status: 'local' | 'queued' | 'sent' | 'resolved';
 };
 
+/** アンケートで学年を答えなかった人。人数を数えるために学年の欄へ入れる。選択肢には出さず、端末間の同期にも載せない（2026-12-30 利用者指示）。 */
+export const DECLINED_GRADE: string = '答えない';
+
 export type UserSettings = {
   key: 'user';
   reading: 'no-ruby' | 'historical' | 'modern';
@@ -93,6 +96,8 @@ export type UserSettings = {
   soundEnabled: boolean;
   grade?: string;
   noticeConfirmed: boolean;
+  /** 集計のお知らせに答えた日（集計と同じ数え方の日付）。この日までの分は送らない。お知らせが初回に出ていたころの人は持たない。 */
+  noticeConfirmedOn?: string;
   /**
    * 統計を送らない選択（発注061 裁定2）。**未設定は「送ってよい」**——
    * 既存利用者の保存を書き換えずに済ませるため。止めた人だけが `true` を持つ。

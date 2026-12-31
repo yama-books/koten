@@ -143,7 +143,7 @@ const shots = process.env.APP007_SHOTS;
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name + '.png'), fullPage: true }); };
 const openBattle = (page) => page.getByRole('button', { name: /^かるた対戦|^対戦/ }).first().click();
 async function friendSide(page, mode) {
-  await page.getByRole('radio', { name: '人と対戦' }).check();
+  await page.getByRole('radio', { name: '人間と対戦' }).check();
   await page.locator('.karuta-battle-mode').filter({ hasText: mode }).click();
 }
 // A slow answer brings the button back; pressing it again returns the seat the first request got.

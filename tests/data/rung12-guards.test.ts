@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateQuestions } from '../../tools/build-data/questions.ts';
+import { readFileSync } from 'node:fs';
+import { generateQuestions, modernPart } from '../../tools/build-data/questions.ts';
+import { judge } from '../../packages/hyakunin/src/domain/question.ts';
 
 /**
  * 2026-09-15・工程3。**段1・2 の 2 つの門を、合成した台帳で直に試す。**
@@ -59,4 +61,30 @@ test('段1: 読みが割り付けられないかたまりからは作らない�
     cardNo: 1, ku: 1, text: '夏来にけらし', chunks: ['夏来にけらし'], readings: ['まったくちがうよみ'], candidate: [true],
   }]).questionsBlank.filter((q: { rung: number | null }) => q.rung === 1);
   assert.deepEqual(unalignable, [], '読みが合わないのに段1を作っている');
+});
+
+// 2026-12-29 利用者の報告: 8番「わが＿は」に「いお」と答えると誤答になった。段1・2 の現代読みに歴史的仮名遣いが入っていた。
+test('段1・2: 現代仮名遣いで答えたら △ にし、句の現代読みと食い違わない', () => {
+  const questions = JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/questions.blank.json', import.meta.url), 'utf8'));
+  const poems = JSON.parse(readFileSync(new URL('../../packages/hyakunin/src/data/generated/poems.json', import.meta.url), 'utf8'));
+  const parts = questions.filter((q: { rung: number }) => q.rung === 1 || q.rung === 2);
+  assert.ok(parts.length > 700, `段1・2 が ${parts.length} 問しかない`);
+  const hut = parts.find((q: { poemId: string; answer: string }) => q.poemId === 'p008' && q.answer === '庵');
+  assert.equal(judge(hut, 'いお', { readingStatus: 'confirmed' }), 'partial');
+  assert.equal(judge(hut, 'いほ', { readingStatus: 'confirmed' }), 'correct');
+  let changed = 0;
+  for (const q of parts) {
+    const modernKu = poems.find((p: { poemId: string }) => p.poemId === q.poemId).reading.modern.ku[q.blankedKu[0] - 1];
+    assert.ok(modernKu.includes(q.answerModern), `${q.questionId}: ${q.answerModern} が ${modernKu} に無い`);
+    if (q.answerModern === q.answerHistorical) continue;
+    changed += 1;
+    assert.equal(judge(q, q.answerModern, { readingStatus: 'confirmed' }), 'partial', q.questionId);
+  }
+  assert.ok(changed >= 128, `現代読みが変わる問が ${changed} 問しかない`);
+});
+
+test('段1・2: 字数が変わる綴りも切り出し、突き合わせられなければ止める', () => {
+  assert.equal(modernPart('けふここのへに', 'きょうここのえに', 0, 2), 'きょう');
+  assert.equal(modernPart('けふここのへに', 'きょうここのえに', 2, 4), 'ここのえ');
+  assert.throws(() => modernPart('いほ', 'いおり', 0, 2), /切り出せません/);
 });

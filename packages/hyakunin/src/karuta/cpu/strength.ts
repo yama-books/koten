@@ -11,12 +11,13 @@ export const MAX_LEVEL: CpuLevel = 10;
  */
 export type Wait = { upper: number; end: number; from: number; to: number; note: string };
 export type LevelParams = { label: string; note: string; delayMs: number; missRate: number; faultRate: number };
+/** Steps 1 to 5 were made a little gentler on 2026-12-31 (利用者指示); 6 and up are as before. */
 export const cpuLevels: Record<CpuLevel, LevelParams> = {
-  1: { label: 'はじめて', note: 'とてもゆっくり取ります。よく見のがします', delayMs: 4200, missRate: 0.35, faultRate: 0.06 },
-  2: { label: 'やさしい', note: 'ゆっくり取ります。ときどき見のがします', delayMs: 3000, missRate: 0.25, faultRate: 0.05 },
-  3: { label: 'ややゆっくり', note: '決まり字のあと、しばらくして取ります', delayMs: 2300, missRate: 0.17, faultRate: 0.045 },
-  4: { label: 'ふつう', note: '決まり字のあと少しして取ります', delayMs: 1600, missRate: 0.1, faultRate: 0.04 },
-  5: { label: 'しっかり', note: '決まり字のあと、わりとすぐに取ります', delayMs: 1200, missRate: 0.07, faultRate: 0.035 },
+  1: { label: 'はじめて', note: 'とてもゆっくり取ります。よく見のがします', delayMs: 4800, missRate: 0.38, faultRate: 0.06 },
+  2: { label: 'やさしい', note: 'ゆっくり取ります。ときどき見のがします', delayMs: 3300, missRate: 0.27, faultRate: 0.05 },
+  3: { label: 'ややゆっくり', note: '決まり字のあと、しばらくして取ります', delayMs: 2700, missRate: 0.21, faultRate: 0.045 },
+  4: { label: 'ふつう', note: '決まり字のあと少しして取ります', delayMs: 1900, missRate: 0.13, faultRate: 0.04 },
+  5: { label: '少しつよい', note: '決まり字のあと、わりとすぐに取ります', delayMs: 1400, missRate: 0.09, faultRate: 0.035 },
   6: { label: 'つよい', note: '決まり字のあとすぐに取ります', delayMs: 800, missRate: 0.04, faultRate: 0.03 },
   7: { label: 'とてもつよい', note: '決まり字が終わると、ほぼすぐに取ります', delayMs: 600, missRate: 0.025, faultRate: 0.02 },
   8: { label: '達人', note: '見のがしがほとんどありません', delayMs: 450, missRate: 0.012, faultRate: 0.015 },
@@ -25,9 +26,9 @@ export const cpuLevels: Record<CpuLevel, LevelParams> = {
 };
 
 export const cpuWaits: Partial<Record<CpuLevel, Wait>> = {
-  1: { upper: 0.1, end: 0.35, from: 0.45, to: 1, note: '下の句を待ちます。最後まで聞くこともあります' },
-  2: { upper: 0.2, end: 0.1, from: 0.3, to: 0.9, note: 'だいたい下の句で取ります' },
-  3: { upper: 0.4, end: 0, from: 0.1, to: 0.65, note: '下の句で取ることが多く、上の句でも取ります' },
+  1: { upper: 0.07, end: 0.42, from: 0.5, to: 1, note: '下の句を待ちます。最後まで聞くこともあります' },
+  2: { upper: 0.18, end: 0.12, from: 0.32, to: 0.9, note: 'だいたい下の句で取ります' },
+  3: { upper: 0.32, end: 0, from: 0.15, to: 0.75, note: '下の句で取ることが多く、上の句でも取ります' },
 };
 
 export const isCpuLevel = (value: unknown): value is CpuLevel =>

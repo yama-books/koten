@@ -1,4 +1,4 @@
-import { isProductId, isEvent, type Event, type Report, type Session, type UserSettings } from '../domain/event.ts';
+import { DECLINED_GRADE, isProductId, isEvent, type Event, type Report, type Session, type UserSettings } from '../domain/event.ts';
 import { runWriteTransaction, type StorageResult } from './db.ts';
 import { type ExportDocument, type ExportSettings } from './export.ts';
 import { mergeEvents, mergeReports, mergeSessions, type MergeCounts } from './merge.ts';
@@ -42,7 +42,9 @@ export function parseImport(text: string, limit: number, expectedProduct?: strin
 }
 
 function importedSettings(existing: UserSettings | undefined, imported: ExportSettings): UserSettings {
-  return { ...existing, key: 'user', noticeConfirmed: existing?.noticeConfirmed ?? false, ...imported };
+  const { grade, ...display } = imported;
+  // 「答えない」が入ったまま書き出されたファイルもあるので、読み込む側でも学年を上書きしない。
+  return { ...existing, key: 'user', noticeConfirmed: existing?.noticeConfirmed ?? false, ...display, ...(grade === undefined || grade === DECLINED_GRADE ? {} : { grade }) };
 }
 
 export async function applyImport(database: IDBDatabase, plan: ImportPlan): Promise<StorageResult<ImportResult>> {

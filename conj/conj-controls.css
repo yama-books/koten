@@ -189,3 +189,32 @@
 .empty-grade-confirm .primary{
   font-size:16px;
 }
+
+/* ===== 印の動き（2026-12-29 利用者指示。百人一首と同じ） =====
+   丸は書き順どおりに回して描き、✓ は左から払って描く。位置合わせの transform は変えず、scale と translate だけを動かす。
+   表のマスは狭いので、はみ出さないように、元の大きさより大きくしない。 */
+@property --conj-maru-sweep{syntax:"<angle>";inherits:false;initial-value:360deg}
+@media (prefers-reduced-motion:no-preference){
+  img[src$="result-ok.png"]{mask-image:conic-gradient(from 218deg at 62% 62%,#000 var(--conj-maru-sweep),transparent 0);animation:conj-maru-draw 340ms cubic-bezier(.45,.05,.35,1) backwards,conj-maru-hop 460ms ease-out backwards}
+  img[src$="result-ng.png"]{animation:conj-check-hop 440ms ease-out backwards}
+  /* 印は transform で半分戻して中央に置いている。戻したあとの中心を、拡大の基準点にする。 */
+  .cell-result-icon,.quiz-correct-mark,.quiz-wrong-mark{transform-origin:0 0}
+  .quiz-lemma-result-icon{transform-origin:50% 0}
+  img.cell-result-icon[src$="result-ok.png"]{animation-name:conj-maru-draw,conj-cell-maru}
+  img.cell-result-icon[src$="result-ng.png"]{animation-name:conj-cell-check}
+}
+@keyframes conj-maru-draw{from{--conj-maru-sweep:0deg}to{--conj-maru-sweep:360deg}}
+@keyframes conj-maru-hop{from,72%{scale:1}86%{scale:1.18}to{scale:1}}
+@keyframes conj-check-hop{
+  from{opacity:0;scale:.4;translate:0 8px;clip-path:inset(-20% 100% -20% -20%)}
+  45%{scale:1.2;translate:0 -7px;clip-path:inset(-20%)}
+  72%{scale:.94;translate:0 1px}
+  to{scale:1;translate:0 0;clip-path:inset(-20%)}
+}
+@keyframes conj-cell-maru{from,68%{scale:1}84%{scale:.86}to{scale:1}}
+@keyframes conj-cell-check{
+  from{opacity:0;scale:.4;clip-path:inset(-20% 100% -20% -20%)}
+  50%{scale:1;clip-path:inset(-20%)}
+  74%{scale:.86}
+  to{scale:1;clip-path:inset(-20%)}
+}

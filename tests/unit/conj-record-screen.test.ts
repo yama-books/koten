@@ -857,10 +857,10 @@ test('conj: record screen entrance motion follows the final prototype without ch
 });
 
 
-test('conj: practice settings live in one dialog, and the gear keeps only display and record', () => {
+test('conj: practice settings live in one dialog, and the gear keeps only display, record and sister apps', () => {
   const settings=html.match(/<dialog class="settings-dialog" id="settingsDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
-  assert.deepEqual([...settings.matchAll(/data-settings-tab="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(match=>[match[1],match[2]]),[['display','表示'],['record','記録']]);
-  assert.deepEqual([...settings.matchAll(/data-settings-panel="(\w+)"/g)].map(match=>match[1]),['display','record']);
+  assert.deepEqual([...settings.matchAll(/data-settings-tab="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(match=>[match[1],match[2]]),[['display','表示'],['record','記録'],['sister','姉妹アプリ']]);
+  assert.deepEqual([...settings.matchAll(/data-settings-panel="(\w+)"/g)].map(match=>match[1]),['display','record','sister']);
   const study=html.match(/<dialog class="study-dialog" id="studyDialog"[\s\S]*?<\/dialog>/)?.[0] ?? '';
   assert.match(study, /id="rowMode"[\s\S]*?<option value="auto">おまかせ<\/option>/);
   assert.match(study, /id="choiceScope"[\s\S]*?<option value="auto">おまかせ<\/option>/);

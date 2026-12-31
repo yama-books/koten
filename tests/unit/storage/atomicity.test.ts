@@ -175,3 +175,13 @@ function keyFor(store: keyof Records, value: Records[keyof Records][number]): st
   if (store === 'reports') return (value as Report).reportId;
   return (value as UserSettings).key;
 }
+
+test('storage import: 「答えない」が入った書き出しは、端末の学年を変えない', async () => {
+  const declined: ImportPlan = { ...plan, document: { ...plan.document, settings: { ...plan.document.settings, grade: '答えない' } } };
+  for (const grade of ['中一', undefined]) {
+    const existing: UserSettings = { ...initialSettings, ...(grade && { grade }) };
+    const database = createAtomicDatabase({ ...initialRecords(), settings: [existing] });
+    assert.equal((await applyImport(database, declined)).ok, true);
+    assert.deepEqual(database.records.settings, [{ ...existing, reading: 'modern', writing: 'horizontal', order: 'random', soundEnabled: true }]);
+  }
+});

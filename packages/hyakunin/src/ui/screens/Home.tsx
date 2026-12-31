@@ -1,4 +1,5 @@
 import { ThemePicker } from '../components/ThemePicker.tsx';
+import { SisterApps } from '../components/SisterApps.tsx';
 import { useLoadFallback } from '../../domain/load-fallback.ts';
 import { createLocalId } from '../../domain/local-id.ts';
 import { capturePagePosition, type PagePosition } from '../motion/page-position.ts';
@@ -8,6 +9,7 @@ import { NavigationHeaderV03, ResumeOfferV03 } from "../components/NavigationV03
 import type { Session, UserSettings } from "@koten/shared/domain/event";
 import { loadJson } from "@koten/shared/data/load";
 import { GradePicker } from "@koten/shared/grade-picker";
+import { DECLINED_GRADE } from '@koten/shared/domain/event';
 import { StatsNotice } from "@koten/shared/stats-notice";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lazy, Suspense } from "preact/compat";
@@ -27,7 +29,7 @@ import {
   type EntryId,
 } from "../../domain/entry.ts";
 import { buildViewEvent } from "../../domain/record.ts";
-import { STATS_COLLECTION_ENABLED } from "../../domain/stats.ts";
+import { STATS_COLLECTION_ENABLED, statsDay } from "../../domain/stats.ts";
 import { progressFrom, type RungProgress } from "../../domain/entry.ts";
 import { normalizeRange, parseRange, splitIntoChunks } from "../../domain/range.ts";
 import { planResume, type ResumePlan } from "../../domain/resume.ts";
@@ -104,10 +106,16 @@ const syncIntroForeverKey = "hyakunin:sync-intro-forever-dismissed";
 /*
  * 学年は初回には聞かず、使った日が3日目になったときに一度だけアンケートとして聞く（2026-12-24 利用者指示）。
  * 続けて使う人に絞って聞くためで、答えなかった人にも二度と聞かない。日数は端末ごとに数える。
+ *
+ * 利用状況を集計するお知らせも、初めての画面には出さず、このアンケートの中で初めて出す（2026-12-30 利用者指示）。
+ * どちらかのボタンを押すまで `noticeConfirmed` は偽のままなので、それまでは何も送らない（domain/stats.ts の canSendStats）。
+ * 「答えない」は学年を答えないという意味で、集計を断る操作ではない（APP_SPEC §11 の裁定）。そのことは画面にも書く。
  */
 const visitDaysKey = "hyakunin:visit-days";
 const gradeSurveyKey = "hyakunin:grade-survey-done";
 const SURVEY_DAY = 3;
+/** 端末間同期の案内は、初めて開いた人には出さず、別の日にもう一度使った人から出す（2026-12-30 利用者指示）。 */
+const SYNC_INTRO_DAY = 2;
 function localDay(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -263,8 +271,10 @@ export function Home({
   const [survey, setSurvey] = useState<"pending" | "thanks" | "done">(() => gradeSurveyWasDone() ? "done" : "pending");
   function finishSurvey(grade: string | undefined) {
     try { window.localStorage.setItem(gradeSurveyKey, "true"); } catch { /* 保存できなくても、この表示中は閉じる。 */ }
+    // 別の端末で答えた学年が同期で届いているときは、それを消さない。
+    void persist({ ...settings, grade: grade ?? settings.grade ?? DECLINED_GRADE, noticeConfirmed: true,
+      ...(!settings.noticeConfirmed && { noticeConfirmedOn: statsDay() }) });
     if (grade === undefined) { setSurvey("done"); return; }
-    void persist({ ...settings, grade });
     setSurvey("thanks");
   }
   function dismissSyncIntro(forever: boolean) {
@@ -332,7 +342,7 @@ export function Home({
     document.title = appConfig.products.hyakunin.displayName;
     void loadUserSettings(activePort).then((loaded) => {
       setSettings(loaded);
-      setPendingGrade(loaded.grade);
+      setPendingGrade(loaded.grade === DECLINED_GRADE ? undefined : loaded.grade);
       setSettingsLoaded(true);
       onSettingsRef.current?.(loaded);
     });
@@ -427,9 +437,6 @@ export function Home({
       }),
     );
   }, [activePort, poem, viewSessionId, viewing]);
-  function confirmNotice() {
-    void persist({ ...settings, noticeConfirmed: true });
-  }
   function returnToRangeSelection() {
     returnedFromViewer.current = true;
     setViewing(false);
@@ -571,24 +578,14 @@ export function Home({
    * 首数の吹き出しなどが触る直前に下へずれて「押しても反応しない」ように見えた。
    */
   const settled = (settingsLoaded && resumeChecked) || settleTimedOut;
-  const showStatsOnboarding =
-    statsCollectionEnabled && settingsLoaded && !settings.noticeConfirmed;
   // 先生が配った番号付きURLで来た人には聞かない。授業の画面にアンケートを割り込ませない。
-  const showGradeSurvey = survey === "thanks" || (statsCollectionEnabled && settingsLoaded && settings.noticeConfirmed
-    && settings.grade === undefined && survey === "pending" && visitDays >= SURVEY_DAY && !initialRange.explicit);
+  const showGradeSurvey = survey === "thanks" || (statsCollectionEnabled && settingsLoaded
+    && (settings.grade === undefined || !settings.noticeConfirmed) && survey === "pending" && visitDays >= SURVEY_DAY && !initialRange.explicit);
   return (
     <main class="home" ref={routeRoot} data-settling={settled ? undefined : ""}>
       <header class="nav-edge">
         <h1 class="wordmark">{appConfig.products.hyakunin.displayName}</h1>
       </header>
-      {showStatsOnboarding && (
-        <div class="onboarding" role="region" aria-label="初回設定">
-          <div class="onboarding__dialog" role="dialog" aria-modal="true" aria-label="利用状況の集計">
-            <StatsNotice />
-            <button class="stats-notice__confirm" type="button" onClick={confirmNotice}>OK</button>
-          </div>
-        </div>
-      )}
       {showGradeSurvey && (
         <div class="onboarding grade-survey" role="region" aria-label="アンケート">
           <div class="onboarding__dialog" role="dialog" aria-modal="true" aria-label="利用状況アンケート">
@@ -597,6 +594,7 @@ export function Home({
               <button class="stats-notice__confirm" type="button" onClick={() => setSurvey("done")}>OK</button>
             </> : <>
               <p class="grade-survey__lead">利用状況アンケートにご協力ください。</p>
+              {!settings.noticeConfirmed && <div class="grade-survey__notice"><StatsNotice /><p class="stats-notice__help">学年を答えない場合も、集計は行います。</p></div>}
               <GradePicker value={pendingGrade} onChange={setPendingGrade} />
               <div class="grade-survey__actions">
                 <button class="stats-notice__confirm" type="button" disabled={pendingGrade === undefined} onClick={() => finishSurvey(pendingGrade)}>答える</button>
@@ -611,10 +609,10 @@ export function Home({
           範囲を読み込めなかったため、全範囲を表示しています。
         </p>
       )}
-      {appConfig.features.sync && settingsLoaded && !showStatsOnboarding && !showGradeSurvey && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
+      {appConfig.features.sync && settingsLoaded && visitDays >= SYNC_INTRO_DAY && !showGradeSurvey && !settings.syncEnabled && !syncIntroDismissed && <section class="sync-intro" aria-labelledby="sync-intro-title">
         <span class="sync-intro__sparkle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5Z" fill="currentColor" /></svg></span>
         <h2 id="sync-intro-title">端末同士をつなごう</h2>
-        <p>QRコードでスマホやタブレットの学習記録を同期できます。</p>
+        <p>QRコードでスマホやタブレットの学習記録を同期できます。同期もファイルへの書き出しもしないと、記録が消えることがあります。</p>
         <div class="sync-intro__actions"><button class="sync-intro__try" type="button" onClick={onOpenSync}>試してみる</button><button type="button" onClick={() => dismissSyncIntro(false)}>OK</button><button type="button" onClick={() => dismissSyncIntro(true)}>今後は表示しない</button></div>
       </section>}
       {resumeOfferV03 && <ResumeOfferV03 {...resumeOfferV03} />}
@@ -740,10 +738,11 @@ export function Home({
         これまでの記録
       </button>
       <ThemePicker />
+      <SisterApps />
       <footer class="foot-line">
         {/* 文面とボタンは conj・vintage-kana の案内とそろえる。<wbr> で文節の切れ目だけを折り返し位置にする。 */}
-        {!showStatsOnboarding && settings.syncEnabled && settings.syncCode && <SyncInstallGuide code={settings.syncCode} />}
-        {!showStatsOnboarding && !settings.syncEnabled && !standalone && !installDismissed && !installSessionHidden && (
+        {!showGradeSurvey && settings.syncEnabled && settings.syncCode && <SyncInstallGuide code={settings.syncCode} />}
+        {!showGradeSurvey && !settings.syncEnabled && !standalone && !installDismissed && !installSessionHidden && (
           <section class="install-guide install-guide--first" aria-label="ホーム画面への追加">
             <p class="install-guide__text">
               {installForIos
@@ -762,7 +761,7 @@ export function Home({
             </div>
           </section>
         )}
-        {!showStatsOnboarding && !settings.syncEnabled && !standalone && installDismissed && (
+        {!showGradeSurvey && !settings.syncEnabled && !standalone && installDismissed && (
           installPlatform() === 'other'
             ? <p class="install-guide install-guide--returning">ホーム画面に追加するには、ブラウザのメニューを開いてください。</p>
             : <div class="install-guide install-guide--returning"><InstallSteps summary="ホーム画面に追加する方法" /></div>

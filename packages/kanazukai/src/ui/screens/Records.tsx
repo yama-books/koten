@@ -7,7 +7,7 @@ import { computePoints } from '@koten/shared/domain/points/compute';
 import { POINTS_APPS_WITH_KANAZUKAI } from '@koten/shared/sync/points-state';
 import { mountPoints } from '@koten/shared/sync/points-view';
 import type { RecordStore } from '../../storage/records.ts';
-import { clearSyncCode, createSyncGroup, discoveredSyncCode, joinSyncGroup, newSyncCode, parseSyncInvite, runSync, savedSyncCode, syncInviteUrl, verifySyncGroup } from '../../storage/sync.ts';
+import { adoptSyncCode, clearSyncCode, createSyncGroup, discoveredSyncCode, joinSyncGroup, newSyncCode, parseSyncInvite, runSync, savedSyncCode, SYNC_CHANGED_MESSAGE, syncInviteUrl, verifySyncGroup, watchSyncSelectionChange } from '../../storage/sync.ts';
 import { Header } from '../components/Header.tsx';
 
 type Props = Readonly<{ store: RecordStore; today: string; invite?: string; onChanged: () => Promise<void>; onBack: () => void }>;
@@ -22,7 +22,7 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
   const [reports, setReports] = useState<readonly Report[]>([]);
   const [status, setStatus] = useState('');
   const [syncCode, setSyncCode] = useState<string | null>(() => savedSyncCode());
-  const [discovered] = useState<string | null>(() => discoveredSyncCode());
+  const [discovered, setDiscovered] = useState<string | null>(() => discoveredSyncCode());
   const [syncStatus, setSyncStatus] = useState('');
   const [syncBusy, setSyncBusy] = useState(false);
   const [joinInput, setJoinInput] = useState('');
@@ -34,6 +34,18 @@ export function Records({ store, today, invite, onChanged, onBack }: Props) {
 
   const refresh = async () => { setExported(await store.exportRecords(today)); setReports(await store.listReports()); };
   useEffect(() => { void refresh(); }, []);
+  // 開き直したときは保存済みの同期先を使う。開いたまま別のタブで
+  // 切り替えられた・止められたときは、同期を止めて知らせる。
+  useEffect(() => {
+    const saved = savedSyncCode();
+    if (saved) adoptSyncCode(saved);
+    return watchSyncSelectionChange(() => {
+      // 「見つかった同期グループを使う」が古い同期先のまま残らないよう読み直す。
+      setSyncCode(null); setShowShare(false); setProposed(undefined);
+      setDiscovered(discoveredSyncCode()); setConfirmCreate(false);
+      setSyncStatus(SYNC_CHANGED_MESSAGE);
+    });
+  }, []);
   useEffect(() => { if (invite && invite !== syncCode && invite !== dismissedInvite) void propose(invite); }, []);
   useEffect(() => {
     if (!showShare || !syncCode) return;

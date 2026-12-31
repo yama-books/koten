@@ -6,6 +6,7 @@ import type { UserSettings } from "@koten/shared/domain/event";
 import { MasteryMeter } from "@koten/shared/mastery-meter";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { springIncrease } from "../list-motion.ts";
+import { useQuestionArrival } from "../motion/question-arrival.ts";
 import {
   buildFeedback,
   beginQuestion,
@@ -238,6 +239,7 @@ export function Session({
   const [paperGrades, setPaperGrades] = useState<
     Readonly<Record<string, Judgement>>
   >({});
+  useQuestionArrival(routeRoot, flow.questionIndex);
   const [savingGrades, setSavingGrades] = useState(false);
   const [gradeSaveFailed, setGradeSaveFailed] = useState(false);
   const [unknownSaveFailed, setUnknownSaveFailed] = useState(false);
@@ -950,7 +952,7 @@ export function Session({
                   key="answer-field"
                   class={`answer-field${displayFlow.phase === "revealed" ? (displayFlow.judgement === "correct" ? " answer-retained" : " answer-retained answer-retained--attention") : ""}`}
                 >
-                  <span class="answer-retained__label">自分の答え</span>
+                  <span class="answer-retained__label">{displayFlow.phase === "revealed" ? "自分の答え" : "答えを入力"}</span>
                   {displayFlow.phase === "revealed" && (displayFlow.judgement === "correct"
                     ? <FeedbackMark kind="correct" label="正解" visualOnly silent />
                     : displayFlow.judgement === "incorrect"

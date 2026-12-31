@@ -17,6 +17,7 @@ import { Result } from './ui/screens/Result.tsx';
 import { History } from './ui/screens/History.tsx';
 import { SyncSettings } from './ui/screens/SyncSettings.tsx';
 import { startSync, type SyncStatus } from './sync/runtime.ts';
+import { keepStorage } from './domain/keep-storage.ts';
 import { writeInstallHandoff } from './sync/install-handoff.ts';
 import { loadJson } from '@koten/shared/data/load';
 import { parsePoems } from './data/schema.ts';
@@ -28,7 +29,7 @@ import { planResume } from './domain/resume.ts';
 import { summarizeSession, type SessionResult } from './domain/result.ts';
 import { summarizeHistory, type HistorySummary, type HistorySupport } from './domain/history.ts';
 import { computeMastery } from '@koten/shared/domain/mastery/compute';
-import { canSendStats, finishedDay, STATS_COLLECTION_ENABLED, summarizeDailyStats } from './domain/stats.ts';
+import { canSendDay, canSendStats, statsDay, finishedDay, STATS_COLLECTION_ENABLED, summarizeDailyStats } from './domain/stats.ts';
 import { buildStatsPayload, expiresAtFrom } from '@koten/shared/telemetry/aggregate';
 import { selectOutbox } from '@koten/shared/telemetry/queue';
 import { createClientNumber, isClientNumber } from '@koten/shared/telemetry/client-number';
@@ -591,12 +592,13 @@ async function keepClientNumber(port: ApplicationPort, settings: UserSettings | 
 export async function flushStats(port: ApplicationPort): Promise<void> {
   try {
     if (!STATS_COLLECTION_ENABLED) return;
-    if (!canSendStats(await port.loadSettings())) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const consent = await port.loadSettings();
+    if (!canSendStats(consent)) return;
+    const today = statsDay();
     const send = createHttpSend();
 
     const finished = finishedDay(port.rawUiCounters?.(), today);
-    if (finished && port.listSessionsAll && port.listReportsAll) {
+    if (finished && canSendDay(consent, finished.localDate) && port.listSessionsAll && port.listReportsAll) {
       const [events, sessions, reports, settings] = await Promise.all([port.listEvents(), port.listSessionsAll(), port.listReportsAll(), port.loadSettings()]);
       const poemIds = Array.from({ length: 100 }, (_, index) => `p${String(index + 1).padStart(3, '0')}`);
       const facts = summarizeDailyStats({ localDate: finished.localDate, events, sessions, reports, poemIds });
@@ -624,8 +626,27 @@ export async function flushStats(port: ApplicationPort): Promise<void> {
   }
 }
 
-applyTheme(savedTheme());
-const mount = document.getElementById('app');
-if (mount) { installPressPuyo(); render(<ErrorBoundary><App /></ErrorBoundary>, mount); }
-// index.html の起動画面（ネコと読み込みバー）は、最初の画面を描いたら外す。
-document.getElementById('boot')?.remove();
+/** index.html の起動画面が用意する。開発中は CSS を別に読まないので ready がない。 */
+const boot = (window as { hyakuninBoot?: { ready: Promise<unknown> | null; fail: () => void } }).hyakuninBoot;
+
+function start() {
+  applyTheme(savedTheme());
+  const mount = document.getElementById('app');
+  keepStorage();
+  if (mount) { installPressPuyo(); render(<ErrorBoundary><App /></ErrorBoundary>, mount); }
+  // index.html の起動画面（ネコと読み込みバー）は、最初の画面を描いたら外す。
+  document.getElementById('boot')?.remove();
+  if (import.meta.env.PROD && import.meta.env.VITE_HYAKUNIN_KARUTA_RELEASE === '1') keepForNextTime();
+}
+
+/** 2 回目からは端末に残した画面で開く（sw-template.js）。最初の表示の通信を邪魔しないよう、読み込みが済んでから始める。 */
+function keepForNextTime() {
+  if (!('serviceWorker' in navigator)) return;
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const register = () => { void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
+
+if (boot?.ready) void boot.ready.then(start, () => {});
+else start();
