@@ -1238,7 +1238,8 @@ button.kd-group[aria-expanded="true"][data-family] {
   grid-auto-flow: column;
   direction: rtl;
   gap: .55em;
-  font: 600 min(11cqw, calc(70cqw / var(--kd-phrase-length, 7)))/1.15 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  /* 64cqw leaves room for fonts that set vertical kana longer than 1em (WenQuanYi Zen Hei: 1.2em). */
+  font: 600 min(11cqw, calc(64cqw / var(--kd-phrase-length, 7)))/1.15 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
   color: #fffaf0;
   text-shadow: 0 1px 2px #0b1220, 0 0 6px #0b1220cc;
 }
