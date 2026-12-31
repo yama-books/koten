@@ -72,7 +72,7 @@ test('ホーム: 最初の操作は練習の開始で、照合前の語がある
 
 test('解説: 読み替えない字がある語では、答えの画面と語の一覧に、その語の理由を必ず出す', async () => {
   const kept = WORDS.filter(({ keepNote }) => keepNote);
-  expect(kept).toHaveLength(18);
+  expect(kept).toHaveLength(19);
   for (const word of [...kept, WORDS.find(({ historical }) => historical === 'まへ')!]) {
     for (const viewed of [false, true]) {
       await open(createMemoryStore(), '', [word]);

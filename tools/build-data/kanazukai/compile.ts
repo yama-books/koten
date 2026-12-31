@@ -61,8 +61,10 @@ export function contextFor(historical: string, rules: readonly KanazukaiRuleId[]
 
 /** 直しそうに見えるのに、そのまま残す字。この字がある語には、理由の注記が必ず要る。 */
 export function keptLetters(historical: string, context: RuleContext): string[] {
+  // 小書きの規則を説明する語では、大きいまま残る字も「小さくするのか」と迷わせる（しやうぐわつ の「つ」）。
+  const letters = `はひふへほぢづゐゑをむ${rulesInUse(historical, context).includes('S1') ? 'やゆよつ' : ''}`;
   const kept = convertHistoricalKana(historical, context).segments
-    .flatMap((segment) => (segment.historical === segment.modern ? [...segment.historical].filter((letter) => 'はひふへほぢづゐゑをむ'.includes(letter)) : []));
+    .flatMap((segment) => (segment.historical === segment.modern ? [...segment.historical].filter((letter) => letters.includes(letter)) : []));
   return [...new Set([...kept, ...(context.s1ExcludedPositions ?? []).map((position) => historical[position]!)])];
 }
 
