@@ -9,7 +9,7 @@ const block=/<section class="sister-apps"[\s\S]*?<\/section>/.exec(settings)?.[0
 test("設定のいちばん下に、姉妹アプリを2つ載せる",()=>{
  const links=[...block.matchAll(/<a href="([^"]+)" target="_blank" rel="noreferrer"><img src="([^"]+)" alt=""[^>]*><span><strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)];
  assert.deepEqual(links.map(m=>[m[1],m[3],m[4]]),[
-  ["https://yama-books.github.io/koten/100/","百人一首練習帳","暗記とかるた対戦を楽しむ"],
+  ["https://yama-books.github.io/koten/100/","百人一首練習帳","暗記とかるた対戦、決まり字の学習"],
   ["https://yama-books.github.io/koten/conj/","古典文法活用ノート","活用表と識別問題を練習"],
  ]);
  for(const m of links)assert.ok(existsSync(at("vintage-kana/"+m[2])),m[2]);
