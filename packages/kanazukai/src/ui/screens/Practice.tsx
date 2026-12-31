@@ -7,7 +7,7 @@ import { REASON_TEXT, type WordState } from '../../domain/recommend.ts';
 import { KeepNote } from '../components/KeepNote.tsx';
 import { WordStage } from '../components/WordStage.tsx';
 import { diagnosisText } from '../messages.ts';
-import { KEEP_RULES, RULE_COPY, ruleLabel } from '../rule-copy.ts';
+import { KEEP_RULES, RULE_COPY, ruleLabels } from '../rule-copy.ts';
 
 const maruUrl = new URL('../../../../../assets/feedback/correct-maru-cutout.webp', import.meta.url).href;
 /** 答えた直後の二度押しで、答えの画面を飛ばさないための待ち時間。 */
@@ -133,7 +133,7 @@ export function Practice({ queue, firstTime, onAnswer, onFinish, onQuit, onRepor
     </div>
 
     {!done && opened.length > 0 && <dl class="hints">{opened.map((step) => <div key={step}><dt>{HINT_NAMES[step]}</dt>
-      <dd>{step === 'gloss' ? word.gloss : step === 'kanji' ? word.kanji : word.rules.map((ruleId) => <span key={ruleId} class="rule-chip">{ruleLabel(ruleId)}</span>)}</dd></div>)}</dl>}
+      <dd>{step === 'gloss' ? word.gloss : step === 'kanji' ? word.kanji : ruleLabels(word.rules).map((label) => <span key={label} class="rule-chip">{label}</span>)}</dd></div>)}</dl>}
 
     {done && <section class="explain" aria-label="解説">
       <p class="explain__gloss">{word.kanji && <b>{word.kanji}</b>}{word.gloss}</p>

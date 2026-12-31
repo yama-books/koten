@@ -182,10 +182,12 @@ test('リンク: ?rule と ?set はその練習から始まり、知らない値
   expect(button('とりあえず始める')).toBeTruthy();
 });
 
-test('規則を選ぶ: 仮名の札で13の規則が並び、選んだ規則だけが出る', async () => {
+test('規則を選ぶ: 仮名の札で12の規則が並び、選んだ規則だけが出る', async () => {
   await open();
   await click('規則を選ぶ');
-  expect(container.querySelectorAll('.rule-list li')).toHaveLength(13);
+  // 「ゐ・ゑ」と「を」は1つにまとめるので、語に使う13の規則が12の札になる。
+  expect(container.querySelectorAll('.rule-list li')).toHaveLength(12);
+  expect([...container.querySelectorAll('.rule-list__label')].map((item) => item.textContent).slice(0, 4)).toEqual(['ハ行→ワ行', '語の頭はそのまま', 'ゐ・ゑ・を（ワ行）→い・え・お', 'ぢ・づ→じ・ず']);
   expect([...container.querySelectorAll('.rule-group h2')].map((item) => item.textContent)).toEqual(['まず覚える規則', 'つぎに覚える規則', 'のばす音', 'さいごに覚える規則']);
   expect(text()).not.toMatch(/[āīūēō]/);
   await click('えう→よう');

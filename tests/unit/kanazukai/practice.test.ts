@@ -139,9 +139,39 @@ test('規則到達度: 語の習熟度の平均で、誤答が集まった規則
   const events = Array.from({ length: 4 }, (_, index) => buildEvent({ ...base(word('てうづ'), index + 1), sessionId: `s${index}`, result: 'incorrect' as const, diagnosis: diagnose(word('てうづ'), 'ちょうづ') }));
   const states = ruleStates(words, events);
   const state = (ruleId: string) => states.find((item) => item.ruleId === ruleId)!;
-  assert.equal(states.length, 13);
+  assert.equal(states.length, 12, 'ゐ・ゑ と を は1つに数える');
   assert.equal(state('D1').weak, true);
   assert.equal(state('L3').weak, false);
   const right = buildEvent({ ...base(word('てうづ'), 1), result: 'correct' });
   assert.equal(ruleStates(words, [right]).find((item) => item.ruleId === 'L3')!.reach, 9 / words.filter(({ rules }) => rules.includes('L3')).length);
+});
+
+test('規則のまとまり: 「ゐ・ゑ」と「を」は、どちらを選んでも両方が出て、到達度とまちがいも合わせて数える', () => {
+  const isWa = ({ rules }: (typeof words)[number]) => rules.includes('W1') || rules.includes('W2');
+  const all = words.filter(isWa).map(({ id }) => id).sort();
+  const fresh = wordStates(words, [], '2026-12-26');
+  for (const rule of ['W1', 'W2'] as const) assert.deepEqual(chooseWords(fresh, { rule }, words.length, sequence()).map(({ word: item }) => item.id).sort(), all);
+  const missed = ['こゑ', 'こゑ', 'をとこ', 'をとこ'].map((form, index) => buildEvent({ ...base(word(form), index + 1), sessionId: `w${index}`, result: 'incorrect' as const, diagnosis: diagnose(word(form), form) }));
+  const blamed = missed.map((event) => ({ ...event, analysisKeys: [event.itemKey === word('こゑ').id ? 'rule:W1' : 'rule:W2'] }));
+  const states = ruleStates(words, blamed);
+  assert.equal(states.some(({ ruleId }) => ruleId === 'W2'), false);
+  const group = states.find(({ ruleId }) => ruleId === 'W1')!;
+  assert.deepEqual([group.words.length, group.attempts, group.errors, group.weak], [all.length, 4, 4, true]);
+  // 片方の字だけでまちがえても、もう片方の字の語を弱点として出す。
+  const right = buildEvent({ ...base(word('あを'), 9), result: 'correct' });
+  const onlyWi = [...blamed.map((event) => ({ ...event, analysisKeys: ['rule:W1'] })), right];
+  assert.equal(wordStates(words, onlyWi, '2026-12-26').find(({ word: item }) => item.historical === 'あを')!.reason, 'weak-rule');
+});
+
+test('規則のまとまり: 「ゐ・ゑ」の語と「を」の語も、同じ規則として続かないように並べる', () => {
+  const few = words.filter(({ historical }) => ['こゑ', 'をとこ', 'はな', 'みづ'].includes(historical));
+  assert.equal(few.length, 4);
+  for (let seed = 0; seed < 50; seed += 1) {
+    let state = seed;
+    const random = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+    const order = chooseWords(wordStates(few, [], '2026-12-26'), {}, 4, random).map(({ word: item }) => item.historical);
+    // 最後の1語は、ほかに置く語がなければ続いてしまう。その場合だけを除く。
+    const at = order.findIndex((form) => form === 'こゑ' || form === 'をとこ');
+    if (at < 2) assert.ok(!['こゑ', 'をとこ'].includes(order[at + 1]!), order.join(' '));
+  }
 });

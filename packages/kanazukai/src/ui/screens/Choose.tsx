@@ -18,7 +18,7 @@ export function Choose({ rules, onStart, onBack }: Props) {
       if (!state || !copy) return null;
       const display = masteryDisplay(state.reach);
       return <li key={ruleId}><button type="button" onClick={() => onStart({ rule: ruleId })}>
-        <span class="rule-list__label">{copy.label}{state.weak && <span class="badge">まちがい多め</span>}</span>
+        <span class="rule-list__label"><span>{copy.label.split(/(?=→)/).map((part) => <span key={part} class="rule-list__part">{part}</span>)}</span>{state.weak && <span class="badge">まちがい多め</span>}</span>
         <span class="rule-list__example">{copy.example[0]}<span aria-hidden="true"> → </span><span class="visually-hidden">は</span>{copy.example[1]}</span>
         <MasteryMeter percent={display.percent} color={display.color} label={copy.label} text={`${display.percent}%`} />
       </button></li>;
