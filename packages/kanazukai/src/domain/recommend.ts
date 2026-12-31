@@ -4,7 +4,7 @@ import { masteryDisplay } from '@koten/shared/domain/mastery/color';
 import { HIGH_ERROR_MIN_ATTEMPTS, HIGH_ERROR_RATE, RECENT_TROUBLE_DAYS, REVIEW_INTERVAL_DAYS } from '@koten/shared/domain/recommend/rules.v1';
 import type { Word } from '../data/schema.ts';
 import type { KanazukaiRuleId } from './rules.v1.ts';
-import { stageOf } from './stages.ts';
+import { groupOf, stageOf } from './stages.ts';
 
 /** 選んだ理由。番号の小さいものから先に出す（設計書 §6.1）。 */
 export type Reason = 'due' | 'weak-rule' | 'recent-trouble' | 'new' | 'not-recalled' | 'refresh';
@@ -23,16 +23,18 @@ export const inOrder = (events: readonly Event[]): Event[] => [...events].sort((
 const isTrouble = (event: Event | undefined): boolean => event?.outcome === 'incorrect' || event?.outcome === 'viewed';
 const isRecall = (event: Event): boolean => event.outcome === 'correct' && event.effectiveMethod === 'free-input';
 
-/** 規則到達度＝その規則を使う語の習熟度の平均。保存せず、毎回記録から求める。 */
+const usesRule = (word: Word, ruleId: KanazukaiRuleId): boolean => word.rules.some((rule) => groupOf(rule) === groupOf(ruleId));
+
+/** 規則到達度＝その規則を使う語の習熟度の平均。まとめて見せる規則は1つに数える。保存せず、毎回記録から求める。 */
 export function ruleStates(words: readonly Word[], events: readonly Event[]): RuleState[] {
   const { scores } = computeMastery(events);
-  const ruleIds = [...new Set(words.flatMap(({ rules }) => rules))];
+  const ruleIds = [...new Set(words.flatMap(({ rules }) => rules.map(groupOf)))];
   return ruleIds.map((ruleId) => {
-    const members = words.filter(({ rules }) => rules.includes(ruleId));
+    const members = words.filter((word) => usesRule(word, ruleId));
     const ids = new Set(members.map(({ id }) => id));
     const answers = events.filter((event) => ids.has(event.itemKey) && event.kind === 'answer');
     // 診断で名指しされた規則だけを誤りに数える。複合語の誤答を、関係のない規則へ広げない。
-    const errors = answers.filter((event) => event.outcome === 'incorrect' && event.analysisKeys?.includes(`rule:${ruleId}`)).length;
+    const errors = answers.filter((event) => event.outcome === 'incorrect' && event.analysisKeys?.some((key) => key.startsWith('rule:') && groupOf(key.slice(5) as KanazukaiRuleId) === ruleId)).length;
     const reach = members.reduce((sum, { id }) => sum + (scores[id] ?? 0), 0) / members.length;
     return { ruleId, words: members, reach, attempts: answers.length, errors, weak: answers.length >= HIGH_ERROR_MIN_ATTEMPTS && errors / answers.length >= HIGH_ERROR_RATE };
   });
@@ -53,7 +55,7 @@ export function wordStates(words: readonly Word[], events: readonly Event[], tod
     const recallDays = new Set(history.filter(isRecall).map(({ localDate }) => localDate)).size;
     const reason: Reason = !last ? 'new'
       : elapsed >= interval && recallDays < 2 ? 'due'
-        : word.rules.some((ruleId) => weakRules.has(ruleId)) ? 'weak-rule'
+        : word.rules.some((ruleId) => weakRules.has(groupOf(ruleId))) ? 'weak-rule'
           : isTrouble(last) && elapsed <= RECENT_TROUBLE_DAYS ? 'recent-trouble'
             : recallDays < 2 ? 'not-recalled' : 'refresh';
     return { word, score, seen: last !== undefined, troubled: isTrouble(last), reason };
@@ -70,7 +72,7 @@ export const NEW_WORDS_PER_SESSION = 5;
  * はじめての語は、やさしい段階から、同じ段階では規則の少ない語から出す。
  */
 export function chooseWords(states: readonly WordState[], selection: Selection, count: number, random: () => number): WordState[] {
-  const pool = states.filter(({ word, troubled }) => (!selection.rule || word.rules.includes(selection.rule))
+  const pool = states.filter(({ word, troubled }) => (!selection.rule || usesRule(word, selection.rule))
     && (!selection.category || word.category === selection.category) && (!selection.troubledOnly || troubled));
   const sorted = pool.map((state) => ({ state, tie: random() }))
     .sort((left, right) => PRIORITY[left.state.reason] - PRIORITY[right.state.reason]

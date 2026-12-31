@@ -12,6 +12,12 @@ export const RULE_STAGES = [
   ['H1-b', 'D1-a'],
 ] as const satisfies readonly (readonly KanazukaiRuleId[])[];
 
+/**
+ * 画面で1つにまとめて見せる規則。「を」は「ゐ・ゑ」と同じワ行の字なので、W2 を W1 と一緒に扱う（KZ-24）。
+ * 正本・変換・記録の規則IDは分けたままにし、選ぶところと集計だけでまとめる。
+ */
+export const groupOf = (ruleId: KanazukaiRuleId): KanazukaiRuleId => (ruleId === 'W2' ? 'W1' : ruleId);
+
 /** 語の段階は、その語で使う規則のうち、いちばん後の段階とする。 */
 export function stageOf(word: Word): number {
   return Math.max(...word.rules.map((ruleId) => {

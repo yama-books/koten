@@ -6,8 +6,11 @@ import { tileLabel } from '../rule-copy.ts';
 
 type Props = Readonly<{ word: Word; revealed: boolean; /** 誤答のあと、まだ直っていない規則の字に色を付ける。 */ pointed?: readonly KanazukaiRuleId[] }>;
 
+/** 字の下は狭いので、「ゐ・ゑ・を（ワ行）→い・え・お」は、行の名前を省いて「→」の前で折る。 */
+const folded = (label: string) => (label.includes('・') && label.includes('→') ? label.replace(/（.*?）/, '').split(/(?=→)/).map((part) => <span key={part}>{part}</span>) : label);
+
 /** L2・L3 に伴う小書きは長音の札にまとめる。正本の適用規則にある札だけを出す。 */
-const labelsOf = (word: Word, rules: readonly KanazukaiRuleId[]) => word.rules.filter((ruleId) => rules.includes(ruleId)).map(tileLabel);
+const labelsOf = (word: Word, rules: readonly KanazukaiRuleId[]) => [...new Set(word.rules.filter((ruleId) => rules.includes(ruleId)).map(tileLabel))];
 
 export function WordStage({ word, revealed, pointed = [] }: Props) {
   const segments = useMemo(() => convertHistoricalKana(word.historical, word.context).segments, [word]);
@@ -26,7 +29,7 @@ export function WordStage({ word, revealed, pointed = [] }: Props) {
       return <li key={segment.start} class={changed ? 'tile is-changed' : 'tile'}>
         <span class="tile__old">{segment.historical}</span>
         <span class="tile__new">{segment.modern}</span>
-        {labels.map((label) => <span key={label} class="rule-chip">{label}</span>)}
+        {labels.map((label) => <span key={label} class={label.includes('・') ? 'rule-chip rule-chip--folded' : 'rule-chip'}>{folded(label)}</span>)}
       </li>;
     })}</ol>
   </div>;

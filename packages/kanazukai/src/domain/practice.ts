@@ -3,7 +3,7 @@ import { INCORRECT_DECREMENT, MASTERY_RULES, MASTERY_RULES_VERSION } from '@kote
 import type { Word } from '../data/schema.ts';
 import type { Diagnosis } from './diagnose.ts';
 
-export const KANA_APP_VERSION = '0.1.1';
+export const KANA_APP_VERSION = '0.1.2';
 /** 1回の問題数。百人一首練習帳と同じ10問にそろえる（設計書 §7.3 の20問から再裁定）。 */
 export const QUESTIONS_PER_SESSION = 10;
 
