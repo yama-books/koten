@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { COURT, type ShownTitle, type Standing } from '../../../../services/karuta-battle/banzuke.mjs';
 import { MedalFace } from '../achievements/Medal.tsx';
 import { parseMaster, type Tier } from '../achievements/model.ts';
@@ -40,13 +40,22 @@ const COURT_ABOUT: Readonly<Record<string, string>> = {
   殿上人: '天皇の御殿（清涼殿）に上がることを許された貴族です。',
 };
 
-/** A group's heading. A tap opens or closes one line about it. */
+/** A group's heading. A tap pops a bubble about it over what is above; another tap, a tap elsewhere or Escape closes it (2026-12-30 利用者指示). */
 function CourtHeading({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  return <>
-    <h4><button type="button" class="karuta-banzuke__group" aria-expanded={open} onClick={() => setOpen(!open)}>{name}</button></h4>
-    {open && <p class="karuta-banzuke__about"><Phrases>{COURT_ABOUT[name]}</Phrases></p>}
-  </>;
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: Event) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', escape); };
+  }, [open]);
+  return <div class="karuta-banzuke__heading" ref={root}>
+    <h4><button type="button" class="karuta-banzuke__group" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{name}</button></h4>
+    {open && <p class="karuta-banzuke__about" id={id}><Phrases>{COURT_ABOUT[name]}</Phrases></p>}
+  </div>;
 }
 
 const TAGS = new Map(parseMaster(masterJson).tags.map((tag) => [tag.tagId, tag]));
@@ -114,7 +123,7 @@ function RankingSettings({ joined, busy, failed, onChoose }: { joined: boolean; 
 }
 
 /** The player's own week, then the week's banzuke. Everyone starts on it and can leave in its settings. */
-export function Banzuke({ endpoint, onMatch, onJoined, loadTitles }: { endpoint: string; /** The learning titles to show on the own row. */ loadTitles?: () => Promise<readonly ShownTitle[] | undefined>; /** Opens the search for an opponent. */ onMatch?: () => void; onJoined?: () => void }) {
+export function Banzuke({ endpoint, onMatch, onJoined, onRead, loadTitles }: { endpoint: string; /** After the ranking was read. */ onRead?: () => void; /** The learning titles to show on the own row. */ loadTitles?: () => Promise<readonly ShownTitle[] | undefined>; /** Opens the search for an opponent. */ onMatch?: () => void; onJoined?: () => void }) {
   const [joined, setJoined] = useState(() => !!banzukeToken());
   const [view, setView] = useState<BanzukeView | null>(null);
   const [week, setWeek] = useState<'now' | 'last'>('now');
@@ -124,12 +133,14 @@ export function Banzuke({ endpoint, onMatch, onJoined, loadTitles }: { endpoint:
   // The parent makes a new function on every render; only the one at the time of reading counts.
   const titlesRef = useRef(loadTitles);
   titlesRef.current = loadTitles;
+  const readRef = useRef(onRead);
+  readRef.current = onRead;
   useEffect(() => {
     let live = true;
     // Titles that cannot be read are not sent, and what was sent before stays.
     const load = titlesRef.current;
     const titles = joined && load ? load().catch(() => undefined) : Promise.resolve(undefined);
-    void titles.then((shown) => readBanzuke(endpoint, shown)).then((answer) => { if (live) setView(answer); }, () => { if (live) setView(null); });
+    void titles.then((shown) => readBanzuke(endpoint, shown)).then((answer) => { if (live) { setView(answer); readRef.current?.(); } }, () => { if (live) setView(null); });
     return () => { live = false; };
   }, [endpoint, joined]);
 
