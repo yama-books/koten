@@ -100,8 +100,8 @@ function interleave(items: readonly WordState[]): WordState[] {
   const rest = [...items];
   const result: WordState[] = [];
   while (rest.length > 0) {
-    const previous = result.at(-1)?.word.rules ?? [];
-    const next = rest.findIndex(({ word }) => !word.rules.some((ruleId) => previous.includes(ruleId)));
+    const previous = result.at(-1)?.word.rules.map(groupOf) ?? [];
+    const next = rest.findIndex(({ word }) => !word.rules.some((ruleId) => previous.includes(groupOf(ruleId))));
     result.push(...rest.splice(Math.max(next, 0), 1));
   }
   return result;

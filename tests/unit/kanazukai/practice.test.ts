@@ -162,3 +162,16 @@ test('規則のまとまり: 「ゐ・ゑ」と「を」は、どちらを選ん
   const onlyWi = [...blamed.map((event) => ({ ...event, analysisKeys: ['rule:W1'] })), right];
   assert.equal(wordStates(words, onlyWi, '2026-12-26').find(({ word: item }) => item.historical === 'あを')!.reason, 'weak-rule');
 });
+
+test('規則のまとまり: 「ゐ・ゑ」の語と「を」の語も、同じ規則として続かないように並べる', () => {
+  const few = words.filter(({ historical }) => ['こゑ', 'をとこ', 'はな', 'みづ'].includes(historical));
+  assert.equal(few.length, 4);
+  for (let seed = 0; seed < 50; seed += 1) {
+    let state = seed;
+    const random = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+    const order = chooseWords(wordStates(few, [], '2026-12-26'), {}, 4, random).map(({ word: item }) => item.historical);
+    // 最後の1語は、ほかに置く語がなければ続いてしまう。その場合だけを除く。
+    const at = order.findIndex((form) => form === 'こゑ' || form === 'をとこ');
+    if (at < 2) assert.ok(!['こゑ', 'をとこ'].includes(order[at + 1]!), order.join(' '));
+  }
+});
