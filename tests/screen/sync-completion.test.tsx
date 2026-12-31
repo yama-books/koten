@@ -11,7 +11,7 @@ const NAME_KEY = 'hyakunin.karuta.player-name.v1';
 
 const mock = vi.hoisted(() => ({
   records: {} as Record<string, (records: [], fromServer: boolean) => void>,
-  settings: null as null | ((payload: unknown) => void),
+  settings: null as null | ((payload: unknown, fromServer?: boolean) => void),
   flush: vi.fn(async () => ({ sent: 0, failed: 0 })),
   apply: vi.fn(async () => ({ added: 0, duplicates: 0 })),
   put: vi.fn(async () => 'ok'),
@@ -114,12 +114,12 @@ test('「答えない」は同期に載せず、ほかの端末で答えた学�
 });
 
 /** かるたも載せる同期を始め、同期先の設定を1度受け取る。 */
-async function beginWithNames(remote: object) {
+async function beginWithNames(remote: object | null, fromServer = true, options: Partial<Parameters<typeof startSync>[4]> = {}) {
   let local: UserSettings = { ...initialSettings, syncEnabled: true, syncCode: 'abcdefghjkmnpqrs', syncSeededFor: 'house' };
   const port = { ...createMemoryPort(), loadSettings: async () => local, saveSettings: async (next: UserSettings) => { local = next; window.dispatchEvent(new Event('koten:settings-saved')); return { eventId: 'settings' }; }, saveLocalReport: async () => true };
-  stop = startSync(local, port, (next) => { local = next; }, vi.fn(), { karuta: true });
+  stop = startSync(local, port, (next) => { local = next; }, vi.fn(), { karuta: true, ...options });
   await vi.waitFor(() => expect(mock.settings).toBeTruthy());
-  mock.settings!({ enc: JSON.stringify(remote) });
+  mock.settings!(remote && { enc: JSON.stringify(remote) }, fromServer);
   return { port, local: () => local };
 }
 const sentNames = () => (mock.put.mock.calls as unknown as [string, { enc: string }][]).map((call) => JSON.parse(call[1].enc).battleName);
@@ -167,4 +167,44 @@ test('対戦の名前: この版が知らない名前は使わず、グループ
   expect(myNameCode()).toBe(mine);
   await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
   await vi.waitFor(() => expect(sentNames()).toEqual(['kfb1:new-999:new-999']));
+});
+
+test('対戦の名前: サーバーに確かめていない「設定なし」では送らず、届いたグループの名前に合わせる', async () => {
+  const [group, mine] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  const { port, local } = await beginWithNames(null, false);
+  await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
+  await new Promise((done) => setTimeout(done, 30));
+  expect(mock.put).not.toHaveBeenCalled();
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, battleName: group }) }, true);
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  await vi.waitFor(() => expect(mock.put).toHaveBeenCalled());
+  expect(new Set(sentNames())).toEqual(new Set([group]));
+});
+
+test('対戦の名前: サーバーが「設定なし」と答えたら、この端末の名前で始める', async () => {
+  const [mine] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  await beginWithNames(null, false);
+  await new Promise((done) => setTimeout(done, 30));
+  expect(mock.put).not.toHaveBeenCalled();
+  mock.settings!(null, true);
+  await vi.waitFor(() => expect(sentNames()).toEqual([mine]));
+});
+
+test('対戦の名前: 名前の部品を読み込めなくても受信は始まり、グループの名前を消さず、読み直せたら合わせる', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  try {
+    const [group, mine] = twoNames();
+    localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+    const importNames = vi.fn(() => import('../../packages/hyakunin/src/karuta/player-name.ts')).mockRejectedValueOnce(new Error('chunk failed'));
+    const { port, local } = await beginWithNames({ ...initialSettings, battleName: group }, true, { importNames });
+    await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
+    await vi.waitFor(() => expect(mock.put).toHaveBeenCalled());
+    expect(new Set(sentNames())).toEqual(new Set([group]));
+    expect(myNameCode()).toBe(mine);
+    vi.advanceTimersByTime(30_000);
+    await vi.waitFor(() => expect(myNameCode()).toBe(group));
+    expect(importNames).toHaveBeenCalledTimes(2);
+  } finally { stop?.(); stop = undefined; vi.useRealTimers(); }
 });

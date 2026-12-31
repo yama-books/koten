@@ -41,9 +41,12 @@ export function validPreferences(value: unknown): value is SharedPreferences {
     && (item.battleName === undefined || typeof item.battleName === 'string');
 }
 
+type Names = Pick<typeof import('../karuta/player-name.ts'), 'keptNameCode' | 'adoptNameCode'>;
+const importNames = (): Promise<Names> => import('../karuta/player-name.ts');
+
 /** 画面の存続とは独立に、端末の同期設定が有効な間だけ稼働する。 */
 /** `karuta` が真なら、かるたと決まり字の習得の記録も載せる（2026-12-04）。 */
-export function startSync(settings: UserSettings, port: ApplicationPort, onSettings: (value: UserSettings) => void, onStatus: (status: SyncStatus) => void, options: { karuta?: boolean } = {}): () => void {
+export function startSync(settings: UserSettings, port: ApplicationPort, onSettings: (value: UserSettings) => void, onStatus: (status: SyncStatus) => void, options: { karuta?: boolean; importNames?: typeof importNames } = {}): () => void {
   const code = settings.syncCode;
   if (!settings.syncEnabled || !code) return () => {};
   let stopped = false;
@@ -58,7 +61,8 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
   let applyingRemote = false;
   let subscriptionFailed = false;
   let lastShared = '';
-  let names: typeof import('../karuta/player-name.ts') | null = null;
+  let names: Names | null = null;
+  let loadingNames = false;
   /** 同期グループの名前。**一度分かれば、この端末の名前より必ず優先する**——名前を変えないため（2026-12-31 利用者指示）。 */
   let groupName: string | undefined;
   const shared = (value: UserSettings): SharedPreferences => {
@@ -128,8 +132,24 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
     } catch { fail(); }
   }
 
-  async function receiveSettings(payload: unknown | null) {
+  /** 名前の部品が読めなくても同期は進め、あとで読み直す。グループの名前は `groupName` が覚えているので、その間も消さない。 */
+  async function loadNames() {
+    if (!options.karuta || names || loadingNames) return;
+    loadingNames = true;
+    try {
+      const loaded = await (options.importNames ?? importNames)();
+      if (stopped) return;
+      names = loaded;
+      if (groupName !== undefined) names.adoptNameCode(groupName);
+      else if (preferencesApplied) await publishSettings();
+    } catch { /* The retry timer tries again. */ }
+    finally { loadingNames = false; }
+  }
+
+  async function receiveSettings(payload: unknown | null, fromServer: boolean) {
     if (stopped) return;
+    // サーバーに確かめていない「設定なし」では何も送らない。すでにあるグループの名前や設定を、この端末の値で上書きしてしまうため。
+    if (payload === null && !fromServer) return;
     if (payload === null) {
       settingsObserved = true;
       settingsReady = true;
@@ -144,7 +164,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       if (!validPreferences(remote) || stopped) { fail(); return; }
       const remotePreferences = sharedPreferences(remote as UserSettings);
       lastShared = JSON.stringify({ ...remotePreferences, ...(remote.battleName === undefined ? {} : { battleName: remote.battleName }) });
-      if (names && remote.battleName !== undefined) { groupName = remote.battleName; names.adoptNameCode(groupName); }
+      if (remote.battleName !== undefined) { groupName = remote.battleName; names?.adoptNameCode(groupName); }
       settingsReady = true;
       if (settingsDirty) { await publishSettings(); void completeInitial(); return; }
       const local = await port.loadSettings();
@@ -203,7 +223,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       }, watchFailed));
     }
     const settingsGeneration = generation;
-    unsubscribers.push(watchSettings(houseId, (payload) => { if (settingsGeneration === generation) void receiveSettings(payload); }, watchFailed));
+    unsubscribers.push(watchSettings(houseId, (payload, fromServer) => { if (settingsGeneration === generation) void receiveSettings(payload, fromServer); }, watchFailed));
   }
 
   const onRecordSaved = () => { void flush(); };
@@ -224,6 +244,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
   const retry = window.setInterval(() => {
     if (subscriptionFailed && navigator.onLine) subscribe();
     if (settingsReady && !preferencesApplied) void publishSettings().then(completeInitial);
+    void loadNames();
     void flush();
   }, 30_000);
   onStatus(navigator.onLine ? 'connecting' : 'offline');
@@ -249,7 +270,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
           if (!stopped) onSettings(next);
         }
       }
-      if (options.karuta) names = await import('../karuta/player-name.ts');
+      await loadNames();
       if (stopped) return;
       subscribe();
       if (options.karuta) {
