@@ -4,6 +4,7 @@ import { chromium, webkit } from 'playwright';
 import { createContext, startServer, type Group } from './harness.ts';
 import { answer } from './answer.ts';
 import { bar } from './bar.ts';
+import { cards } from './cards.ts';
 import { controls } from './controls.ts';
 import { fixes } from './fixes.ts';
 import { install } from './install.ts';
@@ -14,7 +15,7 @@ import { record } from './record.ts';
 import { session } from './session.ts';
 import { settings } from './settings.ts';
 
-const groups: Record<string, Group> = { answer, marks, controls, motion, fixes, bar, install, levels, settings, session, record };
+const groups: Record<string, Group> = { answer, marks, controls, motion, fixes, bar, install, levels, settings, session, record, cards };
 
 const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length).split(',').filter(Boolean);
 const unknown = only?.filter((name) => !groups[name]) ?? [];

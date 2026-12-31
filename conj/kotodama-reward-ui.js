@@ -1,8 +1,8 @@
-import {cardModel,renderDetail,setFoil,connectPager} from "./kotodama-release/card-detail.mjs?v=20261226-note";
-import {buildSeries} from "./kotodama-release/series-catalog.mjs";
+import {cardModel,phraseLines,renderDetail,setFoil,connectPager} from "./kotodama-release/card-detail.mjs?v=20270101-use";
+import {buildSeries} from "./kotodama-release/series-catalog.mjs?v=20270101-use";
 import {buildPreview,compileTips,GRAMMAR,SLOTS} from "./kotodama-release/tip-shells.mjs";
 import {createCardEntryIcon,cardEntryLabel} from "./kotodama-release/card-entry-icon.mjs";
-import {POLICY,applyReleaseAnswer,rewardCandidate} from "./kotodama-release/reward-bridge.mjs";
+import {POLICY,absorbAnswers,applyReleaseAnswer,exampleReady,rewardCandidate} from "./kotodama-release/reward-bridge.mjs?v=20270101-use";
 import {createHiddenFx} from "./kotodama-hidden-fx.mjs?v=card-release-20261216";
 
 (function(){
@@ -12,7 +12,8 @@ const core=window.KotodamaCore, backgrounds=[{"id":"BG-089","title":"蟹と水�
 function storageAdapter(core,storage,locks,records,catalog){
  const KEY="koten:conj:kotodama:trial:v1",LEGACY=KEY+":pending:";
  function read(){const raw=storage.getItem(KEY);if(raw===null)return core.initialState();const s=JSON.parse(raw);core.checkState(s);return s}
- function reconcile(){
+ // merged: also take in the answers other devices sent. Not needed after an answer on this device.
+ function reconcile(merged=false){
    return locks.request(KEY,async()=>{
      const before=read();
      const legacy=[];
@@ -20,8 +21,11 @@ function storageAdapter(core,storage,locks,records,catalog){
        const key=storage.key(i);
        if(key?.startsWith(LEGACY))legacy.push(key);
      }
+     // Read the answers first: one saved in between is then still in the inbox below, never only in the record.
+     const answers=merged?records.read(storage).events:null;
      const pending=records.readRewardInbox(storage);
      let state=before;
+     if(answers)state=absorbAnswers(state,answers,trialCatalog,new Set(pending.map(event=>event.id)));
      const granted=[];
      const settledLegacy=[];
      if(legacy.length){
@@ -71,8 +75,8 @@ const trialCatalog=[...seriesCards,...approvedTips,...sampleCards].map(model=>{
   const old=catalog.find(card=>card.id===model.cardId);
   const paper=core.IDS.indexOf(model.grammarId)%4;
   // Old N colour variants (N:1, N:2) and completion cards stay for holders but are no longer drawn.
-  const active=!["example","complete"].includes(model.kind)&&!model.previewOnly&&!(model.legacy&&model.rank==="N");
-  return {...(old||{bg:backgrounds[paper],paper}),...model,id:model.cardId,
+  const active=model.kind!=="complete"&&!model.previewOnly&&!(model.legacy&&model.rank==="N");
+  return {...(old||{bg:backgrounds.find(bg=>bg.id===model.bgId)||backgrounds[paper],paper}),...model,id:model.cardId,
     rank:model.rank||"N",eligible:active,backTemplate:model.legacy?"table":model.backTemplate};
 });
 const trialById=new Map(trialCatalog.map(card=>[card.id,card]));
@@ -156,19 +160,44 @@ function composeFront(content,model,v,x){
   const no=el("span","kd-fc-no","No."+String(core.IDS.indexOf(v.grammarId)+1).padStart(2,"0"));
   no.setAttribute("aria-hidden","true");
   const center=el("span","kd-fc-center");
-  center.append(crest(fam,connectionSlots(model.connection)),word);
+  const lines=model.example?.lines;
+  if(lines)center.append(phraseNode(lines));
+  else center.append(crest(fam,connectionSlots(model.connection)),word);
   const latin=el("span","kd-fc-latin",romaji(v.grammarId));
   latin.setAttribute("aria-hidden","true");
-  meaning.replaceChildren(...senseSpans(model.meaning));
-  connection.replaceChildren(el("span","kd-fc-label","接続"),document.createTextNode(" "),el("span","kd-fc-conn",model.connection));
   const foot=el("span","kd-fc-foot");
+  if(lines){
+    // An example card names the auxiliary as it is used here, and where the phrase comes from.
+    foot.append(el("span","kc-form",model.lemma+"・"+model.example.form));
+    meaning.replaceChildren(...senseSpans(model.example.meaning));
+    connection.replaceChildren(el("span","kd-fc-conn",model.example.credit));
+  }else{
+    meaning.replaceChildren(...senseSpans(model.meaning));
+    connection.replaceChildren(el("span","kd-fc-label","接続"),document.createTextNode(" "),el("span","kd-fc-conn",model.connection));
+  }
   if(form)foot.append(form);
   foot.append(meaning,connection);
   // Completion shows as the gold SR frame; the old 完成 ribbon collided with the heading.
   content.replaceChildren(...[head,no,center,latin,foot,title,rank].filter(Boolean));
 }
 
-function card(v){
+// The phrase of an example card, one column per line, with the auxiliary marked.
+function phraseNode(lines){
+  const box=el("span","kd-phrase");
+  box.style.setProperty("--kd-phrase-length",String(Math.max(...lines.map(line=>line.join("").length))));
+  for(const [before,key,after] of lines){
+    const line=el("span","kd-phrase-line");
+    line.append(before);
+    if(key)line.append(el("em","",key));
+    line.append(after);
+    box.append(line);
+  }
+  return box;
+}
+const exampleOf=v=>(item(v.grammarId).auxExamples||[]).find(e=>e.id===v.exampleId);
+
+// cover: the tile stands for its auxiliary in the list, so it always shows the auxiliary itself.
+function card(v,cover=false){
   const plain=v.rank==="N";
   const frame=el("span","kd-tile kd-"+v.rank+(plain?" kd-first kd-paper-"+v.paper:"")+(v.kind==="complete"?" kd-complete":"")+(v.kind==="basic"?" kd-basic":""));
   frame.dataset.family=family(v.grammarId);
@@ -181,12 +210,18 @@ function card(v){
     image.loading="lazy";
     frame.append(image);
   }
-  frame.append(el("span","kd-word",title),el("span","kd-rank",v.rank==="N"?"★ N":v.rank==="SR"?"★★★ SR":"★★ R"));
+  const lines=v.kind==="example"&&!cover?phraseLines(v,exampleOf(v)):null;
+  if(lines)frame.classList.add("kd-example");
+  frame.append(lines?phraseNode(lines):el("span","kd-word",title),el("span","kd-rank",v.rank==="N"?"★ N":v.rank==="SR"?"★★★ SR":"★★ R"));
   // On the face, name only the form. Kind names (完成札・知識札) stay in labels and notices.
   if(v.kind==="form"&&v.form)frame.append(el("span","kd-kind",v.form));
   return frame;
 }
 
+// The list shows the highest card held. Within a rank: example, then the plain word, then forms.
+const RANKS=["N","R","SR","UR"], KINDS=["form","complete","variant","basic","example"];
+const topCard=cards=>cards.reduce((top,v)=>
+  (RANKS.indexOf(v.rank)-RANKS.indexOf(top.rank)||KINDS.indexOf(v.kind)-KINDS.indexOf(top.kind))>0?v:top);
 let filter="all", expanded=null, gallerySnapshot="";
 const owned=id=>state.inventory[id]?.total??0;
 function lockedCard(word,kind){
@@ -208,6 +243,9 @@ function variants(group,column=0,columns=1){
     &&(!v.legacy||v.rank==="R"||owned(v.id)));
   panel.append(el("h4","kd-series-title",label(item(group))+"のカード"),
     el("p","kd-series-progress",series.filter(v=>owned(v.id)).length+" / "+series.length+"枚"));
+  if(series.some(v=>v.kind==="example"&&!owned(v.id)))panel.append(el("p","kd-series-hint",exampleReady(state.release,group)
+    ?"用例札は、ほかのカードを集めるほど出やすくなります。"
+    :"用例札は、"+POLICY.exampleModes+"つ以上の出題モードで正解すると出るようになります。"));
   const view=series.filter(canOpen);
   for(const v of series){
     const total=owned(v.id);
@@ -292,7 +330,7 @@ function render(animate=false){
       }
     };
     const cover=el("span","kd-group-cover");
-    if(owned)cover.append(card(cards.find(v=>v.kind==="basic")||cards.find(v=>v.rank==="R")||cards[0]));
+    if(owned)cover.append(card(topCard(cards),true));
     else cover.append(lockedCard(x.lemma));
     cover.setAttribute("aria-hidden","true");
     entry.append(cover,el("span","kd-sr",x.lemma));
@@ -307,9 +345,9 @@ function render(animate=false){
   if(previous)animateGallery(gallery,previous);
 }
 
-function refresh(){
+function refresh(merged=false){
   if(!store)return Promise.resolve();
-  return store.reconcile().then(r=>{
+  return store.reconcile(merged).then(r=>{
     state=r.state;
     setStatus("");
     render();
@@ -341,7 +379,7 @@ function showReward(id){
   const banner=$("kdReward");
   const compact=$("kdCompactNotice").checked;
   banner.classList.toggle("kd-reward-compact",compact);
-  $("kdRewardArt").replaceChildren(card(v));
+  $("kdRewardArt").replaceChildren(card(v,compact));
   $("kdRewardText").textContent=word(v)+" · "+(kindLabel(v)||"カード");
   $("kdSimplify").hidden=compact;
   clearTimeout(noticeTimer);
@@ -708,9 +746,9 @@ function mount(context){
     setStatus("カード記録を安全に保存できない環境です。学習は通常どおり利用できます。");
     return;
   }
-  refresh();
-  window.addEventListener("koten:cards-merged",()=>refresh());
-  window.addEventListener("storage",e=>{if(e.key===store.KEY||e.key===ConjRecordTransfer.KEY)refresh();else if(e.key===store.KEY+":seen-card-total"&&e.newValue!==null){const count=Number(e.newValue);if(Number.isSafeInteger(count)&&count>=0){seenCards=count;refresh()}}});
+  refresh(true);
+  window.addEventListener("koten:cards-merged",()=>refresh(true));
+  window.addEventListener("storage",e=>{if(e.key===store.KEY||e.key===ConjRecordTransfer.KEY)refresh(true);else if(e.key===store.KEY+":seen-card-total"&&e.newValue!==null){const count=Number(e.newValue);if(Number.isSafeInteger(count)&&count>=0){seenCards=count;refresh()}}});
 }
 
 window.Kotodama={mount,candidate(x,correct,substantive){

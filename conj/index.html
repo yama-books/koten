@@ -2957,7 +2957,7 @@ body.review-modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.example-translation.is-placed{animation:none}}
 </style>
 <link rel="stylesheet" href="./conj-quiz-ui.css?v=20261230-mark" media="print" data-boot-style>
-<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20261226-note" media="print" data-boot-style>
+<link rel="stylesheet" href="./kotodama-reward-ui.css?v=20270101-use" media="print" data-boot-style>
 <style>
 .actions:has(#zeroAnswerHelp) { position: relative; }
 #zeroAnswerHelp {
@@ -7194,15 +7194,15 @@ window.addEventListener('storage',event=>{
   if(event.key===RECORD_STORAGE_KEY){stats=loadStats();refreshAfterRecordChange();}
 });
 </script>
-<script src="./sync.bundle.js?v=card-release-20261215"></script>
+<script src="./sync.bundle.js?v=20270101-use"></script>
 <!-- The bundle also loads a record API for points projection. Initialize after
      the card API is in place so the local reward inbox is available. -->
-<script src="./record-transfer.js?v=card-release-20261215"></script>
+<script src="./record-transfer.js?v=20270101-use"></script>
 <script>
 (async()=>{
   // Cards are on for everyone; ?kotodama=0 turns them off for this page.
   if(new URLSearchParams(location.search).get("kotodama")!=="0"){
-    try{await import("./kotodama-reward-ui.js?v=20261226-note")}
+    try{await import("./kotodama-reward-ui.js?v=20270101-use")}
     catch(error){console.warn("Cards unavailable",error)}
   }
   try{await ConjBoot.styles}catch{return} // 起動画面に再読み込みのボタンが出ている

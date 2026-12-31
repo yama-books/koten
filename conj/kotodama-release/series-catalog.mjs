@@ -1891,119 +1891,37 @@ const CELLS=[
     "status": "example"
   }
 ];
-const POEMS=[
-  {
-    "exampleId": "aux-ru-001",
-    "grammarId": "ru_aux",
-    "poem": 84,
-    "formIndex": 0,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-zu-006",
-    "grammarId": "zu",
-    "poem": 92,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "—"
-  },
-  {
-    "exampleId": "aux-mu-002",
-    "grammarId": "mu_aux",
-    "poem": 3,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-mashi-003",
-    "grammarId": "mashi_aux",
-    "poem": 44,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-ki-003",
-    "grammarId": "ki_aux",
-    "poem": 7,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "—"
-  },
-  {
-    "exampleId": "aux-keri-001",
-    "grammarId": "keri",
-    "poem": 69,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-nu-004",
-    "grammarId": "nu_aux",
-    "poem": 61,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-tari-comp-004",
-    "grammarId": "tari_comp_aux",
-    "poem": 32,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-ramu-001",
-    "grammarId": "ramu_aux",
-    "poem": 22,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-beshi-006",
-    "grammarId": "beshi_aux",
-    "poem": 88,
-    "formIndex": 3,
-    "track": "main",
-    "confidence": "要確認"
-  },
-  {
-    "exampleId": "aux-rashi-001",
-    "grammarId": "rashi_aux",
-    "poem": 2,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "—"
-  },
-  {
-    "exampleId": "aux-meri-002",
-    "grammarId": "meri_aux",
-    "poem": 75,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "中"
-  },
-  {
-    "exampleId": "aux-nari-hearsay-002",
-    "grammarId": "nari_hearsay_aux",
-    "poem": 8,
-    "formIndex": 2,
-    "track": "main",
-    "confidence": "高"
-  },
-  {
-    "exampleId": "aux-nari-assert-002",
-    "grammarId": "nari_assert_aux",
-    "poem": 96,
-    "formIndex": 1,
-    "track": "main",
-    "confidence": "高"
-  }
+// One example card per auxiliary. lines is the phrase on the face: joined, it is a piece of the example that
+// holds the target; the text itself stays in data/aux-examples.json, and only audited meanings are used.
+const USE_CARDS=[
+  {"grammarId":"ru_aux","exampleId":"aux-ru-001","lines":["このごろや","しのばれむ"],"bgId":"BG-095"},
+  {"grammarId":"raru_aux","exampleId":"aux-raru-004","lines":["舅にほめ","らるる婿"],"bgId":"BG-097"},
+  {"grammarId":"su_aux","exampleId":"aux-su-003","lines":["妻の嫗にあづけて","やしなはす"],"bgId":"BG-091"},
+  {"grammarId":"sasu_aux","exampleId":"aux-sasu-006","lines":["我に得させよ"],"bgId":"BG-097"},
+  {"grammarId":"shimu_aux","exampleId":"aux-shimu-004","lines":["生を苦しめて","目を喜ばしむる"],"bgId":"BG-091"},
+  {"grammarId":"zu","exampleId":"aux-zu-006","lines":["潮干にみえぬ","沖の石の"],"bgId":"BG-089"},
+  {"grammarId":"mu_aux","exampleId":"aux-mu-002","lines":["ながながし夜を","ひとりかも寝む"],"bgId":"BG-094"},
+  {"grammarId":"muzu_aux","exampleId":"aux-muzu-001","lines":["消え失せなむず"],"bgId":"BG-095"},
+  {"grammarId":"ji_aux","exampleId":"aux-ji-001","lines":["負けじと","打つべきなり"],"bgId":"BG-096"},
+  {"grammarId":"mashi_aux","exampleId":"aux-mashi-003","lines":["人をも身をも","恨みざらまし"],"bgId":"BG-096"},
+  {"grammarId":"mahoshi_aux","exampleId":"aux-mahoshi-005","lines":["男女とく","聞かまほし"],"bgId":"BG-093"},
+  {"grammarId":"ki_aux","exampleId":"aux-ki-003","lines":["三笠の山に","いでし月かも"],"bgId":"BG-094"},
+  {"grammarId":"keri","exampleId":"aux-keri-001","lines":["竜田の川の","錦なりけり"],"bgId":"BG-095"},
+  {"grammarId":"tsu_aux","exampleId":"aux-tsu-003","lines":["なよ竹の","かぐや姫とつけつ"],"bgId":"BG-094"},
+  {"grammarId":"nu_aux","exampleId":"aux-nu-004","lines":["けふ九重に","にほひぬるかな"],"bgId":"BG-093"},
+  {"grammarId":"tari_comp_aux","exampleId":"aux-tari-comp-004","lines":["風のかけたる","しがらみは"],"bgId":"BG-089"},
+  {"grammarId":"ri_aux","exampleId":"aux-ri-001","lines":["舟唄うたひて","何とも思へらず"],"bgId":"BG-089"},
+  {"grammarId":"kemu_aux","exampleId":"aux-kemu-002","lines":["いつか聞きけむ"],"bgId":"BG-090"},
+  {"grammarId":"ramu_aux","exampleId":"aux-ramu-001","lines":["むべ山風を","嵐といふらむ"],"bgId":"BG-091"},
+  {"grammarId":"beshi_aux","exampleId":"aux-beshi-006","lines":["みをつくしてや","恋ひわたるべき"],"bgId":"BG-089"},
+  {"grammarId":"maji_aux","exampleId":"aux-maji-005","lines":["なくとも","事欠くまじ"],"bgId":"BG-097"},
+  {"grammarId":"rashi_aux","exampleId":"aux-rashi-001","lines":["春すぎて","夏来にけらし"],"bgId":"BG-090"},
+  {"grammarId":"meri_aux","exampleId":"aux-meri-002","lines":["あはれ今年の","秋もいぬめり"],"bgId":"BG-095"},
+  {"grammarId":"nari_hearsay_aux","exampleId":"aux-nari-hearsay-002","lines":["世をうぢ山と","人はいふなり"],"bgId":"BG-091"},
+  {"grammarId":"nari_assert_aux","exampleId":"aux-nari-assert-002","lines":["ふりゆくものは","わが身なりけり"],"bgId":"BG-093"},
+  {"grammarId":"tari_assert_aux","exampleId":"aux-tari-assert-002","lines":["雨をくだす","神竜たりき"],"bgId":"BG-090"},
+  {"grammarId":"tashi_aux","exampleId":"aux-tashi-007","lines":["帰りたければ"],"bgId":"BG-096"},
+  {"grammarId":"gotoshi_aux","exampleId":"aux-gotoshi-002","lines":["ただ春の夜の","夢のごとし"],"bgId":"BG-093"}
 ];
 const KERI_FORM={
   "2": "keri:v2:terminal",
@@ -2034,8 +1952,7 @@ function buildSeries(){
   cards.push(complete);
   series.push({grammarId:g.id,basicId:basic.cardId,formIds:complete.requires,completeId:complete.cardId,legacyIds:legacy,excluded:CELLS.filter(c=>c.grammarId===g.id&&c.status!=="example").map(c=>({track:c.track,formIndex:c.formIndex,surface:c.surface}))});
  }
- // Poetry examples are candidates, not new approval. Text stays in existing example data.
- const useCards=POEMS.map(p=>({cardId:"example:"+p.exampleId,grammarId:p.grammarId,kind:"example",backTemplate:"example",rank:"R",exampleId:p.exampleId,eligible:false}));
+ const useCards=USE_CARDS.map(p=>({...p,cardId:"example:"+p.exampleId,kind:"example",backTemplate:"example",rank:"SR",eligible:false}));
  cards.push(...useCards);
  return {cards,series};
 }
@@ -2069,13 +1986,13 @@ function runChecks(){
  check(series.find(s=>s.grammarId==="zu").formIds.length===10,"zu two tracks");
  check(cards.find(c=>c.cardId==="mashi_aux:v2:form:main:0").surfaces.length===2,"mashi alternatives grouped");
  check(cards.filter(c=>c.kind==="form").every(c=>c.exampleIds.length),"known example refs");
- check(POEMS.length===14,"audited poem candidates");
+ check(GRAMMAR.every(g=>USE_CARDS.filter(c=>c.grammarId===g.id).length===1)&&USE_CARDS.length===28,"one example card each");
  const v=seriesView("keri",cards,[k.basicId,...k.formIds]);
  check(v.length===4,"owned view");
  const next=stepCard(v,v[0].cardId,"back",1);check(next.face==="back"&&next.index===1&&next.canPrev,"back retained");
  const front=stepCard(v,v[1].cardId,"front",-1);check(front.face==="front"&&!front.canPrev,"front retained");
  check(stepCard(v,v[0].cardId,"back",-1).cardId===v[0].cardId,"edge stable");
  check(stepCard(v,"missing","back",1)===null,"missing selection");
- return {passed:count,forms:cards.filter(c=>c.kind==="form").length,basic:28,complete:28,legacy:140,examples:POEMS.length,total:cards.length};
+ return {passed:count,forms:cards.filter(c=>c.kind==="form").length,basic:28,complete:28,legacy:140,examples:USE_CARDS.length,total:cards.length};
 }
-export { SOURCE, GRAMMAR, CELLS, POEMS, buildSeries, seriesView, stepCard, runChecks };
+export { SOURCE, GRAMMAR, CELLS, USE_CARDS, buildSeries, seriesView, stepCard, runChecks };

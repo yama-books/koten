@@ -1231,3 +1231,29 @@ button.kd-group[aria-expanded="true"][data-family] {
     linear-gradient(to top, color-mix(in srgb, var(--kd-fam) 40%, var(--kd-fam-plane)) 0 31%, transparent 31%),
     linear-gradient(150deg, color-mix(in srgb, var(--kd-fam) 16%, var(--kd-fam-plane)), color-mix(in srgb, var(--kd-fam) 30%, var(--kd-fam-plane)));
 }
+
+/* 2027-01-01 Example cards: the phrase stands where the word and its crest stand on other cards. */
+.kd-phrase {
+  display: grid;
+  grid-auto-flow: column;
+  direction: rtl;
+  gap: .55em;
+  font: 600 min(11cqw, calc(70cqw / var(--kd-phrase-length, 7)))/1.15 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  color: #fffaf0;
+  text-shadow: 0 1px 2px #0b1220, 0 0 6px #0b1220cc;
+}
+.kd-phrase-line { direction: ltr; writing-mode: vertical-rl; white-space: nowrap; letter-spacing: .04em; }
+.kd-phrase-line + .kd-phrase-line { margin-top: 1em; }
+.kd-phrase em { font-style: normal; color: #ffe08a; }
+.kd-tile > .kd-phrase { position: absolute; z-index: 1; left: 50%; top: 43%; transform: translate(-50%,-50%); }
+.kd-tile.kd-example:not(.kd-locked-face)::after {
+  background: linear-gradient(#0b122066, #0b122033 45%, #0b1220d9);
+}
+.kd-front-button .kd-tile > .kd-phrase { visibility: hidden; }
+.kd-front-content[data-family]:not([data-rank="N"]):has(.kd-phrase) {
+  background: radial-gradient(ellipse 62% 46% at 50% 45%, #0b1220a6 0 45%, #0b122000), linear-gradient(to top, #0b1220d9 0, #0b122099 30%, #0b122030 60%, #0b122055);
+}
+.kd-fc-center:has(.kd-phrase) { top: 45%; }
+.kd-fc-center:has(.kd-phrase) ~ .kd-fc-latin { display: none; }
+.kd-series-hint { margin: 0 0 8px; font-size: .75rem; line-height: 1.5; color: var(--kd-fam-deep); }
+.kd-vertical-copy .kc-translation { font-size: .85em; line-height: 1.5; }

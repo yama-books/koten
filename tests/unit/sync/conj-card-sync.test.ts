@@ -38,3 +38,17 @@ test('conj sync: a forged card record and a cancelled sync leave the cards uncha
   await assert.rejects(a.adapter.merge([{id:'__proto__',type:'card',value:{id:'__proto__'}}]));
   assert.equal(a.api.readCards(a.storage).length,0);
 });
+test('conj sync: the answer that brought a card travels with it, by QR sync and by file',async()=>{
+  const code=makePairingCode(),remote=server(),a=await device(['keri:N:0','zu:R:1']),b=await device([]),c=await device([]);
+  const state=JSON.parse(a.storage.getItem(CARDS)!);state.inventory['keri:N:0'].by='answer-1';a.storage.setItem(CARDS,JSON.stringify(state));
+  for(const d of [a,b])await syncApp('conj',code,d.adapter,remote);
+  await c.api.commitImport(c.storage,await c.api.previewImport(c.storage,a.api.exportRecord(a.storage)));
+  for(const d of [b,c]){
+    assert.equal(d.api.readCards(d.storage).join(),'keri:N:0,zu:R:1');
+    assert.equal(JSON.stringify(d.api.readCardSources(d.storage)),'{"keri:N:0":"answer-1"}');
+  }
+  await assert.rejects(b.adapter.merge([{id:'mu_aux:N:0',type:'card',value:{id:'mu_aux:N:0',by:'bad id'}}]));
+  assert.equal(b.api.readCards(b.storage).length,2);
+  const file=JSON.parse(a.api.exportRecord(a.storage));file.cardSources=['x y'];
+  await assert.rejects(c.api.previewImport(c.storage,JSON.stringify(file)));
+});
