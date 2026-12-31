@@ -7,7 +7,7 @@ html[data-vk-switch] :is(.vkm-boot,.vkm-startup){opacity:0}
 html[data-vk-switch]::view-transition{background:#e4d9cc}
 html[data-vk-switch]::view-transition-group(root){animation:none}
 html[data-vk-switch]::view-transition-old(root),
-html[data-vk-switch]::view-transition-new(root){mix-blend-mode:normal;opacity:1;animation:480ms cubic-bezier(.32,.72,0,1) both}
+html[data-vk-switch]::view-transition-new(root){mix-blend-mode:normal;opacity:1;animation:800ms cubic-bezier(.45,0,.2,1) both}
 html[data-vk-switch=detail]::view-transition-old(root){animation-name:vk-out-left}
 html[data-vk-switch=detail]::view-transition-new(root){animation-name:vk-in-right}
 html[data-vk-switch=simple]::view-transition-old(root){animation-name:vk-out-right}
