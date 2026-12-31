@@ -81,6 +81,21 @@ const cases={
   await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'あきのつき');
   await page.context().close();
  },
+ '文字を全部消して切り替えると、空のまま残る':async()=>{
+  const page=await open();await page.goto(base);await ready(page);await page.fill('#input','あきのつき');await toDetail(page);
+  await page.fill('#sourceText','');await page.click('[data-compose-mode=manual]');await toSimple(page,true);assert.equal(await page.inputValue('#input'),'');
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'');assert.equal(await page.evaluate(()=>composeMode),'manual');
+  await page.reload();await ready(page);await page.waitForFunction(()=>document.getElementById('sourceText').value);
+  await page.fill('#sourceText','ゆき');await toSimple(page);await page.fill('#input','');await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'');
+  await page.context().close();
+ },
+ '空にしただけでは、別の欄の文や長い文を失わない':async()=>{
+  const long='あいうえお'.repeat(20);const page=await open();await page.goto(base);await ready(page);await page.fill('#input','あきのつき');
+  await page.check('input[value=reverse]',{force:true});await page.fill('#input','');await page.check('input[value=forward]',{force:true});
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'あきのつき');
+  await page.fill('#sourceText',long);await toSimple(page);await page.fill('#input','');await toDetail(page);assert.equal(await page.inputValue('#sourceText'),long);
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
