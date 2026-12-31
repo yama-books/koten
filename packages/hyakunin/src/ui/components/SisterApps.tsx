@@ -4,7 +4,7 @@ import { AppsIcon } from './HeadingIcons.tsx';
 /** 同じ公開ページにある別のアプリ。行き先は、確認用の置き場所から開いても公開版になるよう絶対 URL で書く。 */
 export const SISTER_APPS = [
   { name: '古典文法活用ノート', hint: '活用表と識別問題を練習', url: 'https://yama-books.github.io/koten/conj/', icon: new URL('./sister-icons/conj.webp', import.meta.url).href },
-  { name: '変体仮名メーカー', hint: '今は失われたひらがなで遊ぶ', url: 'https://yama-books.github.io/koten/vintage-kana/', icon: new URL('./sister-icons/vintage-kana.webp', import.meta.url).href },
+  { name: '変体仮名メーカー', hint: '今は失われた平仮名で遊ぶ', url: 'https://yama-books.github.io/koten/vintage-kana/', icon: new URL('./sister-icons/vintage-kana.webp', import.meta.url).href },
 ] as const;
 
 /** ホームのいちばん下の「姉妹アプリ」。学習の入口を邪魔しないよう、閉じた 1 行で置く（2026-12-30 利用者指示）。
