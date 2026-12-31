@@ -36,6 +36,7 @@ test('conj cards: each auxiliary has one example card, with an audited meaning, 
     const example = byId(examples);
     assert.equal(example?.itemId, card.grammarId, card.cardId);
     assert.equal(byId(meanings)?.status, 'audited', card.cardId);
+    assert.notEqual(byId(meanings)?.confidence, '要確認', card.cardId);
     assert.ok(byId(translations)?.text, card.cardId);
     const lines = phraseLines(card, example);
     assert.ok(lines, `${card.cardId}: the phrase is not in the example, or misses the target`);

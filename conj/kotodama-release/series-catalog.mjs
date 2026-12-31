@@ -1913,7 +1913,7 @@ const USE_CARDS=[
   {"grammarId":"ri_aux","exampleId":"aux-ri-001","lines":["舟唄うたひて","何とも思へらず"],"bgId":"BG-089"},
   {"grammarId":"kemu_aux","exampleId":"aux-kemu-002","lines":["いつか聞きけむ"],"bgId":"BG-090"},
   {"grammarId":"ramu_aux","exampleId":"aux-ramu-001","lines":["むべ山風を","嵐といふらむ"],"bgId":"BG-091"},
-  {"grammarId":"beshi_aux","exampleId":"aux-beshi-006","lines":["みをつくしてや","恋ひわたるべき"],"bgId":"BG-089"},
+  {"grammarId":"beshi_aux","exampleId":"aux-beshi-004","lines":["恐るべかりけるは","ただ地震なりけり"],"bgId":"BG-095"},
   {"grammarId":"maji_aux","exampleId":"aux-maji-005","lines":["なくとも","事欠くまじ"],"bgId":"BG-097"},
   {"grammarId":"rashi_aux","exampleId":"aux-rashi-001","lines":["春すぎて","夏来にけらし"],"bgId":"BG-090"},
   {"grammarId":"meri_aux","exampleId":"aux-meri-002","lines":["あはれ今年の","秋もいぬめり"],"bgId":"BG-095"},

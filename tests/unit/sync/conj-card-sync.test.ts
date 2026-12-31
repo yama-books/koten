@@ -52,3 +52,9 @@ test('conj sync: the answer that brought a card travels with it, by QR sync and 
   const file=JSON.parse(a.api.exportRecord(a.storage));file.cardSources=['x y'];
   await assert.rejects(c.api.previewImport(c.storage,JSON.stringify(file)));
 });
+test('conj sync: cards are sent before answers, so a device syncing halfway knows which answers were spent',async()=>{
+  const a=await device(['keri:N:0']);
+  await a.api.recordAnswer(a.storage,{gradedCells:0},{gradedCells:1,recent:'1'});
+  const types=(await a.adapter.read()).map((record:any)=>record.type);
+  assert.deepEqual(types,['baseline','card','answer']);
+});
