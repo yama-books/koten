@@ -16,3 +16,13 @@ html[data-vk-switch=simple]::view-transition-new(root){animation-name:vk-in-left
 @keyframes vk-in-right{from{transform:translateX(100%)}}
 @keyframes vk-out-right{to{transform:translateX(100%)}}
 @keyframes vk-in-left{from{transform:translateX(-100%)}}
+
+/* ホーム画面から開いたアプリなど、ページをまたぐ動きが働かないとき。画面を送り出し、次の画面を送り込む。 */
+html[data-vk-slide]{overflow:hidden}
+html[data-vk-slide] :is(.vkm-boot,.vkm-startup){opacity:0}
+html[data-vk-slide=out-detail] body{animation:vk-out-left 300ms cubic-bezier(.45,0,.9,.6) both}
+html[data-vk-slide=out-simple] body{animation:vk-out-right 300ms cubic-bezier(.45,0,.9,.6) both}
+html[data-vk-slide=wait-detail] body{transform:translateX(100%)}
+html[data-vk-slide=wait-simple] body{transform:translateX(-100%)}
+html[data-vk-slide=in-detail] body{animation:vk-in-right 500ms cubic-bezier(.1,.5,.2,1) both}
+html[data-vk-slide=in-simple] body{animation:vk-in-left 500ms cubic-bezier(.1,.5,.2,1) both}
