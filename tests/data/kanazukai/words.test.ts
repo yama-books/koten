@@ -48,6 +48,15 @@ test('読み替えない字がある語には、その字を挙げた理由が1�
   for (const word of words) if (word.rules.some((ruleId) => ['H1-a', 'H1-b', 'D1-a'].includes(ruleId))) assert.ok(word.keepNote, word.historical);
 });
 
+// 小さい「っ」に直す語は、つまる音だと文字だけでは分からないので、理由を1語ずつ付ける（KZ-22）。
+const SOKUON = ['きつと', 'まつたく'];
+
+test('小さい「っ」に直す語には、その理由が1語ずつある', () => {
+  assert.deepEqual(words.filter(({ sokuonNote }) => sokuonNote).map(({ historical }) => historical), SOKUON);
+  assert.deepEqual(words.filter(({ modern }) => modern.includes('っ')).map(({ historical }) => historical), SOKUON);
+  assert.equal(new Set(words.flatMap(({ sokuonNote }) => sokuonNote ?? [])).size, SOKUON.length, '理由の使い回しがある');
+});
+
 test('生成物は正本と一致する', () => {
   for (const { file, content } of outputFiles(kanazukaiPaths.generated, data)) assert.equal(readFileSync(file, 'utf8'), content, file);
 });
@@ -60,6 +69,9 @@ test('正本の誤りは生成を止める', () => {
   assert.throws(broken('| k0002 |', '| k0001 |'), /重複/);
   const note = (historical: string) => words.find((word) => word.historical === historical)!.keepNote!;
   for (const historical of KEPT) assert.throws(broken(`| ${note(historical)} |`, '|  |'), /直さない理由が要ります/, historical);
+  const sokuonNote = (historical: string) => words.find((word) => word.historical === historical)!.sokuonNote!;
+  for (const historical of SOKUON) assert.throws(broken(sokuonNote(historical), ''), /小さい「っ」に直す理由が要ります/, historical);
+  assert.throws(broken('| H1 | 単独 | 日常語 |  |  |  |  |', '| H1 | 単独 | 日常語 |  |  |  | 小さくします。 |'), /小さい「っ」に直さないのに/);
   assert.throws(broken(note('つれづれ'), '例外の語です。'), /「づ」を直さない理由が要ります/);
   assert.throws(broken('| H1 | 単独 | 日常語 |  |  |  |', '| H1 | 単独 | 日常語 |  |  | 「へ」は残します。 |'), /直さない字がないのに/);
   assert.throws(broken('| H1-b@3 |', '|  |'), /位置の指定/);

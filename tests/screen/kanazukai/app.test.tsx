@@ -70,16 +70,21 @@ test('ホーム: 最初の操作は練習の開始で、照合前の語がある
   expect(text()).toContain('照合がまだ終わっていない');
 });
 
-test('解説: 読み替えない字がある語では、答えの画面と語の一覧に、その語の理由を必ず出す', async () => {
+const notesOf = (word: (typeof WORDS)[number]) => [word.sokuonNote && `小さい「っ」に直す理由${word.sokuonNote}`, word.keepNote && `直さない理由${word.keepNote}`].filter(Boolean);
+const shownNotes = () => [...container.querySelectorAll('.keep-note')].map(({ textContent }) => textContent);
+
+test('解説: 読み替えない字か小さい「っ」に直す字がある語では、答えの画面と語の一覧に、その語の理由を必ず出す', async () => {
   const kept = WORDS.filter(({ keepNote }) => keepNote);
   expect(kept).toHaveLength(19);
-  for (const word of [...kept, WORDS.find(({ historical }) => historical === 'まへ')!]) {
+  const sokuon = WORDS.filter(({ sokuonNote }) => sokuonNote);
+  expect(sokuon).toHaveLength(2);
+  for (const word of [...kept, ...sokuon, WORDS.find(({ historical }) => historical === 'まへ')!]) {
     for (const viewed of [false, true]) {
       await open(createMemoryStore(), '', [word]);
       await click('とりあえず始める');
       expect(container.querySelector('.keep-note')).toBeNull();
       if (viewed) { while (button('ヒント')) await click('ヒント'); await click('答えを見る'); } else { await type(word.modern); await click('答える'); }
-      expect(container.querySelector('.keep-note')?.textContent, word.historical).toBe(word.keepNote ? `直さない理由${word.keepNote}` : undefined);
+      expect(shownNotes(), word.historical).toEqual(notesOf(word));
       render(null, container); container.remove();
     }
   }
@@ -88,7 +93,7 @@ test('解説: 読み替えない字がある語では、答えの画面と語の
   for (const tile of [...container.querySelectorAll<HTMLButtonElement>('.word-tile')]) {
     await act(async () => { tile.click(); });
     const word = WORDS.find(({ historical }) => historical === tile.querySelector('.word-tile__word')!.textContent)!;
-    expect(container.querySelector('.keep-note')?.textContent ?? null, word.historical).toBe(word.keepNote && `直さない理由${word.keepNote}`);
+    expect(shownNotes(), word.historical).toEqual(notesOf(word));
   }
 });
 

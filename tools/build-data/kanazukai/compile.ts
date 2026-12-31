@@ -3,7 +3,7 @@ import type { ProtectedRange, RuleContext } from '../../../packages/kanazukai/sr
 import { KANAZUKAI_RULES, type KanazukaiRuleId } from '../../../packages/kanazukai/src/domain/rules.v1.ts';
 import type { RuleRecord, Word, WordCategory, WordStatus } from '../../../packages/kanazukai/src/data/schema.ts';
 
-const WORD_COLUMNS = ['id', '歴史的仮名遣い', '現代仮名遣い', '許容正解', '漢字', '語義', '適用規則', '難度', '分類', '混同注意', '変換の指定', '読み替えない理由', '確認状態', '典拠'] as const;
+const WORD_COLUMNS = ['id', '歴史的仮名遣い', '現代仮名遣い', '許容正解', '漢字', '語義', '適用規則', '難度', '分類', '混同注意', '変換の指定', '読み替えない理由', '小さくする理由', '確認状態', '典拠'] as const;
 const CATEGORIES: readonly string[] = ['日常語', '入試重要古語', '百人一首由来'];
 const STATUSES: readonly string[] = ['未確認', '照合済み', '要再確認'];
 const RULE_IDS = new Set<string>(KANAZUKAI_RULES.map(({ ruleId }) => ruleId));
@@ -101,9 +101,12 @@ export function compileWords(rows: readonly Row[]): Word[] {
     const keepNote = row.読み替えない理由;
     for (const letter of kept) if (!keepNote.includes(`「${letter}」`)) fail(`「${letter}」を直さない理由が要ります（読み替えない理由）。`);
     if (keepNote && kept.length === 0) fail('直さない字がないのに、読み替えない理由があります。');
+    const sokuonNote = row.小さくする理由;
+    if (modern.includes('っ') && !sokuonNote.includes('「っ」')) fail('小さい「っ」に直す理由が要ります（小さくする理由）。');
+    if (sokuonNote && !modern.includes('っ')) fail('小さい「っ」に直さないのに、小さくする理由があります。');
     if (status === '要再確認') return [];
     return [{
-      id, historical, modern, accepted: row.許容正解 ? row.許容正解.split('、') : [], kanji: row.漢字 || null, gloss: row.語義, keepNote: keepNote || null,
+      id, historical, modern, accepted: row.許容正解 ? row.許容正解.split('、') : [], kanji: row.漢字 || null, gloss: row.語義, keepNote: keepNote || null, sokuonNote: sokuonNote || null,
       rules, category: row.分類 as WordCategory, status: status as WordStatus, context,
     }];
   });
