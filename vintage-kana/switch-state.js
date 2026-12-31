@@ -14,8 +14,8 @@ function save(){
  if(!field.value)return;
  if(simple){
   const mode=getConversionMode();
-  // 「平仮名にする」の入力は変体仮名なので、詳しい版へは渡さない。
-  write(mode==="reverse"?{mode,reverseText:field.value}:declined?{mode}:{mode,text:field.value});
+  // 「平仮名にする」の入力は変体仮名なので、詳しい版へは渡さない。向きだけを戻して変体仮名が残っているときも同じ。
+  write(mode==="reverse"?{mode,reverseText:field.value}:declined||/[\u{1B000}-\u{1B16F}]/u.test(field.value)?{mode}:{mode,text:field.value});
  }else write({text:field.value,detail:{composeMode,smallKanaEnabled,verticalWriting,perCharEnabled,selected:{...selected},selectedAt}});
 }
 function restore(){
@@ -45,13 +45,13 @@ function restore(){
  }
  if(GLYPHS.length)renderCompose();
 }
-// 再読み込みのときは、今までどおりブラウザに任せる。
-const reloaded=performance.getEntriesByType("navigation")[0]?.type==="reload";
+// 再読み込みでは、本人が打った文字があれば引き継ぎ、なければ今までどおり新しい例文を出す。
+const reloaded=performance.getEntriesByType("navigation")[0]?.type==="reload"&&!read().typed;
 let shown=false;
 if(!reloaded)restore();
 // 「戻る」では、ブラウザがあとから古い入力を書き戻す。表示が済んだところで当て直す。
 window.addEventListener("pageshow",event=>{if(event.persisted||!reloaded)restore();shown=true;});
-field.addEventListener("input",()=>{declined=false;save();});
+field.addEventListener("input",()=>{declined=false;write({typed:true});save();});
 for(const type of ["change","click"])document.addEventListener(type,()=>{if(shown)save();});
 window.addEventListener("pagehide",()=>{if(shown)save();});
 })();

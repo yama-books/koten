@@ -67,6 +67,20 @@ const cases={
   await toDetail(page);assert.equal(await page.inputValue('#sourceText'),long);
   await page.context().close();
  },
+ '再読み込みを挟んでも、打った文字が例文に変わらない':async()=>{
+  const long='あいうえお'.repeat(20);const page=await open();await page.goto(base);await ready(page);await page.fill('#input','あきのつき');
+  await toDetail(page);await page.reload();await ready(page);assert.equal(await page.inputValue('#sourceText'),'あきのつき');
+  await toSimple(page,true);assert.equal(await page.inputValue('#input'),'あきのつき');
+  await toDetail(page);await page.fill('#sourceText',long);await toSimple(page);await page.reload();await ready(page);
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),long);
+  await page.context().close();
+ },
+ '変換の向きだけを戻しても、変体仮名を詳しい版へ渡さない':async()=>{
+  const page=await open();await page.goto(base);await ready(page);await page.fill('#input','あきのつき');
+  await page.check('input[value=reverse]',{force:true});await page.fill('#input','𛀂𛀆');await page.check('input[value=forward]',{force:true});
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'あきのつき');
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
