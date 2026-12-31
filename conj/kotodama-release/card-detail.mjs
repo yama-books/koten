@@ -6,6 +6,21 @@ function splitPassage(example){
  return [example.example.slice(0,p),example.target,example.example.slice(p+example.target.length)];
 }
 
+// The phrase on an example card, cut from the example itself so the two can never differ.
+function phraseLines(card,example){
+ const parts=splitPassage(example),phrase=(card?.lines||[]).join("");
+ if(!parts||!phrase)return null;
+ const at=parts[0].length,end=at+parts[1].length;
+ let start=example.example.indexOf(phrase);
+ while(start>=0&&!(start<=at&&end<=start+phrase.length))start=example.example.indexOf(phrase,start+1);
+ if(start<0)return null;
+ return card.lines.map(line=>{
+  const from=Math.max(0,Math.min(line.length,at-start)),to=Math.max(0,Math.min(line.length,end-start));
+  start+=line.length;
+  return [line.slice(0,from),line.slice(from,to),line.slice(to)];
+ });
+}
+
 function cardModel(card,item,{preview=false,owned=false,examples=[],meanings=[],approvedExampleIds=[],title=null}={}){
  if(!card||!item||card.grammarId!==item.id||!item.lemma||typeof item.meaning!=="string"||typeof item.connection!=="string")throw Error("Card/item mismatch");
  const template=card.backTemplate,kind=card.kind;
@@ -25,7 +40,7 @@ function cardModel(card,item,{preview=false,owned=false,examples=[],meanings=[],
   const parts=splitPassage(ex);
   if(parts){
    const m=meanings.find(m=>m.id===ex.id&&m.itemId===ex.itemId&&m.target===ex.target&&m.occurrence===ex.occurrence&&m.status==="audited");
-   model.example={parts,form:ex.form,meaning:m?[...(m.exampleMeanings||[]),...(m.altMeanings||[])].join("・"):"",confidence:m?.confidence||"",note:ex.hardNote?.card||ex.hardNote?.text||"",credit:ex.poem!=null?"百人一首 "+ex.poem+"番":ex.source||ex.work||""};
+   model.example={parts,lines:kind==="example"?phraseLines(card,ex):null,form:ex.form,meaning:m?[...(m.exampleMeanings||[]),...(m.altMeanings||[])].join("・"):"",confidence:m?.confidence||"",note:ex.hardNote?.card||ex.hardNote?.text||"",translation:kind==="example"?ex.translation||"":"",credit:ex.poem!=null?"百人一首 "+ex.poem+"番":ex.source||ex.work||""};
   }else if(template==="example")model.unavailable=true;
  }
  return model;
@@ -69,6 +84,7 @@ function renderDetail(model,item,ui,{renderTable,tableTarget,highlightCell=()=>{
    add(note,"span","hard-badge","難");
    note.append(d.createTextNode(ex.note));
   }
+  if(ex.translation)add(copy,"p","kc-translation",ex.translation);
   if(ex.confidence==="要確認")add(copy,"p","kc-source","用法は要確認");
   if(ex.credit)add(copy,"cite","kc-source",ex.credit);
  }
@@ -97,4 +113,4 @@ function connectPager({prev,next,count},getState,show){
  return {update,destroy(){prev.removeEventListener("click",left);next.removeEventListener("click",right)}};
 }
 const DETAIL_CSS="\n/* Scope to new shared detail. Existing 3D transforms and table CSS unchanged. */\n.kc-front {position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;place-items:center;gap:.25em;padding:8%;box-sizing:border-box;color:var(--kc-ink,#534431);overflow:hidden;border-radius:inherit}\n.kc-word {font:600 clamp(1.5rem,12cqw,3.8rem)/1.2 var(--conj-font-classical,serif);writing-mode:vertical-rl;text-orientation:mixed;max-height:100%}\n.kc-pos,.kc-form,.kc-connection {font-size:.73rem;text-align:center}\n.kc-meaning {font-size:.88rem;text-align:center;overflow-wrap:anywhere}\n.kc-title {font-size:.82rem;text-align:center;border:1px solid currentColor;border-radius:4px;padding:2px 5px}\n.kc-rank {font-size:.7rem}\n.kc-front::after,.kc-back::after {content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at var(--kc-light-x,50%) var(--kc-light-y,48%),rgba(255,255,255,var(--kc-light,.22)),transparent 60%);z-index:1}\n.kc-front[data-rank=\"R\"] {--kc-light:.34}\n.kc-front:is([data-rank=\"SR\"],[data-rank=\"UR\"]) {--kc-light:.46;box-shadow:inset 0 0 0 2px #c6aa70,inset 0 0 0 5px #e9d7ad}\n.kc-back {position:relative;isolation:isolate;--kc-light:.08}\n.kc-back::after {background:radial-gradient(ellipse at var(--kc-light-x,50%) var(--kc-light-y,48%),transparent 65%,rgba(255,255,255,var(--kc-light)))}\n.kc-copy {writing-mode:vertical-rl;text-orientation:mixed;line-break:strict;word-break:normal;overflow-wrap:break-word;line-height:1.65;overflow:auto;min-width:0;min-height:0;max-width:100%;max-height:100%;font-family:var(--conj-font-classical,serif)}\n.kc-copy p,.kc-copy cite {margin:0 0 0 .65em}\n.kc-source,.kc-example-kind {font-size:.8em}\n.kc-copy mark {color:inherit;background:#e6cb9c}\n.kc-back[data-template=\"tip\"] .kc-copy,.kc-back[data-template=\"example\"] .kc-copy {font-size:clamp(.82rem,4.5cqw,1.05rem)}\n.kc-copy[hidden],.kc-back [hidden] {display:none!important}\n.kc-pager {display:flex;align-items:center;justify-content:space-between;gap:8px}\n.kc-pager button {min-width:44px;min-height:44px}\n@media(prefers-reduced-motion:reduce){.kc-front::after,.kc-back::after {background:none}}\n";
-export { cardModel, renderDetail, setFoil, connectPager, DETAIL_CSS };
+export { phraseLines, cardModel, renderDetail, setFoil, connectPager, DETAIL_CSS };

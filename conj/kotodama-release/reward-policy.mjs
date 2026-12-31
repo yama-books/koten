@@ -1,6 +1,6 @@
 // Card reward policy (pure). The reward is saved in the same locked write as its answer
 // (record-transfer.js; tests/unit/conj-record-transfer.test.ts and tests/unit/conj-kotodama.test.ts).
-const POLICY=Object.freeze({"version":"release-candidate-1","interval":5,"start":5,"step":0.15,"base":0.25,"guarantee":10,"repeatLimit":3,"discovery":0.2,"formBias":0.75,"early":30,"earlyInterval":3,"earlyStart":3,"rarePity":3});
+const POLICY=Object.freeze({"version":"release-candidate-1","interval":5,"start":5,"step":0.15,"base":0.25,"guarantee":10,"repeatLimit":3,"discovery":0.35,"formBias":0.75,"early":30,"earlyInterval":3,"earlyStart":3,"rarePity":3,"exampleBase":0.05,"exampleCurve":2,"exampleFirst":0.15,"exampleModes":2});
 function initialRewardState(legacySeen=[]){
  return {version:POLICY.version,graded:0,lastGrant:null,credits:{},repeat:null,seen:Object.fromEntries(legacySeen.map(id=>["e:"+id,true]))};
 }
@@ -14,6 +14,15 @@ function draw(id,salt){
 function probability(n,mode,early=false){
  const start=early?POLICY.earlyStart:POLICY.start;
  return n<start?0:n>=POLICY.guarantee?1:Math.min(.95,(POLICY.base+(n-start)*POLICY.step)*(mode==="table"?1.2:1));
+}
+
+// Example cards open for an auxiliary once it has been answered correctly in exampleModes study modes.
+// From then the card gets likelier as the auxiliary's other cards (basic aside) are collected: a small
+// chance at first, certain once all are held.
+const STUDIES=["table","form","type","lemma"];
+function exampleReady(state,grammarId){return (state?.modes?.[grammarId]?.length||0)>=POLICY.exampleModes}
+function exampleChance(collected){
+ return collected>=1?1:POLICY.exampleBase+(1-POLICY.exampleBase)*collected**POLICY.exampleCurve;
 }
 
 function completionReady(completion,catalog,owned){
@@ -46,6 +55,8 @@ function rewardAnswer(state,event,catalog,ownedIds){
   if(count>POLICY.repeatLimit)return result("repeat-limit");
  }else next.repeat=null;
  next.credits[key]=Math.min(POLICY.guarantee,(next.credits[key]||0)+1);
+ if(STUDIES.includes(event.study)&&!next.modes?.[key]?.includes(event.study))
+  next.modes={...next.modes,[key]:[...(next.modes?.[key]||[]),event.study]};
  const early=next.graded<=POLICY.early;
  if(next.lastGrant!==null&&next.graded-next.lastGrant<(early?POLICY.earlyInterval:POLICY.interval))return result("spacing");
  const own=available.filter(c=>c.grammarId===key),unowned=own.filter(c=>!owned.has(c.cardId));
@@ -53,11 +64,16 @@ function rewardAnswer(state,event,catalog,ownedIds){
  const grant=(c,reason)=>{
   next.credits[key]=0;next.lastGrant=next.graded;
   // Count own-grammar grants without an R card; an R grant resets the count.
-  if(c.grammarId===key&&c.kind!=="basic"){next.sinceRare??={};next.sinceRare[key]=c.rank==="R"?0:(next.sinceRare[key]||0)+1}
+  if(c.grammarId===key&&!["basic","example"].includes(c.kind)){next.sinceRare??={};next.sinceRare[key]=c.rank==="R"?0:(next.sinceRare[key]||0)+1}
   return result(reason,[{cardId:c.cardId,grammarId:c.grammarId}]);
  };
  const basic=unowned.find(c=>c.kind==="basic");
  if(basic)return grant(basic,"first-basic");
+ // Example cards come only from practising that auxiliary, never from discovery.
+ const example=exampleReady(next,key)&&unowned.find(c=>c.kind==="example");
+ // The very first example card has a small chance on every such answer, so it does not wait for the set.
+ if(example&&!available.some(c=>c.kind==="example"&&owned.has(c.cardId))&&draw(event.id,"first-example")<POLICY.exampleFirst)
+  return grant(example,"first-example");
  const n=next.credits[key];
  if(n<(early?POLICY.earlyStart:POLICY.start))return result("accumulating");
  if(draw(event.id,"award")>=probability(n,event.mode,early))return result("miss");
@@ -65,11 +81,15 @@ function rewardAnswer(state,event,catalog,ownedIds){
  const completion=unowned.find(c=>c.kind==="complete");
  // Completion is earned only for the practiced grammar, at a separate later event.
  if(completionReady(completion,catalog,owned))return grant(completion,"completion");
- const extra=unowned.filter(c=>["tip","example","variant"].includes(c.kind));
+ if(example){
+  const others=own.filter(c=>!["basic","example"].includes(c.kind)),held=others.filter(c=>owned.has(c.cardId)).length;
+  if(draw(event.id,"example")<exampleChance(others.length?held/others.length:1))return grant(example,"example");
+ }
+ const extra=unowned.filter(c=>["tip","variant"].includes(c.kind));
  // Discovery never grants forms/completion: collection remains tied to practicing that grammar.
  const permitted=available.filter(c=>c.grammarId!==key&&!owned.has(c.cardId)&&(event.scope==="free"||event.allowedIds.includes(c.grammarId)));
  const other=permitted.filter(c=>c.kind==="basic");
- const discovery=other.length?other:permitted.filter(c=>["tip","example","variant"].includes(c.kind));
+ const discovery=other.length?other:permitted.filter(c=>["tip","variant"].includes(c.kind));
  const rares=extra.filter(c=>c.rank==="R");
  // Rare pity: after rarePity own grants without an R card, the next own card is an R card.
  const rareDue=rares.length&&(state.sinceRare?.[key]||0)>=POLICY.rarePity;
@@ -127,19 +147,31 @@ function runChecks(){
  check(r.granted[0]?.cardId==="a-complete","completion before discovery");
  check(doIt(seed(9),event(d),["a-basic","a-form","a-complete","a-tip","b-basic"]).reason==="collection-exhausted","no cross forms or completion or empty");
  check(doIt(seed(9),event(d),["a-basic","a-form","a-complete","a-tip","b-basic"]).state.credits.a===10,"exhausted retains credit");
- const own=find(id=>draw(id,"scope")>=.2&&draw(id,"kind")<.75);
+ const own=find(id=>draw(id,"scope")>=.35&&draw(id,"kind")<.75);
  check(doIt(seed(9),event(own)).granted[0]?.cardId==="a-form","forms not diluted");
  check(doIt(seed(9),event(d),["a-basic"],cat.filter(c=>c.grammarId!=="b")).granted[0]?.grammarId==="a","fallback when no discovery");
  check(doIt(seed(9),event(d),["a-basic","a-form","a-complete","a-tip"]).granted.length===1,"one reward per answer");
  const rcat=[...cat,c("a-rare","a","variant",{rank:"R"})];
- const notRare=find(id=>draw(id,"scope")>=.2&&draw(id,"kind")<.75);
+ const notRare=find(id=>draw(id,"scope")>=.35&&draw(id,"kind")<.75);
  check(doIt(seed(9,{sinceRare:{a:3}}),event(notRare),["a-basic"],rcat).granted[0]?.cardId==="a-rare","rare pity");
  check(doIt(seed(9,{sinceRare:{a:3}}),event(notRare),["a-basic"],rcat).state.sinceRare.a===0,"rare pity resets");
  check(doIt(seed(9,{sinceRare:{a:1}}),event(notRare),["a-basic"],rcat).state.sinceRare.a===2,"non-rare counts");
+ const ucat=[...cat,c("a-use","a","example",{rank:"SR"}),c("b-use","b","example",{rank:"SR"})];
+ const lucky=find(id=>draw(id,"example")<.05),plain=find(id=>draw(id,"first-example")>=.15&&draw(id,"example")>=.6&&draw(id,"scope")>=.35);
+ const two={modes:{a:["table","form"]}},ownedB=["a-basic","b-use"];
+ check(exampleChance(0)===POLICY.exampleBase&&exampleChance(.3)<exampleChance(.6)&&exampleChance(1)===1,"example chance grows");
+ check(doIt(seed(9),event(lucky,{study:"form"}),ownedB,ucat).granted[0]?.cardId!=="a-use","one mode is not enough");
+ check(doIt(seed(9,{modes:{a:["table"]}}),event(lucky,{study:"form"}),ownedB,ucat).granted[0]?.cardId==="a-use","second mode opens it, few cards held");
+ check(doIt(seed(9,two),event(plain),ownedB,ucat).granted[0]?.cardId!=="a-use","few cards: usually another card");
+ check(doIt(seed(9,two),event(plain),[...ownedB,"a-form","a-tip"],cat.filter(x=>x.kind!=="complete").concat(ucat.slice(-2))).granted[0]?.cardId==="a-use","certain once the rest is held");
+ const firstUse=find(id=>draw(id,"first-example")<.15);
+ check(doIt(seed(0,two),event(firstUse),["a-basic"],ucat).reason==="first-example","the first one can come early");
+ check(doIt(seed(0,two),event(firstUse),ownedB,ucat).reason==="accumulating","only the first one");
+ check(doIt(seed(9),event(d),["a-basic","a-form","a-tip","a-complete","b-basic"],ucat).granted.every(x=>x.cardId!=="b-use"),"no example card by discovery");
  const serial=JSON.parse(JSON.stringify(blocked.state));
  check(doIt(serial,event("again",{questionKey:"same"})).reason==="repeat-limit","reload cap");
  let hits=0;for(let i=0;i<10000;i++)if(draw("distribution-"+i,"scope")<.2)hits++;
  check(hits>1850&&hits<2150,"20% distribution sanity");
  return {passed:n,discoverySample:{trials:10000,hits}};
 }
-export { POLICY, initialRewardState, probability, rewardAnswer, runChecks };
+export { POLICY, STUDIES, initialRewardState, probability, exampleReady, exampleChance, rewardAnswer, runChecks };

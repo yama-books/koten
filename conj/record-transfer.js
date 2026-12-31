@@ -102,25 +102,33 @@
     if(!object(state?.inventory))return [];
     return Object.keys(state.inventory).filter(id=>validCard(id)&&state.inventory[id]?.total>0).sort();
   }
+  // Which answer brought each card. The other device needs it to tell what has been spent on cards.
+  function readCardSources(storage){
+    const inventory=JSON.parse(storage.getItem(CARD_KEY)||'null')?.inventory;
+    return Object.fromEntries(readCards(storage).filter(id=>validCard(inventory[id].by)).map(id=>[id,inventory[id].by]));
+  }
+  function validateSources(sources){
+    if(!object(sources)||Object.keys(sources).length>CARD_LIMIT||Object.entries(sources).some(([id,by])=>!validCard(id)||!validCard(by)))throw Error('カードの記録が不正です。');
+    return sources;
+  }
   function validCard(id){return validId(id)&&!['__proto__','constructor','prototype'].includes(id);}
   function validateCards(ids){
     if(!Array.isArray(ids)||ids.length>CARD_LIMIT||ids.some(id=>!validCard(id)))throw Error('カードの記録が不正です。');
     return [...new Set(ids)].sort();
   }
   function cardLock(fn){return root.navigator?.locks?root.navigator.locks.request(CARD_KEY,fn):Promise.resolve().then(fn);}
-  async function mergeCards(storage,ids){
-    ids=validateCards(ids);
+  async function mergeCards(storage,ids,sources={}){
+    ids=validateCards(ids);validateSources(sources);
     if(!ids.length)return 0;
     const added=await cardLock(()=>{
       const state=JSON.parse(storage.getItem(CARD_KEY)||'null')||emptyCards();
       if(!object(state.inventory))throw Error('カードの記録が不正です。');
       const fresh=ids.filter(id=>!(state.inventory[id]?.total>0));
       if(Object.keys(state.inventory).length+fresh.length>CARD_LIMIT)throw Error('カードの記録が上限を超えます。');
-      for(const id of fresh)state.inventory[id]={total:1,earned:0,pack:0};
+      for(const id of fresh)state.inventory[id]={total:1,earned:0,pack:0,...(Object.hasOwn(sources,id)?{by:sources[id]}:{})};
       if(fresh.length)storage.setItem(CARD_KEY,JSON.stringify(state));
       return fresh.length;
     });
-    if(added)root.dispatchEvent?.(new Event('koten:cards-merged'));
     return added;
   }
   function readRewardInbox(storage){
@@ -191,24 +199,26 @@
     if(typeof text!=='string'||new TextEncoder().encode(text).length>LIMIT)throw Error('ファイルが大きすぎます。');
     const data=JSON.parse(text);
     if(data?.app===APP){
-      if(data.exportVersion===2)return {ledger:validateLedger(data.ledger),cards:data.cards===undefined?[]:validateCards(data.cards)};
+      if(data.exportVersion===2)return {ledger:validateLedger(data.ledger),cards:data.cards===undefined?[]:validateCards(data.cards),sources:validateSources(data.cardSources??{})};
       if(data.exportVersion!==1)throw Error('この記録ファイルの版には対応していません。');
     }else if(data?.app||data?.exportVersion||data?.schemaVersion)throw Error('活用表の記録ファイルではありません。');
     const stats=copy(validateStats(data?.stats&&object(data.stats)?data.stats:data));delete stats.recordLedger;
-    return {ledger:{version:1,baselineId:await fingerprint(stats),baseline:stats,events:[],backups:[]},cards:[]};
+    return {ledger:{version:1,baselineId:await fingerprint(stats),baseline:stats,events:[],backups:[]},cards:[],sources:{}};
   }
   // Older versions read only the ledger of an exportVersion 2 file and ignore cards.
-  function exportRecord(storage){const ledger=read(storage),cards=readCards(storage);return JSON.stringify({app:APP,exportVersion:2,exportedAt:new Date().toISOString(),stats:project(ledger),ledger,...(cards.length?{cards}:{})},null,2);}
+  function exportRecord(storage){const ledger=read(storage),cards=readCards(storage);return JSON.stringify({app:APP,exportVersion:2,exportedAt:new Date().toISOString(),stats:project(ledger),ledger,...(cards.length?{cards,cardSources:readCardSources(storage)}:{})},null,2);}
   async function previewImport(storage,text){
-    const {ledger:incoming,cards}=await decode(text),before=read(storage),after=merge(before,incoming);
+    const {ledger:incoming,cards,sources}=await decode(text),before=read(storage),after=merge(before,incoming);
     const owned=new Set(readCards(storage));
-    return {incoming,cards,newCards:cards.filter(id=>!owned.has(id)).length,added:after.events.length-before.events.length,backups:after.backups.length-before.backups.length,total:incoming.events.length,baselineAnswers:(incoming.baseline.gradedCells||0)+(incoming.baseline.quiz?.totals?.total||0),baselinePoints:incoming.baseline.points||0};
+    return {incoming,cards,sources,newCards:cards.filter(id=>!owned.has(id)).length,added:after.events.length-before.events.length,backups:after.backups.length-before.backups.length,total:incoming.events.length,baselineAnswers:(incoming.baseline.gradedCells||0)+(incoming.baseline.quiz?.totals?.total||0),baselinePoints:incoming.baseline.points||0};
   }
   async function commitImport(storage,plan,active=()=>true){
     const stats=await locked(()=>active()?write(storage,merge(read(storage),plan.incoming)):null);
     // Cards follow only a ledger write that went through.
-    if(stats&&plan.cards?.length)await mergeCards(storage,plan.cards);
+    if(stats&&plan.cards?.length)await mergeCards(storage,plan.cards,plan.sources);
+    // The card side reads both: new cards, and the answers that count toward the next one.
+    if(stats)root.dispatchEvent?.(new Event('koten:cards-merged'));
     return stats;
   }
-  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger,readRewardInbox,acknowledgeRewards,CARD_KEY,readCards,mergeCards});
+  root.ConjRecordTransfer=Object.freeze({KEY,initialize,read,project,merge,recordAnswer,exportRecord,previewImport,commitImport,validateLedger,readRewardInbox,acknowledgeRewards,CARD_KEY,readCards,readCardSources,mergeCards});
 })(typeof window==='undefined'?globalThis:window);
