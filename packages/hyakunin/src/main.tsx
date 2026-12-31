@@ -17,6 +17,7 @@ import { Result } from './ui/screens/Result.tsx';
 import { History } from './ui/screens/History.tsx';
 import { SyncSettings } from './ui/screens/SyncSettings.tsx';
 import { startSync, type SyncStatus } from './sync/runtime.ts';
+import { keepStorage } from './domain/keep-storage.ts';
 import { writeInstallHandoff } from './sync/install-handoff.ts';
 import { loadJson } from '@koten/shared/data/load';
 import { parsePoems } from './data/schema.ts';
@@ -631,6 +632,7 @@ const boot = (window as { hyakuninBoot?: { ready: Promise<unknown> | null; fail:
 function start() {
   applyTheme(savedTheme());
   const mount = document.getElementById('app');
+  keepStorage();
   if (mount) { installPressPuyo(); render(<ErrorBoundary><App /></ErrorBoundary>, mount); }
   // index.html の起動画面（ネコと読み込みバー）は、最初の画面を描いたら外す。
   document.getElementById('boot')?.remove();
