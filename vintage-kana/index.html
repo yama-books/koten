@@ -820,8 +820,8 @@ function getConversionMode(){
 function transformUnits(text,mode=getConversionMode()){
   const units=kanaUnits(text);
   if(mode==="reverse"){
-    // さっきの変体仮名を戻すときは、小書きの仮名も打ったとおりに戻す（きよう ではなく きょう）。
-    if(text===lastPair?.hentai)return kanaUnits(lastPair.kana);
+    // さっきの変体仮名を戻すときは、小書きの仮名も打ったとおりに戻す（きよう ではなく きょう）。手で入れた変体仮名は大きい仮名にする。
+    if(lastPair?.swapped&&text===lastPair.hentai)return kanaUnits(lastPair.kana);
     return units.map(unit=>{
       if(unit==="\n")return unit;
       const head=[...unit][0];
@@ -1072,7 +1072,7 @@ function swapLastPair(){
   if(!lastPair)return;
   const reverse=getConversionMode()==="reverse";
   if(input.value!==(reverse?lastPair.kana:lastPair.hentai))return;
-  input.value=reverse?lastPair.hentai:lastPair.kana;
+  input.value=reverse?lastPair.hentai:lastPair.kana;lastPair.swapped=reverse;
   input.style.fontFamily=sourceFontFor(input.value);
 }
 function finishInstant(text,mode=getConversionMode()){
@@ -3215,7 +3215,7 @@ async function play(){
 input.addEventListener("blur",()=>{lastInputBlurAt=performance.now()});
 btn.addEventListener("pointerdown",()=>{convertPointerFromInput=document.activeElement===input});
 btn.addEventListener("pointercancel",()=>{convertPointerFromInput=false});
-input.addEventListener("input",()=>{initialPhraseEdited=true;keyboardNotice.hidden=true;returnBubble.hidden=true});
+input.addEventListener("input",()=>{initialPhraseEdited=true;keyboardNotice.hidden=true;returnBubble.hidden=true;if(lastPair)lastPair.swapped=false});
 btn.addEventListener("click",()=>{initialPhraseEdited=true;nextPreset=null;play()});
 playAgain.addEventListener("click",backToInput);
 conversionModeInputs.forEach(el=>el.addEventListener("change",()=>{initialPhraseEdited=true;updateConversionUi();swapLastPair()}));
