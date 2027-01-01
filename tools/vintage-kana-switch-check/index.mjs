@@ -129,6 +129,22 @@ const cases={
   await page.check('input[value=reverse]',{force:true});assert.equal(await page.inputValue('#input'),'ゆき');
   await page.context().close();
  },
+ '演出を飛ばしても、入力画面が透けない':async()=>{
+  const page=await open();await page.goto(base);await ready(page);await page.fill('#input','こんにちは');
+  const white=()=>page.evaluate(()=>getComputedStyle(document.getElementById('whiteRoom')).opacity);
+  await page.click('#convert');await page.waitForFunction(()=>document.getElementById('stage').classList.contains('active')&&lastOut);
+  await page.click('#skip');assert.equal(await white(),'1');
+  await page.waitForSelector('#resultActions:not([hidden])');assert.equal(await white(),'1');
+  await page.click('#playAgain');assert.equal(await white(),'0');
+  await page.context().close();
+ },
+ '変体仮名の入力欄は、詳しい版から戻っても変体仮名の書体を使う':async()=>{
+  const page=await open();await page.goto(base);await ready(page);
+  await page.check('input[value=reverse]',{force:true});await page.fill('#input','𛀂𛀆');await toDetail(page);await toSimple(page);
+  assert.equal(await page.inputValue('#input'),'𛀂𛀆');
+  assert.match(await page.evaluate(()=>getComputedStyle(document.getElementById('input')).fontFamily),/Noto Serif Hentaigana/);
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
