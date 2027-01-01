@@ -27,10 +27,11 @@ async function open(options={}){
  const context=await browser.newContext({viewport:{width:390,height:844},...(still?{reducedMotion:'reduce'}:{}),...options});
  await context.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
  const page=await context.newPage();
- page.on('pageerror',e=>errors.push(e.message));
- // 動きは画面に出た順に、行き先と動きの名前で記録する。
+ // ブラウザが動きを省いたお知らせは、画面側で受け止められないことがある。アプリのエラーには数えず、動きは下の記録で見る。
+ page.on('pageerror',e=>{if(e.message!=='Transition was skipped')errors.push(e.message);});
+ // 動きは画面に出た順に、行き先と動きの名前で記録する。ブラウザが動きを省いたときは skipped と残し、動きを見る項目で不合格にする。
  await page.addInitScript(()=>{localStorage.setItem('vintageKanaInstallNoticeDismissed','true');window.__switch=[];
-  addEventListener('pagereveal',e=>{const vt=e.viewTransition;if(!vt)return;window.__vt=vt;vt.ready.then(()=>window.__switch.push(document.getAnimations().map(a=>a.animationName).filter(n=>/^vk-(in|out)/.test(n)).sort().join(' ')));});});
+  addEventListener('pagereveal',e=>{const vt=e.viewTransition;if(!vt)return;window.__vt=vt;vt.ready.then(()=>window.__switch.push(document.getAnimations().map(a=>a.animationName).filter(n=>/^vk-(in|out)/.test(n)).sort().join(' ')),()=>window.__switch.push('skipped'));});});
  return page;
 }
 const ready=async page=>{await page.waitForFunction(()=>(document.getElementById('vkmStartup')||document.getElementById('vkmBoot'))?.hidden,null,{timeout:15000});await page.evaluate(()=>window.__vt?.finished);};
@@ -151,6 +152,11 @@ const cases={
  },
 };
 try{
- await Promise.all(Object.entries(cases).map(async([name,run])=>{await run();passed.push(name);}));
+ // 動きの向きを見る項目は、ほかの画面と重なるとブラウザが動きを省くことがあるので、先に1つずつ動かす。
+ const one=async([name,run])=>{await run();passed.push(name);};
+ const all=Object.entries(cases),moving=([name])=>/逆向きに動く|自前の動き/.test(name);
+ assert.equal(all.filter(moving).length,2);
+ for(const item of all.filter(moving))await one(item);
+ await Promise.all(all.filter(item=>!moving(item)).map(one));
  assert.deepEqual(errors,[]);
 }finally{for(const name of passed)console.log('PASS '+name);if(errors.length)console.log(errors.join('\n'));await browser.close();server.close();}
