@@ -110,6 +110,25 @@ const cases={
   await toDetail(page);await toSimple(page,true);assert.equal(await page.evaluate(()=>getComputedStyle(document.body).transform),'none');
   await page.context().close();
  },
+ 'さっきの変体仮名を、吹き出しからも「平仮名にする」からも平仮名に戻せる':async()=>{
+  const page=await open();await page.goto(base);await ready(page);
+  const bubble=page.locator('#returnBubble');
+  const finish=async()=>{await page.waitForFunction(()=>document.getElementById('stage').classList.contains('active')&&lastOut);await page.click('#skip');await page.waitForSelector('#resultActions:not([hidden])');};
+  const shown=()=>page.evaluate(()=>document.getElementById('stampboard').textContent);
+  await page.fill('#input','きょうは');assert.ok(await bubble.isHidden());
+  await page.click('#convert');await finish();const hentai=await shown();assert.match(hentai,/^[\u{1B000}-\u{1B16F}]/u);
+  await page.click('#playAgain');assert.equal(await page.inputValue('#input'),'きょうは');
+  assert.ok((await bubble.textContent()).includes(hentai));
+  await page.check('input[value=reverse]',{force:true});assert.equal(await page.inputValue('#input'),hentai);assert.ok(await bubble.isHidden());
+  await page.check('input[value=forward]',{force:true});assert.equal(await page.inputValue('#input'),'きょうは');
+  await page.click('#convert');await finish();const again=await shown();await page.click('#playAgain');
+  await bubble.click();await finish();assert.equal(await shown(),'きょうは');
+  await page.click('#playAgain');assert.equal(await page.inputValue('#input'),again);assert.ok(await bubble.isHidden());
+  await page.check('input[value=forward]',{force:true});await page.click('#convert');await finish();await page.click('#playAgain');
+  await page.fill('#input','ゆき');assert.ok(await bubble.isHidden());
+  await page.check('input[value=reverse]',{force:true});assert.equal(await page.inputValue('#input'),'ゆき');
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
