@@ -407,53 +407,45 @@ window.VkmFonts=Promise.all([
     text-shadow:0 1px 0 rgba(255,255,255,.7);
     will-change:transform,opacity,filter;
   }
+  /* 着地の型。--bounce は跳ねる強さで、変換のたびに変わる（ピョコピョコ型は大きく、打ち付け型は小さい）。 */
   .stamp.hit{animation:stampHit .82s cubic-bezier(.035,.78,.07,1) forwards}
   @keyframes stampHit{
-    0%{
-      opacity:0;
-      transform:translateY(-228px) scale(2.72);
-      filter:blur(20px);
-      text-shadow:0 28px 46px rgba(29,26,23,.06)
-    }
+    0%{opacity:0;transform:translateY(-228px) scale(2.72);filter:blur(20px);text-shadow:0 28px 46px rgba(29,26,23,.06)}
     20%{
-      opacity:1;
-      transform:translateY(34px) scale(.62,.46);
-      filter:blur(0);
-      text-shadow:0 22px 34px rgba(29,26,23,.50)
+      opacity:1;filter:blur(0);text-shadow:0 22px 34px rgba(29,26,23,.50);
+      transform:translateY(calc(34px*var(--bounce,1))) scale(calc(1 - .38*var(--bounce,1)),calc(1 - .54*var(--bounce,1)))
     }
-    36%{
-      transform:translateY(-18px) scale(1.18,1.30);
-      text-shadow:0 7px 14px rgba(29,26,23,.30)
-    }
-    52%{
-      transform:translateY(11px) scale(.88,.80);
-      text-shadow:0 13px 20px rgba(29,26,23,.34)
-    }
-    68%{
-      transform:translateY(-6px) scale(1.075,1.10);
-      text-shadow:0 5px 10px rgba(29,26,23,.22)
-    }
-    82%{
-      transform:translateY(3px) scale(.975,.95);
-    }
-    92%{
-      transform:translateY(-1px) scale(1.018,1.025);
-    }
-    100%{
-      opacity:1;
-      transform:translateY(0) scale(1);
-      filter:blur(0);
-      text-shadow:0 1px 0 rgba(255,255,255,.7)
-    }
-  }
-  .stamp.hit-heavy{animation:stampHitHeavy .68s cubic-bezier(.04,.74,.08,1) forwards}
-  @keyframes stampHitHeavy{
-    0%{opacity:0;transform:translateY(-250px) scale(2.45);filter:blur(17px);text-shadow:0 30px 44px rgba(29,26,23,.05)}
-    35%{opacity:1;transform:translateY(18px) scale(.88,.68);filter:blur(0);text-shadow:0 18px 28px rgba(29,26,23,.46)}
-    58%{transform:translateY(-4px) scale(1.035,1.05);text-shadow:0 5px 9px rgba(29,26,23,.25)}
-    76%{transform:translateY(2px) scale(.99,.965)}
+    36%{transform:translateY(calc(-18px*var(--bounce,1))) scale(calc(1 + .18*var(--bounce,1)),calc(1 + .30*var(--bounce,1)));text-shadow:0 7px 14px rgba(29,26,23,.30)}
+    52%{transform:translateY(calc(11px*var(--bounce,1))) scale(calc(1 - .12*var(--bounce,1)),calc(1 - .20*var(--bounce,1)));text-shadow:0 13px 20px rgba(29,26,23,.34)}
+    68%{transform:translateY(calc(-6px*var(--bounce,1))) scale(calc(1 + .075*var(--bounce,1)),calc(1 + .10*var(--bounce,1)));text-shadow:0 5px 10px rgba(29,26,23,.22)}
+    82%{transform:translateY(calc(3px*var(--bounce,1))) scale(calc(1 - .025*var(--bounce,1)),calc(1 - .05*var(--bounce,1)))}
     100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);text-shadow:0 1px 0 rgba(255,255,255,.7)}
   }
+  /* 打ち付け型: 沈んで止まる。跳ね返りはない。 */
+  .stamp.hit-heavy{animation:stampHitHeavy .62s cubic-bezier(.04,.74,.08,1) forwards}
+  @keyframes stampHitHeavy{
+    0%{opacity:0;transform:translateY(-250px) scale(2.45);filter:blur(17px);text-shadow:0 30px 44px rgba(29,26,23,.05)}
+    35%{
+      opacity:1;filter:blur(0);text-shadow:0 14px 22px rgba(29,26,23,.42);
+      transform:translateY(calc(18px*var(--bounce,.3))) scale(calc(1 - .12*var(--bounce,.3)),calc(1 - .32*var(--bounce,.3)))
+    }
+    100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  }
+  /* なめらか型とスライドイン型: はぐれ文字は --stray-* の位置に着き、あとから直る。 */
+  .stamp.hit-smooth{animation:stampSmooth .74s cubic-bezier(.16,.84,.22,1) forwards}
+  @keyframes stampSmooth{
+    0%{opacity:0;transform:translate(var(--stray-x,0px),calc(var(--stray-y,0px) - 26px)) scale(1.16) rotate(var(--stray-r,0deg));filter:blur(9px)}
+    100%{opacity:1;transform:translate(var(--stray-x,0px),var(--stray-y,0px)) scale(1) rotate(var(--stray-r,0deg));filter:blur(0)}
+  }
+  .stamp.hit-slide{animation:stampSlide .74s cubic-bezier(.14,.82,.2,1) forwards}
+  @keyframes stampSlide{
+    0%{opacity:0;transform:translate(calc(var(--slide-from,1)*46vw),var(--stray-y,0px)) rotate(var(--stray-r,0deg));filter:blur(5px)}
+    45%{opacity:1;filter:blur(0)}
+    100%{opacity:1;transform:translate(var(--stray-x,0px),var(--stray-y,0px)) rotate(var(--stray-r,0deg));filter:blur(0)}
+  }
+  .stamp-gag-flip{--stray-r:180deg}
+  .stamp-gag-offset{--stray-x:24px;--stray-y:-9px}
+  .stamp-gag-overshoot{--stray-x:42px}
   .stamp.hit.stamp-gag-flip,
   .stamp.hit-heavy.stamp-gag-flip{animation:stampHitFlip .82s cubic-bezier(.035,.78,.07,1) forwards}
   @keyframes stampHitFlip{
@@ -756,6 +748,7 @@ const conversionModeInputs=[...document.querySelectorAll('input[name="conversion
 let running=false,timers=[],playToken=0,nextPreset=null,lastSource="",lastOut=null;
 // 直前に変体仮名にした文の組。「平仮名にする」で、さっきの変体仮名をそのまま戻せるようにする。
 let lastPair=null;
+let lastStampStyle="";
 let initialPhraseEdited=false;
 let convertPointerFromInput=false,lastInputBlurAt=-Infinity;
 const keyboardNotice=document.getElementById("keyboardNotice");
@@ -930,7 +923,7 @@ function populateStampBoard(text,hit=false){
   layout.lines.forEach((line,lineIndex)=>{
     line.forEach((ch,charIndex)=>{
       const s=document.createElement("div");
-      s.className="stamp"+(hit?" hit":"");
+      s.className="stamp"+(hit?" hit-smooth":"");
       s.textContent=ch;
       if(layout.direction==="horizontal"){
         s.style.gridRow=String(lineIndex+1);
@@ -1357,9 +1350,10 @@ async function play(){
       ?"pulse"
       :pickWeighted([["steady",.52],["breath",.30],["pulse",.18]]);
 
-  const stampStyle=forcedPreset==="stamp-heavy"
-    ?"heavy"
-    :pickWeighted([["bouncy",.60],["heavy",.40]]);
+  // 着地の型は、前回と違うものを選ぶ。
+  const stampStyle=/^stamp-(heavy|smooth|slide|bouncy)$/.exec(forcedPreset||"")?.[1]
+    ||pickWeighted([["heavy",.35],["smooth",.25],["slide",.20],["bouncy",.20]].filter(([name])=>name!==lastStampStyle));
+  lastStampStyle=stampStyle;
 
   const stampGag=forcedPreset==="stamp-insert"
     ?"insert"
@@ -2917,7 +2911,7 @@ async function play(){
 
   const normalizeStamp=(stamp,transform="none")=>{
     stamp.getAnimations().forEach(a=>a.cancel());
-    stamp.classList.remove("hit","hit-heavy","stamp-gag-flip","stamp-gag-offset","stamp-gag-overshoot");
+    stamp.classList.remove("hit","hit-heavy","hit-smooth","hit-slide","stamp-gag-flip","stamp-gag-offset","stamp-gag-overshoot");
     stamp.style.opacity="1";
     stamp.style.filter="none";
     stamp.style.textShadow="0 1px 0 rgba(255,255,255,.7)";
@@ -2953,7 +2947,11 @@ async function play(){
 
   const shakeStrength=stampCount<=3?1:(stampCount<=8?.72:(stampCount<=14?.46:.25));
   const baseStampBeat=stampCount<=3?520:(stampCount<=8?450:(stampCount<=14?340:250));
-  const stampBeat=Math.max(210,stampStyle==="heavy"?baseStampBeat*.88:baseStampBeat);
+  const softLanding=stampStyle==="smooth"||stampStyle==="slide";
+  const stampBeat=softLanding?Math.max(130,baseStampBeat*.5):Math.max(210,stampStyle==="heavy"?baseStampBeat*.88:baseStampBeat);
+  const stampClass={heavy:"hit-heavy",smooth:"hit-smooth",slide:"hit-slide"}[stampStyle]||"hit";
+  board.style.setProperty("--bounce",(stampStyle==="heavy"?.15+Math.random()*.3:.35+Math.random()*.65).toFixed(2));
+  board.style.setProperty("--slide-from",Math.random()<.5?"-1":"1");
 
   for(let orderIndex=0;orderIndex<stampOrder.length;orderIndex++){
     if(token!==playToken)return;
@@ -2964,6 +2962,18 @@ async function play(){
       // The line seems complete for a moment before the missing one arrives.
       await sleep(620);
       if(token!==playToken)return;
+    }
+
+    if(i===gagIndex){
+      if(effectiveStampGag==="flip")stamp.classList.add("stamp-gag-flip");
+      if(effectiveStampGag==="offset")stamp.classList.add("stamp-gag-offset");
+      if(effectiveStampGag==="overshoot")stamp.classList.add("stamp-gag-overshoot");
+    }
+    stamp.classList.add(stampClass);
+    // なめらか型とスライドイン型は、衝撃の輪・画面の揺れ・光を出さない。
+    if(softLanding){
+      await sleep(stampBeat);
+      continue;
     }
 
     const wave=document.createElement("div");
@@ -2983,14 +2993,7 @@ async function play(){
     board.appendChild(wave);
     setTimeout(()=>wave.remove(),820);
 
-    if(i===gagIndex){
-      if(effectiveStampGag==="flip")stamp.classList.add("stamp-gag-flip");
-      if(effectiveStampGag==="offset")stamp.classList.add("stamp-gag-offset");
-      if(effectiveStampGag==="overshoot")stamp.classList.add("stamp-gag-overshoot");
-    }
-    stamp.classList.add(stampStyle==="heavy"?"hit-heavy":"hit");
-
-    const sx=shakeStrength;
+    const sx=stampStyle==="heavy"?shakeStrength:shakeStrength*Number(board.style.getPropertyValue("--bounce"));
     if(stampStyle==="heavy"){
       stage.animate([
         {transform:"translate3d(0,0,0) scale(1)"},
