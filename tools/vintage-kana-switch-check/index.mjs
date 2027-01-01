@@ -50,7 +50,7 @@ const cases={
   await page.click('[data-compose-mode=manual]');await page.click('[data-writing=vertical]');await page.fill('#sourceText','なつのそら');
   const picked=()=>page.evaluate(()=>JSON.stringify(Object.entries(selected).sort()));const before=await picked();
   await toSimple(page,true);assert.equal(await page.inputValue('#input'),'なつのそら');if(!still)assert.equal(await last(page),BACK);
-  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'なつのそら');assert.equal(await picked(),before);
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'なつのそら');if(!still)assert.equal(await last(page),GO);assert.equal(await picked(),before);
   assert.equal(await page.evaluate(()=>composeMode+' '+verticalWriting+' '+document.querySelector('.composeModeBtn.active').dataset.composeMode),'manual true manual');
   await toSimple(page);if(!still)assert.equal(await last(page),BACK);
   await page.context().close();
