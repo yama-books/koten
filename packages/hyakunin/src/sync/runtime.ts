@@ -76,7 +76,10 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
   let loadingNames = false;
   /** 同期グループの名前。**一度分かれば、この端末の名前より必ず優先する**——名前を変えないため（2026-12-31 利用者指示）。 */
   let groupName: GroupName | undefined;
-  let receiving: Promise<void> = Promise.resolve();
+  /** 受け取った設定の暗号文。サーバーに確かめ終わった知らせで同じものが届いても、2度は取り込まない。 */
+  let receivedEnc: string | undefined;
+  /** 送れなかった設定がある。あとで送り直す。 */
+  let unsent = false;
   /** 中身が同じかどうかを比べる形。時刻は比べない（前の版が時刻を落としても、送り合いにならない）。 */
   const sharedKey = (preferences: SharedPreferences, battleName: string | undefined) => JSON.stringify({ ...preferences, ...(battleName === undefined ? {} : { battleName }) });
   /** 送る設定。グループの名前がまだなければ、この端末の名前をいまの時刻で載せる。 */
@@ -150,13 +153,13 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
     const local = await port.loadSettings();
     if (!local?.syncEnabled || local.syncCode !== code) return;
     const out = outgoing(local);
-    if (out.key === lastShared) { preferencesApplied = true; return; }
+    if (out.key === lastShared) { preferencesApplied = true; unsent = false; return; }
     try {
       const enc = await encryptField('settings', code!, out.payload);
       if (stopped) return;
-      if (await putSettings(houseId, { enc }) === 'ok') { sent(out); settingsDirty = false; preferencesApplied = true; }
-      else fail();
-    } catch { fail(); }
+      if (await putSettings(houseId, { enc }) === 'ok') { sent(out); settingsDirty = false; preferencesApplied = true; unsent = false; }
+      else { unsent = true; fail(); }
+    } catch { unsent = true; fail(); }
   }
 
   /** 名前の部品が読めなくても同期は進め、あとで読み直す。グループの名前は `groupName` が覚えているので、その間も消さない。 */
@@ -195,6 +198,8 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       const remotePreferences = sharedPreferences(remote as UserSettings);
       // 名前のない設定も、サーバーに確かめるまでは使わない。この端末の名前や設定で、すでにある名前を消してしまうため。
       if (remote.battleName === undefined && !fromServer) return;
+      if (enc === receivedEnc) return;
+      receivedEnc = enc;
       lastShared = sharedKey(remotePreferences, remote.battleName);
       if (remote.battleName !== undefined) learnName({ code: remote.battleName, since: validSince(remote.battleNameSince) });
       settingsReady = true;
@@ -231,7 +236,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
     if (stopped) return;
     settingsReady = false;
     preferencesApplied = false;
-    receiving = Promise.resolve();
+    receivedEnc = undefined;
     ready.clear();
     generation += 1;
     subscriptionFailed = false;
@@ -256,10 +261,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
       }, watchFailed));
     }
     const settingsGeneration = generation;
-    unsubscribers.push(watchSettings(houseId, (payload, fromServer) => {
-      // 1件ずつ順に扱う。続けて届いたときに、古い設定で上書きしないため。
-      receiving = receiving.then(() => { if (settingsGeneration === generation) return receiveSettings(payload, fromServer); }).catch(fail);
-    }, watchFailed));
+    unsubscribers.push(watchSettings(houseId, (payload, fromServer) => { if (settingsGeneration === generation) void receiveSettings(payload, fromServer); }, watchFailed));
   }
 
   const onRecordSaved = () => { void flush(); };
@@ -279,7 +281,7 @@ export function startSync(settings: UserSettings, port: ApplicationPort, onSetti
   window.addEventListener('offline', onOffline);
   const retry = window.setInterval(() => {
     if (subscriptionFailed && navigator.onLine) subscribe();
-    if (settingsReady && !preferencesApplied) void publishSettings().then(completeInitial);
+    if (settingsReady && (!preferencesApplied || unsent)) void publishSettings().then(completeInitial);
     void loadNames();
     void flush();
   }, 30_000);
