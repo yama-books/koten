@@ -48,10 +48,10 @@ export function adminPage({ status, battle, app, now }) {
 ${charts('app', days, appUse)}
 <p class="note">その日の数は、端末が次にアプリを開いたときに届きます。最近の日は、あとから増えます。</p>
 ${table(days, appUse)}`;
-  // The sister apps count on the spot (/v1/visit); the prefix is that of VISIT_APPS.
-  const sisters = [['vintage-kana', '変体仮名メーカー', 'kana'], ['conj', '古典文法活用ノート', 'conj']];
-  const sister = ([id, title, prefix]) => {
-    const measures = use((kind) => of(prefix + kind[0].toUpperCase() + kind.slice(1)));
+  // The sister apps count on the spot (/v1/visit); the prefix is that of VISIT_APPS, and the last item holds what VISIT_EVENTS adds.
+  const sisters = [['vintage-kana', '変体仮名メーカー', 'kana', [['変換した数', '回', of('kanaConversions'), true], ['画像の保存', '回', of('kanaImages'), true]]], ['conj', '古典文法活用ノート', 'conj', []]];
+  const sister = ([id, title, prefix, more]) => {
+    const measures = [...use((kind) => of(prefix + kind[0].toUpperCase() + kind.slice(1))), ...more];
     return `<section id="${id}"><h2>${title}</h2><div class="tiles">${measures.map(([label, unit, valueOf]) => tile(`今日${label}`, number(valueOf(days.at(-1)) ?? 0), unit)).join('')}</div>
 ${charts(id, days, measures)}
 <p class="note">開いたときにすぐ数えます。グラフは直近28日です。</p>

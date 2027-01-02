@@ -1,5 +1,6 @@
 /* 利用の目安にする数だけを、対戦サーバーの受け口（/v1/visit）へ送る。個人や端末を見分ける番号は作らない。
- * 送るのは「開いた」「この端末では今日はじめて」「答えた問題の数」だけで、日ごとの数はサーバーが足す。
+ * 送るのは「開いた」「この端末では今日はじめて」「答えた問題の数」「変換した」「画像を書き出した」だけで、日ごとの数はサーバーが足す。
+ * 入力された言葉は送らない。
  * 送れなくても、練習や画面には何も起こさない。 */
 (root=>{
 "use strict";
@@ -29,7 +30,7 @@ function opened(){
 }
 function flush(){if(!answers)return;const count=answers;answers=0;send({event:"answer",count});}
 function answered(){answers+=1;if(answers>=BATCH)flush();}
-root.VintageKanaVisits={answered};
+root.VintageKanaVisits={answered,converted:()=>send({event:"convert"}),exported:()=>send({event:"image"})};
 root.document.addEventListener("visibilitychange",()=>{if(root.document.visibilityState==="hidden")flush();});
 opened();
 })(window);

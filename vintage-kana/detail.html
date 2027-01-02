@@ -757,8 +757,8 @@ footer{color:var(--muted);font-size:11px;line-height:1.8;padding:5px 3px}
 <script src="./decipher-engine.js"></script>
 <script src="./record-transfer.js"></script>
 <script src="./points.js"></script>
-<script src="./settings.js?v=visits1"></script>
-<script src="./visits.js?v=1"></script>
+<script src="./settings.js?v=visits2"></script>
+<script src="./visits.js?v=2"></script>
 <script src="./quiz-motion.js"></script>
 <script>
 const KANA_ORDER=[..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをん"];
@@ -2415,6 +2415,7 @@ function fallbackSaveImage(dataUrl,filename){
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  if(ios){
    const w=window.open(dataUrl,"_blank");
+   if(w)window.VintageKanaVisits?.exported();
    const status=document.getElementById("saveStatus");
    if(status)status.textContent=w?"画像を長押しして保存できます。":"画像を開けませんでした。もう一度お試しください。";
    return;
@@ -2422,6 +2423,7 @@ function fallbackSaveImage(dataUrl,filename){
  const a=document.createElement("a");
  a.href=dataUrl;a.download=filename;
  document.body.appendChild(a);a.click();a.remove();
+ window.VintageKanaVisits?.exported();
  const status=document.getElementById("saveStatus");
  if(status)status.textContent="画像を書き出しました。";
 }
@@ -2454,6 +2456,7 @@ function savePreviewImage(){
 
  if(navigator.share && navigator.canShare?.({files:[file]})){
    navigator.share({files:[file],title:"変体仮名メーカー"}).then(()=>{
+     window.VintageKanaVisits?.exported();
      if(status)status.textContent="画像を書き出しました。";
    }).catch(err=>{
      if(err?.name==="AbortError"){if(status)status.textContent="";return}
