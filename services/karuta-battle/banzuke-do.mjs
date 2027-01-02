@@ -9,6 +9,8 @@ export const banzukeId = (token) => digest('banzuke-v1', token);
 const MAX_ENTRIES = 5_000;
 /** The operator page looks back over these days; older counts are erased. */
 const TALLY_DAYS = 90;
+/** Sister apps whose visits are counted, with the prefix of their counts in `tally`. */
+export const VISIT_APPS = Object.freeze({ 'vintage-kana': 'kana', conj: 'conj' });
 const dateInJapan = (now) => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
 const RESULTS = new Set(['W', 'L', 'D']);
 
@@ -65,16 +67,16 @@ export class BanzukeDO extends DurableObject {
   }
 
   /** Adds a visit to a sister app to the day's counts. Nothing about the caller is stored; `first` is the device's own word. */
-  visit({ event, first, count }, client) {
+  visit({ app, event, first, count }, client) {
     const now = this.now();
     if (!this.visits.take(client ?? 'all', now, 1, 60) || !this.allVisits.take('all', now, 20, 200)) return { status: 429, body: { code: 'RATE_LIMIT' } };
     const day = dateInJapan(now);
     const add = (kind, n) => this.sql.exec('INSERT INTO tally VALUES (?, ?, ?) ON CONFLICT(day, kind) DO UPDATE SET n = n + excluded.n', day, kind, n);
     this.sql.exec('DELETE FROM tally WHERE day < ?', dateInJapan(now - TALLY_DAYS * 86_400_000));
     if (event === 'open') {
-      add('kanaViews', 1);
-      if (first) add('kanaDevices', 1);
-    } else add('kanaAnswers', count);
+      add(`${VISIT_APPS[app]}Views`, 1);
+      if (first) add(`${VISIT_APPS[app]}Devices`, 1);
+    } else add(`${VISIT_APPS[app]}Answers`, count);
     return { status: 200, body: { counted: true } };
   }
 

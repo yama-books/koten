@@ -4,7 +4,7 @@ import { playerName, validCat } from './player-names.mjs';
 import { validBots } from '../../tools/karuta-battle/room.mjs';
 import { AdmissionDO } from './admission-do.mjs';
 import { RoomDO } from './room-do.mjs';
-import { BANZUKE_NAME, BanzukeDO } from './banzuke-do.mjs';
+import { BANZUKE_NAME, BanzukeDO, VISIT_APPS } from './banzuke-do.mjs';
 import { validTitles } from './banzuke.mjs';
 import { capability, longCapability, DATASET } from './admission-policy.mjs';
 import { MAX_INPUT_BYTES, PROTOCOL_VERSION } from './protocol.mjs';
@@ -69,7 +69,7 @@ function validate(action, body, datasetVersion) {
   }
   // Counts for the operator page from a sister app: no token, name or number comes with them.
   if (action === 'visit') {
-    return body?.app === 'vintage-kana' && (
+    return typeof body?.app === 'string' && Object.hasOwn(VISIT_APPS, body.app) && (
       (strict(body, ['app', 'event', 'first']) && body.event === 'open' && typeof body.first === 'boolean') ||
       (strict(body, ['app', 'event', 'count']) && body.event === 'answer' && Number.isInteger(body.count) && body.count >= 1 && body.count <= 5)
     ) ? null : 'INVALID_REQUEST';

@@ -84,6 +84,7 @@ conj/conj-quiz-engine.mjs
 conj/conj-quiz-adapter.mjs
 conj/conj-quiz-ui.js
 conj/record-transfer.js
+conj/visits.js
 conj/conj-quiz-ui.css
 conj/conj-controls.css
 conj/conj-level.js

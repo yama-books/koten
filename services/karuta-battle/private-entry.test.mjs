@@ -133,13 +133,14 @@ test('the operator page opens only for the operator and shows the counts', async
 test('the operator page adds up the year and draws only the last 28 days', async () => {
   const { adminPage } = await import('./private/admin-page.mjs');
   const html = adminPage({ now: Date.parse('2026-12-23T03:00:00Z'), status: { mode: 'open', activeRooms: 0, roomsToday: 0, limits: {} },
-    battle: { week: 5, lastWeek: 0, needed: 5, days: { '2026-12-23': { kanaDevices: 12, kanaViews: 34, kanaAnswers: 56 } } },
+    battle: { week: 5, lastWeek: 0, needed: 5, days: { '2026-12-23': { kanaDevices: 12, kanaViews: 34, kanaAnswers: 56, conjDevices: 21, conjViews: 43, conjAnswers: 65 } } },
     app: { devices: 31, days: { '2026-03-01': { devices: 1, views: 1000, answers: 7 }, '2026-12-22': { devices: 2, views: 234, answers: 8 } } } });
   assert.match(html, /1,234<small>回/);
   assert.match(html, /直近|234回/);
-  assert.ok(html.includes('title="12/22　234回"') && !html.includes('1,000回"'));
+  assert.ok(html.includes('aria-label="12/22　234回"') && !html.includes('1,000回"'));
   assert.ok(html.includes('公開中'));
-  for (const text of ['変体仮名メーカー', '12<small>台', '34<small>回', '56<small>問', 'title="12/23　34回"']) assert.ok(html.includes(text), text);
+  assert.ok(!/<script|javascript:|\son[a-z]+=/i.test(html), 'the page forbids scripts, so it must not need one');
+  for (const text of ['変体仮名メーカー', '12<small>台', '34<small>回', '56<small>問', 'aria-label="12/23　34回"', '古典文法活用ノート', '21<small>台', '43<small>回', '65<small>問', 'aria-label="12/23　43回"', '<strong>12/23（水）</strong>', '<section id="conj">', 'href="#vintage-kana"']) assert.ok(html.includes(text), text);
 });
 
 test('the app statistics are read with the key, added up a day, and kept for ten minutes', async () => {

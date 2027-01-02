@@ -3227,6 +3227,7 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
           <button class="ghost" id="eraseConfirmCancel" type="button">キャンセル</button>
         </div>
         <p class="settings-record-status" id="settingsRecordStatus" role="status"></p>
+        <p class="settings-note">利用の目安として、使った端末の数、開いた回数、答えた問題の数を集計しています。名前は集めません。</p>
       </div>
     </section>
     <section class="settings-panel" id="settingsPanelSister" role="tabpanel" aria-labelledby="settingsTabSister" data-settings-panel="sister" hidden>
@@ -3475,7 +3476,8 @@ main.card:has([data-quiz-mode="table"][aria-pressed="false"]) #zeroAnswerHelp { 
 <script src="./conj-level.js?v=20261226-six"></script>
 <script src="./conj-motion.js?v=20261224-ui3"></script>
 <script src="./kotodama-reward-core.js?v=keri-v2-20261203"></script>
-<script src="./conj-quiz-ui.js?v=20261229-ime"></script>
+<script src="./visits.js?v=1"></script>
+<script src="./conj-quiz-ui.js?v=20270102-visits"></script>
 <script src="./conj-session.js?v=20261224-ui4"></script>
 <script src="./conj-session-ui.js?v=20261226-six"></script>
 <script src="./conj-study-ui.js?v=20261224-ui5"></script>
@@ -5618,6 +5620,7 @@ async function grade(revealOnly=false){
   let points=stats.points-recordBefore.points, failed=false;
 
   if(!revealOnly){
+    window.ConjVisits?.answered();
     stats.total++;
     stats.byPos[current.pos]=(stats.byPos[current.pos]||0)+1;
     if(perfectAll) stats.correct++;
