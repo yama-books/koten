@@ -11,6 +11,8 @@ const MAX_ENTRIES = 5_000;
 const TALLY_DAYS = 90;
 /** Sister apps whose visits are counted, with the prefix of their counts in `tally`. */
 export const VISIT_APPS = Object.freeze({ 'vintage-kana': 'kana', conj: 'conj' });
+/** What else an app counts one at a time: event → the rest of its name in `tally`. */
+export const VISIT_EVENTS = Object.freeze({ 'vintage-kana': Object.freeze({ convert: 'Conversions', image: 'Images' }) });
 const dateInJapan = (now) => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
 const RESULTS = new Set(['W', 'L', 'D']);
 
@@ -76,7 +78,8 @@ export class BanzukeDO extends DurableObject {
     if (event === 'open') {
       add(`${VISIT_APPS[app]}Views`, 1);
       if (first) add(`${VISIT_APPS[app]}Devices`, 1);
-    } else add(`${VISIT_APPS[app]}Answers`, count);
+    } else if (event === 'answer') add(`${VISIT_APPS[app]}Answers`, count);
+    else add(VISIT_APPS[app] + VISIT_EVENTS[app][event], 1);
     return { status: 200, body: { counted: true } };
   }
 
