@@ -27,10 +27,11 @@ async function open(options={}){
  const context=await browser.newContext({viewport:{width:390,height:844},...(still?{reducedMotion:'reduce'}:{}),...options});
  await context.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
  const page=await context.newPage();
- page.on('pageerror',e=>errors.push(e.message));
- // 動きは画面に出た順に、行き先と動きの名前で記録する。
+ // ブラウザが動きを省いたお知らせは、画面側で受け止められないことがある。アプリのエラーには数えず、動きは下の記録で見る。
+ page.on('pageerror',e=>{if(e.message!=='Transition was skipped')errors.push(e.message);});
+ // 動きは画面に出た順に、行き先と動きの名前で記録する。ブラウザが動きを省いたときは skipped と残し、動きを見る項目で不合格にする。
  await page.addInitScript(()=>{localStorage.setItem('vintageKanaInstallNoticeDismissed','true');window.__switch=[];
-  addEventListener('pagereveal',e=>{const vt=e.viewTransition;if(!vt)return;window.__vt=vt;vt.ready.then(()=>window.__switch.push(document.getAnimations().map(a=>a.animationName).filter(n=>/^vk-(in|out)/.test(n)).sort().join(' ')));});});
+  addEventListener('pagereveal',e=>{const vt=e.viewTransition;if(!vt)return;window.__vt=vt;vt.ready.then(()=>window.__switch.push(document.getAnimations().map(a=>a.animationName).filter(n=>/^vk-(in|out)/.test(n)).sort().join(' ')),()=>window.__switch.push('skipped'));});});
  return page;
 }
 const ready=async page=>{await page.waitForFunction(()=>(document.getElementById('vkmStartup')||document.getElementById('vkmBoot'))?.hidden,null,{timeout:15000});await page.evaluate(()=>window.__vt?.finished);};
@@ -49,7 +50,7 @@ const cases={
   await page.click('[data-compose-mode=manual]');await page.click('[data-writing=vertical]');await page.fill('#sourceText','なつのそら');
   const picked=()=>page.evaluate(()=>JSON.stringify(Object.entries(selected).sort()));const before=await picked();
   await toSimple(page,true);assert.equal(await page.inputValue('#input'),'なつのそら');if(!still)assert.equal(await last(page),BACK);
-  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'なつのそら');assert.equal(await picked(),before);
+  await toDetail(page);assert.equal(await page.inputValue('#sourceText'),'なつのそら');if(!still)assert.equal(await last(page),GO);assert.equal(await picked(),before);
   assert.equal(await page.evaluate(()=>composeMode+' '+verticalWriting+' '+document.querySelector('.composeModeBtn.active').dataset.composeMode),'manual true manual');
   await toSimple(page);if(!still)assert.equal(await last(page),BACK);
   await page.context().close();
@@ -129,12 +130,33 @@ const cases={
   await page.check('input[value=reverse]',{force:true});assert.equal(await page.inputValue('#input'),'ゆき');
   await page.context().close();
  },
+ '演出を飛ばしても、入力画面が透けない':async()=>{
+  const page=await open();await page.goto(base);await ready(page);await page.fill('#input','こんにちは');
+  const white=()=>page.evaluate(()=>getComputedStyle(document.getElementById('whiteRoom')).opacity);
+  await page.click('#convert');await page.waitForFunction(()=>document.getElementById('stage').classList.contains('active')&&lastOut);
+  await page.click('#skip');assert.equal(await white(),'1');
+  await page.waitForSelector('#resultActions:not([hidden])');assert.equal(await white(),'1');
+  await page.click('#playAgain');assert.equal(await white(),'0');
+  await page.context().close();
+ },
+ '変体仮名の入力欄は、詳しい版から戻っても変体仮名の書体を使う':async()=>{
+  const page=await open();await page.goto(base);await ready(page);
+  await page.check('input[value=reverse]',{force:true});await page.fill('#input','𛀂𛀆');await toDetail(page);await toSimple(page);
+  assert.equal(await page.inputValue('#input'),'𛀂𛀆');
+  assert.match(await page.evaluate(()=>getComputedStyle(document.getElementById('input')).fontFamily),/Noto Serif Hentaigana/);
+  await page.context().close();
+ },
  '動きを減らす設定では動かない':async()=>{
   const page=await open({reducedMotion:'reduce'});await page.goto(base);await ready(page);await toDetail(page);
   assert.deepEqual(await page.evaluate(()=>window.__switch),[]);await page.context().close();
  },
 };
 try{
- await Promise.all(Object.entries(cases).map(async([name,run])=>{await run();passed.push(name);}));
+ // 動きの向きを見る項目は、ほかの画面と重なるとブラウザが動きを省くことがあるので、先に1つずつ動かす。
+ const one=async([name,run])=>{await run();passed.push(name);};
+ const all=Object.entries(cases),moving=([name])=>/逆向きに動く|自前の動き/.test(name);
+ assert.equal(all.filter(moving).length,2);
+ for(const item of all.filter(moving))await one(item);
+ await Promise.all(all.filter(item=>!moving(item)).map(one));
  assert.deepEqual(errors,[]);
 }finally{for(const name of passed)console.log('PASS '+name);if(errors.length)console.log(errors.join('\n'));await browser.close();server.close();}

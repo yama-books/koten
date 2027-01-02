@@ -41,7 +41,7 @@ window.VkmFonts=Promise.all([
     --glass:rgba(255,255,255,.58);
     --shadow:0 22px 60px rgba(42,31,20,.16);
     --font-ui:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
-    --font-poem:"Klee One","Yu Mincho","Hiragino Mincho ProN",serif;
+    --font-poem:"Klee One","Noto Serif Hentaigana","Yu Mincho","Hiragino Mincho ProN",serif;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -1077,6 +1077,9 @@ function swapLastPair(){
 }
 function finishInstant(text,mode=getConversionMode()){
   resetVisuals();
+  // 最後まで見たときと同じ白い背景を敷き、下の入力画面を透かさない。
+  whiteRoom.style.opacity="1";
+  whiteRoom.style.background="#fff";
   populateStampBoard(text,true);
   board.style.opacity=1;
   label.textContent=mode==="reverse"?"HIRAGANA":"HENTAIGANA";
