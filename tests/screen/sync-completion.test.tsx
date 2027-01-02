@@ -347,3 +347,39 @@ test('対戦の名前: 名前を送り直せなかったら、30秒後にもう�
     expect(mock.put).toHaveBeenCalledTimes(2);
   } finally { stop?.(); stop = undefined; vi.useRealTimers(); }
 });
+
+/** 本物と同じく、送った内容をすぐ自分にも届ける。`confirm` が偽なら、サーバーが拒んで元の設定に戻す。 */
+function echoPuts(confirm: boolean, rejectedTo?: object) {
+  mock.put.mockImplementation((async (_house: string, { enc }: { enc: string }) => {
+    mock.settings!({ enc }, true);
+    await new Promise((done) => setTimeout(done, 5));
+    if (!confirm) mock.settings!({ enc: JSON.stringify(rejectedTo) }, true);
+    return confirm ? 'ok' : 'error';
+  }) as never);
+}
+
+test('対戦の名前: 設定の違う2つの知らせが続けて届いても、最後の設定に落ち着き、1度だけ送る', async () => {
+  const [group, newcomer] = twoNames();
+  const { local } = await beginWithNames({ ...initialSettings, battleName: group, battleNameSince: 1000 });
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  echoPuts(true);
+  const late = { ...initialSettings, battleName: newcomer, battleNameSince: 2000 };
+  mock.settings!({ enc: JSON.stringify(late) });
+  mock.settings!({ enc: JSON.stringify({ ...late, writing: 'horizontal' }) });
+  await new Promise((done) => setTimeout(done, 150));
+  expect(sentPayloads()).toMatchObject([{ battleName: group, writing: 'horizontal' }]);
+  expect(local().writing).toBe('horizontal');
+  expect(myNameCode()).toBe(group);
+});
+
+test('対戦の名前: サーバーが拒み続けても、名前を送り続けない', async () => {
+  const [group, newcomer] = twoNames();
+  await beginWithNames({ ...initialSettings, battleName: group, battleNameSince: 1000 });
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  const late = { ...initialSettings, battleName: newcomer, battleNameSince: 2000 };
+  echoPuts(false, late);
+  mock.settings!({ enc: JSON.stringify(late) });
+  await new Promise((done) => setTimeout(done, 300));
+  expect(mock.put.mock.calls.length).toBeGreaterThan(0);
+  expect(mock.put.mock.calls.length).toBeLessThanOrEqual(3);
+});
