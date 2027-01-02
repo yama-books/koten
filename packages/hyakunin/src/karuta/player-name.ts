@@ -22,10 +22,24 @@ export function keptNameCode(): string | undefined {
   return undefined;
 }
 
+/** A sync group's name and when it was first given to the group (0 when an older version gave it). The earliest name stays. */
+export type GroupName = { code: string; since: number };
+
+/** The name this device already knows the group by. It outlives a reload, so a later name cannot replace it. */
+export function keptGroupName(house: string): GroupName | undefined {
+  const code = keptNameCode();
+  if (code === undefined) return undefined;
+  try {
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { house?: unknown; since?: unknown } | null;
+    if (stored?.house === house && typeof stored.since === 'number') return { code, since: stored.since };
+  } catch { /* An unreadable name belongs to no group. */ }
+  return undefined;
+}
+
 /** Takes the name of the sync group, so a device that lost its storage gets the same name back (2026-12-31 利用者指示). */
-export function adoptNameCode(code: string): void {
-  if (!playerName(code) || isProvisional(code) || code === keptNameCode()) return;
+export function adoptGroupName(house: string, { code, since }: GroupName): void {
+  if (!playerName(code) || isProvisional(code)) return;
   session = code;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, code })); } catch { /* The name lasts for this visit. */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, code, house, since })); } catch { /* The name lasts for this visit. */ }
 }
 export { playerName, playerReading };

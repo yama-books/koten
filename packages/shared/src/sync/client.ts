@@ -142,11 +142,12 @@ export function watchCollection(houseId: string, kind: SyncKind | ExtraSyncKind,
 
 /**
  * 共有設定を見張る。`fromServer` が偽の「設定なし」は、**まだサーバーに確かめていない**だけで、無いとは限らない。
- * 確かめ終わったことは中身が変わらない知らせ（metadata）でしか届かないので、それも受ける。中身が同じ設定は渡し直さない。
+ * 確かめ終わったことは中身が変わらない知らせ（metadata）でしか届かないので、それも受ける。
+ * 中身が同じ設定は、サーバーに確かめ終わったときに1度だけ渡し直す。
  */
 export function watchSettings(houseId: string, onSettings: (payload: unknown | null, fromServer: boolean) => void, onError: (error: unknown) => void = () => {}): () => void {
   let unsubscribed = false;
-  let delivered: string | undefined;
+  let delivered: { content: string; fromServer: boolean } | undefined;
   let unsubscribe: (() => void) | null = null;
   void getFirestore().then(async (db) => {
     if (unsubscribed) return;
@@ -155,9 +156,9 @@ export function watchSettings(houseId: string, onSettings: (payload: unknown | n
     unsubscribe = onSnapshot(doc(db, ...collectionPath(houseId, 'settings'), 'current'), { includeMetadataChanges: true }, (snapshot) => {
       const payload = snapshot.exists() ? snapshot.data() : null;
       const fromServer = !snapshot.metadata.fromCache;
-      const next = payload === null ? `none:${fromServer}` : JSON.stringify(payload);
-      if (next === delivered) return;
-      delivered = next;
+      const content = JSON.stringify(payload);
+      if (delivered?.content === content && (delivered.fromServer || !fromServer)) return;
+      delivered = { content, fromServer };
       onSettings(payload, fromServer);
     }, onError);
   }).catch(onError);

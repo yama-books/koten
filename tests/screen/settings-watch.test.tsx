@@ -10,7 +10,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 const snapshot = (data: unknown, fromCache: boolean): Snapshot => ({ exists: () => data !== null, data: () => data, metadata: { fromCache } });
 
-test('共有設定の見張り: 「設定なし」がサーバーの答えかどうかを伝え、中身が同じ設定は渡し直さない', async () => {
+test('共有設定の見張り: 「設定なし」がサーバーの答えかどうかを伝え、中身が同じ設定はサーバーに確かめ終わったときだけ渡し直す', async () => {
   const seen = vi.fn();
   watchSettings('house', seen);
   await vi.waitFor(() => expect(mock.next).toBeTruthy());
@@ -20,7 +20,9 @@ test('共有設定の見張り: 「設定なし」がサーバーの答えかど
   mock.next!(snapshot(null, false));
   mock.next!(snapshot({ enc: 'a' }, true));
   mock.next!(snapshot({ enc: 'a' }, false));
+  mock.next!(snapshot({ enc: 'a' }, false));
+  mock.next!(snapshot({ enc: 'a' }, true));
   mock.next!(snapshot({ enc: 'b' }, false));
   mock.next!(snapshot({ enc: 'a' }, false));
-  expect(seen.mock.calls).toEqual([[null, false], [null, true], [{ enc: 'a' }, false], [{ enc: 'b' }, true], [{ enc: 'a' }, true]]);
+  expect(seen.mock.calls).toEqual([[null, false], [null, true], [{ enc: 'a' }, false], [{ enc: 'a' }, true], [{ enc: 'b' }, true], [{ enc: 'a' }, true]]);
 });
