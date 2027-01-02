@@ -27,7 +27,7 @@ vi.mock('@koten/shared/sync/crypto', () => ({
 vi.mock('@koten/shared/sync/client', () => ({
   createRecord: vi.fn(), createRecords: vi.fn(), putSettings: mock.put,
   watchCollection: (_house: string, kind: SyncKind, callback: typeof mock.records[string]) => { mock.records[kind] = callback; return () => {}; },
-  watchSettings: (_house: string, callback: typeof mock.settings) => { mock.settings = callback; return () => {}; },
+  watchSettings: (_house: string, callback: (payload: unknown, fromServer: boolean) => void) => { mock.settings = (payload, fromServer = true) => callback(payload, fromServer); return () => {}; },
 }));
 let stop: (() => void) | undefined;
 beforeEach(() => {
@@ -207,4 +207,86 @@ test('対戦の名前: 名前の部品を読み込めなくても受信は始ま
     await vi.waitFor(() => expect(myNameCode()).toBe(group));
     expect(importNames).toHaveBeenCalledTimes(2);
   } finally { stop?.(); stop = undefined; vi.useRealTimers(); }
+});
+
+const settle = () => new Promise((done) => setTimeout(done, 30));
+const sentPayloads = () => (mock.put.mock.calls as unknown as [string, { enc: string }][]).map((call) => JSON.parse(call[1].enc));
+
+test('対戦の名前: サーバーに確かめていない「名前なしの設定」では何も送らず、確かめ終わってから載せる', async () => {
+  const [group, mine] = twoNames();
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  const { port, local } = await beginWithNames(initialSettings, false);
+  await port.saveSettings({ ...local(), soundEnabled: !local().soundEnabled });
+  await settle();
+  expect(mock.put).not.toHaveBeenCalled();
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, battleName: group }) }, true);
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  await settle();
+  expect(new Set(sentNames())).toEqual(new Set([group]));
+  stop?.(); mock.put.mockClear(); mock.settings = null;
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: mine }));
+  await beginWithNames(initialSettings, false);
+  await settle();
+  expect(mock.put).not.toHaveBeenCalled();
+  mock.settings!({ enc: JSON.stringify(initialSettings) }, true);
+  await vi.waitFor(() => expect(sentNames()).toEqual([mine]));
+});
+
+test('対戦の名前: 前の版が名前を消した直後に別の端末がつながっても、先に決まった名前へ戻す。開き直したあとも同じ', async () => {
+  const [group, newcomer] = twoNames();
+  await beginWithNames({ ...initialSettings, battleName: group, battleNameSince: 1000 });
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  const replaced = { ...initialSettings, battleName: newcomer, battleNameSince: 2000 };
+  mock.settings!({ enc: JSON.stringify(replaced) });
+  await vi.waitFor(() => expect(sentPayloads()).toMatchObject([{ battleName: group, battleNameSince: 1000 }]));
+  expect(myNameCode()).toBe(group);
+  // 閉じている間に変えられていた場合。
+  stop?.(); mock.put.mockClear(); mock.settings = null;
+  await beginWithNames(replaced);
+  await vi.waitFor(() => expect(sentPayloads()).toMatchObject([{ battleName: group, battleNameSince: 1000 }]));
+  expect(myNameCode()).toBe(group);
+});
+
+test('対戦の名前: 2台がほぼ同時に載せても、どちらの端末でも先の名前に落ち着き、送り合いにならない', async () => {
+  const [first, second] = twoNames();
+  const early = { ...initialSettings, battleName: first, battleNameSince: 1000 };
+  const late = { ...initialSettings, battleName: second, battleNameSince: 2000 };
+  // 後から載せた端末は、先の名前に合わせて何も送らない。
+  await beginWithNames(late);
+  await vi.waitFor(() => expect(myNameCode()).toBe(second));
+  mock.settings!({ enc: JSON.stringify(early) });
+  await vi.waitFor(() => expect(myNameCode()).toBe(first));
+  await settle();
+  expect(mock.put).not.toHaveBeenCalled();
+  // 先に載せた端末は、1度だけ送り直す。
+  mock.settings!({ enc: JSON.stringify(late) });
+  await vi.waitFor(() => expect(sentNames()).toEqual([first]));
+  mock.settings!({ enc: JSON.stringify(sentPayloads()[0]) });
+  await settle();
+  expect(mock.put).toHaveBeenCalledTimes(1);
+});
+
+test('対戦の名前: 載せた時刻が同じなら、受け取る順番によらず同じ名前に決まる', async () => {
+  const [low, high] = [...twoNames()].sort() as [string, string];
+  for (const order of [[low, high], [high, low]]) {
+    await beginWithNames({ ...initialSettings, battleName: order[0], battleNameSince: 1000 });
+    mock.settings!({ enc: JSON.stringify({ ...initialSettings, battleName: order[1], battleNameSince: 1000 }) });
+    await settle();
+    expect(myNameCode()).toBe(low);
+    stop?.(); mock.settings = null; localStorage.removeItem(NAME_KEY);
+  }
+});
+
+test('対戦の名前: 前の版が時刻を落としても名前は変わらず、別のグループでは前のグループの名前を押し通さない', async () => {
+  const [group, other] = twoNames();
+  await beginWithNames({ ...initialSettings, battleName: group, battleNameSince: 1000 });
+  await vi.waitFor(() => expect(myNameCode()).toBe(group));
+  mock.settings!({ enc: JSON.stringify({ ...initialSettings, battleName: group }) });
+  await settle();
+  expect(mock.put).not.toHaveBeenCalled();
+  stop?.(); mock.settings = null;
+  localStorage.setItem(NAME_KEY, JSON.stringify({ v: 1, code: group, house: 'another-house', since: 1 }));
+  await beginWithNames({ ...initialSettings, battleName: other, battleNameSince: 2000 });
+  await vi.waitFor(() => expect(myNameCode()).toBe(other));
+  expect(mock.put).not.toHaveBeenCalled();
 });

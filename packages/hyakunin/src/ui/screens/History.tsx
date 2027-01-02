@@ -159,7 +159,7 @@ export function History({ summary, onHome, onOpenAlbum, port, onChanged, initial
           </Suspense> : undefined} />
           {port && <AchievementEntry port={port} questions={questions} karutaEnabled={karutaEnabled && poems.length === 100} />}</>}
         {tab === 'データ管理' && <div class="data-management">
-          {karutaEnabled && <p class="rv-muted">かるたと決まり字の習得の記録は同期の対象外です。ファイルの書き出しで移せます。</p>}
+          {karutaEnabled && <p class="rv-muted">かるたと決まり字の習得の記録も、端末間同期とファイルの書き出しで移せます。</p>}
           {onOpenSync && <section class="sync-management-card" aria-labelledby="sync-management-heading">
             <span class="sync-management-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 12h17m-4.5-4.5 4.5 4.5-4.5 4.5M8 7.5 3.5 12 8 16.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
             <div><h1 id="sync-management-heading">端末間同期</h1><p>{syncEnabled ? '端末間同期が有効です' : '自分のスマホとタブレットをつなぐ'}</p></div>
