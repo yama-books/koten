@@ -757,7 +757,8 @@ footer{color:var(--muted);font-size:11px;line-height:1.8;padding:5px 3px}
 <script src="./decipher-engine.js"></script>
 <script src="./record-transfer.js"></script>
 <script src="./points.js"></script>
-<script src="./settings.js?v=sister-apps3"></script>
+<script src="./settings.js?v=visits1"></script>
+<script src="./visits.js?v=1"></script>
 <script src="./quiz-motion.js"></script>
 <script>
 const KANA_ORDER=[..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをん"];
@@ -1515,6 +1516,7 @@ function recordLearningAttempt(mode,correct,masteryMethod,questionType){
    correct
  });
  quizSet.answered+=1;
+ window.VintageKanaVisits?.answered();
  if(correct)quizSet.correct+=1;
  try{
    learningEvents=VintageKanaRecordTransfer.mergeById(JSON.parse(localStorage.getItem(LEARNING_RECORD_KEY)||'[]'),learningEvents);
@@ -1919,7 +1921,7 @@ function newDecipherQuiz(){
    decipherHistory.push(attempt);
    const historySaved=VintageKanaDecipher.storeHistory(decipherHistory);
    if(!historySaved)feedback.textContent+=' 今回の記録を保存できませんでした。既存記録は保持しています。';
-   quizSet.answered+=1;if(correct)quizSet.correct+=1;
+   quizSet.answered+=1;window.VintageKanaVisits?.answered();if(correct)quizSet.correct+=1;
    quizSet.decipherResults.push({reading:phrase.reading,correct,glyphs:attempt.glyphs.map(g=>({
      ...g,kana:tokens[g.position]?.kana||g.base
    }))});

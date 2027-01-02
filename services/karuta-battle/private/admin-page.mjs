@@ -34,6 +34,7 @@ export function adminPage({ status, battle, app, now }) {
 <div class="charts">${chart('開いた回数', '回', days, (date) => app.days[date]?.views)}${chart('解いた問題', '問', days, (date) => app.days[date]?.answers)}</div>
 <p class="note">その日の数は、端末が次にアプリを開いたときに届きます。最近の日は、あとから増えます。</p>`;
   const cells = (date) => [battle.days[date]?.people, battle.days[date]?.cpu, battle.days[date]?.random,
+    battle.days[date]?.kanaDevices, battle.days[date]?.kanaViews, battle.days[date]?.kanaAnswers,
     ...(app && app !== 'failed' ? [app.days[date]?.devices, app.days[date]?.views, app.days[date]?.answers] : [])];
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>百人一首 管理画面</title><style>
 *{box-sizing:border-box}body{margin:0;padding:1.25rem 1rem 3rem;background:#fbf7ef;color:#211815;font:1rem/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}main{max-width:56rem;margin:auto}
@@ -50,6 +51,9 @@ details{margin-top:2rem}summary{cursor:pointer;padding:.6rem 0}.scroll{overflow-
 <p class="note">グラフは、ランキングに参加している端末の対戦だけを数えます。今日の部屋の数は、朝9時に0へ戻ります。</p>
 <h2>アプリ全体の利用</h2>${appPart}
 <p class="note">「台」は端末やブラウザの数です。実際の人数とは一致しません。</p>
-<details><summary>日ごとの数を表で見る</summary><div class="scroll"><table><tr>${['日付', '参加者', 'CPU 戦', 'ランダム対戦', ...(app && app !== 'failed' ? ['使った端末', '開いた回数', '解いた問題'] : [])].map((label) => `<th>${label}</th>`).join('')}</tr>${[...days].reverse().map((date) => `<tr><th>${short(date)}</th>${cells(date).map((value) => `<td>${number(value ?? 0)}</td>`).join('')}</tr>`).join('')}</table></div></details>
+<h2>変体仮名メーカー</h2><div class="tiles">${tile('今日使った端末', number(today.kanaDevices ?? 0), '台')}${tile('今日開いた回数', number(today.kanaViews ?? 0), '回')}${tile('今日解いた問題', number(today.kanaAnswers ?? 0), '問')}</div>
+<div class="charts">${chart('使った端末', '台', days, of('kanaDevices')).replace(/<b>.*?<\/b>/, '')}${chart('開いた回数', '回', days, of('kanaViews'))}${chart('解いた問題', '問', days, of('kanaAnswers'))}</div>
+<p class="note">開いたときにすぐ数えます。</p>
+<details><summary>日ごとの数を表で見る</summary><div class="scroll"><table><tr>${['日付', '参加者', 'CPU 戦', 'ランダム対戦', '変体仮名の端末', '変体仮名を開いた回数', '変体仮名で解いた問題', ...(app && app !== 'failed' ? ['使った端末', '開いた回数', '解いた問題'] : [])].map((label) => `<th>${label}</th>`).join('')}</tr>${[...days].reverse().map((date) => `<tr><th>${short(date)}</th>${cells(date).map((value) => `<td>${number(value ?? 0)}</td>`).join('')}</tr>`).join('')}</table></div></details>
 </main></body></html>`;
 }

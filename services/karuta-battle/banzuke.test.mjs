@@ -324,6 +324,32 @@ test('the operator sees counts a day: devices once, matches each, and nobody who
   assert.equal(Object.keys(s.banzuke.operatorCounts().days).length, 1);
 });
 
+test('visits to the sister app are added up a day, without anything about the visitor', async (t) => {
+  const s = setup(t);
+  for (const first of [true, false, true]) assert.equal(s.banzuke.visit({ app: 'vintage-kana', event: 'open', first }, 'c').status, 200);
+  s.banzuke.visit({ app: 'vintage-kana', event: 'answer', count: 5 }, 'c');
+  s.banzuke.visit({ app: 'vintage-kana', event: 'answer', count: 2 }, 'c');
+  const counts = s.banzuke.operatorCounts();
+  assert.deepEqual(counts, { week: 0, lastWeek: 0, needed: 1, days: { '2026-12-21': { kanaViews: 3, kanaDevices: 2, kanaAnswers: 7 } } });
+  for (const table of ['today', 'entry', 'met']) assert.equal(s.db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n, 0);
+  const answers = Array.from({ length: 70 }, () => s.banzuke.visit({ event: 'open', first: false }, 'flood').status);
+  assert.equal(answers.filter((status) => status === 200).length, 60);
+  assert.equal((await s.banzuke.view(undefined, 'flood')).status, 200, 'the banzuke goes on');
+});
+
+test('the gateway takes only the known visit shapes', async () => {
+  const seen = [];
+  const env = { ADMISSION: { getByName: () => ({}) }, BANZUKE: { getByName: () => ({ visit: async (body) => { seen.push(body); return { status: 200, body: {} }; } }) } };
+  const ask = async (body) => (await dispatchBattle(new Request('https://play.invalid/v1/visit', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), env, 'visit', 'https://play.invalid', 'c')).status;
+  const app = 'vintage-kana';
+  assert.equal(await ask({ app, event: 'open', first: true }), 200);
+  assert.equal(await ask({ app, event: 'answer', count: 5 }), 200);
+  for (const body of [null, {}, { app, event: 'open' }, { app: 'other', event: 'open', first: true }, { app, event: 'open', first: 1 }, { app, event: 'open', first: true, id: 'x' },
+    { app, event: 'answer', count: 0 }, { app, event: 'answer', count: 6 }, { app, event: 'answer', count: 1.5 }]) assert.equal(await ask(body), 400, JSON.stringify(body));
+  assert.equal(seen.length, 2);
+});
+
 test('one client cannot flood the service', async (t) => {
   const s = setup(t);
   const answers = [];

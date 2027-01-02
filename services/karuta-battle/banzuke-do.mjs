@@ -25,6 +25,9 @@ export class BanzukeDO extends DurableObject {
     this.all = new Buckets(1);
     // A whole class behind one address may finish at the same time; a script may not fill the table.
     this.cpu = new Buckets(4096, 600_000);
+    // Visits to a sister app have buckets of their own, so they never hold up the banzuke.
+    this.visits = new Buckets(4096);
+    this.allVisits = new Buckets(1);
     this.weeks = new Map();
     this.sql.exec(`CREATE TABLE IF NOT EXISTS entry (
       week INTEGER NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, cat INTEGER NOT NULL, record TEXT NOT NULL, PRIMARY KEY (week, id)
@@ -59,6 +62,20 @@ export class BanzukeDO extends DurableObject {
       this.sql.exec('INSERT INTO today VALUES (?, ?)', day, id);
       count('people');
     }
+  }
+
+  /** Adds a visit to a sister app to the day's counts. Nothing about the caller is stored; `first` is the device's own word. */
+  visit({ event, first, count }, client) {
+    const now = this.now();
+    if (!this.visits.take(client ?? 'all', now, 1, 60) || !this.allVisits.take('all', now, 20, 200)) return { status: 429, body: { code: 'RATE_LIMIT' } };
+    const day = dateInJapan(now);
+    const add = (kind, n) => this.sql.exec('INSERT INTO tally VALUES (?, ?, ?) ON CONFLICT(day, kind) DO UPDATE SET n = n + excluded.n', day, kind, n);
+    this.sql.exec('DELETE FROM tally WHERE day < ?', dateInJapan(now - TALLY_DAYS * 86_400_000));
+    if (event === 'open') {
+      add('kanaViews', 1);
+      if (first) add('kanaDevices', 1);
+    } else add('kanaAnswers', count);
+    return { status: 200, body: { counted: true } };
   }
 
   /** Private binding RPC for the operator page. Counts only; no name, token or digest. */
