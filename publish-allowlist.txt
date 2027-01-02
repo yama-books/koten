@@ -39,6 +39,7 @@ tools/conj-ui-check/**
 tools/vintage-kana-compose-check/**
 tools/vintage-kana-record-check/**
 tools/vintage-kana-switch-check/**
+tools/vintage-kana-video-check/**
 tools/eol-check/**
 tools/font-assets-check/**
 tools/font-check/**

@@ -151,5 +151,5 @@ function create({doc,width,height,scale}){
  }
  return {canvas,draw,width:W,height:H};
 }
-root.KanaVideoRender={create};
+root.KanaVideoRender={create,LENS};
 })(window);

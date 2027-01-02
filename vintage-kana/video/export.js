@@ -3,13 +3,11 @@
 "use strict";
 const FPS=30,WIDTH=405,HEIGHT=720,SCALE=8/3,HOLD=45;
 const config={codec:"avc1.640028",width:WIDTH*SCALE,height:HEIGHT*SCALE,bitrate:4_000_000,framerate:FPS,avc:{format:"avc"}};
-async function supported(){
- if(!root.VideoEncoder||!root.VideoFrame)return false;
- try{return (await root.VideoEncoder.isConfigSupported(config)).supported===true;}catch{return false;}
-}
-async function make({source,units,mode="forward",seed=Date.now(),preset=null,credit="変体仮名メーカー",onProgress=()=>{},signal}){
+async function make({source,units,mode="forward",seed=1,previousStamp="",preset=null,ms=0,credit="変体仮名メーカー",onProgress=()=>{},signal}){
  const base=new URL("./",root.document.baseURI).href,clock=await (await fetch(new URL("video/clock.js",base))).text();
- const stage=await root.KanaVideoStage.open({base,clock,width:WIDTH,height:HEIGHT,source,units,mode,seed,preset});
+ const stage=await root.KanaVideoStage.open({base,clock,width:WIDTH,height:HEIGHT,source,units,mode,seed,previousStamp,preset});
+ // 画面で最後まで見た長さが分かれば、それを進み具合の目安にする。
+ const expected=(ms>15000?ms:35000)/1000+HOLD/FPS;
  let encoder;
  try{
   const render=root.KanaVideoRender.create({doc:stage.doc,width:WIDTH,height:HEIGHT,scale:SCALE}),samples=[];
@@ -27,7 +25,7 @@ async function make({source,units,mode="forward",seed=Date.now(),preset=null,cre
    const picture=new root.VideoFrame(render.draw(stage.sample(),{credit}),{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
    encoder.encode(picture,{keyFrame:i%(FPS*2)===0});picture.close();
    while(encoder.encodeQueueSize>4)await new Promise(resolve=>root.setTimeout(resolve,2));
-   onProgress(i/FPS);
+   onProgress(Math.min(.99,i/FPS/expected));
   }
   await encoder.flush();
   if(failed)throw failed;
@@ -35,5 +33,5 @@ async function make({source,units,mode="forward",seed=Date.now(),preset=null,cre
   return {blob:root.KanaVideoMp4.mux({width:render.width,height:render.height,fps:FPS,description,samples}),frames:samples.length,plan:stage.plan()};
  }finally{if(encoder&&encoder.state!=="closed")encoder.close();stage.close();}
 }
-root.KanaVideo={supported,make};
+root.KanaVideo={make};
 })(window);

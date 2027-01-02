@@ -255,6 +255,11 @@ window.VkmFonts=Promise.all([
   }
   .result-actions .more:hover{background:#fff}
   #stage.result .skip{display:none}
+  @media (max-width:620px){
+    .result-actions{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin-inline:auto}
+    .result-actions .again,.result-actions .more{width:100%;min-width:0;padding:0 12px}
+    .result-actions:has(#saveVideo:not([hidden])) .again{grid-column:1/-1}
+  }
   .debug-drawer{
     margin-top:14px;
     padding-top:12px;
@@ -640,6 +645,7 @@ window.VkmFonts=Promise.all([
   <button class="skip" id="skip">演出を飛ばす</button>
   <div class="result-actions" id="resultActions" hidden>
     <button class="again" id="playAgain" type="button">もう1回</button>
+    <button class="more" id="saveVideo" type="button" hidden>動画を保存</button>
     <a class="more" href="./detail.html">くわしく</a>
   </div>
 </div>
@@ -749,6 +755,8 @@ let running=false,timers=[],playToken=0,nextPreset=null,lastSource="",lastOut=nu
 // 直前に変体仮名にした文の組。「平仮名にする」で、さっきの変体仮名をそのまま戻せるようにする。
 let lastPair=null;
 let lastStampStyle="";
+// 直前の演出の種と文。replayTake は動画用の枠だけが入れる。
+let lastTake=null,replayTake=null;
 let initialPhraseEdited=false;
 let convertPointerFromInput=false,lastInputBlurAt=-Infinity;
 const keyboardNotice=document.getElementById("keyboardNotice");
@@ -759,21 +767,24 @@ const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const easeOut=t=>1-Math.pow(1-t,3);
 const easeIn=t=>t*t*t;
 const easeSoft=t=>t*t*(3-2*t);
-const pick=list=>list[Math.floor(Math.random()*list.length)];
+// 演出の乱数。種を残しておくと、「動画を保存」で同じ動きをもう一度作れる。
+let chance=Math.random;
+const seededRandom=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};};
+const pick=list=>list[Math.floor(chance()*list.length)];
 const pickWeighted=items=>{
   const total=items.reduce((sum,item)=>sum+item[1],0);
-  let r=Math.random()*total;
+  let r=chance()*total;
   for(const [value,weight] of items){
     r-=weight;
     if(r<=0)return value;
   }
   return items[items.length-1][0];
 };
-const randomIndex=n=>n>0?Math.floor(Math.random()*n):-1;
+const randomIndex=n=>n>0?Math.floor(chance()*n):-1;
 const shuffledIndices=n=>{
   const a=[...Array(n).keys()];
   for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
+    const j=Math.floor(chance()*(i+1));
     [a[i],a[j]]=[a[j],a[i]];
   }
   return a;
@@ -1212,7 +1223,10 @@ async function play(){
   };
 
   // One stable random plan per play. Randomness is never re-rolled per frame.
-  const forcedPreset=nextPreset;
+  lastTake={source:src,units:outUnits,mode,seed:Math.floor(Math.random()*4294967296),previousStamp:lastStampStyle,preset:nextPreset,...replayTake,startedAt:performance.now(),ms:0};
+  chance=seededRandom(lastTake.seed);
+  lastStampStyle=lastTake.previousStamp;
+  const forcedPreset=lastTake.preset;
   nextPreset=null;
   const forceRare=forcedPreset==="rare";
 
@@ -1270,7 +1284,7 @@ async function play(){
   // Trouble-makers are deliberately readable roles, not tiny random deviations.
   const forceSlowpoke=forcedPreset==="rogue-slowpoke";
   const forceMissOrbit=forcedPreset==="rogue-miss-orbit";
-  const rogueIndex=n>2&&(forceRare||forceSlowpoke||forceMissOrbit||Math.random()<.42)?randomIndex(n):-1;
+  const rogueIndex=n>2&&(forceRare||forceSlowpoke||forceMissOrbit||chance()<.42)?randomIndex(n):-1;
   const rogueType=rogueIndex<0
     ?"none"
     :forceSlowpoke
@@ -1287,20 +1301,20 @@ async function play(){
           ["early",.03]
         ]);
 
-  const stickyIndex=n>2&&(forceRare?Math.random()<.55:Math.random()<.12)
+  const stickyIndex=n>2&&(forceRare?chance()<.55:chance()<.12)
     ?randomIndex(n)
     :-1;
 
-  const lateChaserIndex=exitMode==="far"&&n>2&&(forceRare||Math.random()<.30)
+  const lateChaserIndex=exitMode==="far"&&n>2&&(forceRare||chance()<.30)
     ?randomIndex(n)
     :-1;
 
   let slapCount=0;
   if(exitMode==="camera"&&n>1){
     if(forceRare){
-      slapCount=Math.random()<.18?2:1;
+      slapCount=chance()<.18?2:1;
     }else{
-      const slapRoll=Math.random();
+      const slapRoll=chance();
       slapCount=slapRoll<.04?2:(slapRoll<.28?1:0);
     }
   }
@@ -1309,11 +1323,11 @@ async function play(){
     const idx=randomIndex(n);
     if(!slapIndices.includes(idx))slapIndices.push(idx);
   }
-  const slapDropIndex=slapCount===2&&Math.random()<.72
+  const slapDropIndex=slapCount===2&&chance()<.72
     ?slapIndices[1]
-    :(slapCount===1&&Math.random()<.20?slapIndices[0]:-1);
+    :(slapCount===1&&chance()<.20?slapIndices[0]:-1);
 
-  const diagonalSign=Math.random()<.5?-1:1;
+  const diagonalSign=chance()<.5?-1:1;
 
   const socialMode=forcedPreset==="back-squabble"
     ?"squabble"
@@ -1371,7 +1385,7 @@ async function play(){
       ]);
 
   const peekLeaderIndex=n>0?randomIndex(n):-1;
-  const peekSide=Math.random()<.5?-1:1;
+  const peekSide=chance()<.5?-1:1;
   const stampGagIndex=n>2&&stampGag==="insert"
     ?1+randomIndex(n-2)
     :(n>0?randomIndex(n):-1);
@@ -1404,64 +1418,64 @@ async function play(){
     el.style.filter="none";
     const p=metrics.pts[i]||{x:(i-(n-1)/2)*40,y:95};
     setT(el,p.x,p.y,baseScale,0,0);
-    const whimsical=Math.random()<.14;
+    const whimsical=chance()<.14;
     return {
       x:p.x,y:p.y,
-      sway:(Math.random()<.5?-1:1)*(8+Math.random()*12),
-      phase:Math.random()*Math.PI*2,
-      tilt:(Math.random()<.5?-1:1)*(3+Math.random()*5),
-      rxSpeed:(Math.random()<.5?-1:1)*(82+Math.random()*54),
-      rySpeed:(Math.random()<.5?-1:1)*(94+Math.random()*68),
-      rzSpeed:(Math.random()<.5?-1:1)*(24+Math.random()*30),
-      zAmp:22+Math.random()*28,
-      peelJitter:(Math.random()-.5)*34,
-      liftAmp:148+Math.random()*54,
-      floatAmpX:.72+Math.random()*.62,
-      floatAmpY:.72+Math.random()*.66,
-      floatAmpZ:.74+Math.random()*.66,
-      floatFreqX:.90+Math.random()*.38,
-      floatFreqY:.88+Math.random()*.42,
-      floatFreqZ:.92+Math.random()*.36,
-      orbitLag:Math.random()*260,
+      sway:(chance()<.5?-1:1)*(8+chance()*12),
+      phase:chance()*Math.PI*2,
+      tilt:(chance()<.5?-1:1)*(3+chance()*5),
+      rxSpeed:(chance()<.5?-1:1)*(82+chance()*54),
+      rySpeed:(chance()<.5?-1:1)*(94+chance()*68),
+      rzSpeed:(chance()<.5?-1:1)*(24+chance()*30),
+      zAmp:22+chance()*28,
+      peelJitter:(chance()-.5)*34,
+      liftAmp:148+chance()*54,
+      floatAmpX:.72+chance()*.62,
+      floatAmpY:.72+chance()*.66,
+      floatAmpZ:.74+chance()*.66,
+      floatFreqX:.90+chance()*.38,
+      floatFreqY:.88+chance()*.42,
+      floatFreqZ:.92+chance()*.36,
+      orbitLag:chance()*260,
 
       // Per-play individuality for the ash/petal phases.
-      scatterAngleJitter:(Math.random()-.5)*.46,
-      scatterRadiusMul:.86+Math.random()*.34,
-      fallSpeedMul:.72+Math.random()*.62,
-      ashDriftX:(Math.random()-.5)*18,
-      ashDriftZ:(Math.random()-.5)*22,
-      gatherLag:Math.random()*.09+(whimsical?(.13+Math.random()*.14):0),
-      rushLag:Math.random()*.06,
+      scatterAngleJitter:(chance()-.5)*.46,
+      scatterRadiusMul:.86+chance()*.34,
+      fallSpeedMul:.72+chance()*.62,
+      ashDriftX:(chance()-.5)*18,
+      ashDriftZ:(chance()-.5)*22,
+      gatherLag:chance()*.09+(whimsical?(.13+chance()*.14):0),
+      rushLag:chance()*.06,
       whimsical,
-      whimSign:Math.random()<.5?-1:1,
-      whimAmp:whimsical?(22+Math.random()*34):0,
-      whimPhase:Math.random()*Math.PI*2,
+      whimSign:chance()<.5?-1:1,
+      whimAmp:whimsical?(22+chance()*34):0,
+      whimPhase:chance()*Math.PI*2,
 
       // Persistent motion personality. These remain fixed for this play.
       // Chick individuality: some barely hop and mostly look around, others hop a little more.
-      chickActivity:Math.random(),
-      chickHopAmpMul:.78+Math.random()*.34,
-      chickHopFreq:4.4+Math.random()*2.7,
-      chickHopPhase:Math.random()*Math.PI*2,
-      chickIdleBobAmp:.55+Math.random()*1.55,
-      chickIdleBobFreq:.72+Math.random()*.72,
-      chickLookFreq:.48+Math.random()*.72,
-      chickLookPhase:Math.random()*Math.PI*2,
-      chickTiltAmp:1.1+Math.random()*2.4,
-      chickSideAmp:.35+Math.random()*2.2,
-      chickPeckFreq:1.15+Math.random()*1.25,
-      chickPeckPhase:Math.random()*Math.PI*2,
-      chickPeckDir:Math.random()<.5?-1:1,
+      chickActivity:chance(),
+      chickHopAmpMul:.78+chance()*.34,
+      chickHopFreq:4.4+chance()*2.7,
+      chickHopPhase:chance()*Math.PI*2,
+      chickIdleBobAmp:.55+chance()*1.55,
+      chickIdleBobFreq:.72+chance()*.72,
+      chickLookFreq:.48+chance()*.72,
+      chickLookPhase:chance()*Math.PI*2,
+      chickTiltAmp:1.1+chance()*2.4,
+      chickSideAmp:.35+chance()*2.2,
+      chickPeckFreq:1.15+chance()*1.25,
+      chickPeckPhase:chance()*Math.PI*2,
+      chickPeckDir:chance()<.5?-1:1,
 
-      verticalAmpMul:.62+Math.random()*.72,
-      verticalFreq:4.2+Math.random()*5.4,
-      verticalPhase:Math.random()*Math.PI*2,
-      pinFreqX:.74+Math.random()*.52,
-      pinFreqY:.80+Math.random()*.58,
-      pinFreqZ:.66+Math.random()*.48,
-      pinPhaseX:Math.random()*Math.PI*2,
-      pinPhaseY:Math.random()*Math.PI*2,
-      pinPhaseZ:Math.random()*Math.PI*2
+      verticalAmpMul:.62+chance()*.72,
+      verticalFreq:4.2+chance()*5.4,
+      verticalPhase:chance()*Math.PI*2,
+      pinFreqX:.74+chance()*.52,
+      pinFreqY:.80+chance()*.58,
+      pinFreqZ:.66+chance()*.48,
+      pinPhaseX:chance()*Math.PI*2,
+      pinPhaseY:chance()*Math.PI*2,
+      pinPhaseZ:chance()*Math.PI*2
     };
   });
 
@@ -2052,14 +2066,14 @@ async function play(){
       core.appendChild(spark);
       return spark;
     })(),
-    angle:(i/sparkleCount)*Math.PI*2+Math.random()*.45,
-    radius:34+Math.random()*92,
-    y:-72+Math.random()*144,
-    z:-24+Math.random()*70,
-    phase:Math.random()*Math.PI*2,
-    speed:(Math.random()<.5?-1:1)*(.35+Math.random()*.45),
-    pulse:.75+Math.random()*1.4,
-    size:.55+Math.random()*.95
+    angle:(i/sparkleCount)*Math.PI*2+chance()*.45,
+    radius:34+chance()*92,
+    y:-72+chance()*144,
+    z:-24+chance()*70,
+    phase:chance()*Math.PI*2,
+    speed:(chance()<.5?-1:1)*(.35+chance()*.45),
+    pulse:.75+chance()*1.4,
+    size:.55+chance()*.95
   }));
 
   const phase5Entry=phase4Trail.bridge(460,setT);
@@ -2951,8 +2965,8 @@ async function play(){
   const softLanding=stampStyle==="smooth"||stampStyle==="slide";
   const stampBeat=softLanding?Math.max(130,baseStampBeat*.5):Math.max(210,stampStyle==="heavy"?baseStampBeat*.88:baseStampBeat);
   const stampClass={heavy:"hit-heavy",smooth:"hit-smooth",slide:"hit-slide"}[stampStyle]||"hit";
-  board.style.setProperty("--bounce",(stampStyle==="heavy"?.15+Math.random()*.3:.35+Math.random()*.65).toFixed(2));
-  board.style.setProperty("--slide-from",Math.random()<.5?"-1":"1");
+  board.style.setProperty("--bounce",(stampStyle==="heavy"?.15+chance()*.3:.35+chance()*.65).toFixed(2));
+  board.style.setProperty("--slide-from",chance()<.5?"-1":"1");
 
   for(let orderIndex=0;orderIndex<stampOrder.length;orderIndex++){
     if(token!==playToken)return;
@@ -3199,6 +3213,7 @@ async function play(){
 
   await sleep(1050);
   if(token!==playToken)return;
+  lastTake.ms=performance.now()-lastTake.startedAt;
   input.style.color="";
   input.style.caretColor="";
   showResult();
@@ -3323,6 +3338,7 @@ skip.addEventListener("click",()=>{
 <script src="./record-transfer.js?v=app007-1"></script>
 <script src="./settings.js?v=visits2"></script>
 <script src="./visits.js?v=2"></script>
+<script src="./video/save.js?v=1"></script>
 <script src="./sync.bundle.js?v=app007-7"></script>
 <script src="./switch-state.js?v=2"></script>
 <div id="vkSwitchReady" hidden></div>

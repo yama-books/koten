@@ -10,7 +10,7 @@ function centered(win,text){
  const pts=lines.flatMap((line,row)=>line.map((_,i)=>({x:(i-(line.length-1)/2)*size,y:-60+(row-(lines.length-1)/2)*size*1.5})));
  return {pts,fontSize:size/54*58};
 }
-async function open({base,clock,width,height,source,units,mode,seed,preset}){
+async function open({base,clock,width,height,source,units,mode,seed,previousStamp="",preset=null}){
  const page=(await (await fetch(new URL("index.html",base))).text())
   .replace(/<script\b[^>]*\bsrc="([^"]*)"[^>]*><\/script>/g,(tag,src)=>KEEP.test(src)?tag:"")
   .replace("<head>",()=>`<head><base href="${base}"><script>${clock}<\/script>`);
@@ -31,10 +31,10 @@ async function open({base,clock,width,height,source,units,mode,seed,preset}){
  for(let i=0;i<40&&!doc.fonts.check('600 76px "Noto Serif Hentaigana"',letters);i++){
   await clockOf.tick(clockOf.now()+100);await Promise.race([doc.fonts.load('600 76px "Noto Serif Hentaigana"',letters).catch(()=>{}),wait(200)]);
  }
- get("input").value=source;
+ get("input").value=source;get("input").style.fontFamily=win.sourceFontFor(source);
  doc.querySelector(`input[name="conversionMode"][value="${mode}"]`).checked=true;
  clockOf.seed(seed);
- if(preset)win.eval(`nextPreset=${JSON.stringify(preset)}`);
+ win.eval(`replayTake=${JSON.stringify({seed,previousStamp,preset})}`);
  win.play();
  for(let i=0;i<200&&!get("stage").classList.contains("active");i++){await clockOf.tick(clockOf.now());await wait(10);}
  if(!get("stage").classList.contains("active"))throw new Error("stage did not start");

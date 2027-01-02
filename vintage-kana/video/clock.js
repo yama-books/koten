@@ -16,7 +16,8 @@ function syncAnimations(){
  for(const animation of root.document.getAnimations()){
   if(!started.has(animation)){started.set(animation,now);animation.pause();}
   const elapsed=now-started.get(animation),end=animation.effect?.getComputedTiming().endTime??0;
-  if(elapsed>=end)animation.finish();else animation.currentTime=elapsed;
+  // 小数の誤差で終わりの直前に止まると、終わりの合図が来ないので、わずかに早めに終える。
+  if(elapsed>=end-.01)animation.finish();else animation.currentTime=elapsed;
  }
 }
 const settle=()=>new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();resolve();};c.port2.postMessage(0);});
