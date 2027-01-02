@@ -40,6 +40,8 @@ jobs:
       - run: npm run check:vintage-kana-compose
       # 変体仮名の画面の切り替え：動きの向き、文字と設定の引き継ぎ、動きを減らす設定。
       - run: npm run check:vintage-kana-switch
+      # 変体仮名の「動画を保存」：全部の動きで、動画に使う文字の位置が画面と合うこと。
+      - run: npm run check:vintage-kana-video
       # H-21: check:storage は「未知 product の拒否」シナリオで止まる（2026-09-04 に特定）。
       # 改名より前から壊れており、watchdog を入れて有限時間で失敗するようにしたうえで CI から外した。
       # 常に落ちる検査は、検査が無いより悪い（誰も出力を見なくなる）。原因が分かり次第ここへ戻す。

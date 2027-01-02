@@ -31,6 +31,7 @@
     "check:vintage-kana-record": "node --experimental-strip-types tools/vintage-kana-record-check/index.ts",
     "check:vintage-kana-compose": "node --experimental-strip-types tools/vintage-kana-compose-check/index.ts",
     "check:vintage-kana-switch": "node tools/vintage-kana-switch-check/index.mjs",
+    "check:vintage-kana-video": "node tools/vintage-kana-video-check/index.mjs",
     "chunks:build": "node --experimental-strip-types tools/blank-chunks/build.ts"
   },
   "devDependencies": {
