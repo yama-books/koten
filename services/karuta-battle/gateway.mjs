@@ -18,7 +18,7 @@ export { AdmissionDO, BanzukeDO, RoomDO };
 const actions = new Map([
   ['/v1/rooms', 'create'], ['/v1/join', 'join'], ['/v1/resume', 'resume'],
   ['/v1/pending', 'pending'], ['/v1/approve', 'approve'], ['/v1/ws', 'upgrade'],
-  ['/v1/match', 'match'], ['/v1/banzuke', 'banzuke'], ['/v1/banzuke/leave', 'banzuke-leave'], ['/v1/banzuke/cpu', 'banzuke-cpu'],
+  ['/v1/match', 'match'], ['/v1/banzuke', 'banzuke'], ['/v1/banzuke/leave', 'banzuke-leave'], ['/v1/banzuke/cpu', 'banzuke-cpu'], ['/v1/visit', 'visit'],
 ]);
 // The host may choose how the cards lie and add one or two CPUs; older clients send the capacity alone.
 // The capacity counts people; CPU seats come on top, up to four seats in all.
@@ -66,6 +66,13 @@ function validate(action, body, datasetVersion) {
     if (!longCapability(body.requestProof)) return 'INVALID_REQUEST';
     if (body.protocolVersion !== PROTOCOL_VERSION || body.datasetVersion !== datasetVersion) return 'VERSION_MISMATCH';
     return null;
+  }
+  // Counts for the operator page from a sister app: no token, name or number comes with them.
+  if (action === 'visit') {
+    return body?.app === 'vintage-kana' && (
+      (strict(body, ['app', 'event', 'first']) && body.event === 'open' && typeof body.first === 'boolean') ||
+      (strict(body, ['app', 'event', 'count']) && body.event === 'answer' && Number.isInteger(body.count) && body.count >= 1 && body.count <= 5)
+    ) ? null : 'INVALID_REQUEST';
   }
   if (action === 'banzuke' && strict(body, [])) return null;
   // A device on the banzuke may send its learning titles with a look at it.
@@ -168,10 +175,10 @@ export async function dispatchBattle(request, env, action, origin, client) {
     const parsed = await smallJson(request);
     const code = parsed.error ?? validate(action, parsed.body, datasetFor(env));
     if (code) return battleResponse(code === 'MESSAGE_TOO_LARGE' ? 413 : 400, { code }, origin);
-    if (action.startsWith('banzuke')) {
+    if (action.startsWith('banzuke') || action === 'visit') {
       if (!env.BANZUKE) return battleResponse(404, { code: 'NOT_FOUND' }, origin);
       const banzuke = trialObjectStub(env, 'BANZUKE', BANZUKE_NAME);
-      const { status, body } = await (action === 'banzuke' ? banzuke.view(parsed.body.token, client, parsed.body.titles) :
+      const { status, body } = await (action === 'visit' ? banzuke.visit(parsed.body, client) : action === 'banzuke' ? banzuke.view(parsed.body.token, client, parsed.body.titles) :
         action === 'banzuke-cpu' ? banzuke.recordCpu(parsed.body, client) : banzuke.withdraw(parsed.body.token, client));
       return battleResponse(status, body, origin);
     }

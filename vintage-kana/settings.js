@@ -21,6 +21,7 @@ dialog.innerHTML=`<div class="vintage-settings-heading"><h2 id="vintageSettingsT
 <button id="vintageImportRecord" type="button">記録を読み込む</button>
 <input id="vintageImportRecordFile" type="file" accept=".json,application/json" hidden></div>
 <p id="vintageRecordTransferStatus" class="note" role="status" aria-live="polite"></p>
+<p class="note">利用の目安として、使った端末の数、開いた回数、答えた問題の数を集計しています。名前は集めません。</p>
 <section class="sister-apps" aria-labelledby="sisterAppsTitle"><h3 id="sisterAppsTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="2.1"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.1"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.1"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.1" fill="currentColor"/></svg>姉妹アプリ</h3>
 <ul><li><a href="https://yama-books.github.io/koten/100/" target="_blank" rel="noreferrer"><img src="./sister-icons/hyakunin.webp" alt="" width="52" height="52" loading="lazy" decoding="async"><span><strong>百人一首練習帳</strong><small>暗記とかるた対戦、決まり字の学習</small></span></a></li>
 <li><a href="https://yama-books.github.io/koten/conj/" target="_blank" rel="noreferrer"><img src="./sister-icons/conj.webp" alt="" width="52" height="52" loading="lazy" decoding="async"><span><strong>古典文法活用ノート</strong><small>活用表と識別問題を練習</small></span></a></li></ul></section>`;
