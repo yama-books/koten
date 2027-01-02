@@ -517,6 +517,7 @@ async function gradeQuiz(){
   const event=quizEngine.buildLearningEvent({...quizState,evaluation,responseTimeMs:Math.round(performance.now()-quizState.startedAt)});
   // Answer feedback shows the full table without raising maxHintLevel or hintCount.
   quizState.evaluation=evaluation;quizState.answered=true;answered=true;
+  window.ConjVisits?.answered();
   const itemId=quizState.example.itemId??quizResolveItemId?.(quizState.example.exampleId)??null;
   // Identification answers count toward points and the recent accuracy like one table cell.
   const before=stats.quiz?.totals?.byItem?.[itemId]||{c:0,n:0};

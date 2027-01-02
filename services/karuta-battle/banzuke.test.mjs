@@ -329,10 +329,12 @@ test('visits to the sister app are added up a day, without anything about the vi
   for (const first of [true, false, true]) assert.equal(s.banzuke.visit({ app: 'vintage-kana', event: 'open', first }, 'c').status, 200);
   s.banzuke.visit({ app: 'vintage-kana', event: 'answer', count: 5 }, 'c');
   s.banzuke.visit({ app: 'vintage-kana', event: 'answer', count: 2 }, 'c');
+  s.banzuke.visit({ app: 'conj', event: 'open', first: true }, 'c');
+  s.banzuke.visit({ app: 'conj', event: 'answer', count: 4 }, 'c');
   const counts = s.banzuke.operatorCounts();
-  assert.deepEqual(counts, { week: 0, lastWeek: 0, needed: 1, days: { '2026-12-21': { kanaViews: 3, kanaDevices: 2, kanaAnswers: 7 } } });
+  assert.deepEqual(counts, { week: 0, lastWeek: 0, needed: 1, days: { '2026-12-21': { kanaViews: 3, kanaDevices: 2, kanaAnswers: 7, conjViews: 1, conjDevices: 1, conjAnswers: 4 } } });
   for (const table of ['today', 'entry', 'met']) assert.equal(s.db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n, 0);
-  const answers = Array.from({ length: 70 }, () => s.banzuke.visit({ event: 'open', first: false }, 'flood').status);
+  const answers = Array.from({ length: 70 }, () => s.banzuke.visit({ app: 'conj', event: 'open', first: false }, 'flood').status);
   assert.equal(answers.filter((status) => status === 200).length, 60);
   assert.equal((await s.banzuke.view(undefined, 'flood')).status, 200, 'the banzuke goes on');
 });
@@ -345,9 +347,10 @@ test('the gateway takes only the known visit shapes', async () => {
   const app = 'vintage-kana';
   assert.equal(await ask({ app, event: 'open', first: true }), 200);
   assert.equal(await ask({ app, event: 'answer', count: 5 }), 200);
-  for (const body of [null, {}, { app, event: 'open' }, { app: 'other', event: 'open', first: true }, { app, event: 'open', first: 1 }, { app, event: 'open', first: true, id: 'x' },
+  assert.equal(await ask({ app: 'conj', event: 'open', first: false }), 200);
+  for (const body of [null, {}, { app, event: 'open' }, { app: 'other', event: 'open', first: true }, { app: 'toString', event: 'open', first: true }, { app: ['conj'], event: 'open', first: true }, { app, event: 'open', first: 1 }, { app, event: 'open', first: true, id: 'x' },
     { app, event: 'answer', count: 0 }, { app, event: 'answer', count: 6 }, { app, event: 'answer', count: 1.5 }]) assert.equal(await ask(body), 400, JSON.stringify(body));
-  assert.equal(seen.length, 2);
+  assert.equal(seen.length, 3);
 });
 
 test('one client cannot flood the service', async (t) => {
